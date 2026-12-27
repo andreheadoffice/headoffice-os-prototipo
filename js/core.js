@@ -60,7 +60,7 @@ function chatSeed(name,lines){return lines.map(([w,t,au])=>({who:w,t:t.replace('
 function seed(){
  const t0=Date.now();
  return {
-  v:7,route:'inicio',office:'sabor',intro:true,green:'#2DDD00',font:'Inter',navNames:false,glass:(()=>{try{return localStorage.getItem('ho-glass')==='1'}catch(e){return false}})(),
+  v:7,t0,route:'inicio',office:'sabor',intro:true,green:'#2DDD00',font:'Inter',navNames:false,glass:(()=>{try{return localStorage.getItem('ho-glass')==='1'}catch(e){return false}})(),
   modal:null,drawer:null,pop:null,palette:false,loading:false,panel:null,
   chat:{open:false,dock:false,agent:'iara',draft:'',ctx:null,typing:false,tab:'atual'},
   editing:null,dirty:false,draft:null,m:{},
@@ -376,7 +376,7 @@ window.__kbd=false;addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.starts
 function setGlass(on,withToast){
  const SEL=['#main','#os-pane','.os-rail','#cbb','#pb','.cf-pane'],se=document.scrollingElement,y=se?se.scrollTop:0,keep=SEL.map(q=>{const e=document.querySelector(q);return e?e.scrollTop:null});
  const back=()=>{if(se)se.scrollTop=y;SEL.forEach((q,k)=>{const e=document.querySelector(q);if(e&&keep[k]!=null)e.scrollTop=keep[k]})};
- const go=()=>{st.glass=on;st.pop=null;try{localStorage.setItem('ho-glass',on?'1':'0')}catch(e){}render();back()};
+ const go=()=>{st.glass=on;if(!(st.pop&&st.pop.k==='profile'))st.pop=null;try{localStorage.setItem('ho-glass',on?'1':'0')}catch(e){}render();back()};
  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(document.startViewTransition&&!rm){const de=document.documentElement;let ran=false;const run=()=>{if(ran)return;ran=true;go()};de.classList.add('lg-vt');const t=document.startViewTransition(run);t.finished.finally(()=>de.classList.remove('lg-vt'));setTimeout(()=>{if(!ran){try{t.skipTransition()}catch(e){}run();de.classList.remove('lg-vt')}},260)}else go();
  if(withToast)toast(on?'Vidro líquido ligado':'Vidro líquido desligado',()=>setGlass(!on,false));
@@ -449,17 +449,30 @@ POPS.office=()=>{const o=O();return `<div class="ph">Este escritório</div>
  <hr><div class="ph">Trocar de escritório</div>
  ${st.offices.map(x=>`<button class="pi" data-act="switch" data-id="${x.id}"><span class="ologo" style="background:${x.color};width:28px;height:28px;font-size:11px">${esc(x.ini)}</span><span>${esc(x.name)}<span class="sub">${ROLES[x.role].n}: ${ROLES[x.role].d}</span></span>${x.id===o.id?`<span class="ck">${ic('check')}</span>`:''}</button>`).join('')}
  <hr><button class="pi" data-act="newoffice">${ic('plus')}<span>Criar escritório<span class="sub">Um espaço separado, com equipe e IAgentes próprios</span></span></button>`};
-POPS.profile=()=>{const o=O();return `<div class="txt"><b style="color:var(--t1)">André</b><br>Você é ${ROLES[o.role].n} no ${esc(o.name)}</div><hr>
- <button class="pi pi-mob" data-act="pop" data-pop="office">${ic('building-2')}<span>Trocar de escritório<span class="sub">${esc(o.name)}</span></span></button>
+/* 3.24.1 menu da conta: três grupos (lugares, preferências, saída), sem textos de apoio, preferências mudam ali mesmo */
+POPS.profile=()=>{const o=O(),A11=window.a11yP?window.a11yP():{tema:'escuro'},lt=window.a11yLight?window.a11yLight():false,rm=A11.mov==='reduzir';
+ const th=[['escuro','Escuro','moon'],['claro','Claro','sun'],['seguir','Automático','sun-moon']];
+ const swr=(act,icon,label,on,dis,note)=>`<button class="pi pm-row${dis?' dis':''}" data-act="${dis?'pm-why':act}"${dis?` data-why="${esc(note)}"`:''} role="menuitemcheckbox" aria-checked="${!!on}"${dis?' aria-disabled="true"':''}>${ic(icon)}<span class="pm-l">${label}${dis&&note?`<span class="pm-n">${note}</span>`:''}</span><span class="pm-sw${on?' on':''}" aria-hidden="true"><i></i></span></button>`;
+ return `<div class="pm-hd"><span class="pm-av" aria-hidden="true">AN</span><span class="pm-who"><b>André</b><span>${ROLES[o.role].n} no ${esc(o.name)}</span></span></div>
+ <button class="pi pi-mob" data-act="pop" data-pop="office">${ic('building-2')}<span class="pm-l">Trocar de escritório</span><span class="pm-v">${esc(o.name)}</span></button>
+ <div class="pm-g">
  <a class="pi" href="#config-perfil" data-act="closepop">${ic('user')}Meu perfil</a>
  <a class="pi" href="#config-notificacoes" data-act="closepop">${ic('bell')}Notificações</a>
  <a class="pi" href="#config-geral" data-act="closepop">${ic('settings')}Configurações</a>
- <button class="pi" data-act="glass" role="menuitemcheckbox" aria-checked="${!!st.glass}">${ic('sparkles')}<span>Vidro líquido<span class="sub">Topo, painel da Iara e menus com vidro. Visão geral dos IAgentes no layout novo.</span></span>${st.glass?`<span class="ck">${ic('check')}</span>`:''}</button>
- <button class="pi" data-act="navnames" role="menuitemcheckbox" aria-checked="${!!st.navNames}">${ic('type')}<span>Mostrar nomes no menu<span class="sub">Escreve o nome ao lado de cada ícone do topo</span></span>${st.navNames?`<span class="ck">${ic('check')}</span>`:''}</button>
- <a class="pi" href="#config-perfil" data-act="closepop">${ic('languages')}<span>Idioma<span class="sub">Português (Brasil). Muda só para você.</span></span></a>
- <button class="pi" data-act="soon">${ic('moon')}<span>Aparência<span class="sub">Escuro. Claro e automático ficam para depois.</span></span></button>
- <button class="pi" data-act="help">${ic('life-buoy')}Ajuda</button><hr>
- <button class="pi" data-act="logout">${ic('log-out')}Sair</button>`};
+ </div><hr>
+ <div class="pm-g">
+ <div class="pm-ph" id="pm-tema">Aparência</div>
+ <div class="pm-seg" role="radiogroup" aria-labelledby="pm-tema">${th.map(([v,l,i])=>`<button role="radio" aria-checked="${A11.tema===v}" data-act="a11y-set" data-k="tema" data-v="${v}">${ic(i,'s')}<span>${l}</span></button>`).join('')}</div>
+ ${swr('glass','sparkles','Vidro líquido',st.glass&&!lt&&!rm,lt||rm,rm?'Desligado em Reduzir movimento':'Só no tema escuro, por enquanto')}
+ ${swr('navnames','type','Nomes nos ícones do topo',st.navNames)}
+ <a class="pi" href="#config-perfil" data-act="closepop">${ic('languages')}<span class="pm-l">Idioma</span><span class="pm-v">Português</span></a>
+ <a class="pi" href="#config-acessibilidade" data-act="closepop">${ic('accessibility')}Acessibilidade</a>
+ </div><hr>
+ <div class="pm-g">
+ <button class="pi" data-act="help">${ic('life-buoy')}Ajuda</button>
+ <button class="pi" data-act="pwa">${ic('download')}Instalar o app</button>
+ <button class="pi" data-act="logout">${ic('log-out')}Sair</button>
+ </div>`};
 POPS.mais=()=>NAV.map(([g,it])=>`<div class="ph">${g}</div>`+it.map(([k,l,i])=>`<a class="pi" href="#${k}" data-act="closepop">${ic(i)}${l}</a>`).join('')).join('')+`<hr><a class="pi" href="#config-geral" data-act="closepop">${ic('settings')}Configurações</a><a class="pi" href="#config-faturamento" data-act="closepop">${ic('zap')}Créditos e plano</a>`;
 
 /* ---------- ações do núcleo ---------- */
@@ -469,13 +482,14 @@ Object.assign(A,{
  reset(){st=seed();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);toast('Protótipo recomeçado')},
  green(el){st.green=el.dataset.c;render()},
  font(el){st.font=el.dataset.f;render()},
- pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;render();return}const pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();render();const pp=document.getElementById('pop');if(pp){const h=pp.offsetHeight;if(pos.y+h>innerHeight-12){const ny=Math.max(12,ar.top-h-6);pp.style.top=ny+'px';st.pop.y=ny}}setTimeout(()=>{const q=document.querySelector('#pop #emj-q');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)document.querySelector('#pop .pi:not(.dis)')?.focus({preventScroll:true});else document.getElementById('pop')?.setAttribute('tabindex','-1')},20)},
+ pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;render();return}const pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();render();const pp=document.getElementById('pop');if(pp){const pw=pp.offsetWidth;if(pos.x+pw>innerWidth-8){const nx=Math.max(8,innerWidth-pw-8);pp.style.left=nx+'px';st.pop.x=nx}const h=pp.offsetHeight;if(pos.y+h>innerHeight-12){const ny=Math.max(12,ar.top-h-6);pp.style.top=ny+'px';st.pop.y=ny}}setTimeout(()=>{const q=document.querySelector('#pop #emj-q');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)document.querySelector('#pop .pi:not(.dis)')?.focus({preventScroll:true});else document.getElementById('pop')?.setAttribute('tabindex','-1')},20)},
  closepop(el,e){st.pop=null;const h=el.getAttribute('href');if(h&&h.startsWith('#')){e.preventDefault();go(h.slice(1))}else render()},
  mais(){st.pop={k:'mais',x:12,y:Math.max(12,innerHeight-620)};render()},
  locked(el){toast(el.dataset.why||LOCK_EDIT)},
  soon(){toast('No protótipo, esta ação só mostra onde ela fica.')},
- glass(){setGlass(!st.glass,true)},
- navnames(){st.navNames=!st.navNames;st.pop=null;render();toast(st.navNames?'Nomes ligados no menu do topo':'Menu do topo só com ícones',()=>{st.navNames=!st.navNames;render()})},
+ glass(){if(st.pop&&st.pop.k==='profile'){setGlass(!st.glass,false);return}setGlass(!st.glass,true)},
+ 'pm-why'(el){toast(el.dataset.why)},
+ navnames(){if(st.pop&&st.pop.k==='profile'){st.navNames=!st.navNames;render();return}st.navNames=!st.navNames;st.pop=null;render();toast(st.navNames?'Nomes ligados no menu do topo':'Menu do topo só com ícones',()=>{st.navNames=!st.navNames;render()})},
  palette(){st.palette=true;st.pq='';st.psel=0;st.pop=null;render();focusSoon('#palin')},
  closepal(el,e){st.palette=false;const h=el.getAttribute('href');if(h&&h.startsWith('#')){e.preventDefault();go(h.slice(1))}else render()},
  help(){openIara('',null)},
@@ -593,7 +607,9 @@ function onRoute(force){
 }
 addEventListener('hashchange',()=>onRoute());
 setInterval(()=>{const s=document.getElementById('savedind');if(s&&s.dataset.ts)s.lastChild.textContent=' Salvo '+rel(+s.dataset.ts)},30000);
-function boot(data){if(data&&data.st&&data.st.v===st.v){st=data.st;st.toasts=[]}const r=location.hash.slice(1);st.route=r&&!/^b-/.test(r)?r:(st.route||'inicio');render()}
+/* 3.24.1: o estado guardado entre aberturas envelhecia com o relógio ("Salvo há 9 dias"). Ao reabrir, todas as datas andam junto com o tempo que passou, e o protótipo parece sempre de hoje */
+function shiftTimes(o,d,seen){if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k of Object.keys(o)){const v=o[k];if(typeof v==='number'&&v>1.6e12&&v<2.2e12)o[k]=v+d;else if(v instanceof Date)o[k]=new Date(v.getTime()+d);else if(v&&typeof v==='object')shiftTimes(v,d,seen)}}
+function boot(data){if(data&&data.st&&data.st.v===st.v){st=data.st;st.toasts=[];const now=Date.now(),base=st.t0||st.bootAt;if(base&&now-base>3600000){const d=now-base;shiftTimes(st,d,new Set());st.t0=now}else if(!st.t0)st.t0=now}const r=location.hash.slice(1);st.route=r&&!/^b-/.test(r)?r:(st.route||'inicio');render()}
 /* v3.11 celular: segurar a mensagem abre a fileira de reações (como no WhatsApp) */
 (()=>{let t=null,on=null;const sel='.cm2 .col,.msg,.cv-bw';const close=()=>{if(on){on.classList.remove('rx-open');on=null}};
 document.addEventListener('touchstart',e=>{const m=e.target.closest&&e.target.closest(sel);if(e.target.closest&&e.target.closest('.cb-hov,.rx-hov'))return;close();if(!m)return;t=setTimeout(()=>{on=m;m.classList.add('rx-open');if(navigator.vibrate)navigator.vibrate(8)},420)},{passive:true});

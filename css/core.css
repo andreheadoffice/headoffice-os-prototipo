@@ -391,3 +391,30 @@ kbd{font:500 11.5px var(--font);border:1px solid var(--line2);border-bottom-widt
 /* 3.22: iPhone não amplia a tela ao tocar num campo (precisa de 16px) */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),textarea,select{font-size:16px!important}}
+/* 3.24.1 menu da conta: compacto, em grupos (lugares, preferências, saída) */
+.pop:has(>.pm-hd){width:288px}
+.pm-hd{display:flex;gap:10px;align-items:center;padding:8px 10px 10px}
+.pm-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--s3);color:var(--t1);font-size:13px;font-weight:600;flex:none}
+.pm-who{display:flex;flex-direction:column;min-width:0}
+.pm-who b{font-size:14px;font-weight:600;color:var(--t1)}
+.pm-who span{font-size:12.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-g{display:flex;flex-direction:column}
+.pop .pm-g .pi,.pop .pi-mob{min-height:36px;padding:7px 10px}
+.pm-l{flex:1;min-width:0;display:flex;flex-direction:column}
+.pm-n{font-size:12px;color:var(--t3);margin-top:1px}
+.pm-v{margin-left:auto;font-size:13px;color:var(--t3);white-space:nowrap;padding-left:8px}
+.pm-ph{font-size:12px;font-weight:600;color:var(--t3);padding:6px 10px}
+.pm-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 6px 6px;padding:3px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.pm-seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;border:0;border-radius:9px;background:none;color:var(--t2);font:inherit;font-size:12px;cursor:pointer;min-height:44px;min-width:0}
+.pm-seg button span{max-width:100%;overflow-wrap:break-word;text-align:center}
+.pm-seg button:hover{color:var(--t1)}
+.pm-seg button[aria-checked=true]{background:var(--s3);color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.25),inset 0 0 0 1px var(--line2);font-weight:500}
+.pm-seg button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.pm-sw{margin-left:auto;flex:none;width:34px;height:20px;border-radius:999px;background:var(--s3);position:relative;transition:background .2s}
+.pm-sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.3,.7,.4,1)}
+.pm-sw.on{background:var(--brand)}
+.pm-sw.on i{transform:translateX(14px)}
+.pop .pi.dis{cursor:default}
+.pop .pi.dis .pm-sw{opacity:.45}
+.pm-sw{box-shadow:inset 0 0 0 1px var(--line2)}
+.pm-sw.on{box-shadow:none}

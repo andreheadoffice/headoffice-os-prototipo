@@ -112,7 +112,7 @@ function apply(withRender){if(busy)return;busy=true;try{
  if(light&&st.glass){st.glass=false;H.classList.remove('lg')}
  libras();
  if(withRender&&typeof render==='function')render();else fixInline()}finally{busy=false}}
-window.a11yApply=apply;
+window.a11yApply=apply;window.a11yP=()=>P;window.a11yLight=()=>isLight();
 /* depois de cada render, ajusta os estilos inline novos */
 {const r0=render;window.render=render=function(){const o=r0.apply(this,arguments);if(cur.light||cur.k!==1)fixInline();librasPos();return o}}
 /* folhas que entram depois (páginas que injetam <style> na primeira visita) */
@@ -180,6 +180,13 @@ Object.assign(CHANGES,{'a11y-tg'(el){const k=el.dataset.k;P[k]=el.checked?1:0;sa
 
 /* estilos próprios (não passam pelo motor) */
 const css=document.createElement('style');css.dataset.a11y='1';css.textContent=`
+html.a11y-light .pm-sw i{background:#fff!important}
+html.a11y-up .pop:has(>.pm-hd){width:min(340px,calc(100vw - 16px))}
+html.a11y-big .pm-seg{grid-template-columns:minmax(0,1fr)}
+html.a11y-big .pm-seg button{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 12px}
+html.a11y-big .pop .pm-v{display:none}
+html.a11y-big .pop .pm-g .pi,html.a11y-big .pop .pi-mob{align-items:center}
+
 html.a11y-hc{--t2:#CFCFCF;--t3:#BDBDBD;--t4:#A3A3A3;--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.26)}
 html.a11y-light.a11y-hc{--t2:#262626!important;--t3:#333!important;--t4:#4D4D4D!important;--line:rgba(0,0,0,.2)!important;--line2:rgba(0,0,0,.32)!important}
 @media(max-width:767px){html.a11y-big .os-rail a,html.a11y-big .cf-nav a{max-width:min(78vw,320px);white-space:normal}html.a11y-big .os-rail a .tx,html.a11y-big .cf-nav a span{white-space:normal;line-height:1.2}}

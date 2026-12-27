@@ -32,5 +32,5 @@ Object.assign(A,{
  pwa(){st.pop=null;openModal({k:'pwa'})},
  'pwa-go'(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(r=>{st.modal=null;render();if(r.outcome!=='accepted')toast('Instalação cancelada.');deferred=null})}
 });
-const P0=POPS.profile;POPS.profile=()=>P0()+`<hr><button class="pi" data-act="pwa">${ic('download')}<span>Instalar o app<span class="sub">Ícone da HeadOffice no Mac e no celular</span></span></button>`;
+/* 3.24.1: Instalar o app agora fica no grupo de baixo do menu da conta (core.js) */
 }
