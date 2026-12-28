@@ -83,7 +83,7 @@ function seed(){
        sozinho:{rotinas:[{n:'Resumo do dia',q:'De segunda a sábado, 19h',para:''}]}
       })},
      {id:'luna',team:'atend',name:'Luna',role:'Analista de relatórios',pron:'ela',status:'erro',saved:t0-86400000*3,photo:'img/iagentes/luna/foto.webp',unread:1,b:agentBlocks({faz:{tarefas:['Montar o relatório semanal de leads','Avisar quando as vendas caírem mais de 10%'],regras:['Só usa dados do CRM e do caixa']}})},
-     {id:'gui',team:'atend',name:'Guilherme',role:'Assistente de compras',pron:'ele',status:'precisa',saved:t0-86400000*6,photo:'img/iagentes/gui/foto.webp',unread:2,b:agentBlocks({faz:{tarefas:['Fazer pedidos de embalagens e insumos','Comparar preços de 3 fornecedores'],regras:['Pede aprovação para pedidos acima de R$ 2.000']}})},
+     {id:'gui',team:'atend',name:'Guilherme',role:'Compras',pron:'ele',status:'precisa',saved:t0-86400000*6,photo:'img/iagentes/gui/foto.webp',unread:2,b:agentBlocks({faz:{tarefas:['Fazer pedidos de embalagens e insumos','Comparar preços de 3 fornecedores'],regras:['Pede aprovação para pedidos acima de R$ 2.000']}})},
      {id:'rita',team:'com',name:'Rita',role:'Vendas para empresas',pron:'ela',status:'noar',saved:t0-86400000*8,photo:'img/iagentes/rita/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 3000-0001'},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Sou a Rita, cuido de pedidos para empresas e eventos.'}})},
      {id:'otto',team:'com',name:'Otto',role:'Pós-venda',pron:'ele',status:'pausado',saved:t0-86400000*20,photo:'img/iagentes/otto/foto.webp',unread:0,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 3000-0001'}],boas:'Oi! Aqui é o Otto. Como foi seu pedido?'}})}
     ],

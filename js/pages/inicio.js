@@ -248,22 +248,38 @@ function teamHtml(t){
    <button data-act="pop" data-pop="hm-reach" data-id="${t.id}">${ic('building-2','s')}Vê dados de <b>${t.reach==='rede'?'toda a rede':'só esta unidade'}</b></button>
   </div><span style="margin-left:auto"></span><button class="iconbtn" data-act="pop" data-pop="hm-team" data-id="${t.id}" aria-label="Mais ações do time ${esc(t.name)}" data-tip="Mais ações">${ic('ellipsis')}</button></div>${body}</section>`
 }
+/* 3.25a · cartões limpos (pedido do Marco, 28/12): parado, só a foto e o nome; selo só para erro e pedido pendente.
+   Detalhes e as 3 ações sobem numa placa no hover (computador) e ficam numa fileira fora da foto no toque.
+   Refs: Apple Leadership (foto limpa e nome), Pagedone no Dribbble (detalhe só no hover), Material 3 Badges (selo fixo no canto). */
+const TXC={estado:{noar:'No ar',rascunho:'Rascunho',pausado:'Suspenso',precisa:'Precisa de você',erro:'Com erro'},
+ agora:{noar:n=>`${n} conversas hoje`,rascunho:()=>'Falta publicar',pausado:()=>'Fora do ar',precisa:n=>`${n} ${n>1?'pedidos':'pedido'} para você`,erro:()=>'Parou com um erro'},
+ abrir:(a,e)=>`Abrir ${a.name}, ${a.role}, ${e}`,desde:d=>`desde ${d}`,
+ /* 3.25.1: uma linha só por cartão. Com selo à vista, a linha diz o que é, sem repetir o estado. */
+ motivo:{luna:'CRM desconectado',gui:'2 compras para você decidir'},
+ linha:(a,n,d)=>({noar:`No ar · ${n} conversas hoje`,rascunho:'Rascunho, falta publicar',pausado:`Suspenso desde ${d}`,erro:a.motivo||TXC.motivo[a.id]||'Parou com um erro',precisa:a.motivo||TXC.motivo[a.id]||`${n} ${n>1?'pedidos esperam':'pedido espera'} sua resposta`})[a.status]||''};
 function card(a){const u=a.unread||0,dn=a.pron==='ela'?'a':'o',dd=a.pron==='ela'?'da':'do';
  const h=[...a.id].reduce((x,c)=>x+c.charCodeAt(0),0),cv=4+h%19;
- const SC={noar:['#4ADE80','No ar'],rascunho:['#969696','Rascunho'],pausado:['#B0B0B0','Suspenso'],precisa:['#FBBF24','Precisa de você'],erro:['#F87171','Com erro']}[a.status]||['#969696',''];
- const now={noar:[ic('message-circle','s'),`<span class="tc-l">${cv} conversas hoje</span><span class="tc-sh2" aria-hidden="true">${cv} hoje</span>`],rascunho:[ic('pencil','s'),'Falta publicar'],pausado:[ic('pause','s'),'Fora do ar'],precisa:[ic('hand','s'),`${u||1} ${u>1?'pedidos':'pedido'} para você`],erro:[ic('triangle-alert','s'),'Parou com um erro']}[a.status]||['',''];
- return `<article data-vivo-area class="tc tc-${a.status}" style="--sc:${SC[0]}">
-  <a class="tc-ph" href="#agente-${a.id}" aria-label="Abrir ${esc(a.name)}, ${esc(a.role)}, ${SC[1]}">${face(a,320,'0')}</a>
-  <span class="tc-sh" aria-hidden="true"></span>
-  <span class="tc-st"><i></i>${SC[1]}${a.status==='pausado'?`<span class="tc-sd">desde ${fData(new Date(a.saved||Date.now()-864e5*2)).slice(0,5)}</span>`:''}</span>
-  <button class="tc-mn" data-act="pop" data-pop="agent" data-id="${a.id}" aria-label="Mais ações ${dd} ${esc(a.name)}" data-tip="Mais ações">${ic('ellipsis')}</button>
-  <div class="tc-in"><h4>${esc(a.name)}</h4><p>${esc(a.role)}</p><span class="tc-now">${now[0]}${now[1]}</span>
-   ${a.status==='pausado'&&can('editar')?`<div class="tc-ax tc-axs"><button class="tcx tcx-r" data-act="ag-resume" data-id="${a.id}" aria-label="Reativar ${dn} ${esc(a.name)}">${ic('play','s')}<span>Reativar</span></button><a class="tcx tcx-c" href="#agente-${a.id}" aria-label="Configurar ${dn} ${esc(a.name)}" data-tip="Configurar">${ic('settings','s')}</a></div></div></article>`:''}${a.status==='pausado'&&can('editar')?'':`
-   <div class="tc-ax" role="group" aria-label="Ações rápidas ${dd} ${esc(a.name)}">
+ const SC={noar:'#4ADE80',rascunho:'#A3A3A3',pausado:'#B0B0B0',precisa:'#FBBF24',erro:'#F87171'}[a.status]||'#A3A3A3';
+ const est=TXC.estado[a.status]||'',n=a.status==='noar'?cv:(u||1),agora=(TXC.agora[a.status]||(()=>''))(n);
+ const ico={noar:'message-circle',rascunho:'pencil',pausado:'pause',precisa:'hand',erro:'triangle-alert'}[a.status]||'circle';
+ const alerta=a.status==='erro'||a.status==='precisa';
+ const bd=alerta?`<span class="tc-bd tc-bd-${a.status}" aria-hidden="true">${ic(ico,'s')}<span>${a.status==='erro'?est:(u>1?`${u} pedidos`:'1 pedido')}</span></span>`:'';
+ const pausado=a.status==='pausado'&&can('editar');
+ const ax=pausado?`<div class="tc-ax tc-axs"><button class="tcx tcx-r" data-act="ag-resume" data-id="${a.id}" aria-label="Reativar ${dn} ${esc(a.name)}">${ic('play','s')}<span>Reativar</span></button><a class="tcx tcx-c" href="#agente-${a.id}" aria-label="Configurar ${dn} ${esc(a.name)}" data-tip="Configurar">${ic('settings','s')}</a></div>`:
+ `<div class="tc-ax" role="group" aria-label="Ações rápidas ${dd} ${esc(a.name)}">
     <button class="tcx tcx-g" data-act="ag-call" data-id="${a.id}" aria-label="Ligar para ${dn} ${esc(a.name)}" data-tip="Ligar">${ic('phone','s')}</button>
-    <button class="tcx tcx-p" data-act="hm-chat" data-id="${a.id}" aria-label="Conversar com ${dn} ${esc(a.name)}" data-tip="Conversar">${ic('message-circle','s')}${u?`<b class="tc-ub num" aria-label="${u} não lidas">${u}</b>`:''}</button>
+    <button class="tcx tcx-p" data-act="hm-chat" data-id="${a.id}" aria-label="Conversar com ${dn} ${esc(a.name)}" data-tip="Conversar">${ic('message-circle','s')}${u&&a.status!=='precisa'?`<b class="tc-ub num" aria-label="${u} não lidas">${u}</b>`:''}</button>
     <a class="tcx tcx-c" href="#agente-${a.id}" aria-label="Configurar ${dn} ${esc(a.name)}" data-tip="Configurar">${ic('settings','s')}</a>
-   </div></div></article>`}`
+   </div>`;
+ const sd=a.status==='pausado'?` <span class="tc-sd">${TXC.desde(fData(new Date(a.saved||Date.now()-864e5*2)).slice(0,5))}</span>`:'';
+ return `<article data-vivo-area class="tc tc2 tc-${a.status}" style="--sc:${SC}">
+  <div class="tc-fr">
+   <a class="tc-ph" href="#agente-${a.id}" aria-label="${esc(TXC.abrir(a,est))}">${face(a,320,'0')}</a>
+   <span class="tc-nm" aria-hidden="true">${esc(a.name)}</span>${bd}
+   <button class="tc-mn" data-act="pop" data-pop="agent" data-id="${a.id}" aria-label="Mais ações ${dd} ${esc(a.name)}" data-tip="Mais ações">${ic('ellipsis')}</button>
+  </div>
+  <div class="tc-in"><h4>${esc(a.name)} <span class="tc-rl">${esc(a.role)}</span></h4><span class="tc-now${alerta?' tc-al':''}">${alerta?ic(ico,'s'):'<i></i>'}<span class="tc-l">${TXC.linha(a,n,fData(new Date(a.saved||Date.now()-864e5*2)).slice(0,5))}</span></span>${ax}</div>
+ </article>`
 }
 
 
