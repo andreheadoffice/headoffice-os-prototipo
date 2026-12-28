@@ -87,13 +87,13 @@ const T=[
  ['feedback','Feedback','thumbs-up','Human feedback'],['memoria','Memória','brain','Memory'],['registros','Registros','scroll-text','Logs'],['regras','Regras','shield-check','Guardrails'],
  ['seguranca','Segurança','shield-alert','Security'],['reunioes','Reuniões','presentation','Meetings'],['dados','Conversas de referência','bookmark','Golden set'],['escala','Escalonamentos','arrow-up-down','Escalations · SLA'],['relatorios','Relatórios e alertas','calendar-clock','Reports · alert policy']];
 const LINE=['var(--area-5)','var(--area-2)','var(--area-4)','var(--area-1)','var(--area-3)'];
-function seed(o){const A=o.agents,nm=i=>A.length?A[i%A.length]:IARA;
+function qtSeed(o){const A=o.agents,nm=i=>A.length?A[i%A.length]:IARA;
  return {tab:'geral',lf:'todos',
   mem:[[0,'A cozinha fecha às 14h aos sábados',1],[1,'A Juliana Prado prefere ser chamada de Ju',1],[2,'Pedidos acima de R$ 2.000 precisam da Carla',0]].map(([i,t,p])=>({ag:nm(i).id,t,p})),
   rules:[['Não promete prazo de entrega sem conferir a cozinha',14,1],['Não dá desconto acima de 8% sem uma pessoa',9,1],['Não fala de concorrentes',2,1],['Passa para uma pessoa quando o cliente reclama 2 vezes',21,1],['Não pede número de cartão no chat',3,1]].map(([t,n,on])=>({t,n,on})),
   esc:[['Juliana Prado','Pediu desconto de 15%',nm(0),48,'aberto'],['Restaurante Dona Lia','Reclamação de atraso',nm(0),18,'aberto'],['Hotel Serra Azul','Pedido de 400 salgados',nm(3),12,'resolvido'],['Bia Fonseca','Quer mudar pedido pago',nm(0),6,'resolvido'],['Felipe Araújo','Pergunta sem resposta na base',nm(1),35,'resolvido']].map(([c,m,a,min,s])=>({c,m,ag:a.id,min,s})),
   rep:{hora:'08:00',dia:'Todo dia',para:['Donos','Admins'],nota:1,prazo:1,seg:1,cred:0}}}
-const X=()=>store('qtec',seed);
+const X=()=>store('qtec',qtSeed);
 const ags=()=>O().agents;
 const nota=a=>{const x=agQ(Q(),a.id);return x.nota!=null?x.nota:(x.teste!=null?x.teste:null)};
 const hd=(t,term,p,acts)=>`<div class="qt-h"><div><h2>${t}<span class="qt-term">${term}</span></h2><p>${p}</p></div>${acts||''}</div>`;

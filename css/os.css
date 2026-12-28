@@ -1100,7 +1100,7 @@ html.lg .bnav{background:var(--lg-fill),rgba(12,12,14,.6)!important;-webkit-back
 .frame .os-agh{border-color:rgba(255,255,255,.12);overflow:visible;isolation:auto;background:transparent}
 .frame .os-agh .os-agbg{background:none!important}
 .lg-ph{display:block}
-.frame .os-agh .lg-ph{display:block;position:absolute;left:-40px;right:30%;top:-60px;height:440px;background-position:center 30%;background-size:cover;background-repeat:no-repeat;filter:blur(64px) saturate(1.25) brightness(.55);opacity:.9;-webkit-mask-image:radial-gradient(70% 70% at 25% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(70% 70% at 25% 30%,#000 30%,transparent 75%);pointer-events:none;z-index:-1}
+.frame .os-agh .lg-ph{display:block;position:absolute;left:-40px;right:30%;top:-60px;height:440px;background-position:center 30%;background-size:cover;background-repeat:no-repeat;filter:blur(64px) saturate(0) brightness(.55);opacity:.9;-webkit-mask-image:radial-gradient(70% 70% at 25% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(70% 70% at 25% 30%,#000 30%,transparent 75%);pointer-events:none;z-index:-1}
 .frame .os-agh .os-agbg{background:radial-gradient(50% 120% at 0% 0%,color-mix(in srgb,var(--bn) 22%,transparent),transparent 70%)!important}
 .frame .os-agw{isolation:isolate}
 html.lg .os-agh .ag-acts .btn.s,html.lg .os-agh .ag-acts .iconbtn{background:var(--lg-fill),rgba(255,255,255,.03)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid var(--lg-edge)!important;box-shadow:var(--lg-hi)}
@@ -1213,9 +1213,9 @@ body:has(.panel) .cb-fab,body:has(.drawer) .cb-fab,body:has(.panel) .cb-col{opac
 .panel .msg .tm,.panel .msg>.tm{display:block;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:6px;font-size:11px;color:var(--t3);border-radius:0!important;min-height:0}
 /* ================= v3.10 vidro líquido no protótipo inteiro (chave ligada) ================= */
 /* luz ambiente dentro da moldura, fixa enquanto a página rola, para o vidro ter o que refratar (tons da paleta, nada azulado) */
-html.lg .frame{background:radial-gradient(42% 38% at 12% 0%,rgba(255,255,255,.075),transparent 70%),radial-gradient(38% 34% at 92% 6%,rgba(236,167,88,.07),transparent 72%),radial-gradient(46% 40% at 55% 104%,rgba(196,165,251,.06),transparent 72%),radial-gradient(30% 30% at 0% 70%,rgba(79,209,174,.045),transparent 70%),var(--bg)!important;background-attachment:fixed!important;border-color:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.45)!important}
+html.lg .frame{background:radial-gradient(42% 38% at 12% 0%,rgba(255,255,255,.075),transparent 70%),radial-gradient(38% 34% at 92% 6%,rgba(255,255,255,.04),transparent 72%),radial-gradient(46% 40% at 55% 104%,rgba(196,165,251,.06),transparent 72%),radial-gradient(30% 30% at 0% 70%,rgba(79,209,174,.045),transparent 70%),var(--bg)!important;background-attachment:fixed!important;border-color:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.45)!important}
 /* superfícies grandes: vidro com desfoque */
-html.lg :is(.card,.tblwrap,.list,.kpi,.tk-col,.crm-col,.db2-col,.db2-side,.os-over,.os-strip,.os-empty,.cf-sec,.cf-side,.cf-me,.hx-need,.mk-tile,.ap-card,.ap-new,.ng-sc,.os-hero,.tc,.tc-new,.risk,.ag-b,.os-pane .ag-sec,.pblocks>div,.change,.cb-card,.pn-b,section.tm,.seg){background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02) 55%),rgba(24,24,26,.5)!important;-webkit-backdrop-filter:blur(22px) saturate(1.45);backdrop-filter:blur(22px) saturate(1.45);border-color:rgba(255,255,255,.11)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 14px 34px -20px rgba(0,0,0,.7)!important}
+html.lg :is(.card,.tblwrap,.list,.kpi,.tk-col,.crm-col,.db2-col,.db2-side,.os-over,.os-strip,.os-empty,.cf-sec,.cf-me,.hx-need,.mk-tile,.ap-card,.ap-new,.ng-sc,.os-hero,.tc,.tc-new,.risk,.ag-b,.os-pane .ag-sec,.pblocks>div,.change,.cb-card,.pn-b,section.tm,.seg){background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02) 55%),rgba(24,24,26,.5)!important;-webkit-backdrop-filter:blur(22px) saturate(1.45);backdrop-filter:blur(22px) saturate(1.45);border-color:rgba(255,255,255,.11)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 14px 34px -20px rgba(0,0,0,.7)!important}
 /* itens pequenos dentro do vidro: só um véu, sem desfoque (leve e sem custo) */
 html.lg :is(.crm-card,.tk-card,.db2-card,.os-tile,.chip,.choice,.crm-next,.mk-q,.ql-row,.os-strip>div,.ag-stat>div,.tm-ags .ac,.pn-opt,.cv-sys,.rx-ag,.rx-me){background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.09)!important}
 html.lg :is(.crm-card,.tk-card,.os-tile,.db2-card):hover{background:rgba(255,255,255,.075)!important}
@@ -1231,7 +1231,7 @@ html.lg .toast{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 40px rgba(0,
 @media (prefers-reduced-transparency:reduce){html.lg :is(.card,.tblwrap,.list,.kpi,.tk-col,.crm-col,.db2-col,.modal,.drawer,.panel,.palette){background:#1C1C1C!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media(max-width:767px){.frame .os-agh .lg-ph{left:-24px!important;top:-80px!important;width:calc(100vw - 8px)!important;height:360px!important}.frame .os-agh::before{left:-24px;top:-120px;width:calc(100vw - 8px);height:380px}}
 /* v3.10b luz do cabeçalho: um brilho só, preso ao canto da moldura, que some suave em todas as direções (sem bordas retas) */
-.frame .os-agh .lg-ph{left:calc(-1*var(--gx,56px))!important;top:calc(-1*var(--gy,32px))!important;width:min(980px,calc(100% + var(--gx,56px)))!important;height:760px!important;right:auto!important;opacity:1!important;background-size:cover!important;background-position:center 28%!important;filter:blur(70px) saturate(1.3) brightness(.5)!important;
+.frame .os-agh .lg-ph{left:calc(-1*var(--gx,56px))!important;top:calc(-1*var(--gy,32px))!important;width:min(980px,calc(100% + var(--gx,56px)))!important;height:760px!important;right:auto!important;opacity:1!important;background-size:cover!important;background-position:center 28%!important;filter:blur(70px) saturate(0) brightness(.5)!important;
  -webkit-mask-image:radial-gradient(ellipse 62% 58% at 24% 22%,#000 0%,rgba(0,0,0,.62) 26%,rgba(0,0,0,.26) 52%,rgba(0,0,0,.08) 76%,transparent 100%),linear-gradient(90deg,transparent,#000 90px),linear-gradient(180deg,transparent,#000 70px)!important;-webkit-mask-composite:source-in,source-in;
  mask-image:radial-gradient(ellipse 62% 58% at 24% 22%,#000 0%,rgba(0,0,0,.62) 26%,rgba(0,0,0,.26) 52%,rgba(0,0,0,.08) 76%,transparent 100%),linear-gradient(90deg,transparent,#000 90px),linear-gradient(180deg,transparent,#000 70px)!important;mask-composite:intersect,intersect}
 .frame .os-agh::before{left:calc(-1*var(--gx,56px))!important;top:calc(-1*var(--gy,32px))!important;width:min(1100px,calc(100% + var(--gx,56px)))!important;height:820px!important;filter:none!important;
@@ -1370,7 +1370,7 @@ html.lg .lg-aura{display:block;position:sticky;top:0;height:0;z-index:0;pointer-
 html.lg .lg-aura>div{position:absolute;left:0;right:0;top:0;height:calc(100vh - var(--strip,0px) - var(--top,0px) - 40px);overflow:hidden;border-radius:24px}
 .lg-aura i{position:absolute;display:block;border-radius:50%;will-change:transform,opacity;animation-delay:calc(var(--aura-t,0s) * -1)!important}
 .lg-aura .l1{width:60%;height:62%;left:-14%;top:-24%;background:radial-gradient(closest-side,rgba(255,255,255,.075),transparent);animation:auI1 32s ease-in-out infinite alternate}
-.lg-aura .l2{width:52%;height:58%;right:-12%;top:-20%;background:radial-gradient(closest-side,rgba(236,167,88,.09),transparent);animation:auI2 26s ease-in-out infinite alternate}
+.lg-aura .l2{width:52%;height:58%;right:-12%;top:-20%;background:radial-gradient(closest-side,rgba(255,255,255,.05),transparent);animation:auI2 26s ease-in-out infinite alternate}
 .lg-aura .l3{width:64%;height:64%;left:22%;bottom:-36%;background:radial-gradient(closest-side,rgba(196,165,251,.09),transparent);animation:auI3 38s ease-in-out infinite alternate}
 .lg-aura .l4{width:40%;height:46%;left:-12%;top:46%;background:radial-gradient(closest-side,rgba(79,209,174,.075),transparent);animation:auI4 22s ease-in-out infinite alternate}
 @keyframes auI1{0%{transform:translate3d(0,0,0) scale(1);opacity:.75}100%{transform:translate3d(22%,14%,0) scale(1.15);opacity:1}}
@@ -1500,7 +1500,7 @@ html .frame .os-agh .os-agbg,html:not(.lg) .frame .os-agh .os-agbg{display:block
 .cv-side{padding-bottom:6px;gap:12px!important}.cv-side .sec-title{margin-bottom:10px}.cv-side .card.pad{padding:18px}.cv-side .kv dt{margin-top:6px}.cv-side .card.pad>div[style*="gap:8px"]{gap:6px!important}
 .cv-side.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 36px),transparent)}
 /* player de áudio: a onda não encosta no botão de velocidade */
-.vp .vp-rate{margin-left:0}.vp .vp-wave{margin-right:12px}.vp .vp-b{overflow:hidden;gap:1.5px}.vp .vp-b i{min-width:1px}
+/* player: estilo em js/voice.js */
 @media(max-width:767px){.bnav .bn{left:calc(50% + 7px);top:-7px;line-height:14px;font-size:10px;padding:0 4px;min-width:16px;text-align:center}}
 /* textos em cima da faixa do banner: 4,5:1 no pior ponto, com qualquer cor de banner */
 html:not(.a11y-light) .frame .os-agh :is(.ag-sub,.os-dot,#savedind,.badge){color:rgba(255,255,255,.9)!important}
@@ -1524,5 +1524,21 @@ html.lg:not(.a11y-light) :is(input.inp,textarea.inp,select.inp):not(:focus){bord
 /* o brilho do fundo terminava numa linha reta no fim da caixa dele: agora some aos poucos */
 .lg-aura>div{-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%)}
 html:not(.a11y-light) .crm-ch .n{color:#BDBDBD}
+
+/* time de IAgentes vivos */
+.tc-ph iagente-vivo>img{width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover}
 /* 3.24.3 r6: o esmaecido de cima e de baixo só aparece quando há mais para rolar daquele lado (antes ficava parado onde o conteúdo acabava) */
 @media(min-width:768px){.frame::before,.frame::after{opacity:0;transition:opacity .2s}.frame.fd-t::before,.frame.fd-b::after{opacity:1}}
+
+/* 3.24.4 · banner do IAgente com vidro ligado: seletor de time, trocar foto e selo de estado viram vidro de verdade,
+   deixando a cor do banner passar, com a mesma borda e brilho dos botões ao lado. Vidro desligado: segue a versão normal. */
+html.lg .os-agh .os-team{background:var(--lg-fill),rgba(255,255,255,.03)!important;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid var(--lg-edge)!important;box-shadow:var(--lg-hi)}
+html.lg .os-agh .os-team:hover{background:var(--lg-fill),rgba(255,255,255,.09)!important}
+/* selo de estado: vidro escurecido o bastante para o texto branco passar de 4,5:1 em qualquer cor de banner */
+html.lg:not(.a11y-light) .os-agh .os-id .badge{-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:1px solid var(--lg-edge);box-shadow:var(--lg-hi);background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),var(--lg-fill)!important}
+/* 3.24.4 · menus com lista longa: título, busca e texto ficam parados, só a lista rola */
+.pop:has(>.pl){display:flex;flex-direction:column;overflow:hidden}.pop>.pl{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto}.pop:has(>.pl)>:not(.pl){flex:none}
+
+/* 3.24.4 r2 · botão de trocar foto com vidro: neutro, sem puxar a cor da foto (no escuro, cinza escuro; no claro, branco em a11y.js) */
+html.lg:not(.a11y-light) .os-agh .os-avbtn{background:#2C2C2C!important;-webkit-backdrop-filter:blur(12px) saturate(1);backdrop-filter:blur(12px) saturate(1);border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important;color:#F5F5F5!important}
+html.lg:not(.a11y-light) .os-agh .os-avbtn:hover{background:#3A3A3A!important}

@@ -26,7 +26,9 @@ function face(a,size,rad){
  a=typeof a==='string'?(a==='iara'?IARA:AG(a)):a;size=size||40;
  if(a&&!a.photo&&a.name&&PHOTOS[a.name])a=Object.assign({},a,{photo:PHOTOS[a.name]});
  const r=rad||'50%';
- if(a&&a.photo)return `<img class="av" src="${a.photo}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;border-radius:${r}" loading="lazy">`;
+ if(a&&a.photo){const v=/iagentes\/(\w+)\//.exec(a.photo),src=v&&size<=132?a.photo.replace('foto.webp','rosto.webp'):a.photo,
+  im=`<img class="av" src="${src}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;border-radius:${r}" loading="lazy">`;
+  return v?`<iagente-vivo quem="${v[1]}"${size>132?' sorri':''}>${im}</iagente-vivo>`:im}
  return `<span class="ini" style="width:${size}px;height:${size}px;border-radius:${r};font-size:${Math.round(size*.36)}px;background:${a&&a.tint||'#2C2C2C'}" aria-hidden="true">${esc(initials(a?a.name:'?'))}</span>`;
 }
 function faceSt(a,size){a=typeof a==='string'?(a==='iara'?IARA:AG(a)):a;return `<span class="avst">${face(a,size)}<span class="sd ${a.status}" aria-hidden="true"></span></span>`}
@@ -60,7 +62,7 @@ function chatSeed(name,lines){return lines.map(([w,t,au])=>({who:w,t:t.replace('
 function seed(){
  const t0=Date.now();
  return {
-  v:7,t0,route:'inicio',office:'sabor',intro:true,green:'#2DDD00',font:'Inter',navNames:false,glass:(()=>{try{return localStorage.getItem('ho-glass')==='1'}catch(e){return false}})(),
+  v:8,t0,route:'inicio',office:'sabor',intro:true,green:'#2DDD00',font:'Inter',navNames:false,glass:(()=>{try{return localStorage.getItem('ho-glass')==='1'}catch(e){return false}})(),
   modal:null,drawer:null,pop:null,palette:false,loading:false,panel:null,
   chat:{open:false,dock:false,agent:'iara',draft:'',ctx:null,typing:false,tab:'atual'},
   editing:null,dirty:false,draft:null,m:{},
@@ -73,17 +75,17 @@ function seed(){
      {id:'com',name:'Comercial',gest:['Rafael Souza'],users:['Paula Nunes','Jorge Lima'],reach:'unidade',min:false,apps:[]}
     ],
     agents:[
-     {id:'bento',team:'atend',name:'Bento',role:'Atendente de WhatsApp',pron:'ele',status:'rascunho',saved:t0-2*60000,photo:'img/bento.jpg',unread:0,
+     {id:'bento',team:'atend',name:'Bento',role:'Atendente de WhatsApp',pron:'ele',status:'rascunho',saved:t0-2*60000,photo:'img/iagentes/bento/foto.webp',unread:0,
       b:agentBlocks({
        faz:{tarefas:['Responder dúvidas sobre cardápio, preços e horários','Anotar encomendas e passar para a loja confirmar','Passar a conversa para uma pessoa quando o cliente reclamar'],regras:['Não promete prazo de entrega','Não dá desconto sem falar com a Carla']},
        sabe:{itens:[{t:'file-text',n:'Cardápio de 2027 (PDF)',f:'Atualizado há 3 dias'},{t:'globe',n:'Site da loja',f:'Lido ontem'},{t:'book-open',n:'Perguntas frequentes (14)',f:'Atualizado há 9 dias'}],memoria:true},
        onde:{canais:[{id:'wa',n:'WhatsApp',ok:false},{id:'site',n:'Chat do site',ok:true}],boas:'Oi! Aqui é o Bento, da HeadOffice. Posso ajudar com cardápio, horários e encomendas.'},
        sozinho:{rotinas:[{n:'Resumo do dia',q:'De segunda a sábado, 19h',para:''}]}
       })},
-     {id:'luna',team:'atend',name:'Luna',role:'Analista de relatórios',pron:'ela',status:'erro',saved:t0-86400000*3,photo:'img/ag/camila.jpg',unread:1,b:agentBlocks({faz:{tarefas:['Montar o relatório semanal de leads','Avisar quando as vendas caírem mais de 10%'],regras:['Só usa dados do CRM e do caixa']}})},
-     {id:'gui',team:'atend',name:'Guilherme',role:'Assistente de compras',pron:'ele',status:'precisa',saved:t0-86400000*6,photo:'img/ag/renato.jpg',unread:2,b:agentBlocks({faz:{tarefas:['Fazer pedidos de embalagens e insumos','Comparar preços de 3 fornecedores'],regras:['Pede aprovação para pedidos acima de R$ 2.000']}})},
-     {id:'rita',team:'com',name:'Rita',role:'Vendas para empresas',pron:'ela',status:'noar',saved:t0-86400000*8,photo:'img/ag/bia.jpg',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 3000-0001'},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Sou a Rita, cuido de pedidos para empresas e eventos.'}})},
-     {id:'otto',team:'com',name:'Otto',role:'Pós-venda',pron:'ele',status:'pausado',saved:t0-86400000*20,photo:'img/otto.jpg',unread:0,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 3000-0001'}],boas:'Oi! Aqui é o Otto. Como foi seu pedido?'}})}
+     {id:'luna',team:'atend',name:'Luna',role:'Analista de relatórios',pron:'ela',status:'erro',saved:t0-86400000*3,photo:'img/iagentes/luna/foto.webp',unread:1,b:agentBlocks({faz:{tarefas:['Montar o relatório semanal de leads','Avisar quando as vendas caírem mais de 10%'],regras:['Só usa dados do CRM e do caixa']}})},
+     {id:'gui',team:'atend',name:'Guilherme',role:'Assistente de compras',pron:'ele',status:'precisa',saved:t0-86400000*6,photo:'img/iagentes/gui/foto.webp',unread:2,b:agentBlocks({faz:{tarefas:['Fazer pedidos de embalagens e insumos','Comparar preços de 3 fornecedores'],regras:['Pede aprovação para pedidos acima de R$ 2.000']}})},
+     {id:'rita',team:'com',name:'Rita',role:'Vendas para empresas',pron:'ela',status:'noar',saved:t0-86400000*8,photo:'img/iagentes/rita/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 3000-0001'},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Sou a Rita, cuido de pedidos para empresas e eventos.'}})},
+     {id:'otto',team:'com',name:'Otto',role:'Pós-venda',pron:'ele',status:'pausado',saved:t0-86400000*20,photo:'img/iagentes/otto/foto.webp',unread:0,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 3000-0001'}],boas:'Oi! Aqui é o Otto. Como foi seu pedido?'}})}
     ],
     needs:[
      {id:'n1',kind:'parado',ag:['gui'],title:'O Guilherme espera sua resposta há 5 dias',text:'Para as embalagens de janeiro, uso a Embalabem ou a Caixa Forte? A Caixa Forte sai 8% mais barata, mas entrega em 10 dias.',warn:`Se ninguém responder, ele pausa as compras em 2 dias (${fData(plusDays(2))}).`,opts:['Embalabem','Caixa Forte']},
@@ -101,8 +103,8 @@ function seed(){
     settings:{nome:'Clínica Viva',regiao:'Brasil (São Paulo)',alcance:'unidade',reten:'5 anos',ips:[],ipOn:false},
     teams:[{id:'rec',name:'Recepção',gest:['Marta Alves'],users:['Você','Rosa Lima'],reach:'unidade',min:false,apps:[]}],
     agents:[
-     {id:'clara',team:'rec',name:'Clara',role:'Recepcionista virtual',pron:'ela',status:'noar',saved:t0-86400000*2,photo:'img/ag/sarah.jpg',unread:0,b:agentBlocks()},
-     {id:'davi',team:'rec',name:'Davi',role:'Confirma consultas',pron:'ele',status:'precisa',saved:t0-86400000*5,photo:'img/ag/marcus.jpg',unread:1,b:agentBlocks()}],
+     {id:'clara',team:'rec',name:'Clara',role:'Recepcionista virtual',pron:'ela',status:'noar',saved:t0-86400000*2,photo:'img/iagentes/clara/foto.webp',unread:0,b:agentBlocks()},
+     {id:'davi',team:'rec',name:'Davi',role:'Confirma consultas',pron:'ele',status:'precisa',saved:t0-86400000*5,photo:'img/iagentes/davi/foto.webp',unread:1,b:agentBlocks()}],
     needs:[{id:'v1',kind:'parado',ag:['davi'],title:'O Davi quer saber se pode remarcar as consultas de sábado',text:'A Dra. Lúcia avisou que não atende neste sábado. São 6 pacientes.',warn:'Ele espera sua resposta para avisar os pacientes hoje.',opts:['Pode remarcar','Espere, vou ver']}],
     clients:['Roberta Dias','Carlos Eduardo','Neide Martins','Família Souza'],
     members:[{id:'v1',n:'Dr. Paulo Vieira',c:'Diretor clínico',r:'dono'},{id:'v2',n:'Marta Alves',c:'Coordenadora',r:'admin'},{id:'v3',n:'Você',c:'Recepção',r:'membro'},{id:'v4',n:'Rosa Lima',c:'Recepção',r:'membro'}],seats:5
@@ -110,14 +112,15 @@ function seed(){
    {id:'norte',name:'Studio Norte',unit:'Matriz',role:'dono',color:'#C084FC',ini:'SN',owner:'Você',plan:'Essencial',credits:{used:900,limit:20000},theme:{bg1:'#1A0B24',bg2:'#6D28D9',logoText:'Studio Norte'},
     goal:null,stage:0,settings:{nome:'Studio Norte',regiao:'Brasil (São Paulo)',alcance:'rede',reten:'1 ano',ips:[],ipOn:false},
     teams:[{id:'proj',name:'Projetos',gest:['Você'],users:['Lívia Ramos'],reach:'rede',min:false,apps:[]}],
-    agents:[{id:'iris',team:'proj',name:'Íris',role:'Organiza briefings',pron:'ela',status:'rascunho',saved:t0-3600000,photo:'img/iris.jpg',unread:0,b:agentBlocks({onde:{canais:[{id:'mail',n:'E-mail',ok:false}],boas:'Oi! Sou a Íris, do Studio Norte.'}})}],
+    agents:[{id:'iris',team:'proj',name:'Íris',role:'Organiza briefings',pron:'ela',status:'rascunho',saved:t0-3600000,photo:'img/iagentes/iris/foto.webp',unread:0,b:agentBlocks({onde:{canais:[{id:'mail',n:'E-mail',ok:false}],boas:'Oi! Sou a Íris, do Studio Norte.'}})}],
     needs:[],clients:[],members:[{id:'s1',n:'Você',c:'Sócio',r:'dono'},{id:'s2',n:'Lívia Ramos',c:'Designer',r:'membro'}],seats:5
    }
   ],
   convos:{},iaraUnread:3
  };
 }
-let st=seed();
+const SEED=seed;/* os blocos das páginas também declaram seed() e tomam o nome global: Recomeçar usa esta */
+let st=SEED();
 const undoFns=new Map();
 
 /* ---------- acesso ---------- */
@@ -341,7 +344,13 @@ function testSend(){
 }
 
 /* ---------- camadas ---------- */
-function popHtml(){const p=st.pop;if(!p)return '';const f=POPS[p.k];if(!f)return '';return `<div class="pop" role="menu" style="left:${p.x}px;top:${p.y}px" id="pop">${f(p)}</div>`}
+function popHtml(){const p=st.pop;if(!p)return '';const f=POPS[p.k];if(!f)return '';return `<div class="pop" role="menu" style="left:${p.x}px;top:${p.y}px${p.mh?`;max-height:${p.mh}px`:''}" id="pop">${f(p)}</div>`}
+/* 3.24.4: o menu fica preso ao botão. Cabe embaixo: abre embaixo. Só sobe se couber inteiro acima sem cobrir a barra do topo.
+   Se não couber em nenhum lado, abre no lado com mais espaço e a lista rola por dentro (título e busca ficam parados). */
+function popFit(pp,ar){if(!pp||!ar||!st.pop)return;const top=document.querySelector('header.top'),tr=top&&top.getBoundingClientRect(),tb=tr&&tr.height&&tr.top<140&&tr.bottom<ar.top?Math.max(12,tr.bottom+6):12;
+ pp.style.maxHeight='';const h=pp.scrollHeight+2,below=innerHeight-ar.bottom-6-12,above=ar.top-6-tb;let y=ar.bottom+6,mh=0;
+ if(h>below){if(h<=above)y=ar.top-h-6;else if(above>below&&below<200){mh=Math.floor(above);y=ar.top-6-mh}else mh=Math.floor(below)}
+ mh=mh?Math.max(160,mh):0;if(mh&&y<tb&&y!==ar.bottom+6)y=tb;pp.style.top=y+'px';pp.style.maxHeight=mh?mh+'px':'';st.pop.y=y;st.pop.mh=mh||0}
 function drawerHtml(){const d=st.drawer;if(!d)return '';const f=DRAWERS[d.k];if(!f)return '';const r=f(d);if(!r)return '';
  return `<div class="backdrop" data-act="closedrawer"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="${esc(r.t)}"><div class="drawer-h">${r.icon?`<span class="ic-tile">${ic(r.icon)}</span>`:''}<h2>${esc(r.t)}</h2>${r.head||''}<button class="iconbtn" data-act="closedrawer" aria-label="Fechar (Esc)" data-tip="Fechar · Esc">${ic('x')}</button></div><div class="drawer-b">${r.b}</div>${r.f?`<div class="drawer-f">${r.f}</div>`:''}</aside>`}
 function modalHtml(){const m=st.modal;if(!m)return '';const f=MODALS[m.k];if(!f)return '';const r=f(m);if(!r)return '';
@@ -479,10 +488,10 @@ POPS.mais=()=>NAV.map(([g,it])=>`<div class="ph">${g}</div>`+it.map(([k,l,i])=>`
 Object.assign(A,{
  roteiro(){openModal({k:'roteiro'})},
  'roteiro-go'(el){st.modal=null;go(el.dataset.r)},
- reset(){st=seed();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);toast('Protótipo recomeçado')},
+ reset(){st=SEED();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);toast('Protótipo recomeçado')},
  green(el){st.green=el.dataset.c;render()},
  font(el){st.font=el.dataset.f;render()},
- pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;render();return}const pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();render();const pp=document.getElementById('pop');if(pp){const pw=pp.offsetWidth;if(pos.x+pw>innerWidth-8){const nx=Math.max(8,innerWidth-pw-8);pp.style.left=nx+'px';st.pop.x=nx}const h=pp.offsetHeight;if(pos.y+h>innerHeight-12){const ny=Math.max(12,ar.top-h-6);pp.style.top=ny+'px';st.pop.y=ny}}setTimeout(()=>{const q=document.querySelector('#pop #emj-q');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)document.querySelector('#pop .pi:not(.dis)')?.focus({preventScroll:true});else document.getElementById('pop')?.setAttribute('tabindex','-1')},20)},
+ pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;render();return}const pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();render();const pp=document.getElementById('pop');if(pp){const pw=pp.offsetWidth;if(pos.x+pw>innerWidth-8){const nx=Math.max(8,innerWidth-pw-8);pp.style.left=nx+'px';st.pop.x=nx}popFit(pp,ar)}setTimeout(()=>{const q=document.querySelector('#pop #emj-q');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)document.querySelector('#pop .pi:not(.dis)')?.focus({preventScroll:true});else document.getElementById('pop')?.setAttribute('tabindex','-1')},20)},
  closepop(el,e){st.pop=null;const h=el.getAttribute('href');if(h&&h.startsWith('#')){e.preventDefault();go(h.slice(1))}else render()},
  mais(){st.pop={k:'mais',x:12,y:Math.max(12,innerHeight-620)};render()},
  locked(el){toast(el.dataset.why||LOCK_EDIT)},

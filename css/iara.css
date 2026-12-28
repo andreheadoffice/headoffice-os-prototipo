@@ -52,8 +52,8 @@ body.ix-on .cb-fab,body.ix-on .cb-col,body.ix-on .cbp{display:none!important}
 .ix-file{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);color:var(--t1);font:inherit;cursor:pointer;text-align:left;transition:border-color .2s,transform .2s}
 .ix-file:hover{border-color:rgba(255,255,255,.2);transform:translateY(-1px)}
 .ix-file>svg{color:var(--t3);margin-left:8px}
-.ix-th{position:relative;width:44px;height:54px;border-radius:8px;background:#F4F1EC;display:flex;flex-direction:column;gap:4px;padding:8px 7px;flex:none;overflow:hidden}
-.ix-th i{display:block;height:3px;border-radius:2px;background:#cfc9bf}.ix-th i:nth-child(2){width:70%}
+.ix-th{position:relative;width:44px;height:54px;border-radius:8px;background:#F4F4F4;display:flex;flex-direction:column;gap:4px;padding:8px 7px;flex:none;overflow:hidden}
+.ix-th i{display:block;height:3px;border-radius:2px;background:#CCCCCC}.ix-th i:nth-child(2){width:70%}
 .ix-th.xls{background:#EAF3EE;display:grid;grid-template-columns:1fr 1fr;gap:3px}.ix-th em{display:block;height:8px;border-radius:2px;background:#bcd6c6}
 .ix-th b{position:absolute;bottom:5px;left:6px;font-size:8px;font-weight:700;color:#B4483F;letter-spacing:.04em}.ix-th.xls b{color:#2E7D55}
 .ix-fn{display:flex;flex-direction:column;font-size:14px;font-weight:500}.ix-fn small{font-size:12px;font-weight:400;color:var(--t3)}
@@ -90,9 +90,9 @@ html.lg .ix-cmp{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255
 .ix-fsheet{width:520px;flex:none;border-left:1px solid var(--line);display:flex;flex-direction:column;background:rgba(255,255,255,.015);animation:ixIn .32s cubic-bezier(.32,.72,0,1)}
 @keyframes ixIn{from{transform:translateX(40px);opacity:0}}
 .ix-doc{flex:1;overflow:auto;padding:24px;display:flex;justify-content:center}
-.ix-doc .pg{width:100%;max-width:440px;background:#F7F5F1;color:#1d1d1d;border-radius:6px;padding:32px 30px;box-shadow:0 20px 50px rgba(0,0,0,.4);position:relative;font-size:13px}
+.ix-doc .pg{width:100%;max-width:440px;background:#F7F7F7;color:#1d1d1d;border-radius:6px;padding:32px 30px;box-shadow:0 20px 50px rgba(0,0,0,.4);position:relative;font-size:13px}
 .ix-doc h4{font-size:20px;font-weight:600;margin:0 0 4px}.ix-doc .muted-s{color:#6b6b6b;margin:0 0 18px}
-.ix-doc table{width:100%;border-collapse:collapse;margin:0 0 18px}.ix-doc th,.ix-doc td{text-align:left;padding:8px 6px;border-bottom:1px solid #e3dfd8}.ix-doc th{font-weight:600}
+.ix-doc table{width:100%;border-collapse:collapse;margin:0 0 18px}.ix-doc th,.ix-doc td{text-align:left;padding:8px 6px;border-bottom:1px solid #E2E2E2}.ix-doc th{font-weight:600}
 .ix-doc .hl{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(45,221,0,.18);color:#1d5c06;font-size:12px;font-weight:500}
 @media(prefers-reduced-motion:reduce){.ix-run,.ix-tool svg,.ix-live svg,.ix-pst .run svg,.ix-ht small i,.ix-caret{animation:none}.ix-fsheet{animation:none}}
 /* celular */

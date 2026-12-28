@@ -252,7 +252,7 @@ function card(a){const u=a.unread||0,dn=a.pron==='ela'?'a':'o',dd=a.pron==='ela'
  const h=[...a.id].reduce((x,c)=>x+c.charCodeAt(0),0),cv=4+h%19;
  const SC={noar:['#4ADE80','No ar'],rascunho:['#969696','Rascunho'],pausado:['#B0B0B0','Suspenso'],precisa:['#FBBF24','Precisa de você'],erro:['#F87171','Com erro']}[a.status]||['#969696',''];
  const now={noar:[ic('message-circle','s'),`<span class="tc-l">${cv} conversas hoje</span><span class="tc-sh2" aria-hidden="true">${cv} hoje</span>`],rascunho:[ic('pencil','s'),'Falta publicar'],pausado:[ic('pause','s'),'Fora do ar'],precisa:[ic('hand','s'),`${u||1} ${u>1?'pedidos':'pedido'} para você`],erro:[ic('triangle-alert','s'),'Parou com um erro']}[a.status]||['',''];
- return `<article class="tc tc-${a.status}" style="--sc:${SC[0]}">
+ return `<article data-vivo-area class="tc tc-${a.status}" style="--sc:${SC[0]}">
   <a class="tc-ph" href="#agente-${a.id}" aria-label="Abrir ${esc(a.name)}, ${esc(a.role)}, ${SC[1]}">${face(a,320,'0')}</a>
   <span class="tc-sh" aria-hidden="true"></span>
   <span class="tc-st"><i></i>${SC[1]}${a.status==='pausado'?`<span class="tc-sd">desde ${fData(new Date(a.saved||Date.now()-864e5*2)).slice(0,5)}</span>`:''}</span>
@@ -285,10 +285,10 @@ PAGES['inicio']=page;
 /* popovers dos times */
 POPS['hm-gest']=p=>{const t=TEAM(p.id),q=(st.hmq||'').toLowerCase(),ed=can('editar');const people=O().members.filter(m=>m.n.toLowerCase().includes(q));
  return `<div class="ph">Gestores do ${esc(t.name)}</div><div class="pin"><div class="search">${ic('search','s')}<input class="inp" id="hm-q" placeholder="Buscar pessoa" data-act-input="hm-q" value="${esc(st.hmq||'')}" aria-label="Buscar pessoa"></div></div>
- ${people.map(m=>`<label class="pi"><input type="checkbox" data-act-change="hm-gest" data-id="${t.id}" data-n="${esc(m.n)}" ${t.gest.includes(m.n)?'checked':''} ${ed?'':'disabled'} style="accent-color:var(--brand)">${face({name:m.n},26)}<span>${esc(m.n)}<span class="sub">${esc(m.c)}</span></span></label>`).join('')}
+ <div class="pl">${people.map(m=>`<label class="pi"><input type="checkbox" data-act-change="hm-gest" data-id="${t.id}" data-n="${esc(m.n)}" ${t.gest.includes(m.n)?'checked':''} ${ed?'':'disabled'} style="accent-color:var(--brand)">${face({name:m.n},26)}<span>${esc(m.n)}<span class="sub">${esc(m.c)}</span></span></label>`).join('')}</div>
  <div class="txt">${ed?'Gestores ajustam os IAgentes do time e recebem os avisos dele. Cada marcação já fica salva.':LOCK_EDIT}</div>`};
 POPS['hm-users']=p=>{const t=TEAM(p.id),ed=can('editar');return `<div class="ph">Pessoas no ${esc(t.name)}</div><div class="txt">Conversam com os IAgentes do time e recebem as conversas que eles passam para a equipe.</div>
- ${O().members.map(m=>{const g=t.gest.includes(m.n);return `<label class="pi ${g?'dis':''}"><input type="checkbox" data-act-change="hm-user" data-id="${t.id}" data-n="${esc(m.n)}" ${t.users.includes(m.n)||g?'checked':''} ${g||!ed?'disabled':''} style="accent-color:var(--brand)">${face({name:m.n},26)}<span>${esc(m.n)}<span class="sub">${g?'Já é gestor deste time':esc(m.c)}</span></span></label>`}).join('')}`};
+ <div class="pl">${O().members.map(m=>{const g=t.gest.includes(m.n);return `<label class="pi ${g?'dis':''}"><input type="checkbox" data-act-change="hm-user" data-id="${t.id}" data-n="${esc(m.n)}" ${t.users.includes(m.n)||g?'checked':''} ${g||!ed?'disabled':''} style="accent-color:var(--brand)">${face({name:m.n},26)}<span>${esc(m.n)}<span class="sub">${g?'Já é gestor deste time':esc(m.c)}</span></span></label>`}).join('')}</div>`};
 POPS['hm-reach']=p=>{const t=TEAM(p.id),ed=can('editar');return `<div class="ph">O que os IAgentes do ${esc(t.name)} veem</div>
  ${[['rede','Toda a rede','Dados de todas as unidades, como vendas e clientes de cada loja.'],['unidade','Só esta unidade','Só os dados da unidade onde o time está.']].map(([v,n,d])=>`<button class="pi ${ed?'':'dis'}" data-act="${ed?'hm-reach':'locked'}" data-id="${t.id}" data-v="${v}" data-why="${LOCK_EDIT}">${ic(v==='rede'?'building-2':'building','s')}<span>${n}<span class="sub">${d}</span></span>${t.reach===v?`<span class="ck">${ic('check')}</span>`:''}</button>`).join('')}
  ${t.reach==='rede'&&O().id==='sabor'?`<hr><div class="txt" style="color:var(--warn-ink)">${ic('triangle-alert','s')} A Loja Pampulha ainda não tem cadastro de unidade, então “Só esta unidade” não vale para ela.</div><a class="pi" href="#config-geral" data-act="closepop">${ic('arrow-right','s')}Completar o cadastro da unidade</a>`:''}
@@ -341,7 +341,7 @@ IARA_RULES.push((text,ctx,base)=>{
  if(!(c&&c.kind==='criar')&&/(crie|criar|novo|nova|quero um)/i.test(text)&&/(iagente|agente)/i.test(text)&&O().teams.length)c={kind:'criar',team:O().teams[0].id};
  if(!(c&&c.kind==='criar'))return null;
  const tm=TEAM(c.team);
- st.proposal={team:c.team,name:'Mel',role:'Atendente de encomendas',pron:'ela',photo:'img/ag/store-vivi.jpg',from:text};
+ st.proposal={team:c.team,name:'Mel',role:'Atendente de encomendas',pron:'ela',photo:'img/iagentes/mel/foto.webp',from:text};
  return {...base,t:`Montei uma proposta para o time ${tm?tm.name:''} a partir do que você escreveu. Ainda não criei nada: revise e ajuste antes.`,proposal:st.proposal}
 });
 TITLES['novo-iagente']='Proposta de IAgente';

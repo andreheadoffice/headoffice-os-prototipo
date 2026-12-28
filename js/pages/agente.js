@@ -433,7 +433,7 @@ Object.assign(A,{
  'ag-ask'(el){const a=act(el.dataset.id),k=el.dataset.k,v=document.getElementById('ask-'+k).value.trim();openIara(v,{kind:'bloco',agent:a.id,k})},
  'ag-askchip'(el){openIara(el.dataset.t,{kind:'bloco',agent:el.dataset.id,k:el.dataset.k})},
  'ag-askint'(el){const a=act(el.dataset.id);openIara(`Conecte o ${el.dataset.n} ${do_(a)} ${a.name} para `)},
- 'ag-photo'(el){const a=act(el.dataset.id),P=['img/bento.jpg','img/ag/camila.jpg','img/ag/renato.jpg','img/ag/bia.jpg','img/ag/pedro.jpg','img/otto.jpg','img/iris.jpg'],old=a.photo;a.photo=P[(P.indexOf(a.photo)+1)%P.length];a.saved=Date.now();render();toast('Foto trocada. Na versão real, você escolhe um arquivo ou pede à Iara.',()=>{a.photo=old;render()})},
+ 'ag-photo'(el){const a=act(el.dataset.id),P=['bento','luna','gui','rita','otto','clara','davi','iris','mel','teo'].map(k=>'img/iagentes/'+k+'/foto.webp'),old=a.photo;a.photo=P[(P.indexOf(a.photo)+1)%P.length];a.saved=Date.now();render();toast('Foto trocada. Na versão real, você escolhe um arquivo ou pede à Iara.',()=>{a.photo=old;render()})},
  'ag-listen'(){toast('Tocando um exemplo da voz (simulado)')},
  'ag-regen'(el){const a=act(el.dataset.id);openModal({k:'ag-regen',id:a.id,novo:`Atencioso e prático, como ${a.pron==='ela'?'uma boa':'um bom'} ${a.role.toLowerCase()}: explica em frases curtas e confirma o que entendeu.`})},
  'ag-doregen'(el){const a=act(el.dataset.id),old=a.b.quem.tom;a.b.quem.tom=st.modal.novo;a.saved=Date.now();st.modal=null;render();toast('Perfil reescrito',()=>{a.b.quem.tom=old;render()})},

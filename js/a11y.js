@@ -24,11 +24,11 @@ const SURF=[[0,.9],[.067,.925],[.086,.953],[.11,1],[.137,.972],[.172,.94],[.22,.
 /* textos: claro vira escuro, sempre com contraste no branco */
 const TEXT=[[0,1],[.08,.96],[.2,.8],[.3,.56],[.43,.42],[.59,.36],[.69,.3],[.83,.18],[.96,.08],[1,.08]];
 const SAT=c=>{const mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]);return mx-mn>28};
-const warm=v=>[v*255,v*255,Math.max(0,v*255-(v>.85?2:0))];
+const warm=v=>[v*255,v*255,v*255]; /* 3.24.4: cinza neutro de verdade, sem puxar para areia */
 /* vidro no claro: regras de html.lg viram vidro branco fosco, não véu escuro */
 let GL=false,GLP='',GLG=false,CB=null;
 function mapG(c,kind){const [r,g,b,a]=c,L=hsl(c)[2],bd=/border|outline/.test(GLP);
- if(kind==='shadow')return L>.7?[255,255,255,Math.min(.95,a*6+.35)]:[70,56,40,Math.min(.14,a*.32)];
+ if(kind==='shadow')return L>.7?[255,255,255,Math.min(.95,a*6+.35)]:[28,28,28,Math.min(.14,a*.32)];
  if(L>.7)return bd?[20,20,20,Math.min(.1,a*.6+.03)]:GLG||a>=.2?[255,255,255,Math.min(.55,a*4.5)]:[20,20,20,Math.min(.06,a*1.1+.01)];
  if(L<.4)return bd?[20,20,20,Math.min(.1,a*.4)]:[255,255,255,Math.min(.78,Math.max(.52,a+.18))];
  return null}
@@ -39,7 +39,7 @@ function mapC(c,kind){if(!c)return c;const [r,g,b,a]=c;
   if(kind==='text'&&a>=.9&&L<.13&&!(CB&&!SAT(CB)))return c;
   if(a<1){ // véus brancos e pretos
    if(L>.7)return [20,20,20,Math.min(1,a*(kind==='text'?1:.95))];
-   if(L<.2)return kind==='shadow'?[60,50,40,a*(a>=.4?.55:.35)]:[0,0,0,a>=.4?a*.7:a*.6];
+   if(L<.2)return kind==='shadow'?[28,28,28,a*(a>=.4?.55:.35)]:[0,0,0,a>=.4?a*.7:a*.6];
    const v=kind==='text'?lerp(TEXT,L):lerp(SURF,L);return [...warm(v),a]}
   const v=kind==='text'?lerp(TEXT,L):lerp(SURF,L);return [...warm(v),1]}
  const [h,s,l]=hsl(c);
@@ -125,7 +125,7 @@ let busy=false;
 function apply(withRender){if(busy)return;busy=true;try{
  readRoot();const light=isLight(),k=P.tam/100;const changed=light!==cur.light||k!==cur.k;cur={light,k};
  H.classList.toggle('a11y-light',light);H.classList.toggle('a11y-hc',!!P.hc);H.classList.toggle('a11y-ul',!!P.sub);H.classList.toggle('a11y-tg',!!P.alvos);H.classList.toggle('a11y-rm',P.mov==='reduzir');H.classList.toggle('a11y-big',k>=1.5);H.classList.toggle('a11y-up',k>=1.15);
- H.style.colorScheme=light?'light':'dark';const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=light?'#F4F4F2':'#111111';
+ H.style.colorScheme=light?'light':'dark';const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=light?'#F4F4F4':'#111111';
  if(changed||withRender){applySheets();applyMedia()}else applyMedia();
  if(P.mov==='reduzir')H.classList.remove('lg');else H.classList.toggle('lg',!!st.glass);
  libras();
@@ -149,19 +149,38 @@ Object.assign(A,{'a11y-tx'(){st.toasts=[];const el=document.querySelector('.toas
 {const th=window.toastsHtml;window.toastsHtml=toastsHtml=function(){if(!(st.toasts||[]).some(t=>t.stay))return th();return `<div class="toasts" aria-live="polite">${st.toasts.map(t=>`<div class="toast" role="status">${ic('circle-check','s')}${esc(t.t)}${UNDO.has(t.id)?`<button data-act="a11y-undo" data-id="${t.id}">Desfazer</button>`:''}<button class="toast-x" data-act="a11y-tx" aria-label="Fechar aviso">${ic('x','s')}</button></div>`).join('')}</div>`}}
 
 /* ---------- Libras (VLibras, do governo federal) ---------- */
-let vlState='off';// off | loading | ok | fail
+let vlState='off',vlInit=false;// off | loading | ok | fail
+/* VLibras: o programa do governo não tem como ser descarregado. Ao desligar, tudo o que ele pôs na página some na hora
+   (botão, janela do intérprete, iframes, estilos) e os ouvintes que ele registrou ficam mudos; ao religar, volta sem carregar de novo. */
+const VLRX=/vlibras|jsdelivr\.net\/gh\/spbgovbr/i,VLCL=/(^|[\s_-])vp?w[-_]|vlibras/i;
+const vlOwned=n=>{if(!n||n.nodeType!==1||n.id==='a11y-lb')return false;if(n.hasAttribute('vw'))return true;const t=n.tagName;
+ if(t==='SCRIPT'||t==='LINK'||t==='IFRAME'||t==='IMG')return VLRX.test(n.src||n.href||'');
+ if(t==='STYLE')return /\[vw|vw-|vpw-/.test(n.textContent.slice(0,4000));
+ return VLCL.test((n.id||'')+' '+(typeof n.className==='string'?n.className:''))};
+/* ouvintes postos pelo VLibras passam por aqui e só agem com a chave ligada */
+(function(){const add=EventTarget.prototype.addEventListener,rem=EventTarget.prototype.removeEventListener,M=new WeakMap();
+ EventTarget.prototype.addEventListener=function(t,f,o){if(f&&vlState!=='off'){let st='';try{st=new Error().stack||''}catch(e){}if(VLRX.test(st)){let g=M.get(f);if(!g){g=function(){if(!P.libras)return;return typeof f==='function'?f.apply(this,arguments):f.handleEvent&&f.handleEvent.apply(f,arguments)};M.set(f,g)}return add.call(this,t,g,o)}}return add.call(this,t,f,o)};
+ EventTarget.prototype.removeEventListener=function(t,f,o){return rem.call(this,t,(f&&M.get(f))||f,o)}})();
+function vlShow(on){document.querySelectorAll('body > *, head > style, head > link').forEach(n=>{if(!vlOwned(n))return;if(n.tagName==='STYLE'||n.tagName==='LINK'){n.disabled=!on;if(n.sheet)n.sheet.disabled=!on;return}
+  if(on){if(n.dataset.vlHid){n.style.display=n.dataset.vlHid==='-'?'':n.dataset.vlHid;delete n.dataset.vlHid;n.removeAttribute('inert');n.removeAttribute('aria-hidden')}}
+  else if(!n.dataset.vlHid){n.dataset.vlHid=n.style.display||'-';n.style.setProperty('display','none','important');n.setAttribute('inert','');n.setAttribute('aria-hidden','true')}});
+ H.classList.toggle('vl-off',!on)}
+/* o que o VLibras acrescentar depois de desligado também nasce escondido */
+new MutationObserver(ms=>{if(P.libras||vlState==='off')return;for(const m of ms)for(const n of m.addedNodes)if(vlOwned(n)){vlShow(false);return}}).observe(document.documentElement,{childList:true,subtree:true});
+function vlStart(){if(vlInit||!window.VLibras)return;vlInit=true;try{new window.VLibras.Widget('https://vlibras.gov.br/app');vlState='ok';setTimeout(()=>{try{window.dispatchEvent(new Event('load'))}catch(e){}},50)}catch(e){vlState='fail'}}
 function libras(){let w=document.getElementById('a11y-lb');
- if(!P.libras){if(w)w.remove();return}
+ if(!P.libras){if(w)w.remove();if(vlState!=='off')vlShow(false);return}
  if(!w){w=document.createElement('div');w.id='a11y-lb';w.setAttribute('data-a11y-skip','');w.innerHTML=`<button class="a11y-lbb" data-act="a11y-lbgo" aria-label="Traduzir para Libras" data-tip="Libras">${ic('hand')}</button>`;document.body.appendChild(w)}
  librasPos();
- if(vlState==='off'){vlState='loading';const host=document.createElement('div');host.setAttribute('vw','');host.className='enabled';host.innerHTML='<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>';document.body.appendChild(host);
-  const sc=document.createElement('script');sc.src='https://vlibras.gov.br/app/vlibras-plugin.js';sc.onload=()=>{try{new window.VLibras.Widget('https://vlibras.gov.br/app');vlState='ok';setTimeout(()=>{try{window.dispatchEvent(new Event('load'))}catch(e){}},50)}catch(e){vlState='fail'}};sc.onerror=()=>{vlState='fail'};document.head.appendChild(sc);setTimeout(()=>{if(vlState==='loading')vlState='fail'},8000)}}
+ if(vlState!=='off'){vlShow(true);if(vlState==='loading'&&window.VLibras)vlStart();return}
+ vlState='loading';if(!document.querySelector('body > [vw]')){const host=document.createElement('div');host.setAttribute('vw','');host.className='enabled';host.innerHTML='<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>';document.body.appendChild(host)}
+ const sc=document.createElement('script');sc.src='https://vlibras.gov.br/app/vlibras-plugin.js';sc.onload=()=>{if(P.libras)vlStart()};sc.onerror=()=>{vlState='fail'};document.head.appendChild(sc);setTimeout(()=>{if(vlState==='loading'&&!vlInit&&!window.VLibras)vlState='fail'},8000)}
 function librasPos(){const w=document.getElementById('a11y-lb');if(!w)return;const f=document.querySelector('.iara-fab,.cbub,.ib-fab,#iarafab,.fab');if(f){const r=f.getBoundingClientRect();if(r.width){w.style.right=Math.round(innerWidth-r.right+(r.width-48)/2)+'px';w.style.bottom=Math.round(innerHeight-r.top+12)+'px';return}}w.style.right='';w.style.bottom=''}
 addEventListener('resize',librasPos);
 A['a11y-lbgo']=()=>{const b=document.querySelector('[vw-access-button]');if(vlState==='ok'&&b){b.click();return}
  openModal({k:'a11y-lb'})};
 const GH='https://andreheadoffice.github.io/headoffice-os-prototipo/';const onGH=()=>/github\.io$/.test(location.hostname);
-A['a11y-lbretry']=()=>{document.querySelectorAll('script[src*="vlibras.gov.br"],[vw].enabled').forEach(e=>e.remove());vlState='off';st.modal=null;libras();render();toast('Carregando o VLibras de novo.')};
+A['a11y-lbretry']=()=>{if(!window.VLibras){document.querySelectorAll('script[src*="vlibras.gov.br"]').forEach(e=>e.remove());vlState='off';vlInit=false}st.modal=null;libras();render();toast('Carregando o VLibras de novo.')};
 MODALS['a11y-lb']=()=>{const av=({icaro:'Ícaro',hosana:'Hosana',guga:'Guga'})[P.avatar];
  if(vlState==='loading')return {t:'Libras',icon:'hand',b:`<p>O VLibras ainda está carregando. Tente de novo em alguns segundos.</p>`,f:`<button class="btn p" data-act="closemodal">Entendi</button>`};
  if(onGH()||location.protocol==='file:')return {t:'Libras',icon:'hand',b:`<p style="margin-bottom:12px">O VLibras, do governo federal, não respondeu agora.</p><p class="small">Confira a internet e tente de novo. Quando abrir, selecione um texto e o avatar ${av} traduz para Libras.</p>`,f:`<button class="btn g" data-act="closemodal">Fechar</button><button class="btn p" data-act="a11y-lbretry">Tentar de novo</button>`};
@@ -211,21 +230,25 @@ html.a11y-light :is(.ax-g:hover,.ax-g:focus-visible,.cf-side .cf-nav a[aria-curr
 html.a11y-light .os-rail a[aria-current=page] .os-ni{color:#141414!important;color:oklch(from var(--c) clamp(0,(0.6 - l) * 1000,1) 0 0)!important}
 html.a11y-light .os-rail a[aria-current=page][data-k=geral] .os-ni{color:#fff!important}
 html.a11y-light .os-rail a.dz:not([aria-current=page]) .os-ni{color:#B42318!important}
-html.a11y-light .os-agh .badge{background:rgba(255,255,255,.88)!important}
+html.a11y-light .os-agh .badge{background:rgba(255,255,255,.96)!important}
+/* 3.24.4 r2: no claro, a luz da cor do banner não vaza para o fundo (verde sobre branco virava creme) */
+html.a11y-light .frame .os-agh::before{opacity:0!important}
+html.a11y-light.lg .os-agh .os-avbtn{background:#FFFFFF!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(20,20,20,.14)!important;box-shadow:0 1px 3px rgba(28,28,28,.14)!important;color:#1F1F1F!important}html.a11y-light.lg .os-agh .os-avbtn:hover{background:#fff!important}html.a11y-light.lg .os-agh .os-avbtn svg{color:#1F1F1F!important;opacity:1!important}
+html.a11y-light.lg .os-agh .os-id .badge{-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(0,0,0,.08)!important;background:rgba(255,255,255,.94)!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important}
 html.a11y-light .fx-saving .inp{border-color:#2E7D1A!important}
 html.a11y-light .nt-tag{color:color-mix(in oklab,var(--c) 58%,#000)!important}
 html.a11y-light .lj-ag .lj-ph .lj-tag svg{color:var(--c)!important}
 html.a11y-light .crm-av{color:hsl(var(--h) 55% 26%)!important;background:hsl(var(--h) 50% 88%)!important}
-@media(max-width:767px){html.a11y-light:not(.lg) .frame .os-rail{background:rgba(250,250,248,.96)!important}}
+@media(max-width:767px){html.a11y-light:not(.lg) .frame .os-rail{background:rgba(250,250,250,.96)!important}}
 html.a11y-light .frame .os-agh .os-agbg{box-shadow:inset 0 0 0 1px rgba(20,20,20,.06)!important;background:radial-gradient(70% 240% at 0% 0%,color-mix(in srgb,var(--bn) 30%,#fff) 0%,rgba(255,255,255,0) 62%),radial-gradient(50% 200% at 100% 100%,color-mix(in srgb,var(--bn) 16%,#fff) 0%,rgba(255,255,255,0) 70%),linear-gradient(100deg,color-mix(in srgb,var(--bn) 20%,#fff),color-mix(in srgb,var(--bn) 9%,#fff) 60%,color-mix(in srgb,var(--bn) 12%,#fff))!important}
-html.a11y-light:not(.lg) section.hb{background:#FFFFFD!important}
+html.a11y-light:not(.lg) section.hb{background:#FFFFFF!important}
 html.a11y-light.lg :is(textarea.inp,input.inp:not([type=checkbox]):not([type=radio]),select.inp){background-color:rgba(255,255,255,.92)!important}
-html.a11y-light.lg .top{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.64))!important;border-color:rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 0 #fff,0 6px 20px rgba(40,34,28,.12)!important}
-html.a11y-light.lg .os-agh .ag-acts :is(.btn.s,.iconbtn){background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(20,20,20,.12)!important;box-shadow:0 1px 2px rgba(40,34,28,.08)!important}
-html.a11y-light.lg :is(.card,.tblwrap,.list,.kpi,.tk-col,.crm-col,.db2-col,.db2-side,.os-over,.os-strip,.os-empty,.cf-sec,.cf-side,.cf-me,.hx-need,.mk-tile,.ap-card,.ap-new,.ng-sc,.os-hero,.risk,.ag-b,.os-pane .ag-sec,.pblocks>div,.change,.cb-card,.pn-b,section.tm,section.hb){background:linear-gradient(180deg,rgba(255,255,255,.8) 0%,rgba(255,255,255,.62) 100%)!important;border-color:rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(20,20,20,.05)!important}
+html.a11y-light.lg .top{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.64))!important;border-color:rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 0 #fff,0 6px 20px rgba(28,28,28,.12)!important}
+html.a11y-light.lg .os-agh .ag-acts :is(.btn.s,.iconbtn){background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(20,20,20,.12)!important;box-shadow:0 1px 2px rgba(28,28,28,.08)!important}
+html.a11y-light.lg :is(.card,.tblwrap,.list,.kpi,.tk-col,.crm-col,.db2-col,.db2-side,.os-over,.os-strip,.os-empty,.cf-sec,.cf-me,.hx-need,.mk-tile,.ap-card,.ap-new,.ng-sc,.os-hero,.risk,.ag-b,.os-pane .ag-sec,.pblocks>div,.change,.cb-card,.pn-b,section.tm,section.hb){background:linear-gradient(180deg,rgba(255,255,255,.8) 0%,rgba(255,255,255,.62) 100%)!important;border-color:rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(20,20,20,.05)!important}
 /* cartão de vidro dentro de coluna que rola: o desfoque do fundo marcava um retângulo de cantos retos; ali o vidro fica sem desfoque (o brilho do fundo já é suave) */
 html.a11y-light.lg :is(.cv-side,.os-pane,.cf-pane,.frame .content) :is(.card,.tblwrap,.list,.kpi,.os-over,.os-empty,.cf-sec,.hx-need,.mk-tile,.ap-card,.ng-sc,.risk,.ag-b,.ag-sec,.pblocks>div,.change,.pn-b,section.tm,section.hb){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.a11y-light .lg-aura .l2{background:radial-gradient(closest-side,rgba(236,167,88,.5),transparent)!important}
+html.a11y-light .lg-aura .l2{background:none!important}
 html.a11y-light .lg-aura .l3{background:radial-gradient(closest-side,rgba(196,165,251,.44),transparent)!important}
 html.a11y-light .lg-ok{border-color:rgba(31,110,18,.55)!important}
 html.a11y-light .hb-s:not(.done):not(.cur):not(.seen) .hb-c{border-color:rgba(20,20,20,.46)!important;color:#4A4A4A!important}
@@ -240,15 +263,15 @@ html.a11y-big .pop .pm-v{display:none}
 html.a11y-big .pop .pm-g .pi,html.a11y-big .pop .pi-mob{align-items:center}
 
 /* vidro no claro (3.25): fundo claro quente com luzes da paleta se movendo, nada azulado */
-html.a11y-light.lg .frame{background:#F2F1EE!important}
+html.a11y-light.lg .frame{background:#F2F2F2!important}
 html.a11y-light .lg-aura .l1{background:radial-gradient(closest-side,rgba(255,255,255,.7),transparent)}
-html.a11y-light .lg-aura .l2{background:radial-gradient(closest-side,rgba(236,167,88,.34),transparent)}
+html.a11y-light .lg-aura .l2{background:none}
 html.a11y-light .lg-aura .l3{background:radial-gradient(closest-side,rgba(196,165,251,.34),transparent)}
-html.a11y-light.lg .frame .os-agh .lg-ph{filter:blur(64px) saturate(1.2) brightness(1.55)!important;opacity:.38!important}
+html.a11y-light.lg .frame .os-agh .lg-ph{filter:blur(64px) saturate(0) brightness(1.55)!important;opacity:.38!important}
 /* no vidro claro o fundo se move, então os textos secundários ficam um tom mais firmes */
 html.a11y-light.lg{--t2:#3D3D3D!important;--t3:#4A4A4A!important;--t4:#575757!important;--warn:#8A5704!important}
 html.a11y-light.lg .cv-why{color:#7A4D00!important}
-html.a11y-light.lg :is(.cm2.ag .bub,.cv-b:not(.out):not(.me) .bb,.cbp .msg.ag .bub,.ix-m.ag .bub){background:rgba(240,239,235,.82)!important;border:1px solid rgba(20,20,20,.07)!important;box-shadow:0 1px 2px rgba(60,50,40,.06)!important}
+html.a11y-light.lg :is(.cm2.ag .bub,.cv-b:not(.out):not(.me) .bb,.cbp .msg.ag .bub,.ix-m.ag .bub){background:rgba(240,240,240,.82)!important;border:1px solid rgba(20,20,20,.07)!important;box-shadow:0 1px 2px rgba(28,28,28,.06)!important}
 html.a11y-light.lg :is(.cm2.me .bub,.cv-b.me .bb){background:#DDF7D3!important;border:1px solid rgba(30,120,0,.16)!important;box-shadow:0 1px 2px rgba(30,90,0,.08)!important}
 @media(max-width:767px){html.a11y-light.lg .os-rail{background:rgba(255,255,255,.58)!important;border-color:rgba(20,20,20,.07)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}}
 html.a11y-light .lg-aura .l4{background:radial-gradient(closest-side,rgba(79,209,174,.26),transparent)}
@@ -265,10 +288,10 @@ html.a11y-light{--on-brand:#0A0A0A!important}html.a11y-light .credits{background
 html.a11y-light .btn.p,html.a11y-light .btn.p svg{color:#0A0A0A!important}
 html.a11y-light :focus-visible{outline-color:#15803D!important}
 html.a11y-light .wordmark img,html.a11y-light .cf-pbl img{filter:invert(1) hue-rotate(180deg)}
-html.a11y-light body{--wabg:#EFEAE2!important;--wabub:#FFFFFF!important;--wat:#111111!important;--wat2:#5E665E!important;--wabtn:#007A55!important}html.a11y-light .wa-bub .whm{color:#1a1a1a!important}
-html.a11y-light .tc-sh{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 22%,transparent 34%,rgba(10,10,12,.8) 58%,rgba(10,10,12,.97) 100%)!important}html.a11y-light .tc-now{color:color-mix(in srgb,var(--sc) 62%,#fff)!important}html.a11y-light .tc-l{color:#7BEA5C!important}html.a11y-light .toast button{color:#86EFAC!important}html.a11y-light .toast button:hover{background:rgba(255,255,255,.1)!important}html.a11y-light .hd-i{color:#B42318!important;background:rgba(180,35,24,.1)!important}/* vidro no claro: cartão dentro de painel fica mais claro que o painel e com fio, nunca cinza cheio (parecia desligado) */html.a11y-light.lg :is(.crm-card,.os-tile,.pn-ti,.tk-card,.ta-w,.b1-ring,.cn-opt,.cn-way,.cn-models>button,.cx-it,.ix-new,.pj-new,.ap-so,.b1-card,.b1-gate,.b1-kpis>div,.b1-rule,.cf-msg,.crm-next,.cx-lock,.nx-cf,.ql-row,.tq-card,.vp,label.choice,.ta-r.sug,.su-4>div,.su-3>div,.cg-cp>.box,.cv-sys):not([aria-checked=true]):not([aria-current=true]):not([aria-pressed=true]):not(:has(input:checked)){background-color:rgba(255,255,255,.8)!important;box-shadow:inset 0 0 0 1px rgba(20,20,20,.08),0 1px 2px rgba(60,50,40,.05)!important}html.a11y-light.lg :is(.crm-card,.os-tile,.pn-ti,.tk-card,.ta-w,.b1-ring,.cn-opt,.cn-way,.cn-models>button,.cx-it,.ix-new,.pj-new,.ap-so,.b1-card,.b1-gate,.b1-kpis>div,.b1-rule,.cf-msg,.crm-next,.cx-lock,.nx-cf,.ql-row,.tq-card,.vp,label.choice,.ta-r.sug,.su-4>div,.su-3>div,.cg-cp>.box,.cv-sys):not([aria-checked=true]):not([aria-current=true]):not([aria-pressed=true]):not(:has(input:checked)):hover{background-color:#fff!important;box-shadow:inset 0 0 0 1px rgba(20,20,20,.12),0 6px 16px rgba(60,50,40,.08)!important}html.a11y-light.lg :is(.b1-ring,.cn-opt,.cn-models>button)[aria-pressed=true],html.a11y-light.lg :is(.b1-ring,.cn-opt,.cn-models>button)[aria-checked=true]{background-color:#fff!important}html.a11y-light .pl-save{color:#14532D!important}html.a11y-light .pn-pk rect{fill:#141414!important}html.a11y-light .pn-pk text{fill:#fff!important}html.a11y-light :is(select.inp,select){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23525252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}html.a11y-light :is(select.inp,select):focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 15-6-6-6 6'/%3E%3C/svg%3E")!important}html.a11y-light .nx-st.bad{color:#A8150F!important}html.a11y-light .nx-st.ok{color:#12602F!important}html.a11y-light .nx-st.warn{color:#6B4E00!important}html.a11y-light{--danger-ink:#AE1A12!important;--ok-ink:#12602F!important;--warn-ink:#6B4E00!important}html.a11y-light .inp:focus{border-color:#1E8400!important}html.a11y-light.lg :is(input.inp,textarea.inp,select.inp):not(:focus){border-color:rgba(20,20,20,.46)!important}html.a11y-light .tc-in,html.a11y-light .tc-in h4{color:#fff!important}html.a11y-light .tc-in p{color:rgba(255,255,255,.8)!important}html.a11y-light .tc-st,html.a11y-light .tc-susp,html.a11y-light .tc-susp b{color:#fff!important}html.a11y-light .tc-st{background:rgba(12,12,14,.5)!important}html.a11y-light .tc-susp{background:rgba(16,16,18,.66)!important}html.a11y-light .tc-susp span{color:rgba(255,255,255,.8)!important}html.a11y-light .tcx{color:#fff!important}
+html.a11y-light body{--wabg:#ECECEC!important;--wabub:#FFFFFF!important;--wat:#111111!important;--wat2:#5E665E!important;--wabtn:#007A55!important}html.a11y-light .wa-bub .whm{color:#1a1a1a!important}
+html.a11y-light .tc-sh{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 22%,transparent 34%,rgba(10,10,12,.8) 58%,rgba(10,10,12,.97) 100%)!important}html.a11y-light .tc-now{color:color-mix(in srgb,var(--sc) 62%,#fff)!important}html.a11y-light .tc-l{color:#7BEA5C!important}html.a11y-light .toast button{color:#86EFAC!important}html.a11y-light .toast button:hover{background:rgba(255,255,255,.1)!important}html.a11y-light .hd-i{color:#B42318!important;background:rgba(180,35,24,.1)!important}/* vidro no claro: cartão dentro de painel fica mais claro que o painel e com fio, nunca cinza cheio (parecia desligado) */html.a11y-light.lg :is(.crm-card,.os-tile,.pn-ti,.tk-card,.ta-w,.b1-ring,.cn-opt,.cn-way,.cn-models>button,.cx-it,.ix-new,.pj-new,.ap-so,.b1-card,.b1-gate,.b1-kpis>div,.b1-rule,.cf-msg,.crm-next,.cx-lock,.nx-cf,.ql-row,.tq-card,label.choice,.ta-r.sug,.su-4>div,.su-3>div,.cg-cp>.box,.cv-sys):not([aria-checked=true]):not([aria-current=true]):not([aria-pressed=true]):not(:has(input:checked)){background-color:rgba(255,255,255,.8)!important;box-shadow:inset 0 0 0 1px rgba(20,20,20,.08),0 1px 2px rgba(28,28,28,.05)!important}html.a11y-light.lg :is(.crm-card,.os-tile,.pn-ti,.tk-card,.ta-w,.b1-ring,.cn-opt,.cn-way,.cn-models>button,.cx-it,.ix-new,.pj-new,.ap-so,.b1-card,.b1-gate,.b1-kpis>div,.b1-rule,.cf-msg,.crm-next,.cx-lock,.nx-cf,.ql-row,.tq-card,label.choice,.ta-r.sug,.su-4>div,.su-3>div,.cg-cp>.box,.cv-sys):not([aria-checked=true]):not([aria-current=true]):not([aria-pressed=true]):not(:has(input:checked)):hover{background-color:#fff!important;box-shadow:inset 0 0 0 1px rgba(20,20,20,.12),0 6px 16px rgba(28,28,28,.08)!important}html.a11y-light.lg :is(.b1-ring,.cn-opt,.cn-models>button)[aria-pressed=true],html.a11y-light.lg :is(.b1-ring,.cn-opt,.cn-models>button)[aria-checked=true]{background-color:#fff!important}html.a11y-light .pl-save{color:#14532D!important}html.a11y-light .pn-pk rect{fill:#141414!important}html.a11y-light .pn-pk text{fill:#fff!important}html.a11y-light :is(select.inp,select){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23525252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}html.a11y-light :is(select.inp,select):focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 15-6-6-6 6'/%3E%3C/svg%3E")!important}html.a11y-light .nx-st.bad{color:#A8150F!important}html.a11y-light .nx-st.ok{color:#12602F!important}html.a11y-light .nx-st.warn{color:#6B4E00!important}html.a11y-light{--danger-ink:#AE1A12!important;--ok-ink:#12602F!important;--warn-ink:#6B4E00!important}html.a11y-light .inp:focus{border-color:#1E8400!important}html.a11y-light.lg :is(input.inp,textarea.inp,select.inp):not(:focus){border-color:rgba(20,20,20,.46)!important}html.a11y-light .tc-in,html.a11y-light .tc-in h4{color:#fff!important}html.a11y-light .tc-in p{color:rgba(255,255,255,.8)!important}html.a11y-light .tc-st,html.a11y-light .tc-susp,html.a11y-light .tc-susp b{color:#fff!important}html.a11y-light .tc-st{background:rgba(12,12,14,.5)!important}html.a11y-light .tc-susp{background:rgba(16,16,18,.66)!important}html.a11y-light .tc-susp span{color:rgba(255,255,255,.8)!important}html.a11y-light .tcx{color:#fff!important}
 html.a11y-light .strip{color:#F5F5F5;--t1:#F5F5F5!important;--t15:#D4D4D4!important;--t2:#C8C8C8!important;--t3:#B0B0B0!important;--t4:#969696!important;--line:rgba(255,255,255,.1)!important;--line2:rgba(255,255,255,.18)!important;--s1:#1C1C1C!important;--s2:#232323!important;--s3:#2C2C2C!important;--s4:#383838!important}
-html.a11y-light .switch span{background:#D4D4D0}html.a11y-light .switch span::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}html.a11y-light .switch input:checked+span{background:#15803D}html.a11y-light .switch input:checked+span::after{background:#fff}
+html.a11y-light .switch span{background:#D4D4D4}html.a11y-light .switch span::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}html.a11y-light .switch input:checked+span{background:#15803D}html.a11y-light .switch input:checked+span::after{background:#fff}
 html.a11y-ul .content a:not([class]),html.a11y-ul .content p a,html.a11y-ul .small a,html.a11y-ul .md a,html.a11y-ul .content li>a:not([class]){text-decoration:underline;text-underline-offset:3px}
 html.a11y-tg .btn,html.a11y-tg .chip,html.a11y-tg .pi,html.a11y-tg .tabs a,html.a11y-tg nav a{min-height:44px}
 html.a11y-tg .iconbtn{min-width:44px;min-height:44px}
@@ -290,8 +313,8 @@ html.a11y-big .btn,html.a11y-big .chip{height:auto;min-height:var(--h);padding-t
 .a11y-pv{width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:6px;height:54px;border-radius:8px;padding:0 12px;border:1px solid var(--line)}
 .a11y-pv i{display:block;height:6px;border-radius:4px;width:70%}.a11y-pv i+i{width:45%}
 .a11y-pv.dk{background:#141414}.a11y-pv.dk i{background:#5A5A5A}
-.a11y-pv.lt{background:#F4F4F2}.a11y-pv.lt i{background:#9A9A9A}
-.a11y-pv.au{background:linear-gradient(90deg,#141414 50%,#F4F4F2 50%)}.a11y-pv.au i{background:#8A8A8A}
+.a11y-pv.lt{background:#F4F4F4}.a11y-pv.lt i{background:#9A9A9A}
+.a11y-pv.au{background:linear-gradient(90deg,#141414 50%,#F4F4F4 50%)}.a11y-pv.au i{background:#8A8A8A}
 .a11y-tl{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.3;min-width:0}
 .a11y-rd{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--t3);margin-top:1px}
 .a11y-tc[aria-checked=true] .a11y-rd{border:5px solid var(--brand)}
@@ -327,3 +350,4 @@ html.a11y-big .btn,html.a11y-big .chip{height:auto;min-height:var(--h);padding-t
 /* ícone do slider com valor atual */
 apply(false);
 })();
+;(function(){const s=document.createElement('style');s.dataset.a11y='vl';s.textContent='html.vl-off [class*="vw-text"],html.vl-off [class*="vw-"]:not(#a11y-lb):not(#a11y-lb *){outline:none!important;box-shadow:none!important;background-image:none!important;cursor:auto!important}';document.head.appendChild(s)})();
