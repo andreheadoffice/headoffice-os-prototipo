@@ -27,9 +27,9 @@ const css=document.createElement('style');css.textContent=`
 .pj-who{display:flex;align-items:center;gap:8px;min-width:0}
 .pj-who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pj-stack{display:flex}.pj-stack>*{margin-left:-6px;box-shadow:0 0 0 2px var(--s1);border-radius:50%}.pj-stack>*:first-child{margin-left:0}
-.hl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap}
-.hl::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.hl.h-ok{color:var(--area-4)}.hl.h-risk{color:var(--area-3)}.hl.h-late{color:var(--risk,#F66D67)}
+.pj-hl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.pj-hl::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pj-hl.h-ok{color:var(--area-4)}.pj-hl.h-risk{color:var(--area-3)}.pj-hl.h-late{color:var(--risk,#F66D67)}
 .pj-new{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px dashed var(--line2);border-radius:var(--r4);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--t2);min-height:220px;text-align:center;transition:border-color .15s,color .15s}
 .pj-new:hover,.pj-new:focus-visible{border-color:var(--brand);color:var(--t1)}
 .pj-new .pj-ic{--c:var(--brand)}
@@ -38,7 +38,7 @@ const css=document.createElement('style');css.textContent=`
 .pr-teach>div{flex:1;min-width:0}
 .pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
 .pr-card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r4);padding:20px;display:flex;flex-direction:column;gap:14px}
-.pr-card.off{opacity:.62}
+.pr-card.off{opacity:.84}
 .pr-h{display:flex;gap:12px;align-items:flex-start}
 .pr-h b{display:block;font-size:16px;font-weight:600}
 .pr-trg{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--t2);background:var(--s2);border-radius:999px;padding:3px 10px 3px 8px;margin-top:6px}
@@ -151,11 +151,11 @@ PAGES['tarefas-projetos']=()=>{const x=X(),c={ok:0,risk:0,late:0};x.pj.forEach(p
  const L=x.pj.filter(p=>!x.pf||x.pf==='todos'||health(p)[0]===x.pf);
  return head('tarefas-projetos')+sum+`<div class="pj-grid">${L.map(p=>{const g=prog(p),h=health(p),pct=g.t?Math.round(g.d/g.t*100):0,T_=tasksOf(p);const ppl=[p.lead,...T_.map(t=>t.who)].filter((v,i,a)=>a.findIndex(z=>z.t===v.t&&z.id===v.id)===i).slice(0,4);
   return `<button class="pj-card" data-act="pj-open" data-id="${p.id}" style="--c:${col(p)}" aria-label="Abrir o projeto ${esc(p.n)}"><div class="pj-top"><span class="pj-ic">${ic(ICONS_[p.i])}</span><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><p>${esc(p.d)}</p></div></div>
-  <div class="pj-prog"><div class="row"><span class="num">${g.d} de ${g.t} tarefas · ${pct}%</span><span class="hl h-${h[0]}">${h[1]}</span></div><div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso"><i style="width:${pct}%"></i></div></div>
+  <div class="pj-prog"><div class="row"><span class="num">${g.d} de ${g.t} tarefas · ${pct}%</span><span class="pj-hl h-${h[0]}">${h[1]}</span></div><div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso"><i style="width:${pct}%"></i></div></div>
   <div class="pj-ft"><span class="pj-who">${whoFace(p.lead,22)}<span>${esc(whoName(p.lead))}</span></span><span class="pj-stack" aria-hidden="true">${ppl.slice(1).map(w=>whoFace(w,22)).join('')}</span><span class="num" style="white-space:nowrap">${ic('calendar','s')} ${fData(p.due).slice(0,5)}</span></div></button>`}).join('')}
   <button class="pj-new" data-act="pj-new"><span class="pj-ic">${ic('plus')}</span><b style="color:var(--t1)">Novo projeto</b><span class="small">Junte tarefas de pessoas e IAgentes num objetivo só.</span></button></div>`};
 DRAWERS['pj']=d=>{const p=PJ(d.id);if(!p)return null;const g=prog(p),h=health(p),pct=g.t?Math.round(g.d/g.t*100):0,L=tasksOf(p);
- return {t:p.n,icon:ICONS_[p.i],b:`<div style="--c:${col(p)}"><div class="row" style="gap:12px;margin-bottom:14px"><span class="hl h-${h[0]}">${h[1]}</span><span class="small">Prazo ${fData(p.due)} · ${days(p.due)}</span></div>
+ return {t:p.n,icon:ICONS_[p.i],b:`<div style="--c:${col(p)}"><div class="row" style="gap:12px;margin-bottom:14px"><span class="pj-hl h-${h[0]}">${h[1]}</span><span class="small">Prazo ${fData(p.due)} · ${days(p.due)}</span></div>
  <div class="pj-prog" style="margin-bottom:18px"><div class="row"><span class="num">${g.d} de ${g.t} tarefas concluídas</span><span class="num">${pct}%</span></div><div class="progress"><i style="width:${pct}%"></i></div></div>
  <div class="pj-up">${face(IARA,24)}<div><b style="font-size:13px">Resumo da Iara</b><div>${esc(p.up)}</div></div></div>
  <dl class="kv" style="margin-bottom:18px"><dt>Responsável</dt><dd><span class="row" style="gap:8px">${whoFace(p.lead,22)}${esc(whoName(p.lead))}</span></dd><dt>Áreas</dt><dd><div class="chips">${p.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></dd></dl>

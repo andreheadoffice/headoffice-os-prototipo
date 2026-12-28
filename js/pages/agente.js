@@ -345,7 +345,7 @@ Object.assign(A,{
  'ag-sec'(el,e){e&&e.preventDefault();st.agSec=st.agSec||{};st.agSec[el.dataset.id]=el.dataset.k;st.editing=null;render();const p=document.getElementById('os-pane');if(p){p.scrollTop=0;p.classList.add('os-sw')}railNear()},
  'ag-jump'(el,e){e&&e.preventDefault();const to=(el.dataset.to||'').replace(/^b-/,'');const id=(st.route||'').startsWith('agente-')?st.route.slice(7):null;if(el.dataset.close){st.modal=null}if(id&&to){st.agSec=st.agSec||{};st.agSec[id]=to;render();const p=document.getElementById('os-pane');if(p){p.scrollTop=0;p.classList.add('os-sw')}railNear()}else{render();jump(el.dataset.to)}},
  'ag-ptab'(el){const oo=XO(AG(el.dataset.id));oo.det=true;oo.ptab=el.dataset.k;render();focusSoon('#pt-in')},
- 'ag-setbanner'(el){const o=XO(AG(el.dataset.id)),old=o.banner;o.banner=el.dataset.c;st.pop=null;render();toast('Banner trocado',()=>{o.banner=old;render()})},
+ 'ag-setbanner'(el){const o=XO(AG(el.dataset.id)),old=o.banner;const put=c=>{o.banner=c;const h=document.querySelector('.os-agh');if(h)h.style.setProperty('--bn',c);else render()};put(el.dataset.c);st.pop=null;document.getElementById('pop')?.remove();const u=()=>put(old);u.soft=1;toast('Banner trocado',u)},
  'ag-avatar'(el){openModal({k:'ag-avatar',id:el.dataset.id,s:0})},
  'ag-style'(el){st.modal.s=+el.dataset.i;render()},
  'ag-gen'(el){st.modal=null;render();toast('Foto gerada (simulado). A atual fica guardada no histórico.')},

@@ -12,7 +12,7 @@ const css=document.createElement('style');css.textContent=`
 .qt-tabs a svg{width:15px;height:15px}
 .qt-tabs a[aria-current] svg{color:var(--area-5)}
 .qt-tabs .cnt{font-size:11.5px;padding:0 6px;border-radius:999px;background:var(--warn-soft);color:var(--warn-ink)}
-.qt-term{font-size:12px;color:var(--t4);font-weight:400;margin-left:6px}
+.qt-term{font-size:12px;color:var(--t3);font-weight:400;margin-left:6px}
 .qt-h{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px;flex-wrap:wrap}
 .qt-h>div{flex:1;min-width:240px}
 .qt-h h2{font-size:18px;font-weight:600;letter-spacing:-.01em}

@@ -18,7 +18,7 @@ const css=document.createElement('style');css.textContent=`
 .nd .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-self:center}
 .nd.urg{box-shadow:inset 3px 0 0 var(--warn)}
 .nd.err{box-shadow:inset 3px 0 0 var(--danger)}
-.tm{margin-bottom:20px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r3)}
+section.tm{margin-bottom:20px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r3)}
 .tm-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
 .tm-h h3{font-size:16px}
 .tm-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -217,11 +217,25 @@ function page(){
  <div class="hx-th"><h2>Time</h2>${o.teams.length?(can('editar')?`<button class="btn p" data-act="hm-newteam">Criar novo time</button>`:lockBtn('Criar novo time',LOCK_EDIT,'s')):''}</div>
  ${teams}`
 }
+const soft=f=>(f.soft=1,f);
+/* edição no lugar: troca só o cabeçalho do time, sem repintar a página (não pisca, não mexe na rolagem) */
+function tmPatch(id){document.getElementById('pop')?.remove();hideTip&&hideTip();const el=document.getElementById('team-'+id),t=TEAM(id);if(!el||!t){render();return}
+ const f=document.querySelector('.frame'),sc=f&&getComputedStyle(f).overflowY==='auto'?f:document.scrollingElement,y=sc.scrollTop;const tmp=document.createElement('div');tmp.innerHTML=teamHtml(t);const nh=tmp.querySelector('.tm-h'),oh=el.querySelector('.tm-h');if(!nh||!oh){render();return}oh.replaceWith(nh);/* o cabeçalho muda de altura: a rolagem fica onde estava */if(sc.scrollTop!==y){sc.style.scrollBehavior='auto';sc.scrollTop=y;sc.style.scrollBehavior=''}el.setAttribute('aria-label','Time '+t.name);if(window.a11yFix)window.a11yFix(nh)}
+/* mover time: muda os cartões de lugar, sem repintar. O time movido fica parado onde a pessoa está olhando
+   (a rolagem compensa na hora) e só o vizinho desliza; nada de rolagem suave passando por área vazia. */
+function tmOrder(focusId){document.getElementById('pop')?.remove();const els=O().teams.map(t=>document.getElementById('team-'+t.id));if(els.some(e=>!e)){render();return Promise.resolve()}
+ const f=document.querySelector('.frame'),sc=f&&getComputedStyle(f).overflowY==='auto'?f:document.scrollingElement;
+ const par=els[0].parentNode;let anchor=par.querySelector(':scope>section.tm').previousElementSibling;const tops=new Map(els.map(e=>[e,e.getBoundingClientRect().top]));
+ const me=document.getElementById('team-'+focusId);
+ els.forEach(e=>{anchor?anchor.after(e):par.prepend(e);anchor=e});
+ if(me){const d=me.getBoundingClientRect().top-tops.get(me);if(Math.abs(d)>1){const hb=sc.style.scrollBehavior;sc.style.scrollBehavior='auto';sc.scrollTop+=d;sc.style.scrollBehavior=hb}
+  me.classList.remove('hl');void me.offsetWidth;me.classList.add('hl')}
+ const an=[];if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))els.forEach(e=>{if(e===me)return;const d=tops.get(e)-e.getBoundingClientRect().top;if(Math.abs(d)>2&&e.animate)an.push(e.animate([{transform:`translateY(${d}px)`,opacity:.6},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'}).finished.catch(()=>0))});return Promise.all(an)}
 function teamHtml(t){
  const o=O(),ags=o.agents.filter(a=>a.team===t.id),ed=can('editar');
  const need=ags.filter(a=>['precisa','erro'].includes(a.status)).length;
  const editing=st.editing==='team:'+t.id;
- const name=editing?`<form class="row" data-form="hm-rename" data-id="${t.id}" style="gap:4px"><label class="sr" for="tn-${t.id}">Nome do time</label><input class="inp" id="tn-${t.id}" value="${esc(t.name)}" style="width:200px"><button class="iconbtn" type="submit" aria-label="Salvar nome" data-tip="Salvar · Enter">${ic('check')}</button><button class="iconbtn" type="button" data-act="hm-cancel" aria-label="Cancelar" data-tip="Cancelar · Esc">${ic('x')}</button></form>`
+ const name=editing?`<form class="row tm-ren" data-form="hm-rename" data-id="${t.id}" style="gap:4px"><label class="sr" for="tn-${t.id}">Nome do time</label><input class="inp" id="tn-${t.id}" value="${esc(t.name)}" maxlength="40" autocomplete="off"><button class="iconbtn" type="submit" aria-label="Salvar nome" data-tip="Salvar · Enter">${ic('check')}</button><button class="iconbtn" type="button" data-act="hm-cancel" aria-label="Cancelar" data-tip="Cancelar · Esc">${ic('x')}</button></form>`
   :`<h3>${esc(t.name)}</h3>${ed?`<button class="iconbtn" data-act="hm-rename" data-id="${t.id}" aria-label="Renomear ${esc(t.name)}" data-tip="Renomear">${ic('pencil','s')}</button>`:''}`;
  const body=t.min?`<div class="row" style="padding:14px 18px"><span class="muted">${ags.length} IAgentes${need?` · <b style="color:var(--warn-ink)">${need} ${need===1?'precisa':'precisam'} de você</b>`:''}</span><button class="btn g sm" data-act="hm-min" data-id="${t.id}">${ic('eye','s')}Mostrar</button></div>`
  :`<div class="tm-b"><div class="tm-ags">${ags.map(card).join('')}
@@ -362,10 +376,10 @@ Object.assign(A,{
   const old=o.goal;o.goal={t,p:old?old.p:0,prazo:p||'sem prazo'};st.drawer=null;toast('Meta salva',()=>{o.goal=old;render()});render()},
  'hm-panel-min'(){st.hmPanelMin=!st.hmPanelMin;render()},
  'hm-play'(){st.modal.play=!st.modal.play;render()},
- 'hm-rename'(el){st.pop=null;st.editing='team:'+el.dataset.id;render();focusSoon('#tn-'+el.dataset.id,true)},
- 'hm-cancel'(){st.editing=null;render()},
+ 'hm-rename'(el){st.pop=null;st.editing='team:'+el.dataset.id;tmPatch(el.dataset.id);setTimeout(()=>{const i=document.getElementById('tn-'+el.dataset.id);if(i){i.focus({preventScroll:true});const n=i.value.length;i.setSelectionRange(n,n)}},30)},
+ 'hm-cancel'(){const id=String(st.editing||'').replace(/^team:/,'');st.editing=null;tmPatch(id)},
  'hm-min'(el){const t=TEAM(el.dataset.id);t.min=!t.min;st.pop=null;render()},
- 'hm-move'(el){const o=O(),t=TEAM(el.dataset.id),i=o.teams.indexOf(t),j=i+ +el.dataset.d;if(j<0||j>=o.teams.length)return;o.teams.splice(i,1);o.teams.splice(j,0,t);st.pop=null;render();toast(`Time ${t.name} movido para ${j<i?'cima':'baixo'}`,()=>{o.teams.splice(j,1);o.teams.splice(i,0,t);render()});jump('team-'+t.id)},
+ 'hm-move'(el){const o=O(),t=TEAM(el.dataset.id),i=o.teams.indexOf(t),j=i+ +el.dataset.d;if(j<0||j>=o.teams.length)return;o.teams.splice(i,1);o.teams.splice(j,0,t);st.pop=null;tmOrder(t.id);toast(`Time ${t.name} movido para ${j<i?'cima':'baixo'}`,soft(()=>{o.teams.splice(j,1);o.teams.splice(i,0,t);tmOrder(t.id)}))},
  'hm-reach'(el){const t=TEAM(el.dataset.id),old=t.reach;t.reach=el.dataset.v;st.pop=null;render();toast(`Os IAgentes do ${t.name} agora veem ${t.reach==='rede'?'toda a rede':'só esta unidade'}.`,()=>{t.reach=old;render()})},
  'hm-delteam'(el){const t=TEAM(el.dataset.id),o=O();st.pop=null;const others=o.teams.filter(x=>x!==t);const dest=others[0]?others[0].id:'';
   confirmBox({t:`Excluir o time ${t.name}?`,body:hmDelBody(t,dest),dest,tid:t.id,type:t.name,ok:'Excluir time',danger:1},
@@ -393,7 +407,7 @@ Object.assign(A,{
   const id=newAgent({team:p.team,name:n,role:p.role,pron:p.pron,photo:p.photo,b:agentBlocks({quem:{tom:'Simpática e leve. Trata o cliente por você.',voz:'Voz animada, português do Brasil'},faz:{tarefas:['Anotar encomendas de bolos e salgados','Confirmar dia e horário de retirada','Avisar a loja de cada encomenda'],regras:['Não promete entrega em domicílio']},sabe:{itens:[{t:'file-text',n:'Cardápio de 2027 (PDF)',f:'Atualizado há 3 dias'},{t:'book-open',n:'Perguntas frequentes (14)',f:'Atualizado há 9 dias'}],memoria:true},onde:{canais:[{id:'wa',n:'WhatsApp',ok:false},{id:'site',n:'Chat do site',ok:true}],boas:`Oi! Sou a ${n}, cuido das encomendas.`},sozinho:{rotinas:[{n:'Lista de encomendas de amanhã',q:'Todo dia, 17h',para:''}]}})});
   st.proposal=null;st.chat.ctx=null;go('agente-'+id);toast(`Rascunho da ${n} criado. Falta conectar o WhatsApp e dizer para quem vai a lista.`)}
 });
-Object.assign(FORMS,{'hm-rename'(f){const t=TEAM(f.dataset.id),v=f.querySelector('input').value.trim();if(!v){toast('O time precisa de um nome.');return}const old=t.name;t.name=v;st.editing=null;render();toast('Nome do time salvo',()=>{t.name=old;render()})}});
+Object.assign(FORMS,{'hm-rename'(f){const t=TEAM(f.dataset.id),v=f.querySelector('input').value.trim();if(!v){toast('O time precisa de um nome.');return}const old=t.name;t.name=v;st.editing=null;tmPatch(t.id);toast('Nome do time salvo',soft(()=>{t.name=old;tmPatch(t.id)}))}});
 
 /* v3.12 apps do time: abrir, menu, criar a partir de modelo */
 DRAWERS['hm-app']=d=>{const {t,n}=APP(d.id);if(!n)return null;const m=appMeta(n),col=AC[m.c];

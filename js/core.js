@@ -463,7 +463,7 @@ POPS.profile=()=>{const o=O(),A11=window.a11yP?window.a11yP():{tema:'escuro'},lt
  <div class="pm-g">
  <div class="pm-ph" id="pm-tema">Aparência</div>
  <div class="pm-seg" role="radiogroup" aria-labelledby="pm-tema">${th.map(([v,l,i])=>`<button role="radio" aria-checked="${A11.tema===v}" data-act="a11y-set" data-k="tema" data-v="${v}">${ic(i,'s')}<span>${l}</span></button>`).join('')}</div>
- ${swr('glass','sparkles','Vidro líquido',st.glass&&!lt&&!rm,lt||rm,rm?'Desligado em Reduzir movimento':'Só no tema escuro, por enquanto')}
+ ${swr('glass','sparkles','Vidro líquido',st.glass&&!rm,rm,'Desligado em Reduzir movimento')}
  ${swr('navnames','type','Nomes nos ícones do topo',st.navNames)}
  <a class="pi" href="#config-perfil" data-act="closepop">${ic('languages')}<span class="pm-l">Idioma</span><span class="pm-v">Português</span></a>
  <a class="pi" href="#config-acessibilidade" data-act="closepop">${ic('accessibility')}Acessibilidade</a>
@@ -510,7 +510,7 @@ Object.assign(A,{
  confirmok(){const f=confirmCb;confirmCb=null;st.modal=null;f&&f();render()},
  'leave-discard'(){st.draft=null;st.dirty=false;st.modal=null;const r=pendingRoute;pendingRoute=null;go(r)},
  'leave-save'(){if(typeof saveCfg==='function')saveCfg(true);st.modal=null;const r=pendingRoute;pendingRoute=null;go(r)},
- undo(el){const id=+el.dataset.id,f=undoFns.get(id);if(f){undoFns.delete(id);st.toasts=st.toasts.filter(x=>x.id!==id);f();render()}},
+ undo(el){const id=+el.dataset.id,f=undoFns.get(id);if(f){undoFns.delete(id);st.toasts=st.toasts.filter(x=>x.id!==id);f();if(f.soft)softToasts();else render()}},
  /* chat */
  'chat-open'(){st.chat.open=true;const a=AG(st.chat.agent);if(a)a.id==='iara'?st.iaraUnread=0:a.unread=0;render();focusSoon('#cb-in',true)},
  'chat-close'(){st.chat.open=false;render()},
@@ -573,7 +573,7 @@ document.addEventListener('keydown',e=>{
   if(st.modal){A.closemodal();return}
   if(st.drawer){st.drawer=null;render();return}
   if(st.pop){st.pop=null;render();return}
-  if(st.editing){st.editing=null;render();return}
+  if(st.editing){if(/^team:/.test(st.editing)&&A['hm-cancel']){A['hm-cancel']();return}st.editing=null;render();return}
   if(st.panel){st.panel=null;render();return}
   if(st.chat.open){st.chat.open=false;render();return}
  }

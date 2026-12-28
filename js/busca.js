@@ -14,7 +14,7 @@ const css=document.createElement('style');css.textContent=`
 .palette .res a .pl{flex:1;min-width:0;display:flex;flex-direction:column}
 .palette .res a .pl b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .palette .res a .pl span{font-size:12.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.palette .res a .ret{font-size:11.5px;color:var(--t4);opacity:0}
+.palette .res a .ret{font-size:11.5px;color:var(--t3);opacity:0}
 .palette .res a[aria-selected=true] .ret{opacity:1}
 .palette mark{background:color-mix(in srgb,var(--brand) 26%,transparent);color:var(--t1);border-radius:3px;padding:0 1px}
 .palette .res a.iara{background:linear-gradient(90deg,color-mix(in srgb,var(--area-2) 14%,transparent),transparent 70%)}

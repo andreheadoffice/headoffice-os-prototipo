@@ -155,3 +155,4 @@ body.ix-on .cb-fab,body.ix-on .cb-col{display:none!important}
 .ix-src li>span{line-height:1.35}
 .ix-src li small{margin-left:0!important;text-align:right;line-height:1.35;padding-top:1px;white-space:nowrap}
 .ix-done li{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:10px}
+.ix-acts{opacity:1!important}.ix-acts .iconbtn{opacity:.75}

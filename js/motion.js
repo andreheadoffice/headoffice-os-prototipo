@@ -22,11 +22,13 @@ const FR=()=>{const f=document.querySelector('.frame');return f&&getComputedStyl
 const ws=window.scrollTo.bind(window);
 window.scrollTo=function(x,y){const f=FR();if(f){if(typeof x==='object')f.scrollTo(x);else f.scrollTo(x||0,y||0)}else ws(x,y)};
 const _render=render;
-const NEWSEL='.ag-row,.crm-card,.li,.tbl tbody tr,.pn-b,.os-tile,.tm,.ac,.hx-need,.cv-row,.kb-card,.tk-card,.lb-row,.cm,.os-tr>span';
+/* um item com id é o mesmo item mesmo quando o texto muda (renomear, editar no lugar): não entra de novo */
+const NK=e=>e.id?'#'+e.id:e.textContent.replace(/\s+/g,' ').trim();
+const NEWSEL='.ag-row,.crm-card,.li,.tbl tbody tr,.pn-b,.os-tile,section.tm,.ac,.hx-need,.cv-row,.kb-card,.tk-card,.lb-row,.cm,.os-tr>span';
 render=function(){const f=FR(),k0=st.office+'|'+st.route,keep=f&&k0===last?f.scrollTop:0,se=document.scrollingElement,dkeep=!f&&se&&k0===last?se.scrollTop:0;const pn0=document.querySelector('#os-pane,#cf-pane'),pkeep=pn0&&k0===last?[pn0.id,pn0.dataset.k,pn0.scrollTop]:null;const KS='.os-rail,.cf-side .cf-nav,.cbp-row,.cb-col';const ks=k0===last?[...document.querySelectorAll(KS)].map(e=>[e.className,e.scrollTop,e.scrollLeft]):[];
- const PK=()=>{const e=document.querySelector('#os-pane,#cf-pane');return e?e.dataset.k:''},pk0=PK();let snap=null;const c0=document.querySelector('.frame .content');if(c0&&k0===last){snap=new Set();c0.querySelectorAll(NEWSEL).forEach(e=>snap.add(e.textContent.replace(/\s+/g,' ').trim()))}
+ const PK=()=>{const e=document.querySelector('#os-pane,#cf-pane');return e?e.dataset.k:''},pk0=PK();let snap=null;const c0=document.querySelector('.frame .content');if(c0&&k0===last){snap=new Set();snap.n=0;c0.querySelectorAll(NEWSEL).forEach(e=>{snap.add(NK(e));snap.n++})}
  _render.apply(this,arguments);
- if(snap&&!RM()&&PK()===pk0){const c1=document.querySelector('.frame .content');if(c1){const nw=[...c1.querySelectorAll(NEWSEL)].filter(e=>!snap.has(e.textContent.replace(/\s+/g,' ').trim()));if(nw.length&&nw.length<=6)nw.forEach(e=>e.classList.add('fx-in'))}}
+ if(snap&&!RM()&&PK()===pk0){const c1=document.querySelector('.frame .content');if(c1){const all=[...c1.querySelectorAll(NEWSEL)],nw=all.filter(e=>!snap.has(NK(e)));/* só entra o que foi acrescentado; item editado no lugar não pisca */if(nw.length&&nw.length<=6&&all.length>snap.n)nw.forEach(e=>e.classList.add('fx-in'))}}
  const sp=document.getElementById('strip');if(sp)document.documentElement.style.setProperty('--strip',sp.offsetHeight+'px');
  const f2=FR();if(f2&&keep){f2.style.scrollBehavior='auto';f2.scrollTop=keep;f2.style.scrollBehavior=''}ks.forEach(([c,t,l])=>{const e=document.getElementsByClassName(String(c).split(' ')[0])[0];if(e){e.style.scrollBehavior='auto';e.scrollTop=t;e.scrollLeft=l;e.style.scrollBehavior=''}});if(typeof fitBig==='function')fitBig();if(typeof tabsIntoView==='function')tabsIntoView();
  if(dkeep&&se){const h=document.documentElement;h.style.scrollBehavior='auto';se.scrollTop=dkeep;h.style.scrollBehavior=''}
@@ -186,3 +188,14 @@ const fix=()=>{const f=document.querySelector('.frame');if(f&&getComputedStyle(f
  if(typeof render==='function'){const r0=render;window.render=render=function(){const out=r0.apply(this,arguments);pin();requestAnimationFrame(pin);return out}}
  addEventListener('resize',pin);
 })();
+
+/* 3.24.3 coluna que rola por dentro (lateral de Conversas): quando ainda tem conteúdo embaixo, a borda de baixo some
+   em degradê, para mostrar que continua; no fim da rolagem, o cartão aparece inteiro com canto e respiro */
+(function(){const SEL='.cv-side';const upd=e=>{const more=e.scrollHeight-e.clientHeight-e.scrollTop>2;e.classList.toggle('more',more)};
+ const all=()=>document.querySelectorAll(SEL).forEach(e=>{if(!e.__mo){e.__mo=1;e.addEventListener('scroll',()=>upd(e),{passive:true})}upd(e)});
+ const r=document.getElementById('root');if(r&&window.MutationObserver)new MutationObserver(()=>requestAnimationFrame(all)).observe(r,{childList:true,subtree:true});addEventListener('resize',all);all()})();
+/* 3.24.3 r6: marca na moldura se há conteúdo acima ou abaixo da área visível (liga o esmaecido só desse lado) */
+(()=>{let q=0;const upd=()=>{q=0;const f=document.querySelector('.frame');if(!f)return;const b=f.scrollTop+f.clientHeight<f.scrollHeight-2,t=f.scrollTop>2;if(f.classList.contains('fd-b')!==b)f.classList.toggle('fd-b',b);if(f.classList.contains('fd-t')!==t)f.classList.toggle('fd-t',t)};
+ const ask=()=>{if(!q)q=requestAnimationFrame(upd)};
+ document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('frame'))ask()},true);
+ addEventListener('resize',ask);new MutationObserver(ask).observe(document.documentElement,{childList:true,subtree:true});ask()})();
