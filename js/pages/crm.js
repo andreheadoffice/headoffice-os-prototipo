@@ -22,7 +22,7 @@ const art=a=>a?(a.pron==='ela'?'a':'o'):'';
 function seedCrm(o){
  const t=Date.now();let i=0;
  const L=(n,emp,want,v,src,ag,stage,next,nd,x)=>{i++;const created=t-(3+i*2)*D-i*3600e3;
-  const l={id:'L'+(100+i),n,emp,want,v,src,ag,stage,next,nd:nd===null?null:sod(t)+nd*D+11*3600e3,tel:`(${o.id==='norte'?'81':'31'}) 9${8100+i*137}-${1000+i*71}`,mail:n.split(' ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+'@'+emp.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'').slice(0,14)+'.com.br',created,notes:[],lost:'',ind:'',...(x||{})};
+  const l={id:'L'+(100+i),n,emp,want,v,src,ag,stage,next,nd:nd===null?null:sod(t)+nd*D+11*3600e3,tel:`(${o.id==='norte'?'81':'31'}) 90000-${String(i).padStart(4,'0')}`,/* 3.28.1.2 · números reservados para exemplo: nenhum telefone de verdade */mail:n.split(' ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+'@'+emp.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'').slice(0,14)+'.exemplo',created,notes:[],lost:'',ind:'',...(x||{})};
   l.tl=tlSeed(l,o);return l};
  let leads=[];
  if(o.id==='sabor')leads=[

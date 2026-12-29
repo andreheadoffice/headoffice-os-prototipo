@@ -9,7 +9,9 @@ addEventListener('appinstalled',()=>{deferred=null;try{toast('HeadOffice instala
 /* endereço próprio: registra o service worker e avisa quando sai versão nova (sem recarregar sozinho no meio do uso) */
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 if(!framed&&(location.protocol==='https:'||local)&&'serviceWorker' in navigator){addEventListener('load',()=>{
- let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)return;reloading=true;location.reload()});
+ /* 3.28.1.2 · só recarrega quando uma versão nova toma o lugar de outra (depois do Atualizar); na primeira visita não havia
+    service worker controlando a página, então ele assume em silêncio e a pessoa continua onde está, num link direto também */
+ const hadCtl=!!navigator.serviceWorker.controller;let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!(hadCtl||window.__hoUpd))return;reloading=true;location.reload()});
  navigator.serviceWorker.register('sw.js').then(reg=>{
   const warn=w=>{if(!w||!navigator.serviceWorker.controller)return;showUpd(w)};
   if(reg.waiting)warn(reg.waiting);
@@ -19,7 +21,7 @@ if(!framed&&(location.protocol==='https:'||local)&&'serviceWorker' in navigator)
 function showUpd(w){if(document.getElementById('ho-upd'))return;const d=document.createElement('div');d.id='ho-upd';d.setAttribute('role','status');
  d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--bg,#161616);color:var(--t1,#fff);border:1px solid var(--line2,rgba(255,255,255,.2));box-shadow:0 12px 32px rgba(0,0,0,.35);font:500 14px/1.3 var(--font,Inter,system-ui,sans-serif);max-width:calc(100vw - 24px)';
  d.innerHTML='<span>Tem uma versão nova do protótipo.</span><button type="button" style="border:0;border-radius:999px;padding:8px 14px;background:var(--brand,#2DDD00);color:#0B1A05;font:600 14px/1 inherit;cursor:pointer">Atualizar</button><button type="button" aria-label="Agora não" style="border:0;background:none;color:inherit;opacity:.7;font:inherit;padding:8px;cursor:pointer">Agora não</button>';
- const [ok,no]=d.querySelectorAll('button');ok.onclick=()=>{ok.textContent='Atualizando…';w.postMessage('atualizar')};no.onclick=()=>d.remove();document.body.appendChild(d)}
+ const [ok,no]=d.querySelectorAll('button');ok.onclick=()=>{ok.textContent='Atualizando…';window.__hoUpd=1;w.postMessage('atualizar')};no.onclick=()=>d.remove();document.body.appendChild(d)}
 const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua),isMac=/Macintosh/.test(ua)&&!isIOS,isSafari=/Safari/.test(ua)&&!/Chrome|CriOS|Edg/.test(ua);
 MODALS['pwa']=()=>{const steps=isIOS?[['Toque em Compartilhar','share','O botão fica na barra do Safari'],['Escolha Adicionar à Tela de Início','square-plus','Role a lista se não aparecer de cara'],['Toque em Adicionar','check','O ícone da HeadOffice aparece na tela de início']]
  :isMac&&isSafari?[['Abra o menu Arquivo','app-window','Na barra do topo do Mac'],['Escolha Adicionar ao Dock','square-plus','O nome já vem como HeadOffice'],['Abra pelo Dock','check','O app abre em janela própria']]

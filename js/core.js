@@ -84,8 +84,8 @@ function seed(){
       })},
      {id:'luna',team:'atend',name:'Luna',role:'Analista de relatórios',pron:'ela',status:'erro',saved:t0-86400000*3,photo:'img/iagentes/luna/foto.webp',unread:1,b:agentBlocks({faz:{tarefas:['Montar o relatório semanal de leads','Avisar quando as vendas caírem mais de 10%'],regras:['Só usa dados do CRM e do caixa']}})},
      {id:'gui',team:'atend',name:'Guilherme',role:'Compras',pron:'ele',status:'precisa',saved:t0-86400000*6,photo:'img/iagentes/gui/foto.webp',unread:2,b:agentBlocks({faz:{tarefas:['Fazer pedidos de embalagens e insumos','Comparar preços de 3 fornecedores'],regras:['Pede aprovação para pedidos acima de R$ 2.000']}})},
-     {id:'rita',team:'com',name:'Rita',role:'Vendas para empresas',pron:'ela',status:'noar',saved:t0-86400000*8,photo:'img/iagentes/rita/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 3000-0001'},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Sou a Rita, cuido de pedidos para empresas e eventos.'}})},
-     {id:'otto',team:'com',name:'Otto',role:'Pós-venda',pron:'ele',status:'pausado',saved:t0-86400000*20,photo:'img/iagentes/otto/foto.webp',unread:0,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 3000-0001'}],boas:'Oi! Aqui é o Otto. Como foi seu pedido?'}})}
+     {id:'rita',team:'com',name:'Rita',role:'Vendas para empresas',pron:'ela',status:'noar',saved:t0-86400000*8,photo:'img/iagentes/rita/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1001'},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Sou a Rita, cuido de pedidos para empresas e eventos.'}})},
+     {id:'otto',team:'com',name:'Otto',role:'Pós-venda',pron:'ele',status:'pausado',saved:t0-86400000*20,photo:'img/iagentes/otto/foto.webp',unread:0,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1001'}],boas:'Oi! Aqui é o Otto. Como foi seu pedido?'}})}
     ],
     needs:[
      {id:'n1',kind:'parado',ag:['gui'],title:'O Guilherme espera sua resposta há 5 dias',text:'Para as embalagens de janeiro, uso a Embalabem ou a Caixa Forte? A Caixa Forte sai 8% mais barata, mas entrega em 10 dias.',warn:`Se ninguém responder, ele pausa as compras em 2 dias (${fData(plusDays(2))}).`,opts:['Embalabem','Caixa Forte']},
@@ -200,7 +200,10 @@ function chatAgents(){return [IARA,...O().agents]}
 function unreadOf(a){return a.id==='iara'?st.iaraUnread:(a.unread||0)}
 const cnt=n=>n>9?'9+':String(n);
 function convo(id){const k=O().id+':'+id;if(!st.convos[k]){const a=AG(id);
- st.convos[k]=id==='iara'?chatSeed('',[['ag','Bom dia! Três coisas precisam de você hoje. A mais urgente é o Guilherme, que espera uma resposta sobre as embalagens há 5 dias.',1],['ag','Quer que eu abra a pergunta dele para você responder?']])
+ st.convos[k]=id==='iara'?(()=>{/* 3.28.1.2 · a Iara fala do escritório aberto, não da HeadOffice */const o=O(),n=(o.needs||[]).length,N=['Nada','Uma coisa','Duas coisas','Três coisas','Quatro coisas','Cinco coisas'];
+   if(o.id==='sabor')return chatSeed('',[['ag','Bom dia! Três coisas precisam de você hoje. A mais urgente é o Guilherme, que espera uma resposta sobre as embalagens há 5 dias.',1],['ag','Quer que eu abra a pergunta dele para você responder?']]);
+   if(!n)return chatSeed('',[['ag',`Bom dia! Nada precisa de você agora no ${o.name}. Quer que eu ajude a montar o primeiro IAgente?`,1]]);
+   const t=o.needs[0].title.replace(/[.!?]?$/,'.');return chatSeed('',[['ag',n===1?`Bom dia! Uma coisa precisa de você hoje: ${t}`:`Bom dia! ${n<6?N[n]:n+' coisas'} precisam de você hoje. A mais urgente: ${t}`,1],['ag','Quer que eu abra esse pedido para você responder?']])})()
  :a.status==='precisa'?chatSeed(a.name,[['ag','Oi! Preciso de você para seguir com uma tarefa. Abri o pedido em Precisa de você, no Início.',1]])
  :a.status==='erro'?chatSeed(a.name,[['ag','Não consegui terminar o relatório de leads: não tenho acesso ao CRM. Pode me dar acesso ou pausar a rotina?']])
  :chatSeed(a.name,[['ag',`Oi, aqui é ${a.pron==='ela'?'a':'o'} ${a.name}. Em que posso ajudar?`]]);}
@@ -211,7 +214,7 @@ function chatHtml(){
  if(!c.open)return hidden?'':`<button type="button" class="cb-fab" data-act="chat-open" aria-label="Abrir conversas com a Iara e os IAgentes${tot?`, ${tot} não lidas`:''}" data-tip="Iara e seus IAgentes">${face(IARA,58)}${tot?`<span class="cb-badge num">${cnt(tot)}</span>`:''}</button>`;
  const a=AG(c.agent)||IARA,msgs=convo(a.id);
  const agBtn=x=>{const u=unreadOf(x);return `<button type="button" class="cb-ag" data-act="chat-agent" data-id="${x.id}" aria-pressed="${x.id===a.id}" aria-label="${esc(x.name)}${u?`, ${u} não lidas`:''}" data-tip="${esc(x.name)} · ${STAT[x.status][1]}">${face(x,46)}<span class="sd ${x.status}"></span>${u?`<span class="cb-badge num">${cnt(u)}</span>`:''}</button>`};
- const short=a.id==='iara'?['O que devo fazer primeiro?','Conhecer meu time','O que precisa de mim?','Como publico o Bento?']:['O que você está fazendo agora?','Mostre seu último relatório'];
+ const short=a.id==='iara'?['O que devo fazer primeiro?','Conhecer meu time','O que precisa de mim?',(()=>{const d=O().agents.find(x=>x.status==='rascunho');return d?`Como publico ${d.pron==='ela'?'a':'o'} ${d.name}?`:'Como crio um IAgente?'})()]:['O que você está fazendo agora?','Mostre seu último relatório'];
  const fresh=!msgs.some(m=>m.who==='me');const rp=c.replyTo!=null?msgs[c.replyTo]:null,edit=c.editing!=null?msgs[c.editing]:null;
  const sub=c.typing?`<span class="cb-typ">digitando…</span>`:`<span class="sd2 ${a.status}"></span><span class="sbt">${STAT[a.status][1]}${a.id==='iara'?` · vendo ${esc(routeName(st.route))}`:''}</span>`;
  const panel=`<section class="cbp v2 ${c.dock?'dock':''}" data-ag="${a.id}" role="dialog" aria-label="Conversa com ${esc(a.name)}">
@@ -322,6 +325,8 @@ function iaraReply(text,ctx){
  for(const f of IARA_RULES){const r=f(text,ctx,base);if(r)return r}
  if(/primeiro|precisa de mim/i.test(text)){const n=O().needs;return {...base,t:n.length?`Comece por “${n[0].title}”. Depois disso: ${n.slice(1).map(x=>x.title.replace(/[.!?]?$/,'.')).join(' ')||'nada mais.'}`:'Nada precisa de você agora. Bom momento para revisar a meta do escritório.',link:['inicio','Abrir o Início']}}
  if(/time|equipe/i.test(text)){const ag=O().agents,need=ag.filter(x=>['precisa','erro','rascunho'].includes(x.status)).length;return {...base,t:`Seu time tem ${ag.length} IAgentes.${need?` ${need} ${need>1?'precisam':'precisa'} de atenção.`:''}`,team:true}}
+ if(/publi/i.test(text)){/* 3.28.1.2 · fala do rascunho do escritório aberto */const d=O().agents.find(x=>x.status==='rascunho');if(!d)return {...base,t:'Todos os IAgentes deste escritório já estão no ar. Para criar um novo, toque em Novo IAgente no Início.',link:['inicio','Abrir o Início']};
+  if(d.id!=='bento')return {...base,t:`Na página ${d.pron==='ela'?'da':'do'} ${d.name}, a faixa “Pronto para publicar” mostra o que falta. Depois é só tocar em Publicar.`,link:['agente-'+d.id,`Abrir ${d.pron==='ela'?'a':'o'} ${d.name}`]};}
  if(/publi/i.test(text))return {...base,t:'Na página do Bento, a faixa “Pronto para publicar” mostra o que falta: conectar o WhatsApp e dizer para quem vai o resumo do dia. Depois é só tocar em Publicar.',link:['agente-bento','Abrir o Bento']}
  return {...base,t:'Entendi. Neste protótipo eu respondo só alguns pedidos de exemplo. Na versão real, eu mostro o que mudaria e só mudo depois do seu ok.'}
 }
@@ -420,8 +425,9 @@ function render(){
  if(st.loading)page=skeleton();
  else{const f=pageFor(st.route);page=f?f():notFound()}
  const dock=st.chat.open&&st.chat.dock;
- document.documentElement.style.setProperty('--aura-t',(performance.now()/1000).toFixed(2)+'s');
- root.innerHTML=`<div class="app ${dock?'docked':''} ${st.chat.open&&!dock?'chat-float':''} ${st.panel?'panel-open':''}">${topbar()}<div class="frame"><div class="lg-aura" aria-hidden="true"><div><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i></div></div><main class="content" id="main">${page}</main></div></div>
+ /* 3.28.1.2 · o relógio do fundo vai na própria camada; mudar uma variável na página inteira a cada desenho refazia o estilo de tudo */
+ const auT=(performance.now()/1000).toFixed(2)+'s';
+ root.innerHTML=`<div class="app ${dock?'docked':''} ${st.chat.open&&!dock?'chat-float':''} ${st.panel?'panel-open':''}">${topbar()}<div class="frame"><div class="lg-aura" aria-hidden="true" style="--aura-t:${auT}"><div><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i></div></div><main class="content" id="main">${page}</main></div></div>
  ${panelHtml()}${chatHtml()}${bottomnav()}${popHtml()}${drawerHtml()}${modalHtml()}${paletteHtml()}${toastsHtml()}`;
  const sw=document.getElementById('strip');if(sw)sw.innerHTML=stripHtml();
  document.body.classList.toggle('ix-on',st.route==='iara');
@@ -647,3 +653,10 @@ document.addEventListener('contextmenu',e=>{if(matchMedia('(hover:none)').matche
 /* v3.11 camada do fundo vivo, fora do #root para não reiniciar a cada render; pausa com a aba escondida */
 (()=>{const d=document.createElement('div');d.id='ho-aura';d.setAttribute('aria-hidden','true');d.innerHTML='<i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i>';document.body.prepend(d);
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('aura-paused',document.hidden));})();
+/* 3.28.1.2 · o fundo vivo anda devagar (cerca de 1 px por décimo de segundo), então muda de lugar 10 vezes por segundo em vez de a cada quadro.
+   O movimento é o mesmo, no mesmo relógio, mas os painéis de vidro por cima deixam de ser redesfocados 60 ou 120 vezes por segundo. */
+(()=>{const H=document.documentElement,RM=matchMedia('(prefers-reduced-motion: reduce)');
+ const anims=()=>{const a=document.getElementById('ho-aura'),l=document.querySelector('.lg-aura');return [...(a?a.getAnimations({subtree:true}):[]),...(l?l.getAnimations({subtree:true}):[])]};
+ const tick=()=>{if(document.hidden||!H.classList.contains('lg')||RM.matches)return;const now=document.timeline.currentTime;const off=H.classList.contains('aura-off');
+  for(const x of anims()){if(x.__b===undefined){if(x.currentTime==null)continue;x.__b=now-x.currentTime}if(x.playState==='running')x.pause();if(!off)x.currentTime=now-x.__b}};
+ setInterval(tick,100);tick()})();

@@ -53,7 +53,7 @@ const CHS=[['wa','whatsapp','WhatsApp'],['ig','instagram','Instagram'],['site','
 const AGID=['wa','site','mail','tel'];/* estes também aparecem na página de cada IAgente */
 const slug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function seed(o){const s=slug(o.name);
- const conn={wa:{on:1,id:'(31) 3000-0003',wk:148},ig:{on:1,id:'@'+s,wk:63},site:{on:1,id:s+'.com.br',wk:91},mail:{on:1,id:'contato@'+s+'.com.br',wk:27},tel:{on:0,id:'Precisa de um número',wk:0}};
+ const conn={wa:{on:1,id:'(31) 90000-1003',wk:148},ig:{on:1,id:'@'+s,wk:63},site:{on:1,id:s+'.com.br',wk:91},mail:{on:1,id:'contato@'+s+'.com.br',wk:27},tel:{on:0,id:'Precisa de um número',wk:0}};
  const ig={};o.agents.forEach((a,i)=>{ig[a.id]=i===0||a.id==='rita'});return {conn,ig}}
 const X=()=>store('chn',seed);
 const has=(a,k)=>{if(k==='ig')return X().ig[a.id]?{ok:true}:null;return a.b.onde.canais.find(c=>c.id===k)||null};
@@ -87,7 +87,7 @@ Object.assign(A,{
   const ns=stateOf(a,k);render();const b=document.querySelector(`.cell[data-id="${a.id}"][data-k="${k}"]`);if(b)b.classList.add('pulse');
   const left=who(k).length;
   toast(ns==='on'?`${a.name} agora responde no ${n}${live(a)?'':' quando voltar ao ar'}`:`${a.name} saiu do ${n}${left?'':'. Ninguém responde mais lá: vai para a Fila'}`,undo)},
- 'chn-conn'(el){const k=el.dataset.k,x=X(),n=CHS.find(c=>c[0]===k)[2];confirmBox({t:`Conectar o ${n}?`,body:k==='tel'?'No OS, aqui você escolhe um número novo ou traz o seu. No protótipo, simulamos um número de teste.':`No OS, aqui abre a conexão com o ${n}. No protótipo, simulamos a conexão.`,ok:'Conectar'},()=>{const c=x.conn[k];c.on=1;if(k==='tel')c.id='(31) 3000-0005 · teste';render();toast(`${n} conectado. Agora escolha quem responde nele.`,()=>{c.on=0;if(k==='tel')c.id='Precisa de um número';render()})})}
+ 'chn-conn'(el){const k=el.dataset.k,x=X(),n=CHS.find(c=>c[0]===k)[2];confirmBox({t:`Conectar o ${n}?`,body:k==='tel'?'No OS, aqui você escolhe um número novo ou traz o seu. No protótipo, simulamos um número de teste.':`No OS, aqui abre a conexão com o ${n}. No protótipo, simulamos a conexão.`,ok:'Conectar'},()=>{const c=x.conn[k];c.on=1;if(k==='tel')c.id='(31) 90000-1005 · teste';render();toast(`${n} conectado. Agora escolha quem responde nele.`,()=>{c.on=0;if(k==='tel')c.id='Precisa de um número';render()})})}
 });
 Object.assign(TITLES,{'conversas-canais':'Canais'});
 SEARCH.push(()=>[['conversas-canais','Canais: quem responde onde','plug','Conversas']]);

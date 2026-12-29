@@ -486,7 +486,7 @@ window.hxVid=hxVid;
 /* dado vivo: na entrada do Início, os números contam até o valor */
 let hmKey='';
 function countIn(){if(RM())return;document.querySelectorAll('#main .ta-n,#main .ta-rn').forEach(el=>{const txt=el.textContent,m=txt.match(/^(\d+)(,\d+)?(%?)$/);if(!m)return;const tgt=parseFloat(m[1]+(m[2]?'.'+m[2].slice(1):'')),dec=m[2]?1:0,t0=performance.now(),D=600;
- const step=t=>{if(!document.contains(el))return;const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=(tgt*e).toFixed(dec).replace('.',',')+m[3];if(p<1)requestAnimationFrame(step);else el.textContent=txt};requestAnimationFrame(step)})}
+ const step=t=>{if(!document.contains(el))return;const p=Math.max(0,Math.min(1,(t-t0)/D)),e=1-Math.pow(1-p,3);/* 3.28.1.2 · o primeiro quadro pode vir com hora anterior ao começo: trava em zero, nada de número negativo */el.textContent=(tgt*e).toFixed(dec).replace('.',',')+m[3];if(p<1)requestAnimationFrame(step);else el.textContent=txt};requestAnimationFrame(step)})}
 new MutationObserver(()=>{const k=st.route+'|'+st.office;
  const s=document.getElementById('hx-slot');if(s&&!s.contains(window._hxv||null)){const v=hxVid();s.prepend(v);if(v._playing&&v.paused){const pr=v.play();pr&&pr.catch&&pr.catch(()=>{})}}
  if(document.getElementById('hb'))hbSync();

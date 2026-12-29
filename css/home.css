@@ -82,7 +82,8 @@
 .hb-s.done .hb-c{border-color:var(--brand);background:var(--brand);color:var(--on-brand)}
 .hb-s.done .hb-cn{opacity:0}
 .hb-s.done .hb-c svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .26s var(--ez) .05s}
-@media (prefers-reduced-motion:no-preference){.hb-s.cur .hb-c{animation:hbRing 2.4s ease-in-out infinite}.hb-av::after{animation:hbBreath 2.4s ease-in-out infinite}}
+/* 3.28.1.2 · a pulsação do passo atual e da foto muda 10 vezes por segundo (steps), em vez de a cada quadro: o mesmo respiro, sem redesenhar o vidro em volta o tempo todo */
+@media (prefers-reduced-motion:no-preference){.hb-s.cur .hb-c{animation:hbRing 2.4s steps(24,jump-none) infinite}.hb-av::after{animation:hbBreath 2.4s steps(24,jump-none) infinite}}
 @keyframes hbRing{50%{box-shadow:0 0 0 7px rgba(45,221,0,.06)}}
 @keyframes hbBreath{50%{transform:scale(1.03);border-color:rgba(255,255,255,.3)}}
 

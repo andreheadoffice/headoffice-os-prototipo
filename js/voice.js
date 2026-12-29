@@ -39,8 +39,11 @@ window.vpStopAll=function(){if(VP.cur)pause(VP.cur)};
 function seekAt(el,x){const w=el.querySelector('.vp-wave'),r=w.getBoundingClientRect(),d=+el.dataset.dur,s=st0(el.dataset.vp);s.t=Math.max(0,Math.min(1,(x-r.left)/r.width))*d;if(s.t>=d)s.t=d-.01;s.heard=true;paint(el.dataset.vp)}
 /* a onda ganha as barras que cabem nela: sem vazio no fim e sem barra cortada */
 function fit(w){const r=w.clientWidth;if(!r)return;const n=Math.max(8,Math.floor((r+GAP)/(BW+GAP)));if(+w.dataset.n===n)return;w.dataset.n=n;const el=w.closest('.vp');if(!el)return;const h=barsHtml(el.dataset.vp,n);w.querySelectorAll('.vp-b').forEach(b=>b.innerHTML=h)}
-const RO=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>fit(e.target))):null;
-function watch(root){if(!RO)return;(root.querySelectorAll?root:document).querySelectorAll('.vp-wave:not([data-ro])').forEach(w=>{w.dataset.ro='1';RO.observe(w);fit(w)})}
+/* 3.28.1.2 · lê a largura de todas as ondas primeiro e só depois troca as barras: ler e escrever alternado refazia a página uma vez por onda */
+function fitAll(ws){const L=ws.map(w=>[w,w.clientWidth]);L.forEach(([w,r])=>{if(!r)return;const n=Math.max(8,Math.floor((r+GAP)/(BW+GAP)));if(+w.dataset.n===n)return;w.dataset.n=n;const el=w.closest('.vp');if(!el)return;const h=barsHtml(el.dataset.vp,n);w.querySelectorAll('.vp-b').forEach(b=>b.innerHTML=h)})}
+const RO=window.ResizeObserver?new ResizeObserver(es=>fitAll(es.map(e=>e.target))):null;
+/* 3.28.1.2 · a primeira medida vem do próprio ResizeObserver, depois do desenho da tela, e não no meio dele */
+function watch(root){if(!RO)return;(root.querySelectorAll?root:document).querySelectorAll('.vp-wave:not([data-ro])').forEach(w=>{w.dataset.ro='1';RO.observe(w)})}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.classList.contains('vp-wave')||n.querySelector('.vp-wave')))watch(n.parentNode||n)}).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('DOMContentLoaded',()=>watch(document));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vp-act]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.vpAct;

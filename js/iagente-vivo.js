@@ -49,8 +49,10 @@ class Vivo extends HTMLElement{
   const w=Math.round(this.f.clientWidth*d),h=Math.round(this.f.clientHeight*d);
   if(!this.c){this.c=document.createElement('canvas');this.c.setAttribute('aria-hidden','true');this.append(this.c);this.k=this.c.getContext('2d')}
   if(this.c.width!==w||this.c.height!==h){this.c.width=w;this.c.height=h;this.suja=1}
-  const st=this.c.style,bl=parseFloat(s.borderLeftWidth)||0,bt=parseFloat(s.borderTopWidth)||0;st.width=this.f.clientWidth+'px';st.height=this.f.clientHeight+'px';st.left=this.f.offsetLeft+bl+'px';st.top=this.f.offsetTop+bt+'px';
-  st.borderRadius=bl?`calc(${s.borderTopLeftRadius} - ${bl}px)`:s.borderTopLeftRadius;
+  const st=this.c.style,bl=parseFloat(s.borderLeftWidth)||0,bt=parseFloat(s.borderTopWidth)||0;
+  /* 3.28.1.2 · só escreve o que mudou: escrever o mesmo valor também obriga o navegador a refazer a página */
+  const sv=(k,v)=>{if(st[k]!==v)st[k]=v};sv('width',this.f.clientWidth+'px');sv('height',this.f.clientHeight+'px');sv('left',this.f.offsetLeft+bl+'px');sv('top',this.f.offsetTop+bt+'px');
+  sv('borderRadius',bl?`calc(${s.borderTopLeftRadius} - ${bl}px)`:s.borderTopLeftRadius);
   // mesma conta do object-fit: cover da foto
   const rosto=/rosto\.webp/.test(this.f.currentSrc||this.f.src),cx=rosto?this.m.rosto[0]-LISO/2:0,cy=rosto?Math.max(0,this.m.rosto[1]-LISO*.5):0,lado=rosto?LISO:1,L=Math.max(w,h),o=s.objectPosition.split(' '),p=v=>/%/.test(v)?parseFloat(v)/100:.5;
   this.e=L/lado;this.ox=(w-L)*p(o[0])-cx*this.e;this.oy=(h-L)*p(o[1]||'50%')-cy*this.e;
@@ -103,19 +105,21 @@ class Vivo extends HTMLElement{
 const dorme=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---- um relógio só para todos, parado quando a aba ou o elemento não aparecem ---- */
 function quadro(t){rodando=0;if(document.hidden)return;const dt=Math.min(50,t-ant||16);ant=t;const calmo=quieto();
- if(medir){medir=0;VISTOS.forEach(e=>{e.mede()})}
+ if(medir){medir=0;pos=0;VISTOS.forEach(e=>{e.mede()})}
+ /* 3.28.1.2 · rolar só muda onde o rosto está, não o tamanho: lê a posição de todos de uma vez, sem escrever nada */
+ else if(pos){pos=0;VISTOS.forEach(e=>{if(e.f&&e.e)e.r=e.f.getBoundingClientRect()})}
  VISTOS.forEach(e=>{if(!e.m)return;if(calmo){if(e.k&&e._v){e.k.clearRect(0,0,e.c.width,e.c.height);e._v=0;e.removeAttribute('vivo')}return}
   if(!e.e&&!e.mede())return;if(!e.A)e.carrega();if(e.passo(t,dt)){e.suja=1;e.fila=e.fila||t;filaD.push(e)}});
  // aparelho lento: desenha o que couber em 12 ms e deixa o resto para o quadro seguinte, quem espera há mais tempo primeiro
  filaD.sort((a,b)=>a.fila-b.fila);const t0=performance.now();for(const e of filaD){e.desenha();e.fila=0;if(performance.now()-t0>12)break}filaD.length=0;
  if(VISTOS.size&&!calmo)rodando=requestAnimationFrame(quadro)}
-let medir=1;const acorda=()=>{if(!rodando&&!document.hidden)rodando=requestAnimationFrame(quadro)};EU.acorda=acorda;
+let medir=1,pos=0;const acorda=()=>{if(!rodando&&!document.hidden)rodando=requestAnimationFrame(quadro)};EU.acorda=acorda;
 const olho=new IntersectionObserver(L=>{L.forEach(({target:e,isIntersecting:s})=>{if(s&&e._on){VISTOS.add(e);e.e=0;e.A=null;e.suja=1}else{VISTOS.delete(e);e.A=e.P=e.G=null}});medir=1;acorda()},{rootMargin:'40px'});
 const mexe=(e,tq)=>{const a=performance.now();if(a-mexeu>600)VISTOS.forEach(v=>v.espera=a+Math.random()*170);px=e.clientX;py=e.clientY;mexeu=a;toque=tq;acorda()};
 addEventListener('pointermove',e=>mexe(e,e.pointerType==='touch'),{passive:true});addEventListener('pointerdown',e=>mexe(e,e.pointerType==='touch'),{passive:true});
 addEventListener('touchmove',e=>e.touches[0]&&mexe(e.touches[0],true),{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>{mexeu=-1e9;VISTOS.forEach(v=>{v.ax=v.ay=.5})});
-const re=()=>{medir=1;acorda()};addEventListener('resize',()=>{VISTOS.forEach(e=>{e.e=0;e.A=null;e.suja=1});re()});addEventListener('scroll',re,{passive:true,capture:true});
+const re=()=>{medir=1;acorda()};addEventListener('resize',()=>{VISTOS.forEach(e=>{e.e=0;e.A=null;e.suja=1});re()});addEventListener('scroll',()=>{pos=1;acorda()},{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{ant=0;acorda()});
 setInterval(()=>{limpa();if(VISTOS.size){medir=1;acorda()}},1200); // pega troca de "Reduzir movimento" e mudança de layout
 const css=document.createElement('style');css.textContent='iagente-vivo{position:relative;display:inline-grid;vertical-align:top;line-height:0;min-width:0;flex:none}iagente-vivo>img{grid-area:1/1;min-width:0;min-height:0}iagente-vivo>canvas{position:absolute;pointer-events:none}@media print{iagente-vivo>canvas{display:none}}';

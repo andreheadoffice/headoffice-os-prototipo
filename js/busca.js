@@ -45,7 +45,7 @@ const ACTIONS=()=>[['!tk-new','Criar uma tarefa','plus','Ações'],['!pal-agent'
 window.paletteHtml=paletteHtml=function(){
  if(!st.palette)return '';const q=(st.pq||'').trim(),pf=st.pf||'todos';let flat=[],html='',counts={};
  const rowA=(x,i,cls)=>{flat.push(x[0]);const sub=x[4]?mark(x[4],q):esc(x[3]);return `<a href="#${esc(x[0])}" data-act="closepal" class="${cls||''}" aria-selected="${i===(st.psel||0)}">${ic(x[2])}<span class="pl"><b>${mark(x[1],q)}</b>${x[4]||!q?`<span>${sub}</span>`:''}</span><span class="ret">Enter</span></a>`};
- if(!q){const rec=(st.recent||[]).filter(r=>r[0]!==st.route).slice(0,5);
+ if(!q){const rec=(st.recent||[]).filter(r=>r[0]!==st.route&&(!r[2]||r[2]===st.office)).slice(0,5);/* 3.28.1.2 · recentes de cada escritório */
   html=(rec.length?`<div class="grp">Recentes</div>`+rec.map(r=>rowA([r[0],r[1],'history','Recentes'],flat.length)).join(''):'')+`<div class="grp">Ações rápidas</div>`+ACTIONS().map(a=>rowA(a,flat.length)).join('');
  }else{
   const all=sources(q).map(x=>[x,Math.max(score(x[1],q),x[4]?score(x[4],q)*0.6:0)]).filter(([,s])=>s>0);
@@ -71,5 +71,5 @@ const G0=go;window.go=go=function(r){if(typeof r==='string'&&r[0]==='!'){st.pale
 Object.assign(A,{'pal-f'(el){st.pf=el.dataset.k;st.psel=0;const v=document.getElementById('palin')?.value;if(v!=null)st.pq=v;render();const i=document.getElementById('palin');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}});
 const P0=A.palette;A.palette=function(){st.pf='todos';return P0.apply(this,arguments)};
 /* recentes */
-addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(!r||r[0]==='!')return;setTimeout(()=>{st.recent=(st.recent||[]).filter(x=>x[0]!==r);st.recent.unshift([r,routeName(r)]);st.recent=st.recent.slice(0,8)},50)});
+addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(!r||r[0]==='!')return;setTimeout(()=>{st.recent=(st.recent||[]).filter(x=>!(x[0]===r&&(!x[2]||x[2]===st.office)));st.recent.unshift([r,routeName(r),st.office]);st.recent=st.recent.slice(0,8)},50)});
 }

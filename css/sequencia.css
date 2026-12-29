@@ -7,7 +7,7 @@
 .sq-t{position:relative;z-index:1;display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 6px;padding:6px 10px 6px 4px;border-radius:12px;background:transparent;transition:background .2s,box-shadow .2s,padding .2s}
 .sq-t:focus{outline:none}.sq-t:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .sq-t .os-ni{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);transition:background .2s,color .2s}.sq-t .os-ni svg{width:15px;height:15px}
-.sq-p.on>.sq-t .os-ni{background:var(--c);color:var(--bg-deep)}
+.sq-t.on .os-ni{background:var(--c);color:var(--bg-deep)}
 .sq-t h2{flex:1;min-width:0;font-size:14px;font-weight:500;color:var(--t1);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sq-st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--warn-ink);padding:3px 9px;border-radius:999px;background:var(--warn-soft)}.sq-st svg{width:13px;height:13px}
 /* grupos como divisórias */
@@ -58,8 +58,8 @@ html.a11y-light{--area-1-ink:#B73405;--area-2-ink:#7730F6;--area-3-ink:#905510;-
 #os-pane .sq-p .os-hlt,#os-pane .sq-p .os-hl1{font-size:17px!important;font-weight:500!important;letter-spacing:-.005em!important;line-height:1.3!important;margin-bottom:4px!important}
 @media(max-width:767px){.sq-t h2{font-size:20px}#os-pane .sq-p .os-hlt,#os-pane .sq-p .os-hl1{font-size:16px!important}}
 /* tema claro sem areia: quadradinhos de ícone e estados escolhidos ficam em cinza neutro; a cor da área vai para o ícone, escurecida para ler bem */
-html.a11y-light :is(.os-ni,.os-ti,.lg-ico,.pn-kic,.pn-ic,.cf-pi,.pl-ic,.ta-ic,.b1-ic):not(.os-rail a[aria-current=page] .os-ni):not(.sq-p.on>.sq-t .os-ni){background:rgba(20,20,20,.06)!important;box-shadow:none!important}
-html.a11y-light :is(.os-ni,.os-ti,.lg-ico,.pn-kic,.pn-ic,.cf-pi,.pl-ic):not(.os-rail a[aria-current=page] .os-ni):not(.sq-p.on>.sq-t .os-ni){color:color-mix(in srgb,var(--c) 58%,#141414)!important}
+html.a11y-light :is(.os-ni,.os-ti,.lg-ico,.pn-kic,.pn-ic,.cf-pi,.pl-ic,.ta-ic,.b1-ic):not(.os-rail a[aria-current=page] .os-ni):not(.sq-t.on .os-ni){background:rgba(20,20,20,.06)!important;box-shadow:none!important}
+html.a11y-light :is(.os-ni,.os-ti,.lg-ico,.pn-kic,.pn-ic,.cf-pi,.pl-ic):not(.os-rail a[aria-current=page] .os-ni):not(.sq-t.on .os-ni){color:color-mix(in srgb,var(--c) 58%,#141414)!important}
 html.a11y-light .ta-ic{color:color-mix(in srgb,var(--ac) 58%,#141414)!important}
 html.a11y-light .b1-ic{color:color-mix(in srgb,var(--sc,var(--brand)) 58%,#141414)!important}
 html.a11y-light .b1-pill[aria-pressed=true],html.a11y-light .b1-fli[aria-current=true],html.a11y-light .b1-type[aria-pressed=true],html.a11y-light .b1-vc[aria-pressed=true]{background:rgba(20,20,20,.05)!important}

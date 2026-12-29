@@ -197,7 +197,7 @@ function XO(a){const x=X(a);if(x.os)return x.os;
   rel:[{n:'Resumo do dia',q:'Todo dia, 19h'},{n:'Encomendas da semana',q:'Toda segunda, 8h'}],
   iniciais:[`Oi! Sou ${a.pron==='ela'?'a':'o'} ${a.name}, da ${O().name}. Quer fazer uma encomenda ou tirar uma dúvida?`,'Hoje temos pão de queijo saindo do forno a cada 30 minutos.'],
   hist:[['Carla Mendes','trocou a mensagem de boas-vindas',-1],['Heitor Saraiva','ligou a skill Agendar retirada',-4]],
-  canais:[['message-circle','WhatsApp','Conectado ao (31) 3000-0003',true],['globe','Balão no site','Instalado em headoffice.ai',true],['mail','E-mail','Não conectado',false],['phone','Telefone','Precisa de um número',false],['send','Telegram','Não conectado',false],['hash','Slack','Não conectado',false],['video','Reuniões','Entra em chamadas do Google Meet',false]],
+  canais:[['message-circle','WhatsApp','Conectado ao (31) 90000-1003',true],['globe','Balão no site','Instalado em headoffice.ai',true],['mail','E-mail','Não conectado',false],['phone','Telefone','Precisa de um número',false],['send','Telegram','Não conectado',false],['hash','Slack','Não conectado',false],['video','Reuniões','Entra em chamadas do Google Meet',false]],
   mcp:[{n:'Sistema de pedidos da loja',u:'mcp.headoffice.ai',ok:true}],
   pessoas:[['Carla Mendes','Dona','Edita'],['Heitor Saraiva','Admin','Edita'],['Paula Reis','Equipe','Só vê']],
   qc:{nota:'8,6',amostra:42,top:'Respostas longas demais'}};
@@ -417,10 +417,15 @@ IARA_RULES.push((text,ctx,base)=>{
  const id=ctx&&ctx.kind==='bloco'?ctx.agent:(st.route.startsWith('agente-')?st.route.slice(7):null);
  const a=id&&O().agents.find(x=>x.id===id);
  if(!a||!can('editar'))return null;
- if(!(ctx&&ctx.kind==='bloco')&&!/hor[aá]rio|regra|formal|resumo|boas-vindas|curta/i.test(text))return null;
+ if(!(ctx&&ctx.kind==='bloco')&&!/hor[aá]rio|regra|formal|resumo|boas-vindas|curta|\bnome\b|renome|chamar|se chama/i.test(text))return null;
+ /* 3.28.1.2 · trocar o nome: muda o nome de verdade; sem o nome novo na frase, pergunta qual é */
+ if(/\bnome\b|renome|chamar|se chama/i.test(text)&&!/nome do cliente/i.test(text)){const m=text.match(/(?:para|pra|de|como|chamar|chama|é)\s+["“'‘]?([A-ZÀ-Ýa-zà-ÿ][A-Za-zÀ-ÿ'-]{1,23})["”'’]?\s*[.!?]?\s*$/);const nw=m&&m[1]&&!/^(o|a|ele|ela|nome|outro|outra)$/i.test(m[1])?m[1].charAt(0).toUpperCase()+m[1].slice(1):null;
+  if(!nw)return {...base,t:`Claro. Qual nome você quer dar ${art(a)==='a'?'para a':'para o'} ${a.name}?`};
+  const snap2=clone({name:a.name});const old=a.name;a.name=nw;a.saved=Date.now();changeRestore.set(base.id,()=>{a.name=snap2.name;a.saved=Date.now()});
+  return {...base,t:`Pronto. ${old} agora se chama ${nw}. Já está salvo.`,change:{where:'Quem é › Nome',before:old,after:nw,agent:a.id,k:'quem'}}}
  const k=ctx&&ctx.k,snap=clone({b:a.b,x:X(a)});let where,b4,af,kk=k||'faz';
  if(/hor[aá]rio/i.test(text)){kk='faz';const r='Responde das 8h às 20h. Fora disso, avisa a que horas volta.';a.b.faz.regras.push(r);where='O que faz › Regras';b4='Sem regra de horário';af=r}
- else if(/formal|tom|nome do cliente/i.test(text)||k==='quem'){kk='quem';b4=a.b.quem.tom;a.b.quem.tom=/formal/i.test(text)?'Educado e formal. Trata o cliente por senhor ou senhora.':a.b.quem.tom+' Usa o nome do cliente.';where='Quem é › Jeito de falar';af=a.b.quem.tom}
+ else if(/formal|tom|nome do cliente/i.test(text)||k==='quem'){kk='quem';b4=a.b.quem.tom;a.b.quem.tom=/formal/i.test(text)?'Educado e formal. Trata o cliente por senhor ou senhora.':(/Usa o nome do cliente\./.test(a.b.quem.tom)?a.b.quem.tom:a.b.quem.tom+' Usa o nome do cliente.');where='Quem é › Jeito de falar';af=a.b.quem.tom}
  else if(/boas-vindas|curta/i.test(text)||k==='onde'){kk='onde';b4=a.b.onde.boas;a.b.onde.boas=`Oi! Sou ${art(a)} ${a.name}. Em que posso ajudar?`;where='Onde atende › Boas-vindas';af=a.b.onde.boas}
  else if(/resumo|sexta/i.test(text)||k==='sozinho'){kk='sozinho';a.b.sozinho.rotinas.push({n:'Resumo da semana',q:'Toda sexta, 17h',para:'Carla Mendes'});where='O que faz sozinho › Rotinas';b4='Sem rotina de sexta';af='Resumo da semana, toda sexta às 17h, para Carla Mendes'}
  else if(/pre[cç]o/i.test(text)||k==='sabe'){kk='sabe';a.b.sabe.itens.push({t:'file-spreadsheet',n:'Tabela de preços de janeiro',f:'Adicionado agora'});where='O que sabe › Arquivos';b4='Sem tabela de preços';af='Tabela de preços de janeiro'}
@@ -828,7 +833,13 @@ document.addEventListener('pointerup',cnUp);document.addEventListener('pointerca
 function cnPatch(k,v){document.querySelectorAll(`[data-cn-live="${k}"]`).forEach(e=>{e.textContent=v})}
 
 Object.assign(A,{
- 'cn-tab'(el){const a=cnA();if(!a)return;const c=CN(a);const from=c.tab;const SCs=()=>[document.getElementById('os-pane'),document.querySelector('.frame'),document.scrollingElement].find(e=>e&&e.scrollHeight>e.clientHeight+2);if(from==='home'&&el.dataset.k!=='home'){const z=SCs();c.homeY=z?z.scrollTop:0}c.tab=el.dataset.k;st.pop=null;const nv=document.querySelector('.cn-chans'),sl=nv?nv.scrollLeft:0;render();if(from!=='home'&&c.tab==='home'&&c.homeY!=null){const z=SCs();if(z)z.scrollTop=c.homeY}else if((from==='home')!==(c.tab==='home')){/* 3.25.2: trocar entre a entrada e um canal abre a tela nova no começo da seção, sem mexer na rolagem dentro do mesmo canal */const sec=document.querySelector('.cn');const sc=[document.getElementById('os-pane'),document.querySelector('.frame'),document.scrollingElement].find(e=>e&&e.scrollHeight>e.clientHeight+2&&e.scrollTop>0);if(sec&&sc){const r=sec.getBoundingClientRect();let b=sc===document.scrollingElement?0:sc.getBoundingClientRect().top;document.querySelectorAll('.os-rail,.os-agh').forEach(e=>{const cs=getComputedStyle(e);if(cs.position==='sticky'||cs.position==='fixed'){const q=e.getBoundingClientRect();if(q.top<=b+4+q.height&&q.bottom>b)b=Math.max(b,q.bottom)}});const d=r.top-b-12;if(d<0)sc.scrollTop+=d}}const n2=document.querySelector('.cn-chans');if(n2){n2.scrollLeft=sl;const cur=n2.querySelector('[aria-current=page]');if(cur){const r=n2.getBoundingClientRect(),q=cur.getBoundingClientRect();if(q.right>r.right-24)n2.scrollLeft+=q.right-r.right+40;else if(q.left<r.left+24)n2.scrollLeft-=r.left-q.left+40}}},
+ 'cn-tab'(el){const a=cnA();if(!a)return;const c=CN(a);const from=c.tab;
+ /* 3.28.1.2 · com tudo em sequência, trocar de canal deixa a fileira de canais exatamente onde estava: nada sobe nem desce */
+ if(document.querySelector('#os-pane[data-sq]')){const n0=document.querySelector('.cn-chans');const y0=n0?n0.getBoundingClientRect().top:null;const sl0=n0?n0.scrollLeft:0;c.tab=el.dataset.k;st.pop=null;const pane=sqSc&&sqSc();const st0=pane?pane.scrollTop:0;
+  const keep=()=>{const n1=document.querySelector('.cn-chans');if(!n1||y0==null||!pane)return;const d=n1.getBoundingClientRect().top-y0;if(Math.abs(d)>.5)pane.scrollTop+=d};
+  if(pane)pane.style.overflowAnchor='none';render();const p2=sqSc&&sqSc();if(p2&&p2!==pane){}if(pane&&pane.isConnected&&Math.abs(pane.scrollTop-st0)>.5)pane.scrollTop=st0;keep();requestAnimationFrame(keep);
+  const n2=document.querySelector('.cn-chans');if(n2){n2.scrollLeft=sl0;const cur=n2.querySelector('[aria-current=page]');if(cur){const r=n2.getBoundingClientRect(),q=cur.getBoundingClientRect();if(q.right>r.right-24)n2.scrollLeft+=q.right-r.right+40;else if(q.left<r.left+24)n2.scrollLeft-=r.left-q.left+40}}return}
+const SCs=()=>[document.getElementById('os-pane'),document.querySelector('.frame'),document.scrollingElement].find(e=>e&&e.scrollHeight>e.clientHeight+2);if(from==='home'&&el.dataset.k!=='home'){const z=SCs();c.homeY=z?z.scrollTop:0}c.tab=el.dataset.k;st.pop=null;const nv=document.querySelector('.cn-chans'),sl=nv?nv.scrollLeft:0;render();if(from!=='home'&&c.tab==='home'&&c.homeY!=null){const z=SCs();if(z)z.scrollTop=c.homeY}else if((from==='home')!==(c.tab==='home')){/* 3.25.2: trocar entre a entrada e um canal abre a tela nova no começo da seção, sem mexer na rolagem dentro do mesmo canal */const sec=document.querySelector('.cn');const sc=[document.getElementById('os-pane'),document.querySelector('.frame'),document.scrollingElement].find(e=>e&&e.scrollHeight>e.clientHeight+2&&e.scrollTop>0);if(sec&&sc){const r=sec.getBoundingClientRect();let b=sc===document.scrollingElement?0:sc.getBoundingClientRect().top;document.querySelectorAll('.os-rail,.os-agh').forEach(e=>{const cs=getComputedStyle(e);if(cs.position==='sticky'||cs.position==='fixed'){const q=e.getBoundingClientRect();if(q.top<=b+4+q.height&&q.bottom>b)b=Math.max(b,q.bottom)}});const d=r.top-b-12;if(d<0)sc.scrollTop+=d}}const n2=document.querySelector('.cn-chans');if(n2){n2.scrollLeft=sl;const cur=n2.querySelector('[aria-current=page]');if(cur){const r=n2.getBoundingClientRect(),q=cur.getBoundingClientRect();if(q.right>r.right-24)n2.scrollLeft+=q.right-r.right+40;else if(q.left<r.left+24)n2.scrollLeft-=r.left-q.left+40}}},
  'cn-wstep'(el){const a=cnA(),c=CN(a),v=+el.dataset.v;if(c.p.step===0&&v>0&&!c.p.title.trim()){toast('Dê um título para a página.');focusSoon('#cn-title');return}if(c.p.step===1&&v>1&&c.p.access==='senha'&&!c.p.pass.trim()){toast('Escreva a senha que os clientes vão usar.');focusSoon('#cn-pass');return}c.p.edit=false;c.p.step=Math.max(0,Math.min(2,v));render()},
  'cn-wdone'(){const a=cnA(),c=CN(a);c.p.first=false;c.p.on=true;c.p.born=true;a.saved=Date.now();render();setTimeout(()=>{c.p.born=false},1600);toast(`A página ${do_(a)} ${a.name} está pronta. Copie o link ou baixe o QR.`,()=>{c.p.first=true;c.p.step=2;render()})},
  'cn-skip'(){const a=cnA(),c=CN(a);c.p.first=false;c.p.edit=false;render();toast('Roteiro pulado. Dá para refazer no menu da página.',()=>{c.p.first=true;render()})},
@@ -902,7 +913,8 @@ function sqY(sc,el){const t=sc===document.scrollingElement?0:sc.getBoundingClien
 const SQ={lock:0,t:0,cur:null};
 function sqMark(k,fromSpy,inst){const p=sqPaneEl();if(!p)return;const id=p.dataset.sq;st.agSec=st.agSec||{};st.agSec[id]=k;if(SQ.cur===k)return;SQ.cur=k;
  document.querySelectorAll('.os-rail a[data-k]').forEach(x=>x.setAttribute('aria-current',x.dataset.k===k?'page':'false'));
- document.querySelectorAll('.sq-p').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+ /* 3.28.1.2 · a marca vai no título da parte, não na parte inteira: mudar a parte toda obrigava o navegador a refazer o estilo de milhares de elementos */
+ document.querySelectorAll('.sq-p>.sq-t').forEach(x=>x.classList.toggle('on',x.parentElement.dataset.k===k));
  try{railNear(inst)}catch(e){}}
 function sqSpy(){const p=sqPaneEl(),sc=sqSc();if(!p||!sc)return;const parts=[...p.querySelectorAll(':scope>.sq-p')];if(!parts.length)return;
  const top=sqTop(sc),vis=(sc===document.scrollingElement?innerHeight:sc.clientHeight)-top;const line=sc.scrollTop+top+vis/3;
@@ -918,9 +930,7 @@ function sqGo(id,k,focus,inst){const p=sqPaneEl();if(!p||p.dataset.sq!==id){st.a
 /* rolar: guarda o ponto e acende a parte quando a rolagem assenta (120 ms parada), para o menu não piscar ao passar rápido */
 document.addEventListener('scroll',e=>{const p=sqPaneEl();if(!p)return;const sc=sqSc();const tg=e.target===document?document.scrollingElement:e.target;if(tg!==sc)return;
  st.sqY=st.sqY||{};st.sqY[p.dataset.sq]=sc.scrollTop;
- /* enquanto rola, a luz do fundo do vidro para de se mexer: menos trabalho por quadro, sem mudar o que se vê */
- /* enquanto rola, a luz do fundo do vidro para de se mexer: menos trabalho por quadro, sem mudar o que se vê */
- const au=document.getElementById('ho-aura');if(au&&document.documentElement.classList.contains('lg')){if(!SQ.aw){SQ.aw=au.getAnimations({subtree:true});SQ.aw.forEach(x=>x.pause())}clearTimeout(SQ.rt);SQ.rt=setTimeout(()=>{(SQ.aw||[]).forEach(x=>{try{x.play()}catch(e){}});SQ.aw=null},220)}
+ /* o fundo do vidro já anda em passos de 0,1 s (core.js), então não precisa parar durante a rolagem */
  /* indo até uma parte pelo menu: o menu fica no item clicado até chegar, sem acender os do meio */
  if(Date.now()<SQ.lock){/* aparelho lento: enquanto ainda desliza até a parte, segura o menu um pouco mais (até 5 s) */SQ.lock=Math.min(SQ.max||0,Math.max(SQ.lock,Date.now()+300));clearTimeout(SQ.t);if(Math.abs(sc.scrollTop-SQ.to)<2){SQ.t=setTimeout(()=>{SQ.lock=0;sqSpy()},120)}else SQ.t=setTimeout(()=>{if(Date.now()>=SQ.lock){SQ.lock=0;sqSpy()}},SQ.lock-Date.now()+20);return}
  clearTimeout(SQ.t);SQ.t=setTimeout(sqSpy,120)},true);
@@ -952,10 +962,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{render();queueMicrotask(()=>{const nb=document.querySelector(`.sq-p[data-k="${k}"]>.sq-more`),sc2=sqSc();if(nb&&sc2){const d=nb.getBoundingClientRect().top-y0;sc2.style.scrollBehavior='auto';sc2.scrollTop+=d;sc2.style.scrollBehavior='';st.sqY=st.sqY||{};st.sqY[id]=sc2.scrollTop;nb.focus({preventScroll:true})}})}},true);
 /* ir até algo que está dentro de uma parte dobrada abre a parte antes */
 window.sqReveal=el=>{const w=el&&el.closest&&el.closest('.sq-p.sq-fold');if(!w)return;const b=w.querySelector(':scope>.sq-more');if(b)b.click()};
+/* 3.28.1.2 · antes de redesenhar a página do IAgente, guarda qual parte está no meio da tela e a que altura; depois do desenho (e das partes dobradas), essa parte volta para o mesmo lugar: clicar não mexe na rolagem */
+{const r1=render;window.render=render=function(){SQ.anc=null;try{const p=sqPaneEl(),sc=p&&sqSc();if(p&&sc){const top=sc===document.scrollingElement?0:sc.getBoundingClientRect().top,h=sc===document.scrollingElement?innerHeight:sc.clientHeight,mid=top+h*.4;const parts=[...p.querySelectorAll(':scope>.sq-p')];let best=null;for(const x of parts){const q=x.getBoundingClientRect();if(q.top<=mid&&q.bottom>mid){best=x;break}}if(!best)best=parts.find(x=>x.getBoundingClientRect().bottom>top);if(best)SQ.anc={id:p.dataset.sq,k:best.dataset.k,off:best.getBoundingClientRect().top-top}}}catch(e){}return r1.apply(this,arguments)}}
 /* cada vez que a página do IAgente é desenhada: volta ao ponto exato (mesmo vindo de outra tela) ou vai até a parte pedida */
 (()=>{let last=null;const init=()=>{const p=document.querySelector('#os-pane[data-sq]:not([data-sqi])');if(!p)return;p.dataset.sqi='1';const id=p.dataset.sq,sc=sqSc();if(!sc)return;SQ.cur=null;
   const t=sqTop(sc);p.style.setProperty('--sqtop',t+'px');try{sqFold(p)}catch(e){console.error(e)}sc.style.scrollPaddingTop=(t+16)+'px';
-  const go=st.sqGo;st.sqGo=null;const y=st.sqY&&st.sqY[id];
+  const go=st.sqGo;st.sqGo=null;let y=st.sqY&&st.sqY[id];
+  /* 3.28.1.2 · redesenho do mesmo IAgente: a rolagem já foi devolvida ao ponto de agora; o ponto guardado pode estar atrasado (a última rolagem ainda não avisou) e puxaria a tela */
+  if(!go&&last===id&&SQ.anc&&SQ.anc.id===id){const A0=SQ.anc;SQ.anc=null;const fix=()=>{const el=p.isConnected&&p.querySelector(`:scope>.sq-p[data-k="${A0.k}"]`);if(!el)return;const t2=Math.round(sqY(sc,el)-A0.off);if(Math.abs(sc.scrollTop-t2)>1){const sb=sc.style.scrollBehavior;sc.style.scrollBehavior='auto';sc.scrollTop=t2;sc.style.scrollBehavior=sb}st.sqY=st.sqY||{};st.sqY[id]=sc.scrollTop};fix();requestAnimationFrame(fix);y=null}
   if(go){sqGo(id,go,false,true);requestAnimationFrame(()=>sqGo(id,go,false,true))}
   else if(y!=null){const put=()=>{if(Math.abs(sc.scrollTop-y)>2){const sb=sc.style.scrollBehavior;sc.style.scrollBehavior='auto';sc.scrollTop=y;sc.style.scrollBehavior=sb}};put();/* fontes e fotos podem mudar a altura logo depois: confere de novo, se a pessoa não rolou */requestAnimationFrame(()=>requestAnimationFrame(()=>{if(st.sqY[id]===y||Math.abs(st.sqY[id]-y)<40)put()}))}
   else if(y==null&&last!==id&&sc.scrollTop){/* primeira vez neste IAgente: começa no topo */}
