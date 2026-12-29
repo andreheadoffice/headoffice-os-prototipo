@@ -192,3 +192,6 @@ html.a11y-light .wa-review{background:rgba(20,20,20,.05)!important}
 .crm-psel .tx{flex:1;min-width:0}
 /* celular: Funil/Lista, busca e Filtros na mesma altura (44 px) */
 @media(max-width:767px){.seg:has(>button[data-act=crm-view]),.seg:has(>button[data-act=tk-view]){height:44px;box-sizing:border-box;align-items:stretch}.seg:has(>button[data-act=crm-view])>button,.seg:has(>button[data-act=tk-view])>button{height:auto;min-height:38px}}
+
+/* 3.27.1: rótulo só para leitor de tela não estica a página */
+.ag-ask>label.sr{width:1px!important;height:1px!important;left:auto;right:auto}
