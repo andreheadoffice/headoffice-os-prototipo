@@ -19,6 +19,17 @@ const css=document.createElement('style');css.textContent=`
 .da-seg button[aria-pressed="true"]{background:var(--s3);color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .da-seg button:focus-visible{outline:2px solid var(--brand)}
 .da-sum{display:flex;gap:8px;align-items:flex-start;background:var(--s2);border-radius:var(--r3);padding:12px 14px;font-size:13.5px;line-height:1.5;margin-bottom:18px}
+.db2-acc{margin:4px 0 18px;border:1px solid var(--line);border-radius:var(--r3);background:var(--s1);overflow:hidden}
+.db2-acch{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 16px 8px}.db2-acch h3{font-size:14px;font-weight:500;display:flex;gap:8px;align-items:center}.db2-acch h3 svg{color:var(--t2)}
+.db2-acl{list-style:none;margin:0;padding:0}
+.db2-acl li{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,1.8fr) minmax(190px,1fr) minmax(150px,.9fr) auto;align-items:center;gap:14px;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--t2);transition:background .6s}
+.db2-acl li.on{background:var(--s2)}.db2-acl li.flash{background:color-mix(in srgb,var(--brand) 12%,var(--s2))}
+.db2-acl .nm{display:flex;align-items:center;gap:8px;color:var(--t1);text-decoration:none;min-height:36px}.db2-acl .nm b{font-weight:500;font-size:14px}.db2-acl .nm span{font-size:12px;color:var(--t2)}.db2-acl .nm:hover b{text-decoration:underline;text-underline-offset:3px}
+.db2-acl .tms{display:flex;flex-wrap:wrap;gap:4px}.db2-acl .lv{padding:2px 8px;border-radius:999px;background:var(--s3);color:var(--t1);font-size:12px;white-space:nowrap}.db2-acl .lv-nada{background:transparent;box-shadow:inset 0 0 0 1px var(--line2);color:var(--t2)}
+.db2-acl .ags{display:flex;align-items:center;gap:8px;white-space:nowrap}.db2-acl .fc{display:flex}.db2-acl .fc img{border-radius:50%;box-shadow:0 0 0 2px var(--s1);margin-left:-6px}.db2-acl .fc img:first-child{margin-left:0}
+.db2-acl .pr{display:flex;align-items:center;gap:6px}.db2-acl .pr svg{width:14px;height:14px}
+@media(max-width:1023px){.db2-acl li{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.db2-acl .nm{grid-column:1}.db2-acl li>button{grid-column:2;grid-row:1}.db2-acl .tms,.db2-acl .ags,.db2-acl .pr{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.db2-acl li{transition:none}}
 .da-btn .n{font-size:11px;padding:0 6px;border-radius:999px;background:var(--warn-soft);color:var(--warn-ink);margin-left:2px}
 @media(max-width:767px){.db2-top{flex-wrap:wrap;row-gap:8px}.db2-top>div:first-child{flex:1 1 220px;min-width:0}.db2-trashl .li{flex-wrap:wrap}.db2-trashl .li>div:first-of-type{flex:1 1 calc(100% - 40px)!important;min-width:0}.db2-trashl .li>.btn{margin-left:30px}.db2-trashl .li>.btn~.btn{margin-left:0}.db2-welcome{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:start}.db2-welcome button{grid-column:2;justify-self:start;margin-left:0!important}.db2-dup{flex-wrap:wrap;align-items:flex-start}.db2-dup>span{flex-basis:calc(100% - 30px)!important}.db2-dup .btn{flex:1}.da-row{flex-wrap:wrap}.da-row select.inp{width:100%}.da-f{flex-wrap:wrap}.da-seg{width:100%}.da-seg button{flex:1;text-align:center}}
 html.lg :is(.da-sum,.da-seg){background:rgba(255,255,255,.055)!important}
@@ -30,26 +41,43 @@ const SENS=/telefone|whats|cpf|cnpj|e-?mail|endere|nascimento|cart[ãa]o|pix|sal
 const ACC=b=>{const s=S();s.acc=s.acc||{};if(s.acc[b.id])return s.acc[b.id];const o=O(),t=TB(b);
  const a={teams:Object.fromEntries(o.teams.map(t=>[t.id,'ver'])),ags:Object.fromEntries(o.agents.map((a,i)=>[a.id,i<2?'preenche':i<4?'ver':'nada'])),prot:{}};
  t.cols.forEach((c,i)=>{if(SENS.test(c[0]))a.prot[i]='equipe'});return s.acc[b.id]=a};
-const protN=(b,t)=>Object.values(ACC(b).prot).filter(v=>v!=='todos').length;
-window.dbAccessBtn=(b,t)=>{const n=protN(b,t);return `<button class="btn s sm da-btn" data-act="db-access" data-id="${b.id}" data-tip="Quem vê esta base e quais campos ficam protegidos">${ic('shield','s')}Acesso${n?`<span class="n">${n}</span>`:''}</button>`};
+/* um lugar só: cada tabela da pasta tem quem vê e quem mexe; começa igual à pasta */
+const ACT=(b,t)=>{const a=ACC(b);a.tb=a.tb||{};if(a.tb[t.id])return a.tb[t.id];const x={teams:{...a.teams},ags:{...a.ags},prot:{}};t.cols.forEach((c,i)=>{if(SENS.test(c[0]))x.prot[i]='equipe'});if(t.id===TB(b).id&&a.prot)Object.assign(x.prot,a.prot);return a.tb[t.id]=x};
+const TBI=(b,id)=>b.tables.find(x=>x.id===id)||TB(b);
+const protN=(b,t)=>Object.values(ACT(b,t).prot).filter(v=>v!=='todos').length;
+const LVS={nada:'não vê',ver:'consulta',preenche:'consulta e preenche',edita:'edita'};
+/* na pasta: as tabelas e quem pode o quê em cada uma, à vista ao abrir */
+window.dbFolderAcc=(b,cur)=>{const o=O(),ed=can('editar');
+ return `<section class="db2-acc" aria-labelledby="db-acc-h"><div class="db2-acch"><h3 id="db-acc-h">${ic('shield','s')}Tabelas desta pasta e quem pode o quê</h3><span class="small">Donos e admins sempre editam tudo.</span></div>
+ <ul class="db2-acl">${b.tables.map(t=>{const x=ACT(b,t),sees=o.agents.filter(g=>x.ags[g.id]!=='nada'),pn=protN(b,t);
+  const tm=o.teams.map(m=>`<span class="lv lv-${x.teams[m.id]}">${esc(m.name)} ${LVS[x.teams[m.id]]}</span>`).join('');
+  return `<li id="da-r-${t.id}" class="${t.id===cur.id?'on':''}"><a class="nm" href="#base-${b.id}" data-act="db-tbl" data-b="${b.id}" data-t="${t.id}" ${t.id===cur.id?'aria-current="true"':''}>${ic('table','s')}<b>${esc(t.n)}</b><span class="num">${t.rows.length} linhas</span></a>
+   <span class="tms" aria-label="Times">${tm}</span>
+   <span class="ags" aria-label="IAgentes">${sees.length?`<span class="fc">${sees.slice(0,4).map(g=>face(g,22)).join('')}</span>${sees.length} ${sees.length===1?'IAgente usa':'IAgentes usam'}`:'Nenhum IAgente usa'}</span>
+   <span class="pr">${pn?`${ic('lock','s')}${pn} ${pn===1?'campo protegido':'campos protegidos'}`:`${ic('eye','s')}Nenhum campo protegido`}</span>
+   <button class="btn s sm" data-act="db-access" data-id="${b.id}" data-t="${t.id}">${ed?'Mudar':'Ver'}<span class="sr"> acessos de ${esc(t.n)}</span></button></li>`}).join('')}</ul></section>`};
+
+window.dbAccessBtn=(b,t)=>{const n=protN(b,t);return `<button class="db2-q da-btn" data-act="db-accgo" data-b="${b.id}" data-t="${t.id}" data-tip="Quem vê e quem mexe nesta tabela, na lista da pasta">${ic('shield','s')}Acessos${n?`<span class="n">${n}</span>`:''}</button>`};
 const lvN=k=>LV.find(x=>x[0]===k)[1].toLowerCase();
 
-DRAWERS['db-access']=d=>{const s=S(),b=window.DBX.BS(d.id);if(!b)return null;const t=TB(b),a=ACC(b),o=O(),ed=can('editar');
+DRAWERS['db-access']=d=>{const s=S(),b=window.DBX.BS(d.id);if(!b)return null;const t=TBI(b,d.t),a=ACT(b,t),o=O(),ed=can('editar');
  const agsSee=o.agents.filter(g=>a.ags[g.id]!=='nada'),pr=Object.entries(a.prot).filter(([,v])=>v!=='todos');
- return {t:`Acesso · ${b.n}`,icon:'shield',b:`<div class="da-sum">${ic('info','s')}<span>${agsSee.length} de ${o.agents.length} IAgentes usam esta base.${pr.length?` ${pr.length} ${pr.length===1?'campo fica escondido':'campos ficam escondidos'} dos IAgentes e de quem não tem permissão.`:' Nenhum campo protegido.'} Quem não vê a base também não a encontra na busca.</span></div>
- <section class="da-sec"><h3>${ic('users','s')}Times</h3><p>O que cada time pode fazer nesta base.</p>${o.teams.map(tm=>`<div class="da-row"><span class="da-tm">${ic('users','s')}</span><span class="tx"><b>${esc(tm.name)}</b><span>${tm.users.length+tm.gest.length} pessoas</span></span><label class="sr" for="da-t-${tm.id}">Acesso do time ${esc(tm.name)}</label><select class="inp" id="da-t-${tm.id}" data-act-change="da-team" data-b="${b.id}" data-id="${tm.id}" ${ed?'':'disabled'}>${LV.map(([k,l])=>`<option value="${k}" ${a.teams[tm.id]===k?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')}<p class="small" style="margin-top:8px">Donos e admins sempre editam tudo.</p></section>
- <section class="da-sec"><h3>${ic('sparkles','s')}IAgentes</h3><p>Um IAgente só usa o que estiver liberado aqui, mesmo que a instrução dele peça mais.</p>${o.agents.map(g=>`<div class="da-row">${face(g,32)}<span class="tx"><b>${esc(g.name)}</b><span>${esc(g.role)}</span></span><label class="sr" for="da-a-${g.id}">Acesso ${g.pron==='ela'?'da':'do'} ${esc(g.name)}</label><select class="inp" id="da-a-${g.id}" data-act-change="da-ag" data-b="${b.id}" data-id="${g.id}" ${ed?'':'disabled'}>${LV.slice(0,3).map(([k,l])=>`<option value="${k}" ${a.ags[g.id]===k?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')}</section>
- <section class="da-sec"><h3>${ic('eye-off','s')}Campos de ${esc(t.n)}</h3><p>Quem pode ver cada campo. Campos com dados pessoais já vêm protegidos.</p>${t.cols.map((c,i)=>{const v=a.prot[i]||'todos';return `<div class="da-f"><span class="nm">${ic(v==='todos'?'eye':'lock','s')}${esc(c[0])}${SENS.test(c[0])?'<span class="sug">dado pessoal</span>':''}</span><span class="da-seg" role="group" aria-label="Quem vê ${esc(c[0])}">${PV.map(([k,l])=>`<button aria-pressed="${v===k}" data-act="da-prot" data-b="${b.id}" data-i="${i}" data-v="${k}" ${ed?'':'disabled'}>${l}</button>`).join('')}</span></div>`}).join('')}</section>`,
- f:`<button class="btn g" data-act="closedrawer">Fechar</button><span style="flex:1"></span><button class="btn s" data-act="da-as" data-b="${b.id}">${ic('eye','s')}Ver como um IAgente</button>`}};
+ return {t:`Acessos · ${b.n} › ${t.n}`,icon:'shield',b:`<div class="da-sum">${ic('info','s')}<span>${agsSee.length} de ${o.agents.length} IAgentes usam esta tabela.${pr.length?` ${pr.length} ${pr.length===1?'campo fica escondido':'campos ficam escondidos'} dos IAgentes e de quem não tem permissão.`:' Nenhum campo protegido.'} Quem não vê a tabela também não a encontra na busca.</span></div>
+ <section class="da-sec"><h3>${ic('users','s')}Times</h3><p>O que cada time pode fazer nesta tabela.</p>${o.teams.map(tm=>`<div class="da-row"><span class="da-tm">${ic('users','s')}</span><span class="tx"><b>${esc(tm.name)}</b><span>${tm.users.length+tm.gest.length} pessoas</span></span><label class="sr" for="da-t-${tm.id}">Acesso do time ${esc(tm.name)}</label><select class="inp" id="da-t-${tm.id}" data-act-change="da-team" data-b="${b.id}" data-t="${t.id}" data-id="${tm.id}" ${ed?'':'disabled'}>${LV.map(([k,l])=>`<option value="${k}" ${a.teams[tm.id]===k?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')}<p class="small" style="margin-top:8px">Donos e admins sempre editam tudo.</p></section>
+ <section class="da-sec"><h3>${ic('sparkles','s')}IAgentes</h3><p>Um IAgente só usa o que estiver liberado aqui, mesmo que a instrução dele peça mais.</p>${o.agents.map(g=>`<div class="da-row">${face(g,32)}<span class="tx"><b>${esc(g.name)}</b><span>${esc(g.role)}</span></span><label class="sr" for="da-a-${g.id}">Acesso ${g.pron==='ela'?'da':'do'} ${esc(g.name)}</label><select class="inp" id="da-a-${g.id}" data-act-change="da-ag" data-b="${b.id}" data-t="${t.id}" data-id="${g.id}" ${ed?'':'disabled'}>${LV.slice(0,3).map(([k,l])=>`<option value="${k}" ${a.ags[g.id]===k?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')}</section>
+ <section class="da-sec"><h3>${ic('eye-off','s')}Campos de ${esc(t.n)}</h3><p>Quem pode ver cada campo. Campos com dados pessoais já vêm protegidos.</p>${t.cols.map((c,i)=>{const v=a.prot[i]||'todos';return `<div class="da-f"><span class="nm">${ic(v==='todos'?'eye':'lock','s')}${esc(c[0])}${SENS.test(c[0])?'<span class="sug">dado pessoal</span>':''}</span><span class="da-seg" role="group" aria-label="Quem vê ${esc(c[0])}">${PV.map(([k,l])=>`<button aria-pressed="${v===k}" data-act="da-prot" data-b="${b.id}" data-t="${t.id}" data-i="${i}" data-v="${k}" ${ed?'':'disabled'}>${l}</button>`).join('')}</span></div>`}).join('')}</section>`,
+ f:`<button class="btn g" data-act="closedrawer">Fechar</button><span style="flex:1"></span><button class="btn s" data-act="da-as" data-b="${b.id}" data-t="${t.id}">${ic('eye','s')}Ver como um IAgente</button>`}};
 
 Object.assign(CHANGES,{
- 'da-team'(el){const b=window.DBX.BS(el.dataset.b),a=ACC(b),old=a.teams[el.dataset.id];a.teams[el.dataset.id]=el.value;const tm=TEAM(el.dataset.id);render();toast(`Time ${tm.name}: ${lvN(el.value)}. Salvo.`,()=>{a.teams[el.dataset.id]=old;render()})},
- 'da-ag'(el){const b=window.DBX.BS(el.dataset.b),a=ACC(b),old=a.ags[el.dataset.id];a.ags[el.dataset.id]=el.value;const g=AG(el.dataset.id);render();toast(`${g.name}: ${lvN(el.value)}. Vale na próxima conversa.`,()=>{a.ags[el.dataset.id]=old;render()})}
+ 'da-team'(el){const b=window.DBX.BS(el.dataset.b),a=ACT(b,TBI(b,el.dataset.t)),old=a.teams[el.dataset.id];a.teams[el.dataset.id]=el.value;const tm=TEAM(el.dataset.id);render();toast(`Time ${tm.name}: ${lvN(el.value)}. Salvo.`,()=>{a.teams[el.dataset.id]=old;render()})},
+ 'da-ag'(el){const b=window.DBX.BS(el.dataset.b),a=ACT(b,TBI(b,el.dataset.t)),old=a.ags[el.dataset.id];a.ags[el.dataset.id]=el.value;const g=AG(el.dataset.id);render();toast(`${g.name}: ${lvN(el.value)}. Vale na próxima conversa.`,()=>{a.ags[el.dataset.id]=old;render()})}
 });
 Object.assign(A,{
- 'db-access'(el){openDrawer({k:'db-access',id:el.dataset.id})},
- 'da-prot'(el){const b=window.DBX.BS(el.dataset.b),a=ACC(b),i=+el.dataset.i,old=a.prot[i]||'todos';if(old===el.dataset.v)return;a.prot[i]=el.dataset.v;const n=TB(b).cols[i][0];render();toast(`${n}: ${PV.find(x=>x[0]===el.dataset.v)[1].toLowerCase()}`,()=>{a.prot[i]=old;render()})},
- 'da-as'(el){const b=window.DBX.BS(el.dataset.b),a=ACC(b),g=O().agents.find(x=>a.ags[x.id]!=='nada')||O().agents[0];const hid=Object.entries(a.prot).filter(([,v])=>v!=='todos').map(([i])=>TB(b).cols[+i][0]);
+ 'db-access'(el){openDrawer({k:'db-access',id:el.dataset.id,t:el.dataset.t})},
+ /* o botão Acessos da tabela leva à lista da pasta, na linha dela */
+ 'db-accgo'(el){const r=document.getElementById('da-r-'+el.dataset.t);if(!r)return;r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1400);const bt=r.querySelector('button');if(bt)setTimeout(()=>bt.focus({preventScroll:true}),350)},
+ 'da-prot'(el){const b=window.DBX.BS(el.dataset.b),t=TBI(b,el.dataset.t),a=ACT(b,t),i=+el.dataset.i,old=a.prot[i]||'todos';if(old===el.dataset.v)return;a.prot[i]=el.dataset.v;const n=t.cols[i][0];render();toast(`${n}: ${PV.find(x=>x[0]===el.dataset.v)[1].toLowerCase()}`,()=>{a.prot[i]=old;render()})},
+ 'da-as'(el){const b=window.DBX.BS(el.dataset.b),t=TBI(b,el.dataset.t),a=ACT(b,t),g=O().agents.find(x=>a.ags[x.id]!=='nada')||O().agents[0];const hid=Object.entries(a.prot).filter(([,v])=>v!=='todos').map(([i])=>t.cols[+i][0]);
   S().as={n:g.name,d:`${lvN(a.ags[g.id]||'nada')}${hid.length?`; não vê ${hid.join(', ')}`:''}`};st.drawer=null;render()}
 });
 }

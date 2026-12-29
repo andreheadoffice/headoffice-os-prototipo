@@ -37,7 +37,11 @@ function seedCrm(o){
   L('Luciana Brandão','Coworking Savassi','Pães e café para a copa, toda semana',3200,'wa','otto','fechado','Pedir avaliação depois da entrega',9),
   L('Renato Siqueira','Associação Feira da Praça','Lanches para os expositores',2800,'ind','rita','perdido','',null,{ind:'Paula Nunes',lost:'Escolheu um fornecedor mais perto da praça'}),
   L('Tânia Correia','Academia Corpo Ativo','Lanches leves para a recepção',700,'site','bento','novo','Responder o pedido de orçamento',-1),
-  L('Bruno Vasconcelos','Startup Trilha','Café da manhã no evento de lançamento',2100,'wa','rita','conversa','Mandar amostras para degustação',2)];
+  L('Bruno Vasconcelos','Startup Trilha','Café da manhã no evento de lançamento',2100,'wa','rita','conversa','Mandar amostras para degustação',2),
+  L('Vera Lúcia Campos','Particular','Comprou a cesta de café da manhã',260,'wa','otto','novo','Perguntar como foi a cesta',0),
+  L('Igor Matos','Escritório Matos e Filhos','Recebeu o primeiro coffee break',1800,'site','otto','conversa','Lembrar do pedido de avaliação',-3),
+  L('Denise Prado','Particular','Bolo de aniversário da filha',320,'wa','otto','perdido','',null,{lost:'Não respondeu ao pedido de avaliação'}),
+  L('Cecília Rangel','Particular','Encomenda de 100 pães de queijo',180,'wa','bento','proposta','Separar a encomenda para sábado',2)];
  else if(o.id==='viva')leads=[
   L('Helena Rocha','Construtora Alfa','Exames admissionais para 40 pessoas',7800,'site','clara','proposta','Mandar a proposta revisada',1),
   L('Márcio Teles','Escola Aquarela','Check-up dos professores',5400,'ind','clara','conversa','Marcar conversa com a coordenação',2,{ind:'Marta Alves'}),
@@ -52,7 +56,7 @@ function seedCrm(o){
   L('Bianca Freitas','Loja Trama','Embalagens da nova coleção',6200,'site','iris','novo','Responder o briefing do site',0),
   L('Otávio Reis','Cervejaria Vale Alto','Rótulos da linha de inverno',18000,'ind','iris','fechado','Marcar reunião de início',5),
   L('Clarice Mota','Editora Pássaro','Capas de três livros',4800,'wa','iris','perdido','',null,{lost:'Achou o prazo longo demais'})];
- return {ui:{view:'funil',q:'',f:{src:[],ag:[],val:''},sort:['nd',1]},leads,seq:200};
+ return {ui:{view:'funil',q:'',f:{src:[],ag:[],val:''},sort:['nd',1],pipe:'all',vw:'tudo'},leads,seq:200,views:[]};
 }
 function tlSeed(l,o){
  const a=o.agents.find(x=>x.id===l.ag),an=a?a.name:'A equipe',first=l.n.split(' ')[0],t=l.created,out=[];
@@ -69,9 +73,98 @@ const S=()=>store('crm',seedCrm);
 const LEAD=id=>S().leads.find(l=>l.id===id);
 const AGN=id=>{const a=AG(id);return a?a.name:'Ninguém'};
 
+/* ---------- funil de cada IAgente e visões salvas ----------
+   Cada IAgente tem o funil do trabalho dele, com as próprias etapas (as mesmas da página do IAgente, em CRM).
+   "Todos os funis" junta tudo nas etapas em comum. Visão = busca, filtros, ordem e forma (funil ou lista), com nome. */
+const PIPE_DEF={
+ rita:{n:'Eventos e empresas',lb:{}},
+ bento:{n:'Balcão e encomendas',lb:{novo:'Novo pedido',conversa:'Orçamento',proposta:'Encomenda confirmada',fechado:'Retirou',perdido:'Desistiu'}},
+ otto:{n:'Pós-venda',lb:{novo:'Pós-venda aberta',conversa:'Pediu avaliação',fechado:'Voltou a comprar',perdido:'Não voltou'},skip:['proposta']},
+ clara:{n:'Exames e convênios',lb:{proposta:'Proposta enviada'}},
+ davi:{n:'Consultas',lb:{conversa:'Marcando consulta',fechado:'Consulta marcada'},skip:['proposta']},
+ iris:{n:'Projetos de identidade',lb:{proposta:'Proposta enviada',fechado:'Projeto fechado'}}};
+const PIPE=()=>{const u=S().ui;return u.pipe&&u.pipe!=='all'&&AG(u.pipe)?u.pipe:'all'};
+const pipeStages=ag=>{const d=ag&&ag!=='all'&&PIPE_DEF[ag];return STAGES.filter(x=>!((d&&d.skip)||[]).includes(x[0])).map(x=>[x[0],(d&&d.lb[x[0]])||x[1],x[2]])};
+const SNa=(k,ag)=>{const d=ag&&PIPE_DEF[ag];return (d&&d.lb[k])||SN(k)};
+const pipeName=ag=>(PIPE_DEF[ag]||{}).n||'Funil de vendas';
+/* a página do IAgente mostra as mesmas etapas e leva ao funil dele no CRM */
+window.CRM_PIPE={has:ag=>!!PIPE_DEF[ag]&&S().leads.some(l=>l.ag===ag),stages:ag=>pipeStages(ag).map(x=>x[1]),name:pipeName,count:ag=>S().leads.filter(l=>l.ag===ag).length};
+const isOpen=l=>l.stage!=='fechado'&&l.stage!=='perdido';
+const VW=[['tudo','Tudo','layers',()=>true],['hoje','Para hoje','calendar-clock',l=>isOpen(l)&&l.nd&&dayDiff(l.nd)<=0],['parados','Parados há 3 dias','hourglass',l=>isOpen(l)&&Date.now()-((l.tl[0]||{}).ts||0)>3*D],['alto','Valor alto','dollar-sign',l=>l.v>5000]];
+const SNAP0=()=>({q:'',f:{src:[],ag:[],val:''},sort:['nd',1],view:'funil'});
+const snapOf=u=>({q:u.q||'',f:clone(u.f),sort:[...u.sort],view:u.view});
+const sameSnap=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function crmEnsure(){const s=S(),u=s.ui;if(!u.pipe)u.pipe='all';if(!u.vw)u.vw='tudo';if(!s.views)s.views=[];return s}
+const curView=()=>{const s=crmEnsure(),u=s.ui;return VW.find(v=>v[0]===u.vw)?{id:u.vw,b:1,snap:SNAP0()}:(s.views.find(v=>v.id===u.vw)||{id:'tudo',b:1,snap:SNAP0()})};
+const vDirty=()=>!sameSnap(snapOf(S().ui),curView().snap);
+function viewMatch(l,snap,pred,pipe){const q=(snap.q||'').trim().toLowerCase(),f=snap.f;
+ return (pipe==='all'||l.ag===pipe)&&(!pred||pred(l))&&(!q||[l.n,l.emp,l.want,l.tel,l.mail].join(' ').toLowerCase().includes(q))
+  &&(!f.src.length||f.src.includes(l.src))&&(!f.ag.length||f.ag.includes(l.ag))&&(!f.val||VALS.find(v=>v[0]===f.val)[2](l.v))}
+const pipeAgs=()=>[...new Set(S().leads.map(l=>l.ag))].filter(id=>AG(id));
+function pipeHtml(){
+ const s=crmEnsure(),u=s.ui,pp=PIPE(),a=pp!=='all'&&AG(pp),L=s.leads.filter(l=>pp==='all'||l.ag===pp);
+ const cv=curView(),dirty=vDirty(),pred=id=>(VW.find(v=>v[0]===id)||[])[3];
+ const tabs=[...VW.map(v=>({id:v[0],n:v[1],i:v[2],snap:SNAP0(),pred:v[3]})),...s.views.filter(v=>v.pipe===pp).map(v=>({id:v.id,n:v.n,i:'bookmark',snap:v.snap,own:1,pred:(VW.find(x=>x[0]===v.base)||[])[3]}))];
+ const tab=t=>{const on=u.vw===t.id,n=s.leads.filter(l=>viewMatch(l,t.snap,t.pred,pp)).length;
+  return `<button class="crm-vt${on?' on':''}" aria-pressed="${on}" data-act="crm-vw" data-v="${t.id}">${ic(t.i,'s')}<span>${esc(t.n)}</span><span class="n num">${n}</span></button>${on&&t.own?`<button class="crm-vm" data-act="pop" data-pop="crm-vmenu" data-id="${t.id}" aria-haspopup="menu" aria-expanded="${st.pop?.k==='crm-vmenu'}" aria-label="Opções da visão ${esc(t.n)}">${ic('ellipsis','s')}</button>`:''}`};
+ const open=L.filter(isOpen);
+ return `<div class="crm-pipe">
+  <button class="crm-psel" data-act="pop" data-pop="crm-pipes" aria-haspopup="dialog" aria-expanded="${st.pop?.k==='crm-pipes'}">
+   ${a?face(a,34):`<span class="crm-pall">${ic('kanban','s')}</span>`}
+   <span class="tx"><b>${a?`Funil ${art(a)==='a'?'da':'do'} ${esc(a.name)}`:'Todos os funis'}</b><span>${a?esc(pipeName(pp))+' · ':''}${L.length} ${L.length===1?'lead':'leads'} · ${rs(open.reduce((x,l)=>x+l.v,0))} em aberto</span></span>
+   ${ic('chevrons-up-down','s')}<span class="sr">Trocar de funil</span></button>
+  <div class="crm-vrow"><div class="crm-vtabs" role="group" aria-label="Visões ${a?'do funil '+(art(a)==='a'?'da ':'do ')+esc(a.name):'de todos os funis'}">${tabs.map(tab).join('')}</div>
+  <div class="crm-vact" aria-live="polite">${dirty?`<span class="crm-vch">${ic('pencil','s')}Visão mudou</span>${cv.b?'':`<button class="btn s sm" data-act="crm-vsave">Salvar</button>`}<button class="btn ${cv.b?'s':'g'} sm" data-act="crm-vnewopen" data-pop="crm-vnew" aria-haspopup="dialog">Salvar como nova</button><button class="btn g sm" data-act="crm-vundo">Desfazer</button>`:`<button class="btn g sm" data-act="crm-vnewopen" data-pop="crm-vnew" aria-haspopup="dialog">${ic('plus','s')}Nova visão</button>`}</div></div>
+ </div>`}
+POPS['crm-pipes']=()=>{const s=crmEnsure(),pp=PIPE();
+ const row=(id,face_,n,sub,cnt,val)=>`<button class="crm-pr" data-act="crm-pipe" data-v="${id}" aria-pressed="${pp===id}">${face_}<span class="tx"><b>${n}</b><span>${sub}</span></span><span class="crm-cnt"><b class="num">${cnt}</b><span class="num">${val}</span></span>${pp===id?ic('check','s'):'<i class="ck"></i>'}</button>`;
+ const tot=s.leads,ags=pipeAgs();
+ return `<div class="crm-pp" role="dialog" aria-label="Escolher funil"><h4>Funis</h4>
+  ${row('all',`<span class="crm-pall">${ic('kanban','s')}</span>`,'Todos os funis','Etapas em comum a todos',tot.length,rs(tot.filter(isOpen).reduce((x,l)=>x+l.v,0)))}
+  ${ags.map(id=>{const a=AG(id),L=tot.filter(l=>l.ag===id);return row(id,face(a,30),`${esc(a.name)}`,`${esc(pipeName(id))} · ${pipeStages(id).length} etapas`,L.length,rs(L.filter(isOpen).reduce((x,l)=>x+l.v,0)))}).join('')}
+  <p class="crm-ppn">${ic('info','s')}<span>As etapas de cada funil ficam na página do IAgente, em CRM. Quem ainda não tem funil próprio usa Todos os funis.</span>${pp!=='all'?` <button class="crm-lnk" data-act="crm-pipeedit" data-id="${pp}">Ver as etapas ${art(AG(pp))==='a'?'da':'do'} ${esc(AGN(pp))}</button>`:''}</p></div>`};
+POPS['crm-vnew']=()=>{const pp=PIPE(),cv=curView(),base=cv.b?(VW.find(v=>v[0]===cv.id)||[])[1]:cv.n;const sug=(pp!=='all'?AGN(pp)+' · ':'')+(base&&base!=='Tudo'?base:'Minha visão');
+ return `<form class="crm-vn" data-form="crm-vnew"><label for="crm-vn-i">Nome da visão</label><input class="inp" id="crm-vn-i" name="n" value="${esc(sug)}" maxlength="40" autocomplete="off"><p class="small" id="crm-vn-h">Guarda a busca, os filtros, a ordem e a forma de ver${pp!=='all'?`, no funil ${art(AG(pp))==='a'?'da':'do'} ${esc(AGN(pp))}`:''}.</p><p class="crm-vn-err hide" id="crm-vn-err">${ic('circle-alert','s')}Dê um nome para a visão.</p><div class="ft"><button type="button" class="btn g sm" data-act="closepop">Cancelar</button><button class="btn p sm" type="submit">Salvar visão</button></div></form>`};
+POPS['crm-vmenu']=p=>{const v=S().views.find(x=>x.id===p.id);if(!v)return '';
+ return `<button class="pi" data-act="crm-vren" data-id="${v.id}">${ic('pencil')}Renomear</button><button class="pi danger" data-act="crm-vdel" data-id="${v.id}">${ic('trash-2')}Excluir visão</button>`};
+POPS['crm-vren']=p=>{const v=S().views.find(x=>x.id===p.id);if(!v)return '';return `<form class="crm-vn" data-form="crm-vren" data-id="${v.id}"><label for="crm-vr-i">Novo nome</label><input class="inp" id="crm-vr-i" name="n" value="${esc(v.n)}" maxlength="40" autocomplete="off"><p class="crm-vn-err hide" id="crm-vn-err">${ic('circle-alert','s')}Dê um nome para a visão.</p><div class="ft"><button type="button" class="btn g sm" data-act="closepop">Cancelar</button><button class="btn p sm" type="submit">Renomear</button></div></form>`};
+
+
 /* ---------- estilos da área ---------- */
 {const s=document.createElement('style');s.textContent=`
 .crm-sd{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.ag-sec h3:has(.os-sto){display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ag-sec h3 .os-stn{font-size:13px;color:var(--t2);font-weight:400}.ag-sec h3 .os-sto{margin-left:auto}
+.crm-sdst{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}.crm-sdst li{display:grid;grid-template-columns:minmax(0,1fr) 90px 28px;align-items:center;gap:10px;font-size:14px}.crm-sdst .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crm-sdst .b{height:6px;border-radius:3px;background:var(--s3);overflow:hidden}.crm-sdst .b i{display:block;height:100%;background:var(--sc);border-radius:3px}.crm-sdst b{text-align:right;font-weight:500}
+.crm-sdnx{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}.crm-sdnx a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;margin:0 -12px;border-radius:12px;color:var(--t1);text-decoration:none}.crm-sdnx a:hover{background:var(--s2)}.crm-sdnx b{font-weight:500}.crm-sdnx span{font-size:13px;color:var(--t2)}.crm-sdnx span.crm-late{color:var(--warn-ink)}
+.crm-pipe{margin:28px 0 0;display:flex;flex-direction:column;gap:14px}
+.crm-psel{display:flex;align-items:center;gap:12px;align-self:flex-start;max-width:100%;min-height:56px;padding:8px 14px 8px 8px;border:1px solid var(--line2);border-radius:16px;background:var(--s1);color:var(--t1);font:inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.crm-psel:hover{border-color:rgba(255,255,255,.22)}.crm-psel>svg{color:var(--t2);flex:none;margin-left:6px}
+.crm-psel .tx{display:flex;flex-direction:column;min-width:0}.crm-psel b{font-size:17px;font-weight:500;letter-spacing:-.01em;line-height:1.25}.crm-psel .tx>span{font-size:13px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-psel img,.crm-pr img{border-radius:50%;flex:none}
+.crm-pall{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--s3);color:var(--t1);flex:none}.crm-pr .crm-pall{width:30px;height:30px}
+.crm-vrow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);min-height:44px}
+.crm-vtabs{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;align-self:stretch;align-items:stretch}.crm-vtabs::-webkit-scrollbar{display:none}
+.crm-vt{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--t2);font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;position:relative}
+.crm-vt:hover{color:var(--t1)}.crm-vt svg{width:15px;height:15px}
+.crm-vt .n{font-size:12px;color:var(--t3);background:var(--s3);border-radius:999px;padding:0 7px;line-height:19px}
+.crm-vt.on{color:var(--t1)}.crm-vt.on:after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--t1)}
+.crm-vm{width:32px;height:32px;margin:auto 4px auto -6px;border:0;border-radius:8px;background:none;color:var(--t2);display:grid;place-items:center;cursor:pointer;flex:none}.crm-vm:hover{background:var(--s3);color:var(--t1)}
+.crm-vact{display:flex;align-items:center;gap:6px;flex:none}
+.crm-vch{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--t2);margin-right:2px}.crm-vch svg{width:14px;height:14px}
+.crm-pipe+.crm-bar{margin-top:16px}
+.crm-pp{width:380px;max-width:calc(100vw - 32px);padding:6px}.crm-pp h4{font-size:12px;color:var(--t3);font-weight:500;margin:6px 8px 6px}
+.crm-pr{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 10px;border:0;border-radius:12px;background:none;color:var(--t1);font:inherit;text-align:left;cursor:pointer}
+.crm-pr:hover,.crm-pr[aria-pressed=true]{background:var(--s3)}
+.crm-pr .tx{flex:1;min-width:0;display:flex;flex-direction:column}.crm-pr b{font-weight:500;font-size:14px}.crm-pr .tx span{font-size:12.5px;color:var(--t2)}
+.crm-pr .crm-cnt{display:flex;flex-direction:column;align-items:flex-end;font-size:12.5px;color:var(--t2)}.crm-pr .crm-cnt b{font-size:14px;color:var(--t1)}
+.crm-pr>svg,.crm-pr .ck{width:16px;height:16px;flex:none}
+.crm-ppn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--t2);border-top:1px solid var(--line);margin:8px 0 0;padding:10px 8px 4px}.crm-ppn svg{width:14px;height:14px}
+.crm-lnk{border:0;background:none;padding:0;color:var(--t1);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:28px}
+.crm-vn{width:320px;max-width:calc(100vw - 32px);padding:12px;display:flex;flex-direction:column;gap:8px}.crm-vn label{font-size:13px;font-weight:500}.crm-vn .ft{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.crm-vn-err{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--danger-ink)}
+.crm-board{grid-template-columns:repeat(var(--ncol,5),minmax(228px,1fr))!important}.crm-ch b{min-width:0;overflow:hidden;text-overflow:ellipsis}.crm-ch .s{flex:none}
+@media(max-width:767px){.crm-psel{align-self:stretch}.crm-vrow{flex-wrap:wrap;border-bottom:0}.crm-vtabs{flex:1 1 100%;border-bottom:1px solid var(--line)}.crm-vact{flex:1 1 100%;justify-content:flex-end}.crm-board{grid-template-columns:repeat(var(--ncol,5),84vw)!important}}
+html.a11y-light .crm-psel:hover{border-color:rgba(20,20,20,.25)}html.a11y-light .crm-vt.on:after{background:#141414}
 .crm-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:24px 0 12px}
 .crm-bar .search{width:260px}
 .crm-bar .grow{flex:1}
@@ -166,11 +259,8 @@ const AGN=id=>{const a=AG(id);return a?a.name:'Ninguém'};
 
 /* ---------- filtros ---------- */
 function filtered(){
- const s=S(),u=s.ui,q=(u.q||'').trim().toLowerCase();
- return s.leads.filter(l=>(!q||[l.n,l.emp,l.want,l.tel,l.mail].join(' ').toLowerCase().includes(q))
-  &&(!u.f.src.length||u.f.src.includes(l.src))
-  &&(!u.f.ag.length||u.f.ag.includes(l.ag))
-  &&(!u.f.val||VALS.find(v=>v[0]===u.f.val)[2](l.v)));
+ const s=crmEnsure(),u=s.ui,cv=curView(),pred=(VW.find(v=>v[0]===(cv.b?cv.id:cv.base))||[])[3];
+ return s.leads.filter(l=>viewMatch(l,snapOf(u),pred,PIPE()));
 }
 const nFilters=()=>{const f=S().ui.f;return f.src.length+f.ag.length+(f.val?1:0)};
 function appliedHtml(){
@@ -184,10 +274,19 @@ function appliedHtml(){
 POPS['crm-filtros']=()=>{
  const f=S().ui.f,ags=[...new Set(S().leads.map(l=>l.ag))].filter(id=>AG(id));
  return `<div class="crm-fp"><h4>Origem</h4><div class="chips">${Object.entries(SRC).map(([k,[i,n]])=>`<button class="chip" data-act="crm-f" data-k="src" data-v="${k}" aria-pressed="${f.src.includes(k)}">${ic(i,'s')}${n}</button>`).join('')}</div>
- <h4>IAgente que atende</h4><div class="chips">${ags.length?ags.map(id=>`<button class="chip" data-act="crm-f" data-k="ag" data-v="${id}" aria-pressed="${f.ag.includes(id)}">${face(id,18)}${esc(AGN(id))}</button>`).join(''):'<span class="small" style="padding:0 4px">Nenhum IAgente atende leads ainda.</span>'}</div>
+ ${PIPE()==='all'?`<h4>IAgente que atende</h4><div class="chips">${ags.length?ags.map(id=>`<button class="chip" data-act="crm-f" data-k="ag" data-v="${id}" aria-pressed="${f.ag.includes(id)}">${face(id,18)}${esc(AGN(id))}</button>`).join(''):'<span class="small" style="padding:0 4px">Nenhum IAgente atende leads ainda.</span>'}</div>`:''}
  <h4>Valor</h4><div class="chips">${VALS.map(([k,n])=>`<button class="chip" data-act="crm-f" data-k="val" data-v="${k}" aria-pressed="${f.val===k}">${n}</button>`).join('')}</div>
  <div class="ft"><button class="btn g sm" data-act="crm-clear">Limpar</button><button class="btn s sm" data-act="closepop">Pronto</button></div></div>`};
 
+/* CRM do IAgente numa tela lateral (Início e menu do IAgente), do mesmo jeito que um app abre */
+DRAWERS['crm-side']=d=>{const a=AG(d.id);if(!a)return null;const L=S().leads.filter(l=>l.ag===a.id),stg=pipeStages(a.id),open=L.filter(isOpen);
+ const next=open.filter(l=>l.nd).sort((x,y)=>x.nd-y.nd).slice(0,4);const mx=Math.max(1,...stg.map(([k])=>L.filter(l=>l.stage===k).length));
+ return {t:`CRM ${art(a)==='a'?'da':'do'} ${a.name}`,icon:'kanban',b:`<div class="crm-sd2"><p class="small">${esc(pipeName(a.id))} · ${L.length} ${L.length===1?'lead':'leads'} · <b class="num">${rs(open.reduce((x,l)=>x+l.v,0))}</b> em aberto</p>
+  <ol class="crm-sdst" aria-label="Etapas">${stg.map(([k,n])=>{const it=L.filter(l=>l.stage===k);return `<li style="--sc:${SC(k)}"><span class="n">${esc(n)}</span><span class="b" aria-hidden="true"><i style="width:${Math.round(it.length/mx*100)}%"></i></span><b class="num">${it.length}</b></li>`}).join('')}</ol>
+  <p class="hx-lb" style="margin-top:22px">Próximas ações</p>${next.length?`<ul class="crm-sdnx">${next.map(l=>{const dd=due(l.nd);return `<li><a href="#lead-${l.id}" data-act="closedrawer"><b>${esc(l.n)}</b><span>${esc(l.next)}</span><span class="${dd.late?'crm-late':''}">${dd.late?'Atrasada, era ':''}${dd.t} · ${esc(SNa(l.stage,l.ag))}</span></a></li>`}).join('')}</ul>`:`<p class="muted">Nada marcado.</p>`}</div>`,
+ f:`<button class="btn g" data-act="crm-pipeedit" data-id="${a.id}">Ver as etapas</button><button class="btn p" data-act="crm-open" data-id="${a.id}">Abrir o funil no CRM${ic('arrow-right','s')}</button>`}};
+/* aba de visão ativa sempre à vista na fileira (celular), sem mexer na rolagem da página */
+new MutationObserver(()=>{const r=document.querySelector('.crm-vtabs'),a=r&&r.querySelector('.crm-vt.on');if(!a||r.dataset.k===a.dataset.v)return;r.dataset.k=a.dataset.v;const rr=r.getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.left<rr.left||ar.right>rr.right)r.scrollLeft+=ar.left-rr.left-(rr.width-ar.width)/2}).observe(document.documentElement,{childList:true,subtree:true});
 /* ---------- funil e lista ---------- */
 function cardHtml(l){
  const a=AG(l.ag),d=due(l.nd),open=l.stage!=='fechado'&&l.stage!=='perdido';
@@ -199,7 +298,8 @@ function cardHtml(l){
  </a>`;
 }
 function boardHtml(list){
- return `<div class="crm-board" role="list" aria-label="Funil de vendas">${STAGES.map(([k,n])=>{const it=list.filter(l=>l.stage===k),sum=it.reduce((x,l)=>x+l.v,0);
+ const pp=PIPE(),stg=pipeStages(pp),a=pp!=='all'&&AG(pp);
+ return `<div class="crm-board" role="list" aria-label="${a?'Funil '+(art(a)==='a'?'da ':'do ')+esc(a.name):'Todos os funis'}" style="--ncol:${stg.length}">${stg.map(([k,n])=>{const it=list.filter(l=>l.stage===k),sum=it.reduce((x,l)=>x+l.v,0);
   return `<section class="crm-col" style="--sc:${SC(k)}" data-stage="${k}" role="listitem" aria-label="${n}, ${it.length} leads"><div class="crm-ch">${sdot(k)}<b>${n}</b><span class="n num">${it.length}</span><span class="s num">${it.length?rs(sum):''}</span></div>
   <div class="crm-cards">${it.map(cardHtml).join('')||`<div class="crm-empty-col">${k==='novo'?'Nenhum lead novo.':'Arraste um lead para cá.'}</div>`}</div>
   ${k==='novo'||k==='conversa'?`<button class="crm-add" data-act="crm-new" data-s="${k}">${ic('plus','s')}Novo lead</button>`:''}</section>`}).join('')}</div>`;
@@ -213,7 +313,7 @@ function listHtml(list){
  return `<div class="tblwrap"><table class="tbl stack"><thead><tr>${th('n','Lead')}${th('stage','Etapa')}${th('v','Valor')}${th('src','Origem')}${th('ag','IAgente')}${th('nd','Próxima ação')}</tr></thead><tbody>
  ${rows.map(l=>{const d=due(l.nd),open=l.stage!=='fechado'&&l.stage!=='perdido',a=AG(l.ag);return `<tr class="click" tabindex="0" data-act="crm-row" data-id="${l.id}">
   <td><span class="crm-nm"><b>${esc(l.n)}</b><span>${esc(l.emp)}</span></span></td>
-  <td><span class="row" style="gap:7px;flex-wrap:nowrap">${sdot(l.stage)}${SN(l.stage)}</span></td>
+  <td><span class="row" style="gap:7px;flex-wrap:nowrap">${sdot(l.stage)}${SNa(l.stage,l.ag)}</span></td>
   <td class="num">${rs(l.v)}</td>
   <td><span class="crm-src">${srcIc(l.src)}${SRC[l.src][1]}</span></td>
   <td>${a?`<span class="crm-ag">${face(a,22)}${esc(a.name)}</span>`:'<span class="muted">Ninguém</span>'}</td>
@@ -225,28 +325,29 @@ function bodyHtml(){
  if(!list.length)return `<div class="empty"><div class="eic">${ic('search')}</div><h3>Nenhum lead com esses filtros</h3><p>Tente outra busca ou tire um filtro. Os ${s.leads.length} leads continuam no funil.</p><button class="btn s" data-act="crm-clear">Limpar busca e filtros</button></div>`;
  return s.ui.view==='lista'?listHtml(list):boardHtml(list);
 }
-function sumHtml(){const s=S(),list=filtered(),open=list.filter(l=>l.stage!=='fechado'&&l.stage!=='perdido');
- const part=list.length===s.leads.length?`<b class="num">${list.length}</b> leads`:`<b class="num">${list.length}</b> de ${s.leads.length} leads`;
+function sumHtml(){const s=S(),list=filtered(),open=list.filter(l=>l.stage!=='fechado'&&l.stage!=='perdido');const tot=s.leads.filter(l=>PIPE()==='all'||l.ag===PIPE()).length;
+ const part=list.length===tot?`<b class="num">${list.length}</b> leads`:`<b class="num">${list.length}</b> de ${tot} leads`;
  return `${part} · <b class="num">${rs(open.reduce((x,l)=>x+l.v,0))}</b> em aberto`}
 function kpisHtml(){
- const L=S().leads,open=L.filter(l=>!['fechado','perdido'].includes(l.stage)),won=L.filter(l=>l.stage==='fechado'),lost=L.filter(l=>l.stage==='perdido');
+ const L=S().leads.filter(l=>PIPE()==='all'||l.ag===PIPE()),open=L.filter(l=>!['fechado','perdido'].includes(l.stage)),won=L.filter(l=>l.stage==='fechado'),lost=L.filter(l=>l.stage==='perdido');
  const late=open.filter(l=>l.nd&&dayDiff(l.nd)<0).length,today=open.filter(l=>l.nd&&dayDiff(l.nd)===0).length;
  const conv=won.length+lost.length?Math.round(won.length/(won.length+lost.length)*100)+'%':null;
  return `<div class="kpis">
  <div class="kpi"><div class="k">${ic('kanban','s')}Em aberto</div><div class="v num">${rs(open.reduce((x,l)=>x+l.v,0))}</div><div class="d">${open.length} ${open.length===1?'lead':'leads'} em negociação</div></div>
- <div class="kpi"><div class="k">${ic('handshake','s')}Fechado</div><div class="v num">${rs(won.reduce((x,l)=>x+l.v,0))}</div><div class="d">${won.length} ${won.length===1?'pedido':'pedidos'} fechados</div></div>
+ <div class="kpi"><div class="k">${ic('handshake','s')}Fechado</div><div class="v num">${rs(won.reduce((x,l)=>x+l.v,0))}</div><div class="d">${won.length} ${won.length===1?'pedido fechado':'pedidos fechados'}</div></div>
  <div class="kpi"><div class="k">${ic('target','s')}Conversão</div>${conv?`<div class="v num">${conv}</div><div class="d">${won.length} fechados de ${won.length+lost.length} decididos</div>`:`<div class="v" style="font-size:15px;font-weight:500;color:var(--t2);margin-top:9px">Ainda não calculado</div><div class="d">Aparece quando o primeiro lead fechar ou for perdido</div>`}</div>
  <div class="kpi"><div class="k">${ic('clock','s')}Próximas ações</div><div class="v num">${today} hoje</div><div class="d ${late?'down':''}">${late?`${late} ${late===1?'atrasada':'atrasadas'}`:'Nenhuma atrasada'}</div></div>
  </div>`;
 }
 PAGES['crm']=()=>{
  const s=S(),u=s.ui,nf=nFilters();
- const head=pageHead('users','CRM','Contatos de fora que podem virar clientes, do primeiro oi ao pedido fechado.',`<button class="btn p" data-act="crm-new">${ic('user-plus','s')}Novo lead</button>`);
+ const mn=phMin('crm'),Lp=s.leads.filter(l=>PIPE()==='all'||l.ag===PIPE()),op=Lp.filter(l=>l.stage!=='fechado'&&l.stage!=='perdido'),lt=op.filter(l=>l.nd&&dayDiff(l.nd)<0).length,td=op.filter(l=>l.nd&&dayDiff(l.nd)===0).length;
+ const head=`<div class="phc${mn?' min':''}">`+pageHead('users','CRM',mn?`<span class="ph-sum"><b class="num">${rs(op.reduce((x,l)=>x+l.v,0))}</b> em aberto · <b class="num">${td}</b> para hoje${lt?` · <b class="num crm-late">${lt}</b> ${lt===1?'atrasada':'atrasadas'}`:''}</span>`:'Contatos de fora que podem virar clientes, do primeiro oi ao pedido fechado.',`${phTog('crm','CRM')}<button class="btn p" data-act="crm-new">${ic('user-plus','s')}Novo lead</button>`)+'</div>';
  if(!s.leads.length)return head+emptyState('users','Seu funil ainda está vazio','Quando alguém de fora falar com um IAgente no WhatsApp ou no site, vira lead aqui, com valor e próxima ação. Assim você vê quanto dinheiro está em negociação e o que fazer hoje.',`<button class="btn p" data-act="crm-new">${ic('user-plus','s')}Adicionar o primeiro lead</button>`)+note();
- return head+kpisHtml()+`
+ return head+(mn?'':kpisHtml())+pipeHtml()+`
  <div class="crm-bar">
   <div class="seg" role="group" aria-label="Forma de ver"><button aria-pressed="${u.view==='funil'}" data-act="crm-view" data-v="funil">${ic('kanban','s')}Funil</button><button aria-pressed="${u.view==='lista'}" data-act="crm-view" data-v="lista">${ic('list','s')}Lista</button></div>
-  <label class="search"><span class="sr">Buscar leads</span>${ic('search','s')}<input class="inp" id="crm-q" type="search" placeholder="Buscar por nome, empresa ou telefone" value="${esc(u.q)}" data-act-input="crm-q" autocomplete="off"></label>
+  <label class="search"><span class="sr">Buscar leads</span>${ic('search','s')}<input class="inp" id="crm-q" type="search" aria-label="Buscar lead por nome, empresa ou telefone" placeholder="Buscar nome ou telefone" value="${esc(u.q)}" data-act-input="crm-q" autocomplete="off"></label>
   <button class="btn s" data-act="pop" data-pop="crm-filtros" aria-haspopup="dialog" aria-expanded="${st.pop?.k==='crm-filtros'}">${ic('sliders-horizontal','s')}Filtros${nf?`<span class="crm-fc num">${nf}</span>`:''}</button>
   <span class="grow"></span><span class="crm-sum" id="crm-sum" aria-live="polite">${sumHtml()}</span>
  </div>${appliedHtml()}<div id="crm-body">${bodyHtml()}</div>${note()}`;
@@ -351,15 +452,29 @@ const num=s=>{const n=parseFloat(String(s||'').replace(/[^\d,.-]/g,'').replace(/
 
 function moveStage(id,to,silent){
  const l=LEAD(id);if(!l||l.stage===to)return;const from=l.stage,prev=clone(l);
- l.stage=to;l.tl.unshift({ts:Date.now(),who:'me',t:`Você moveu de ${SN(from)} para ${SN(to)}`});
+ l.stage=to;l.tl.unshift({ts:Date.now(),who:'me',t:`Você moveu de ${SNa(from,l.ag)} para ${SNa(to,l.ag)}`});
  if(to==='perdido'&&!l.lost)l.lost='Motivo ainda não anotado';
  render();
- toast(`${l.n} foi para ${SN(to)}`,()=>{const i=S().leads.findIndex(x=>x.id===id);if(i>=0)S().leads[i]=prev;render();toast('Etapa desfeita')});
+ toast(`${l.n} foi para ${SNa(to,l.ag)}`,()=>{const i=S().leads.findIndex(x=>x.id===id);if(i>=0)S().leads[i]=prev;render();toast('Etapa desfeita')});
 }
 function refreshBody(){const b=document.getElementById('crm-body'),s=document.getElementById('crm-sum');if(b)b.innerHTML=bodyHtml();if(s)s.innerHTML=sumHtml()}
 
 Object.assign(A,{
  'crm-view'(el){S().ui.view=el.dataset.v;render()},
+ 'crm-pipe'(el){const u=crmEnsure().ui,v=el.dataset.v;const from=u.pipe;u.pipe=v;st.pop=null;
+  /* trocar de funil: a visão salva de outro funil volta para Tudo; as prontas continuam */
+  if(!VW.find(x=>x[0]===u.vw)){u.vw='tudo';Object.assign(u,SNAP0())}u.f.ag=[];render();
+  if(from!==v)toast(v==='all'?'Mostrando todos os funis':`Funil ${art(AG(v))==='a'?'da':'do'} ${AGN(v)}: ${pipeName(v)}`)},
+ 'crm-side'(el){st.pop=null;openDrawer({k:'crm-side',id:el.dataset.id})},
+ 'crm-open'(el){const u=crmEnsure().ui;u.pipe=el.dataset.id;if(!VW.find(x=>x[0]===u.vw)){u.vw='tudo';Object.assign(u,SNAP0())}u.f.ag=[];st.drawer=null;go('crm')},
+ 'crm-pipeedit'(el){st.pop=null;st.drawer=null;st.agSec=st.agSec||{};st.agSec[el.dataset.id]='crm';st.sqGo='crm';go('agente-'+el.dataset.id)},
+ 'crm-vw'(el){const s=crmEnsure(),u=s.ui,id=el.dataset.v;if(u.vw===id&&!vDirty())return;u.vw=id;const v=s.views.find(x=>x.id===id);Object.assign(u,clone(v?v.snap:SNAP0()));st.pop=null;render()},
+ 'crm-vnewopen'(el){A.pop(el);focusSoon('#crm-vn-i')},
+ 'crm-vundo'(){const u=S().ui;Object.assign(u,clone(curView().snap));render();toast('Visão como estava')},
+ 'crm-vsave'(){const s=S(),v=s.views.find(x=>x.id===s.ui.vw);if(!v)return;const prev=clone(v.snap);v.snap=snapOf(s.ui);render();toast(`Visão ${v.n} salva`,()=>{v.snap=prev;render();toast('Mudança na visão desfeita')})},
+ 'crm-vren'(el){const o=st.pop||{};st.pop={...o,k:'crm-vren',id:el.dataset.id};render();focusSoon('#crm-vr-i')},
+ 'crm-vdel'(el){const s=S(),i=s.views.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const v=s.views[i];s.views.splice(i,1);s.ui.vw='tudo';Object.assign(s.ui,SNAP0());st.pop=null;render();
+  toast(`Visão ${v.n} excluída`,()=>{s.views.splice(i,0,v);s.ui.vw=v.id;Object.assign(s.ui,clone(v.snap));render();toast('Visão de volta')})},
  'crm-f'(el){const f=S().ui.f,k=el.dataset.k,v=el.dataset.v;
   if(k==='val')f.val=f.val===v?'':v;else{const a=f[k];const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}render()},
  'crm-clear'(){const u=S().ui;u.f={src:[],ag:[],val:''};u.q='';st.pop=null;render();toast('Filtros limpos')},
@@ -405,6 +520,11 @@ Object.assign(CHANGES,{
 Object.assign(INPUTS,{'crm-q'(t){S().ui.q=t.value;refreshBody()}});
 Object.assign(FORMS,{
  'crm-create'(){A['crm-create']()},
+ 'crm-vnew'(f){const s=crmEnsure(),i=f.querySelector('input'),n=i.value.trim();if(!n){i.classList.add('bad');i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby','crm-vn-err');document.getElementById('crm-vn-err').classList.remove('hide');i.focus();return}
+  const id='V'+(++s.seq),pp=PIPE();const cv=curView();s.views.push({id,n,pipe:pp,base:cv.b?cv.id:(cv.base||'tudo'),snap:snapOf(s.ui)});s.ui.vw=id;st.pop=null;render();
+  toast(`Visão ${n} salva${pp!=='all'?` no funil ${art(AG(pp))==='a'?'da':'do'} ${AGN(pp)}`:''}`,()=>{s.views=s.views.filter(x=>x.id!==id);s.ui.vw='tudo';render();toast('Visão tirada')})},
+ 'crm-vren'(f){const s=S(),v=s.views.find(x=>x.id===f.dataset.id),i=f.querySelector('input'),n=i.value.trim();if(!v)return;if(!n){i.classList.add('bad');i.setAttribute('aria-invalid','true');document.getElementById('crm-vn-err').classList.remove('hide');i.focus();return}
+  const old=v.n;v.n=n;st.pop=null;render();toast(`Visão renomeada para ${n}`,()=>{v.n=old;render()})},
  'crm-save'(f){A['crm-save'](f)},
  'crm-note'(f){const l=LEAD(f.dataset.id),ta=f.querySelector('textarea'),t=ta.value.trim();
   if(!t){ta.classList.add('bad');document.getElementById('crm-nt-err').classList.remove('hide');ta.focus();return}

@@ -103,3 +103,92 @@ html.lg:not(.a11y-light) .pr.alta{color:#FF9A95}
 #os-pane .ag-sec>h3:has(>.badge){flex-wrap:wrap;row-gap:6px}
 #os-pane .ag-sec>h3>.badge{margin-left:auto;flex:none;max-width:100%}
 #os-pane .ag-sec>dl.kv:last-child>dd:last-child{margin-bottom:0;padding-bottom:0}
+/* cabeçalho recolhido (Tarefas, CRM): título numa linha, resumo pequeno ao lado, ações no mesmo lugar */
+.phc.min .pagehead{align-items:center;margin-bottom:14px;gap:10px 16px}
+.phc.min .pagehead h1{font-size:20px;gap:10px}.phc.min .pagehead h1 .hic{width:30px;height:30px}
+.phc.min .pagehead>div:first-child{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.phc.min .pagehead p{margin-top:0;font-size:13.5px}
+.ph-sum b{color:var(--t1);font-weight:500}
+.ph-tg span{font-size:13px}
+@media(max-width:767px){.ph-tg span{display:none}.ph-tg{width:44px;padding:0;justify-content:center}}
+/* quadro com muitas tarefas: aviso à vista e cartão em uma linha */
+.tk-dense{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px 10px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--s1);font-size:14px;color:var(--t2)}
+.tk-dense.on{border-color:color-mix(in srgb,var(--brand) 45%,transparent);background:color-mix(in srgb,var(--brand) 7%,var(--s1))}
+.tk-dense>svg{width:16px;height:16px;color:var(--t1)}.tk-dense b{color:var(--t1);font-weight:500}.tk-dense>span{flex:1;min-width:200px}
+.tk-compact .tk-cards{gap:4px}
+.tk-card.tk-cp{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:'t t t t' 'k p . w' ;align-items:center;column-gap:6px;row-gap:3px;padding:8px 10px;min-height:44px}.tk-card.tk-cp b{grid-area:t}.tk-card.tk-cp .k{grid-area:k}.tk-card.tk-cp .tk-pri{grid-area:p}.tk-card.tk-cp .tk-who{grid-area:w;justify-self:end;display:inline-flex;align-items:center;gap:6px}
+.tk-card.tk-cp .k{margin:0;font-size:12px}.tk-card.tk-cp b{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.tk-card.tk-cp .tk-pri{color:var(--danger-ink);display:inline-flex;margin:0}.tk-card.tk-cp .tk-pri svg{width:13px;height:13px}
+.tk-card.tk-cp .tk-due{font-size:12px;color:var(--t2);margin:0}
+html.a11y-light .tk-dense.on{background:#F2F7EF;border-color:rgba(45,160,0,.35)}
+/* celular: a marca do escritório no centro exato do topo, entre o ícone e a busca */
+@media(max-width:767px){
+ html header.top.top>.mid{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;flex:none!important;pointer-events:none;max-width:calc(100% - 190px)}
+ html header.top.top>.mid+.iconbtn{margin-left:auto!important}
+ .top .mid .wordmark{pointer-events:auto;display:inline-flex}
+ .top .mid img{max-width:100%;height:auto}
+ /* menu Mais: folha que sobe de baixo, largura toda, páginas em grade de duas colunas */
+ .pop.pop-mais{left:8px!important;right:8px!important;top:auto!important;bottom:calc(var(--bnav,64px) + env(safe-area-inset-bottom,0px) + 8px)!important;width:auto!important;max-width:none!important;max-height:min(72vh,640px)!important;overflow:auto;border-radius:22px!important;padding:6px 10px 10px!important;animation:mxUp .22s cubic-bezier(.2,.8,.2,1)}
+ .pop-mais .mx-h{position:sticky;top:-6px;z-index:1;display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 -10px 4px;padding:6px 10px;background:inherit;border-bottom:1px solid var(--line)}
+ .pop-mais .mx-wm img{height:22px;width:auto}.pop-mais .mx-x{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+ .pop-mais .mx-g{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+ .pop-mais .pi{min-height:48px}.pop-mais .pi[aria-current=page]{background:var(--s3)}
+ .pop-mais .mx-inst{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line2);border-radius:16px;margin:6px 0 4px;padding:8px 12px 8px 8px;min-height:56px;text-align:left}.pop-mais .mx-inst img{border-radius:10px;flex:none}.pop-mais .mx-inst>span{flex:1}.pop-mais .mx-inst>svg{flex:none;color:var(--t2)}
+ .pop-mais .mx-inst .sub{display:block;font-size:12px;color:var(--t2);font-weight:400;line-height:1.35;margin-top:2px}
+}
+@keyframes mxUp{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop.pop-mais{animation:none}}
+html.a11y-light .pop-mais .mx-wm img{filter:invert(1) hue-rotate(180deg)}
+/* menu do IAgente no computador: nome comprido quebra em duas linhas em vez de cortar (ex.: Roteamento & Colaboração) */
+@media(min-width:768px){
+ .os-rail a .tx{white-space:normal;text-overflow:clip;overflow:visible;line-height:1.25;overflow-wrap:anywhere}
+ .os-rail a{align-items:center}
+}
+/* tema claro: a parte atual do menu fica em cinza neutro (a cor da área segue no ícone e no traço), sem tom de areia */
+html.a11y-light .os-rail a[aria-current=page]{background:rgba(20,20,20,.07)!important}
+/* tema claro: colunas do funil sem véu colorido no topo (âmbar virava areia); a cor fica no ponto, no traço e no número */
+html.a11y-light .crm-col:not(.over){background:linear-gradient(180deg,rgba(20,20,20,.035),transparent 220px)!important}
+/* celular: escolha de funil e menus de visão do CRM sobem de baixo, sem cobrir o botão Novo lead */
+@media(max-width:767px){
+ .pop:is(.pop-crm-pipes,.pop-crm-vmenu,.pop-crm-vnew,.pop-crm-vren){left:8px!important;right:8px!important;top:auto!important;bottom:calc(var(--bnav,64px) + env(safe-area-inset-bottom,0px) + 8px)!important;width:auto!important;max-width:none!important;max-height:min(72vh,640px)!important;overflow:auto;border-radius:22px!important;animation:mxUp .22s cubic-bezier(.2,.8,.2,1)}
+}
+@media(prefers-reduced-motion:reduce){.pop:is(.pop-crm-pipes,.pop-crm-vmenu,.pop-crm-vnew,.pop-crm-vren){animation:none}}
+/* celular: o botão de recolher o cabeçalho aparece como botão (só o ícone, com fundo), não como seta solta */
+@media(max-width:767px){.ph-tg{background:var(--s2)!important;border:1px solid var(--line)!important;border-radius:12px!important;height:44px;min-width:44px}}
+/* celular: o menu Mais cabe inteiro na tela (Configurações não fica cortada embaixo) */
+@media(max-width:767px){.pop.pop-mais{max-height:calc(100dvh - var(--bnav,64px) - env(safe-area-inset-bottom,0px) - 96px)!important}.pop-mais .pi{min-height:46px}.pop-mais .ph{padding-top:8px;padding-bottom:2px}}
+/* Base de dados › acessos da pasta: as fotos dos IAgentes não encolhem por cima do número */
+.db2-acl .ags .fc{flex:none}
+.db2-acl .ags{min-width:0}
+/* CRM: lista de funis cabe no painel (respiro igual dos dois lados, visto à mostra) */
+.pop.pop-crm-pipes{width:min(400px,calc(100vw - 24px));max-width:none!important}
+.pop-crm-pipes .crm-pp{width:auto;max-width:none}
+.pop-crm-pipes .crm-pr{min-width:0}
+/* ícone ao lado da primeira linha do texto: frase do fim da lista de funis e próxima ação dos cartões */
+.crm-ppn{display:grid!important;grid-template-columns:14px minmax(0,1fr);column-gap:8px;row-gap:6px;align-items:start!important}
+.crm-ppn>svg{margin-top:2px}.crm-ppn>.crm-lnk{grid-column:2;justify-self:start}
+.crm-card .nx{flex-direction:row!important;align-items:flex-start!important}
+.crm-card .nx>svg{flex:none}
+.crm-pr .tx{flex:1;min-width:0}.crm-pr .crm-cnt{flex:none}.crm-pr>svg,.crm-pr>.ck{flex:none;width:16px}
+/* celular: menu Mais com título simples no alto (o logo do escritório já está no topo da tela) */
+.pop-mais .mx-tt{font-size:16px;font-weight:600;color:var(--t1)}
+/* tema claro: avisos de atenção em cinza neutro, com o ícone em âmbar (sem fundo bege) */
+html.a11y-light .db2-dup{background:rgba(20,20,20,.05)!important}
+html.a11y-light .db2-dup svg{color:#B76E00!important}
+html.a11y-light .cf-side .cf-nav a[aria-current=page]{background:rgba(20,20,20,.07)!important}
+/* outros avisos de atenção no claro: CRM (próxima ação atrasada) e Modelos de WhatsApp (em análise) */
+html.a11y-light .crm-card .nx.late{background:rgba(20,20,20,.05)!important}
+html.a11y-light .crm-card .nx.late svg{color:#B76E00}
+html.a11y-light .wa-review{background:rgba(20,20,20,.05)!important}
+/* botão Recolher/Abrir do cabeçalho: mesma altura e mesma linha dos botões ao lado */
+.pagehead .acts:has(>.ph-tg){align-items:center}
+.pagehead .acts>.ph-tg{height:36px!important;min-height:36px;padding-top:0;padding-bottom:0;box-sizing:border-box}
+@media(max-width:767px){.pagehead .acts>.ph-tg{height:44px!important;min-height:44px;width:44px}}
+/* botões pequenos ao lado de botões de ícone: mesma altura (34 px) e mesmo centro */
+:where(:has(>.iconbtn))>.btn.sm{height:34px;min-height:34px}
+/* celular: botão de ícone ao lado de botões normais com 44 px, igual aos vizinhos (e alvo de toque de 44) */
+@media(max-width:767px){:where(:has(>.btn:not(.sm)))>.iconbtn{width:44px;height:44px;min-width:44px;min-height:44px}}
+/* CRM: a seta do seletor de funil fica na ponta direita em qualquer largura */
+.crm-psel .tx{flex:1;min-width:0}
+/* celular: Funil/Lista, busca e Filtros na mesma altura (44 px) */
+@media(max-width:767px){.seg:has(>button[data-act=crm-view]),.seg:has(>button[data-act=tk-view]){height:44px;box-sizing:border-box;align-items:stretch}.seg:has(>button[data-act=crm-view])>button,.seg:has(>button[data-act=tk-view])>button{height:auto;min-height:38px}}

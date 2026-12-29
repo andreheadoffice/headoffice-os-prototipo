@@ -344,7 +344,7 @@ function testSend(){
 }
 
 /* ---------- camadas ---------- */
-function popHtml(){const p=st.pop;if(!p)return '';const f=POPS[p.k];if(!f)return '';return `<div class="pop" role="menu" style="left:${p.x}px;top:${p.y}px${p.mh?`;max-height:${p.mh}px`:''}" id="pop">${f(p)}</div>`}
+function popHtml(){const p=st.pop;if(!p)return '';const f=POPS[p.k];if(!f)return '';return `<div class="pop pop-${p.k}" role="menu" style="left:${p.x}px;top:${p.y}px${p.mh?`;max-height:${p.mh}px`:''}" id="pop">${f(p)}</div>`}
 /* 3.24.4: o menu fica preso ao botão. Cabe embaixo: abre embaixo. Só sobe se couber inteiro acima sem cobrir a barra do topo.
    Se não couber em nenhum lado, abre no lado com mais espaço e a lista rola por dentro (título e busca ficam parados). */
 function popFit(pp,ar){if(!pp||!ar||!st.pop)return;const top=document.querySelector('header.top'),tr=top&&top.getBoundingClientRect(),tb=tr&&tr.height&&tr.top<140&&tr.bottom<ar.top?Math.max(12,tr.bottom+6):12;
@@ -373,6 +373,10 @@ let CFG_ITEMS=()=>[];
 /* ---------- páginas padrão ---------- */
 function skeleton(){return `<div class="skel" style="height:34px;width:38%;margin-bottom:28px"></div><div class="skel" style="height:96px;margin-bottom:16px"></div><div class="skel" style="height:64px;margin-bottom:8px"></div><div class="skel" style="height:64px;margin-bottom:8px"></div><div class="skel" style="height:280px;margin-top:24px"></div>`}
 function notFound(){return `<div class="empty"><div class="eic">${ic('circle-help')}</div><h3>Esta página não existe</h3><p>O endereço pode estar errado ou o item foi apagado.</p><a class="btn p" href="#inicio">Ir para o Início</a></div>`}
+/* cabeçalho que a pessoa pode recolher (Tarefas, CRM): fica só o título numa linha fina com o resumo, e a escolha fica guardada */
+function phMin(k){if(!st.phMin){try{st.phMin=JSON.parse(localStorage.getItem('ho-phmin')||'{}')}catch(e){st.phMin={}}}return !!st.phMin[k]}
+function phTog(k,label){const m=phMin(k);return `<button class="btn g sm ph-tg" data-act="ph-min" data-k="${k}" aria-expanded="${!m}" aria-label="${m?'Abrir':'Recolher'} o cabeçalho de ${label}" data-tip="${m?'Abrir o cabeçalho':'Recolher o cabeçalho'}">${ic(m?'chevron-down':'chevron-up','s')}<span>${m?'Abrir':'Recolher'}</span></button>`}
+A['ph-min']=el=>{const k=el.dataset.k;phMin(k);st.phMin[k]=!st.phMin[k];try{localStorage.setItem('ho-phmin',JSON.stringify(st.phMin))}catch(e){}render();requestAnimationFrame(()=>{const b=document.querySelector(`[data-act="ph-min"][data-k="${k}"]`);if(b)b.focus({preventScroll:true})})};
 function pageHead(icon,title,desc,acts,crumbs){
  return `${crumbs?`<nav class="crumbs" aria-label="Você está em">${crumbs.map((c,i)=>i<crumbs.length-1?`<a href="#${c[0]}">${esc(c[1])}</a>${ic('chevron-right','s')}`:`<span>${esc(c[1])}</span>`).join('')}</nav>`:''}<div class="pagehead"><div><h1>${icon?`<span class="hic">${ic(icon)}</span>`:''}${esc(title)}</h1>${desc?`<p>${desc}</p>`:''}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`
 }
@@ -482,7 +486,9 @@ POPS.profile=()=>{const o=O(),A11=window.a11yP?window.a11yP():{tema:'escuro'},lt
  <button class="pi" data-act="pwa">${ic('download')}Instalar o app</button>
  <button class="pi" data-act="logout">${ic('log-out')}Sair</button>
  </div>`};
-POPS.mais=()=>NAV.map(([g,it])=>`<div class="ph">${g}</div>`+it.map(([k,l,i])=>`<a class="pi" href="#${k}" data-act="closepop">${ic(i)}${l}</a>`).join('')).join('')+`<hr><a class="pi" href="#config-geral" data-act="closepop">${ic('settings')}Configurações</a><a class="pi" href="#config-faturamento" data-act="closepop">${ic('zap')}Créditos e plano</a>`;
+/* menu Mais do celular: folha que sobe de baixo, com a marca do escritório no topo, páginas em grade e Instalar o app no fim */
+POPS.mais=()=>{const o=O(),cur=(st.route||'').split('-')[0];const inst=window.matchMedia&&matchMedia('(display-mode: standalone)').matches;
+ return `<div class="mx-h"><b class="mx-tt">Menu</b><button class="iconbtn mx-x" data-act="closepop" aria-label="Fechar o menu">${ic('x')}</button></div>${inst?'':`<button class="pi mx-inst" data-act="pwa"><img src="img/pwa-192.png" alt="" width="36" height="36"><span>Instalar o app<span class="sub">Ícone da HeadOffice na tela de início, abre sem a barra do navegador</span></span>${ic('download','s')}</button>`}`+NAV.map(([g,it])=>`<div class="ph">${g}</div><div class="mx-g">`+it.map(([k,l,i])=>`<a class="pi" href="#${k}" data-act="closepop" ${cur===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></a>`).join('')+'</div>').join('')+`<hr><a class="pi" href="#config-geral" data-act="closepop">${ic('settings')}Configurações</a><a class="pi" href="#config-faturamento" data-act="closepop">${ic('zap')}Créditos e plano</a>`};
 
 /* ---------- ações do núcleo ---------- */
 Object.assign(A,{

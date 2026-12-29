@@ -304,7 +304,7 @@ function agPage(id){
  S.push(b1Ini(a,ed,col.mensagens));
  S.push(osSec('crm',col.crm,osHead('','CRM','database',HL('Como configurar o seu','CRM e banco de dados de usuários','',col.crm),'Escolha que dados o IAgente deve coletar de cada lead.')+`<div class="ag-bb">
   <div class="ag-sec"><h3>${ic('list-checks','s')}Dados que coleta</h3><div class="os-fields">${o.campos.map(([n,on],i)=>`<label class="choice"><input type="checkbox" ${on?'checked':''} ${ed?'':'disabled'} data-act-change="ag-campo" data-id="${a.id}" data-i="${i}">${n}</label>`).join('')}</div></div>
-  <div class="ag-sec"><h3>${ic('kanban','s')}Etapas do funil</h3><div class="os-stages">${o.etapas.map((e,i)=>`<span>${i?ic('chevron-right','s'):''}<b>${esc(e)}</b></span>`).join('')}</div></div>
+  <div class="ag-sec"><h3>${ic('kanban','s')}Etapas do funil${window.CRM_PIPE?(CRM_PIPE.has(a.id)?`<span class="os-stn">${esc(CRM_PIPE.name(a.id))} · ${CRM_PIPE.count(a.id)} leads</span><button class="btn s sm os-sto" data-act="crm-open" data-id="${a.id}">${ic('arrow-right','s')}Abrir o funil no CRM</button>`:`<span class="os-stn">Usa Todos os funis · ainda sem leads ${art(a)==='a'?'dela':'dele'}</span><button class="btn s sm os-sto" data-act="crm-open" data-id="all">${ic('arrow-right','s')}Abrir o funil no CRM</button>`):''}</h3><div class="os-stages">${(window.CRM_PIPE?(CRM_PIPE.has(a.id)?CRM_PIPE.stages(a.id):CRM_PIPE.stages('all')):o.etapas).map((e,i)=>`<span>${i?ic('chevron-right','s'):''}<b>${esc(e)}</b></span>`).join('')}</div></div>
   <div class="ag-sec"><h3>${ic('gauge','s')}Critérios de pontuação</h3>${o.crit.map(([n,p])=>`<div class="os-crit"><span>${esc(n)}</span><div class="progress"><i style="width:${p*2.5}%"></i></div><b class="num">${p} pts</b></div>`).join('')}</div>
   <div class="ag-sec"><h3>${ic('repeat','s')}Acompanhamentos</h3>${osRow('repeat','Follow-ups automáticos','Sequências com espera, canal e hora certa. Ficam logo abaixo.',`<button class="btn g sm" data-act="b1-tofol">Ver${ic('arrow-down','s')}</button>`)}</div></div>`));
  S[S.length-1]+=b1Fol(a,ed,col.crm);
@@ -384,7 +384,7 @@ SEARCH.push(()=>O().agents.flatMap(a=>BL.map(([k,l,i])=>['agente-'+a.id,`${a.nam
 /* menus */
 function agMenu(a,card){
  const ed=can('editar');
- return `${card?`<a class="pi" href="#agente-${a.id}" data-act="closepop">${ic('settings')}Configurar</a><button class="pi" data-act="ag-chat" data-id="${a.id}">${ic('message-circle')}Conversar</button>`:''}
+ return `${card?`<a class="pi" href="#agente-${a.id}" data-act="closepop">${ic('settings')}Configurar</a><button class="pi" data-act="ag-chat" data-id="${a.id}">${ic('message-circle')}Conversar</button>${window.CRM_PIPE&&CRM_PIPE.has(a.id)?`<button class="pi" data-act="crm-side" data-id="${a.id}">${ic('kanban')}<span>CRM ${a.pron==='ela'?'da':'do'} ${esc(a.name)}<span class="sub">${esc(CRM_PIPE.name(a.id))} · ${CRM_PIPE.count(a.id)} leads</span></span></button>`:''}<hr>`:''}
  <button class="pi" data-act="ag-history" data-id="${a.id}">${ic('history')}Histórico de versões</button>
  <button class="pi" data-act="ag-copypub" data-id="${a.id}">${ic('link')}Copiar link para conversar</button>
  <button class="pi" data-act="ag-call" data-id="${a.id}">${ic('phone')}Ligar para testar</button>

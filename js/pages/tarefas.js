@@ -62,10 +62,17 @@ const late=t=>{const d=parseD(t.due);return d&&t.c!=='feita'&&d<new Date(new Dat
 const needN=()=>S().list.filter(t=>t.c==='voce').length;
 window.hoTaskNeed=needN;
 function filtered(){const s=S(),q=s.q.toLowerCase();return s.list.filter(t=>(s.done||t.c!=='feita')&&(s.f==='todas'||(s.f==='voce'&&t.c==='voce')||(s.f==='minhas'&&t.who.t==='p')||(s.f==='ia'&&t.who.t==='a')||(s.f==='atrasadas'&&late(t)))&&(s.ag==='todos'||(t.who.t==='a'&&t.who.id===s.ag))&&(!s.fp.length||s.fp.includes(t.pr))&&(!s.fo.length||s.fo.includes(t.orig))&&(!s.fc.length||s.fc.includes(t.client||'—'))&&(t.t.toLowerCase().includes(q)||(t.client||'').toLowerCase().includes(q)))}
+/* muitas tarefas: a partir de 40, cada cartão vira uma linha só (número, título, quem e prazo), e um aviso bem à vista diz isso */
+const cardC=t=>`<a class="tk-card tk-cp" href="#tarefa-${t.id}"><span class="k num">T-${t.id}</span><b>${esc(t.t)}</b>${t.pr==="alta"?`<span class="tk-pri" aria-label="Prioridade alta" data-tip="Prioridade alta">${ic("arrow-up","s")}</span>`:""}<span class="tk-who" data-tip="${esc(whoName(t.who))}"><span class="tk-due num ${late(t)?'tk-late':''}" ${late(t)?'title="Atrasada"':''}>${t.due.slice(0,5)}</span>${whoFace(t.who,18)}</span></a>`;
+const TK_MANY=40;
+function tkDense(s,L){const many=L.length>TK_MANY,d=s.dens||'auto',cp=d==='compacto'||(d==='auto'&&many);
+ const bar=many||d!=='auto'?`<div class="tk-dense${cp?' on':''}" role="status">${ic(cp?'rows-3':'kanban','s')}<span>${cp?`<b>Visão compacta${d==='auto'?' automática':''}</b> · ${L.length} tarefas, uma por linha`:`<b>Cartões completos</b> · ${L.length} tarefas`}</span><button class="btn s sm" data-act="tk-dens" data-v="${cp?'completo':(many?'auto':'compacto')}">${cp?'Ver cartões completos':(many?'Voltar à compacta':'Usar a compacta')}</button></div>`:'';
+ return {cp,bar}}
 const card=t=>`<a class="tk-card" href="#tarefa-${t.id}"><span class="k num">T-${t.id}${t.pr==="alta"?`<span class="tk-pri" style="color:var(--danger-ink);margin-left:6px;gap:3px" aria-label="Prioridade alta">${ic("arrow-up","s")}Alta</span>`:""}</span><b>${esc(t.t)}</b>${t.c==='voce'&&t.need?`<div class="tk-say">${ic('hand','s')}<span>${esc(t.need.split(':')[0])}</span></div>`:''}<div class="tk-meta"><span class="tk-who" title="${esc(whoName(t.who))}" data-tip="${esc(whoName(t.who))}">${whoFace(t.who,20)}<span class="nm">${esc(whoName(t.who))}</span></span><span class="tk-due num ${late(t)?'tk-late':''}" ${late(t)?'title="Atrasada"':''}>${late(t)?'<span class="lt">Atrasada · </span>':''}${t.due.slice(0,5)}</span></div></a>`;
 
 PAGES.tarefas=()=>{const s=S(),o=O(),L=filtered(),n=needN();
- const top=pageHead('list-checks','Tarefas','O que a equipe e os IAgentes estão fazendo, e o que espera por você.',`<button class="btn s" data-act="tk-iara">${ic('sparkles','s')}Pedir à Iara</button><button class="btn p" data-act="tk-new">${ic('plus','s')}Nova tarefa</button>`)
+ const mn=phMin('tarefas'),nl=s.list.filter(t=>late(t)).length;
+ const top=`<div class="phc${mn?' min':''}">`+pageHead('list-checks','Tarefas',mn?`<span class="ph-sum"><b class="num">${n}</b> ${n===1?'precisa':'precisam'} de você${nl?` · <b class="num tk-late">${nl}</b> ${nl===1?'atrasada':'atrasadas'}`:''}</span>`:'O que a equipe e os IAgentes estão fazendo, e o que espera por você.',`${phTog('tarefas','Tarefas')}<button class="btn s" data-act="tk-iara">${ic('sparkles','s')}Pedir à Iara</button><button class="btn p" data-act="tk-new">${ic('plus','s')}Nova tarefa</button>`)+'</div>'
  +(window.tkTabs?tkTabs('tarefas'):'')+`<div class="row" style="gap:10px;margin-bottom:16px"><div class="seg" role="group" aria-label="Visualização">${[['quadro','Quadro','kanban'],['lista','Lista','list'],['tempo','Linha do tempo','chart-gantt']].map(([k,l,i])=>`<button aria-pressed="${s.view===k}" data-act="tk-view" data-v="${k}">${ic(i,'s')}${l}</button>`).join('')}</div>
  <div class="chips">${[['todas','Todas'],['voce',`Precisam de você · ${n}`],['minhas','Da equipe'],['ia','Dos IAgentes'],['atrasadas','Atrasadas']].map(([k,l])=>`<button class="chip" aria-pressed="${s.f===k}" data-act="tk-f" data-v="${k}">${l}</button>`).join('')}</div>
  <div class="search" style="flex:1;min-width:160px">${ic('search','s')}<input class="inp" id="tk-q" placeholder="Buscar tarefa" value="${esc(s.q)}" data-act-input="tk-q" aria-label="Buscar tarefa"></div>
@@ -75,7 +82,8 @@ PAGES.tarefas=()=>{const s=S(),o=O(),L=filtered(),n=needN();
  if(s.view==='tempo'){const d0=plusDays(-3);const days=[...Array(14)].map((_,i)=>plusDays(i-3));
   return top+`<div class="tk-tl" role="table" aria-label="Linha do tempo das tarefas"><div class="hd" style="text-align:left">Tarefa</div>${days.map(d=>`<div class="hd num">${fData(d).slice(0,5)}</div>`).join('')}
   ${L.map(t=>{const st_=Math.max(0,Math.round((t.made-d0)/864e5)),en=Math.min(13,Math.round(((parseD(t.due)||t.made)-d0)/864e5));return `<div class="nm"><a href="#tarefa-${t.id}" style="color:inherit">${esc(t.t)}</a></div>${days.map((_,i)=>`<div>${i>=st_&&i<=en?`<div class="tk-bar ${t.c==='voce'?'wait':''}" title="${esc(t.t)}"></div>`:''}</div>`).join('')}`}).join('')}</div><p class="small" style="margin-top:8px">Barra laranja: espera por você. Horário de Brasília.</p>`}
- return top+`<div class="tk-bwrap"><div class="tk-board" id="tk-board">${COLS.map(([k,l,c])=>{const it=L.filter(t=>t.c===k);return `<section class="tk-col" style="--c:${c}" aria-label="${l}"><h3>${l}<span class="small num">${it.length}</span></h3><div class="tk-cards">${it.map(card).join('')||`<p class="small" style="padding:4px">Nada aqui.</p>`}</div>${k==='afazer'?`<button class="btn g sm" data-act="tk-new">${ic('plus','s')}Nova tarefa</button>`:''}</section>`}).join('')}</div><button class="tk-more" data-act="tk-scrollr" aria-label="Ver as outras colunas">Mais colunas${ic('chevron-right','s')}</button></div>`};
+ const DN=tkDense(s,L),demo=s.list.some(t=>t.demo);
+ return top+DN.bar+`<div class="tk-bwrap${DN.cp?' tk-compact':''}"><div class="tk-board" id="tk-board">${COLS.map(([k,l,c])=>{const it=L.filter(t=>t.c===k);return `<section class="tk-col" style="--c:${c}" aria-label="${l}"><h3>${l}<span class="small num">${it.length}</span></h3><div class="tk-cards">${it.map(DN.cp?cardC:card).join('')||`<p class="small" style="padding:4px">Nada aqui.</p>`}</div>${k==='afazer'?`<button class="btn g sm" data-act="tk-new">${ic('plus','s')}Nova tarefa</button>`:''}</section>`}).join('')}</div><button class="tk-more" data-act="tk-scrollr" aria-label="Ver as outras colunas">Mais colunas${ic('chevron-right','s')}</button></div>`};
 
 
 /* v3.23 Filtros (prioridade, cliente, origem, responsável, concluídas) e o que o IAgente fez dentro da tarefa.
@@ -91,7 +99,7 @@ function tkFPanel(s,o){const cls=[...new Set(s.list.map(t=>t.client||'—'))].so
   ${grp('fc','Cliente',cls.map(c=>[c,c==='—'?'Sem cliente':c]))}
   <div class="tk-fg"><span class="tk-fl">Responsável</span><div class="tk-fc"><button class="chip" aria-pressed="${s.ag==='todos'}" data-act="tk-agx" data-v="todos">Todos</button>${o.agents.map(a=>`<button class="chip" aria-pressed="${s.ag===a.id}" data-act="tk-agx" data-v="${a.id}">${face(a,18)}${esc(a.name)}</button>`).join('')}</div></div>
   <div class="tk-fg"><span class="tk-fl">Concluídas</span><div class="tk-fc"><label class="row small" style="gap:8px"><span class="switch"><input type="checkbox" data-act-change="tk-done" ${s.done?'checked':''}><span></span></span>Mostrar as concluídas</label></div></div>
-  <div class="tk-ff"><span class="small">${filtered().length} de ${s.list.length} tarefas</span><button class="btn g sm" data-act="tk-clear">Limpar tudo</button><button class="btn s sm" data-act="tk-fpanel">Pronto</button></div></div>${row}`}
+  <div class="tk-ff"><span class="small">${filtered().length} de ${s.list.length} tarefas</span><button class="btn g sm" data-act="tk-demo">${s.list.some(t=>t.demo)?'Tirar as tarefas de exemplo':'Ver com 200 tarefas de exemplo'}</button><button class="btn g sm" data-act="tk-clear">Limpar tudo</button><button class="btn s sm" data-act="tk-fpanel">Pronto</button></div></div>${row}`}
 window.tkFPanel=tkFPanel;
 /* passos do IAgente: título, situação e detalhe que abre */
 function tkSteps(t){if(t.steps)return t.steps;const w=whoName(t.who),tt=t.t.toLowerCase(),c=t.c;
@@ -158,6 +166,12 @@ Object.assign(A,{
  'tk-new'(){openDrawer({k:'tk-new'});focusSoon('#tn-t')},
  'tk-iara'(){openIara('Crie uma tarefa para ',{page:'Tarefas'})},
  'tk-view'(el){S().view=el.dataset.v;render()},
+ 'tk-dens'(el){S().dens=el.dataset.v;render()},
+ 'tk-demo'(){const s=S();if(s.list.some(t=>t.demo)){const n=s.list.filter(t=>t.demo).length;s.list=s.list.filter(t=>!t.demo);s.dens='auto';render();toast(`${n} tarefas de exemplo tiradas`);return}
+  const base=s.list.filter(t=>!t.demo),V=['Responder','Conferir','Atualizar','Mandar','Revisar','Separar','Ligar para','Confirmar'],O_=['o pedido da Escola Aquarela','o cardápio de festas','as fotos da vitrine','a escala de sábado','o orçamento do Hotel Liberdade','a entrega da Clínica Bem Estar','o estoque de farinha','as avaliações do Google','a encomenda de 300 docinhos','o contrato do Coworking Savassi'];
+  let id=Math.max(...s.list.map(t=>+t.id||0))+1;const ks=['afazer','afazer','fazendo','voce','revisao','feita'];
+  for(let i=0;i<200;i++){const b=base[i%base.length];s.list.push({...clone(b),id:id++,t:`${V[i%V.length]} ${O_[(i*7)%O_.length]}`,c:ks[(i*5)%ks.length],pr:i%9===0?'alta':'media',need:null,due:fData(plusDays((i%21)-6)),demo:true})}
+  s.dens='auto';render();toast('200 tarefas de exemplo no quadro',()=>{s.list=s.list.filter(t=>!t.demo);render();toast('Tarefas de exemplo tiradas')})},
  'tk-f'(el){S().f=el.dataset.v;render()},
  'tk-clear'(){Object.assign(S(),{f:'todas',ag:'todos',q:'',done:true,fp:[],fo:[],fc:[]});render();toast('Filtros limpos')},
  'tk-fpanel'(){const s=S();s.fopen=!s.fopen;render()},

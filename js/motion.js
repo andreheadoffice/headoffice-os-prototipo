@@ -9,7 +9,7 @@ function countUp(el){
  if(el.dataset.counted)return;const tn=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.nodeValue));if(!tn)return;const txt=tn.nodeValue;const m=txt.match(/(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?/);if(!m)return;
  const intPart=m[1].replace(/\./g,''),dec=m[2]?m[2].length-1:0,target=parseFloat(intPart+(m[2]?'.'+m[2].slice(1):''));if(!isFinite(target)||target===0)return;
  el.dataset.counted=1;const pre=txt.slice(0,m.index),post=txt.slice(m.index+m[0].length),t0=performance.now(),D=900;
- const step=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);tn.nodeValue=pre+fmt(target*e,dec)+post;if(p<1)requestAnimationFrame(step);else tn.nodeValue=txt};
+ const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/D)),e=1-Math.pow(1-p,3);tn.nodeValue=pre+fmt(target*e,dec)+post;if(p<1)requestAnimationFrame(step);else tn.nodeValue=txt};
  tn.nodeValue=pre+fmt(0,dec)+post;requestAnimationFrame(step)}
 function enter(){
  const c=document.querySelector('.frame .content');if(!c)return;

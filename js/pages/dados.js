@@ -160,7 +160,8 @@ function page(id){const s=S();
   ${s.welcome?`<p class="db2-welcome">${ic('info','s')}As bases do sistema o OS cria e preenche sozinho. As suas, você monta do jeito que quiser.<button data-act="db-hidewel">Entendi</button></p>`:''}
   ${dup&&!b.sys?`<div class="db2-dup">${ic('triangle-alert','s')}<span style="flex:1">"Perguntas frequentes (cópia)" parece repetir "Perguntas frequentes".</span><button class="btn s sm" data-act="db-merge">Ver e juntar</button><button class="btn g sm" data-act="db-keep">Manter as duas</button></div>`:''}
   <div class="db2-top"><div><h2>${esc(b.n)}${b.sys?`<span class="lk" data-tip="Base do sistema: o nome e as tabelas são fixos. Os registros você pode editar.">${ic('lock','s')}</span>`:''}</h2><p>${b.sys?`Criada e preenchida pelo OS. ${b.tables.length} ${b.tables.length>1?'tabelas':'tabela'}.`:`Consultada ${nfmt(b.uses)} vezes pelos IAgentes nos últimos 30 dias.`}</p></div>
-   <span class="row" style="gap:6px">${window.dbAccessBtn?dbAccessBtn(b,t):''}${b.sys?'':`<button class="iconbtn" data-act="pop" data-pop="db-base" data-id="${b.id}" aria-label="Mais ações da base" data-tip="Renomear, juntar, excluir">${ic('ellipsis')}</button>`}</span></div>
+   <span class="row" style="gap:6px">${b.sys?'':`<button class="iconbtn" data-act="pop" data-pop="db-base" data-id="${b.id}" aria-label="Mais ações da base" data-tip="Renomear, juntar, excluir">${ic('ellipsis')}</button>`}</span></div>
+  ${window.dbFolderAcc?dbFolderAcc(b,t):''}
   <nav class="db2-tabs" aria-label="Tabelas e visões">${b.tables.length>1?b.tables.map(x=>`<a href="#base-${b.id}" data-act="db-tbl" data-b="${b.id}" data-t="${x.id}" ${x.id===t.id?'aria-current="page"':''}>${ic('table','s')}${esc(x.n)}</a>`).join('')+'<span style="width:12px"></span>':''}${t.views.map(x=>`<a href="#base-${b.id}" data-act="db-view" data-id="${x.id}" ${x.id===v.id?'aria-current="page"':''}>${ic(x.k==='quadro'?'kanban':'layout-grid','s')}${esc(x.n)}</a>`).join('')}<button data-act="pop" data-pop="db-addview" data-id="${t.id}">${ic('plus','s')}Adicionar visão</button></nav>
   ${s.as?`<div class="db2-asview">${ic('eye','s')}<span style="flex:1">Vendo como <b>${esc(s.as.n)}</b>: ${esc(s.as.d)}</span><button class="btn s sm" data-act="db-asoff">Encerrar visualização</button></div>`:''}
   ${selN?`<div class="db2-sel"><b style="font-weight:500">${selN} ${selN>1?'linhas selecionadas':'linha selecionada'}</b><span style="flex:1"></span><button class="btn g sm" data-act="db-csv" data-sel="1">${ic('download','s')}Baixar CSV</button><button class="btn g sm" data-act="db-selclear">Limpar</button>${ed?`<button class="btn s sm" data-act="db-seldel" style="color:#F87171">${ic('trash-2','s')}Excluir</button>`:''}</div>`:`
@@ -169,10 +170,10 @@ function page(id){const s=S();
    <button class="db2-q ${v.f.length?'on':''}" data-act="pop" data-pop="db-filter" data-id="${t.id}">${ic('filter','s')}Filtrar${v.f.length?`<span class="n">${v.f.length}</span>`:''}</button>
    <button class="db2-q ${v.s?'on':''}" data-act="pop" data-pop="db-sort" data-id="${t.id}">${ic('arrow-up-down','s')}Ordenar${v.s?`<span class="n">1</span>`:''}</button>
    <button class="db2-q ${v.h.length?'on':''}" data-act="pop" data-pop="db-hide" data-id="${t.id}">${ic('eye-off','s')}Campos${v.h.length?`<span class="n">${v.h.length} ocultos</span>`:''}</button>
+   ${window.dbAccessBtn?dbAccessBtn(b,t):''}
    <span class="db2-sp"></span>
    <span class="db2-tools"><button class="iconbtn" data-act="db-undo" ${s.undo.length?'':'disabled'} aria-label="Desfazer" data-tip="Desfazer · Ctrl Z">${ic('undo-2')}</button>
    <button class="iconbtn" data-act="db-redo" ${s.redo.length?'':'disabled'} aria-label="Refazer" data-tip="Refazer">${ic('redo-2')}</button>
-   <button class="iconbtn" data-act="pop" data-pop="db-as" data-id="${t.id}" aria-label="Ver como outra pessoa" data-tip="Ver como outra pessoa">${ic('eye')}</button>
    <button class="iconbtn" data-act="pop" data-pop="db-more" data-id="${t.id}" aria-label="Mais ferramentas" data-tip="Altura da linha, substituir, importar, automatizar, CSV">${ic('ellipsis')}</button>
    ${ed?`<button class="btn p sm" data-act="db-addrow">${ic('plus','s')}Adicionar linha</button>`:''}</span>
   </div>`}
