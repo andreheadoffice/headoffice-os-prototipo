@@ -142,9 +142,12 @@ html.a11y-light .phx .ph-tg[aria-pressed=true]{background:rgba(20,20,20,.08)!imp
 /* faixa de números do CRM em janela estreita: duas por linha, sem um número por cima do outro */
 .phx-bi{container:phxk/inline-size}
 .phx-ki{overflow:hidden}
-@media(min-width:768px){@container phxk (max-width:1000px){
+@media(min-width:768px){@container phxk (max-width:1200px){
  .phx-k{display:grid;grid-template-columns:1fr 1fr}
  .phx-ki+.phx-ki{border-left:0}
  .phx-ki:nth-child(even){border-left:1px solid var(--line)}
  .phx-ki:nth-child(n+3){border-top:1px solid var(--line)}
 }}
+/* 3.28.1.1 · faixa de números: rótulo e número nunca encolhem; o texto pequeno encolhe com reticências e nada fica por cima do vizinho */
+.phx-ki>.ki,.phx-ki>.kk,.phx-ki>b{flex:none}
+.phx-ki>.kd{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
