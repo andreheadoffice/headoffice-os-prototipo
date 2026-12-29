@@ -324,6 +324,7 @@ function agPage(id){
  /* v3.9 Visão geral com vidro líquido (chave no topo do protótipo): resumo da Iara, o que espera você, números e o que falta configurar */
  const ovG=(()=>{const ags=O().agents,ix=Math.max(0,ags.indexOf(a)),cred=Math.round(O().credits.used*[.38,.05,.2,.13,.24,.1,.1][ix%7]);
   const items=[];
+  if(!live&&a.imp)items.push({c:'var(--area-2)',i:'import',t:`Veio do ${esc(a.imp)}: revise e teste antes de publicar`,w:`A Iara trouxe o jeito de falar, as instruções e o que ${ele(a)} sabe. Teste com as perguntas que seus clientes fazem e compare com o que ${ele(a)} respondia lá.`,b:`<button class="btn s sm" data-act="test" data-id="${a.id}">${ic('play','s')}Testar conversa</button>`});
   if(!live)R.miss.forEach(m=>items.push({c:'var(--warn)',i:'circle-alert',t:m[1],w:'Falta para publicar. Leva ao lugar certo.',b:`<button class="btn s sm" data-act="ag-jump" data-to="b-${m[0]}">Abrir${ic('arrow-right','s')}</button>`}));
   if(a.status==='erro')items.push({c:'var(--danger)',i:'plug',t:er[2],w:`${esc(a.name)} ${er[0]}. ${er[1]}`,b:`<button class="btn g sm" data-act="ag-jump" data-to="b-onde">Ver o que falhou</button>${ed?`<button class="btn p sm" data-act="ag-fix" data-id="${a.id}">${ic('refresh-cw','s')}Reconectar</button>`:''}`});
   if(a.status==='pausado')items.push({c:'var(--t3)',i:'pause',t:`${esc(a.name)} está pausad${art(a)} desde ${fData(new Date(a.saved))}`,w:'Retome para voltar a responder nos canais conectados.',b:ed?`<button class="btn p sm" data-act="ag-resume" data-id="${a.id}">${ic('play','s')}Retomar</button>`:''});

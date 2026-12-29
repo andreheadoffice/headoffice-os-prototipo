@@ -195,3 +195,10 @@ html.a11y-light .wa-review{background:rgba(20,20,20,.05)!important}
 
 /* 3.27.1: rótulo só para leitor de tela não estica a página */
 .ag-ask>label.sr{width:1px!important;height:1px!important;left:auto;right:auto}
+
+/* 3.27.2: com o menu Mais aberto, os botões de Libras saem da frente da folha (voltam ao fechar; a janela de tradução aberta continua) */
+body:has(.pop-mais) #a11y-lb,body:has(.pop-mais)>[vw]:not(:has([vw-plugin-wrapper].active)){visibility:hidden!important;pointer-events:none!important}
+
+/* 3.28: aviso sem botão de desfazer tem o mesmo respiro dos dois lados */
+.toast:not(:has(button)){padding-right:14px}
+@media(min-width:768px){.toast:not(:has(button)){padding-right:12px}}
