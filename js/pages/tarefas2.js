@@ -109,7 +109,7 @@ const head=cur=>pageHead('list-checks','Tarefas','O que a equipe e os IAgentes e
 const COLORS=[['var(--area-1)','Coral'],['var(--area-2)','Violeta'],['var(--area-3)','Âmbar'],['var(--area-4)','Menta'],['var(--area-5)','Dourado']];
 const ICONS_=['folder-kanban','store','sparkles','globe','package','users'];
 const who=(i)=>{const o=O(),ag=o.agents;return ag.length?{t:'a',id:ag[i%ag.length].id}:{t:'p',id:'Você'}};
-const pers=i=>{const m=O().members.filter(x=>!/^Você|André/.test(x.n));return m.length?{t:'p',id:m[i%m.length].n}:{t:'p',id:'Você'}};
+const pers=i=>{const m=O().members.filter(x=>!/^Você|Heitor Saraiva/.test(x.n));return m.length?{t:'p',id:m[i%m.length].n}:{t:'p',id:'Você'}};
 function seed(){const ts=TS();
  const pj=[
   {id:'pj1',n:'Cardápio de festas 2027',d:'Fotos, preços e textos novos para encomendas de festa.',c:0,i:2,lead:pers(0),due:plusDays(12),xd:5,xt:7,up:'Faltam as fotos dos doces finos. O resto do cardápio está pronto para revisão.',tags:['Marketing','Site']},
@@ -191,13 +191,13 @@ MODALS['pr-new']=m=>({t:'Novo processo',b:`<div class="field"><label for="prn-n"
 const EST={ok:['ok','circle-check','Concluída'],run:['run','loader-circle','Rodando'],need:['need','hand','Precisa de você'],err:['err','circle-x','Parou com erro']};
 const exBadge=e=>{const s=EST[e.st];return `<span class="ex-st ${s[0]}">${ic(s[1])}${s[2]}</span>`};
 const exPg=e=>{const p=PR(e.pid),n=p.steps.length,pct=Math.round(e.at/n*100);return `<span class="ex-pg"><span class="progress ${e.st}"><i style="width:${pct}%"></i></span><span class="small num">${e.at}/${n}</span></span>`};
-const exBy=e=>e.by==='auto'?`<span class="row small" style="gap:6px">${ic('zap','s')}Automático</span>`:`<span class="row small" style="gap:6px"><span class="ini" style="width:20px;height:20px;font-size:9px">AN</span>Você</span>`;
+const exBy=e=>e.by==='auto'?`<span class="row small" style="gap:6px">${ic('zap','s')}Automático</span>`:`<span class="row small" style="gap:6px"><span class="ini" style="width:20px;height:20px;font-size:9px">HS</span>Você</span>`;
 const exWhen=e=>{const d=new Date(e.t);return (isToday(d)?'Hoje ':fData(d).slice(0,5)+' ')+fHora(d)};
 PAGES['tarefas-execucoes']=()=>{const x=X(),f=x.ef,cnt=k=>k==='todas'?x.ex.length:x.ex.filter(e=>e.st===k).length;
  const L=x.ex.filter(e=>f==='todas'||e.st===f).sort((a,b)=>b.t-a.t);
  return head('tarefas-execucoes')+`<div class="tk-sum" role="group" aria-label="Filtrar execuções">${[['todas','Todas','activity','var(--t2)'],['run','Rodando','loader-circle','var(--area-2)'],['need','Precisam de você','hand','var(--area-3)'],['err','Pararam com erro','circle-x','var(--risk,#F66D67)']].map(([k,l,i,c])=>`<button data-act="ex-f" data-k="${k}" aria-pressed="${f===k}" style="--c:${c}"><span class="k">${ic(i,'s')}${l}</span><b id="exc-${k}">${cnt(k)}</b></button>`).join('')}</div>
  ${L.length?`<div class="tblwrap"><table class="tbl stack"><thead><tr><th>Processo</th><th>Começou</th><th>Quem começou</th><th>Situação</th><th>Passos</th><th>Duração</th></tr></thead><tbody>${L.map(e=>{const p=PR(e.pid);return `<tr class="click ex-row ${e.fresh?'fresh':''}" id="ex-${e.id}" data-act="ex-open" data-id="${e.id}" tabindex="0"><td><b style="font-weight:500">${esc(p.n)}</b><div class="small num">${e.id}</div></td><td class="num" data-l="Começou">${exWhen(e)}</td><td data-l="Quem começou">${exBy(e)}</td><td class="ex-b">${exBadge(e)}</td><td class="ex-p">${exPg(e)}</td><td class="num ex-d" data-d="${e.dur}" data-l="Duração">${e.dur}</td></tr>`}).join('')}</tbody></table></div>`:emptyState('activity','Nada com esse filtro','Escolha outro filtro ou rode um processo agora.',`<a class="btn s" href="#tarefas-processos">Ver processos</a>`)}
- <p class="small" style="margin-top:10px">${ic('info','s')} Toda vez que um processo roda, fica aqui o que cada passo fez. Horário de Recife.</p>`};
+ <p class="small" style="margin-top:10px">${ic('info','s')} Toda vez que um processo roda, fica aqui o que cada passo fez. Horário de Brasília.</p>`};
 DRAWERS['ex']=d=>{const x=X(),e=x.ex.find(z=>z.id===d.id);if(!e)return null;const p=PR(e.pid);
  const sOf=i=>i<e.at?'ok':i===e.at?(e.st==='ok'?'ok':e.st):'wait';
  return {t:p.n,icon:'activity',b:`<div class="row" style="gap:10px;margin-bottom:18px">${exBadge(e)}<span class="small num">${e.id} · ${exWhen(e)}</span></div>

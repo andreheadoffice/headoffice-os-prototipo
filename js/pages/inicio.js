@@ -76,7 +76,7 @@ const CH=[{t:0,n:'Conhecer o seu time',nx:'conhecer o seu time',d:'Quem está em
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
 function HB(){return st.hb||(st.hb={done:[0,0,0],hide:0,max:0,t:0,draft:''})}
-function hello(){const h=new Date().getHours();return (h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite')+', André'}
+function hello(){const h=new Date().getHours();return (h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite')+', Heitor'}
 function draftAg(){return O().agents.find(a=>a.status==='rascunho')}
 function stepDone(i){const s=HB();if(i===2&&s.draft){const a=AG(s.draft);if(a&&a.status!=='rascunho')return true}return !!s.done[i]}
 function doneN(){return [0,1,2].filter(stepDone).length}
@@ -248,7 +248,7 @@ function teamHtml(t){
    <button data-act="pop" data-pop="hm-reach" data-id="${t.id}">${ic('building-2','s')}Vê dados de <b>${t.reach==='rede'?'toda a rede':'só esta unidade'}</b></button>
   </div><span style="margin-left:auto"></span><button class="iconbtn" data-act="pop" data-pop="hm-team" data-id="${t.id}" aria-label="Mais ações do time ${esc(t.name)}" data-tip="Mais ações">${ic('ellipsis')}</button></div>${body}</section>`
 }
-/* 3.25a · cartões limpos (pedido do Marco, 28/12): parado, só a foto e o nome; selo só para erro e pedido pendente.
+/* 3.25a · cartões limpos (revisão de 28/12): parado, só a foto e o nome; selo só para erro e pedido pendente.
    Detalhes e as 3 ações sobem numa placa no hover (computador) e ficam numa fileira fora da foto no toque.
    Refs: Apple Leadership (foto limpa e nome), Pagedone no Dribbble (detalhe só no hover), Material 3 Badges (selo fixo no canto). */
 const TXC={estado:{noar:'No ar',rascunho:'Rascunho',pausado:'Suspenso',precisa:'Precisa de você',erro:'Com erro'},

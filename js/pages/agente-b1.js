@@ -51,7 +51,7 @@ const css=`
 /* Mensagens iniciais: prévia do chat à esquerda (como Intercom/Fin), editor à direita */
 .b1-chat{position:sticky;top:120px;background:var(--s0);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;min-height:460px}
 .b1-chh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--s1)}
-.b1-chh b{font-size:14px;display:block}.b1-chh span{font-size:12px;color:var(--ok-ink)}
+.b1-chh b{font-size:14px;display:block}.b1-chh span{font-size:12px;color:var(--ok-ink)}.b1-chh span.off{color:var(--t2)}
 .b1-chb{flex:1;padding:16px 14px;display:flex;flex-direction:column;gap:8px}
 .b1-day{align-self:center;font-size:11px;color:var(--t3);background:var(--s2);padding:3px 10px;border-radius:999px;margin-bottom:4px}
 .b1-bb{max-width:86%;align-self:flex-start;background:var(--s2);color:var(--t1);border-radius:18px 18px 18px 6px;padding:9px 13px;font-size:14px;line-height:1.4}
@@ -311,7 +311,7 @@ const head=(k,l,i,h,d,c,right)=>osHead('',l,i,HL(h[0],h[1],h[2],c),d,right||'');
 /* ---------- Mensagens iniciais ---------- */
 window.b1Ini=function(a,ed,c){const s=D(a).ini,id=a.id;
  const chat=`<div class="b1-chat" id="b1-chat-${id}" aria-label="Prévia do chat">
-  <div class="b1-chh">${face(a,34)}<div style="flex:1;min-width:0"><b>${T(a.name)}</b><span>● Online agora</span></div><div class="b1-seg" role="group" aria-label="Momento da prévia"><button ${pressed(s.prev==='antes')} data-act="b1-ini-prev" data-id="${id}" data-k="antes">Antes</button><button ${pressed(s.prev==='durante')} data-act="b1-ini-prev" data-id="${id}" data-k="durante">Durante</button></div></div>
+  <div class="b1-chh">${face(a,34)}<div style="flex:1;min-width:0"><b>${T(a.name)}</b>${a.status==='pausado'?'<span class="off">● Pausado, não responde agora</span>':a.status==='rascunho'?'<span class="off">● Rascunho, ainda não está no ar</span>':'<span>● Online agora</span>'}</div><div class="b1-seg" role="group" aria-label="Momento da prévia"><button ${pressed(s.prev==='antes')} data-act="b1-ini-prev" data-id="${id}" data-k="antes">Antes</button><button ${pressed(s.prev==='durante')} data-act="b1-ini-prev" data-id="${id}" data-k="durante">Durante</button></div></div>
   <div class="b1-chb"><span class="b1-day">Hoje</span>
    ${s.prev==='antes'?s.msgs.map((m,i)=>`${i&&m.d?`<div class="b1-typing b1-anim" data-i="${i}"><i></i><i></i><i></i></div>`:''}<div class="b1-bb b1-anim" data-i="${i}">${fill(m.t)}</div>${m.d?`<span class="b1-dl">${ic('timer','s')}espera ${m.d}s</span>`:''}`).join('')
    :`<div class="b1-bb">${fill(s.msgs[0].t)}</div><div class="b1-bb me">Vocês fazem bolo de cenoura para sábado?</div><div class="b1-bb">Fazemos sim! Para quantas pessoas?</div>`}
@@ -460,7 +460,7 @@ const keepY=f=>{const y=scrollY,ys=SCR().map(e=>e.scrollTop);f();render();const 
 const S=el=>D(AG(el.dataset.id));
 const i_=el=>+el.dataset.i;
 Object.assign(A,{
- 'b1-tofol'(){const f=document.getElementById('b-follow'),p=document.getElementById('os-pane');if(f){const sc=[p,document.querySelector('.content'),document.scrollingElement].find(e=>e&&e.scrollHeight>e.clientHeight+4);f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}},
+ 'b1-tofol'(){if(window.sqReveal)sqReveal(document.getElementById('b-follow'));const f=document.getElementById('b-follow'),p=document.getElementById('os-pane');if(f){const sc=[p,document.querySelector('.content'),document.scrollingElement].find(e=>e&&e.scrollHeight>e.clientHeight+4);f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}},
  'b1-ini-prev'(el){keepY(()=>S(el).ini.prev=el.dataset.k)},
  'b1-ini-d'(el){const s=S(el).ini;s.msgs[i_(el)].d=+el.dataset.v;keepY(()=>{});toast(`Espera de ${el.dataset.v}s salva`)},
  'b1-ini-q'(el){S(el).ini.msgs[i_(el)].q=el.dataset.v;keepY(()=>{});toast('Salvo')},

@@ -5,7 +5,7 @@
 /* ---------- utilidades ---------- */
 const ic=(n,c)=>`<svg class="i${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS['circle-dot']}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TZ='America/Recife';
+const TZ='America/Sao_Paulo';
 const fData=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric'}).format(d);
 const fDia=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'}).format(d);
 const fHora=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(d);
@@ -173,7 +173,7 @@ function topbar(){
  <button type="button" class="officebtn" data-act="pop" data-pop="office" aria-haspopup="menu" aria-expanded="${st.pop?.k==='office'}" data-tip="${esc(o.unit)} · você é ${ROLES[o.role].n}">
   <span class="on">${esc(o.name)}</span>${ic('chevrons-up-down','s')}
  </button>
- <button type="button" class="avbtn" data-act="pop" data-pop="profile" aria-label="Seu perfil" data-tip="Seu perfil"><span class="ini" style="width:32px;height:32px;background:#383838">AN</span>${ic('chevron-down','s')}</button>
+ <button type="button" class="avbtn" data-act="pop" data-pop="profile" aria-label="Seu perfil" data-tip="Seu perfil"><span class="ini" style="width:32px;height:32px;background:#383838">HS</span>${ic('chevron-down','s')}</button>
  </header>`
 }
 function bottomnav(){
@@ -462,7 +462,7 @@ POPS.office=()=>{const o=O();return `<div class="ph">Este escritório</div>
 POPS.profile=()=>{const o=O(),A11=window.a11yP?window.a11yP():{tema:'escuro'},lt=window.a11yLight?window.a11yLight():false,rm=A11.mov==='reduzir';
  const th=[['escuro','Escuro','moon'],['claro','Claro','sun'],['seguir','Automático','sun-moon']];
  const swr=(act,icon,label,on,dis,note)=>`<button class="pi pm-row${dis?' dis':''}" data-act="${dis?'pm-why':act}"${dis?` data-why="${esc(note)}"`:''} role="menuitemcheckbox" aria-checked="${!!on}"${dis?' aria-disabled="true"':''}>${ic(icon)}<span class="pm-l">${label}${dis&&note?`<span class="pm-n">${note}</span>`:''}</span><span class="pm-sw${on?' on':''}" aria-hidden="true"><i></i></span></button>`;
- return `<div class="pm-hd"><span class="pm-av" aria-hidden="true">AN</span><span class="pm-who"><b>André</b><span>${ROLES[o.role].n} no ${esc(o.name)}</span></span></div>
+ return `<div class="pm-hd"><span class="pm-av" aria-hidden="true">HS</span><span class="pm-who"><b>Heitor Saraiva</b><span>${ROLES[o.role].n} no ${esc(o.name)}</span></span></div>
  <button class="pi pi-mob" data-act="pop" data-pop="office">${ic('building-2')}<span class="pm-l">Trocar de escritório</span><span class="pm-v">${esc(o.name)}</span></button>
  <div class="pm-g">
  <a class="pi" href="#config-perfil" data-act="closepop">${ic('user')}Meu perfil</a>

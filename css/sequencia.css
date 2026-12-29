@@ -1,0 +1,105 @@
+/* 3.26 · Página do IAgente com tudo em sequência. Só variáveis do tema, então claro e escuro saem iguais; o vidro tem regras próprias abaixo. */
+.os-pane[data-sq]{scroll-padding-top:16px;overflow-anchor:auto}
+.sq-p{position:relative}
+.sq-p+.sq-p{margin-top:40px}
+.sq-t+*{margin-top:0!important}
+.sq-g+.sq-p{margin-top:0}
+.sq-t{position:relative;z-index:1;display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 6px;padding:6px 10px 6px 4px;border-radius:12px;background:transparent;transition:background .2s,box-shadow .2s,padding .2s}
+.sq-t:focus{outline:none}.sq-t:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.sq-t .os-ni{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);transition:background .2s,color .2s}.sq-t .os-ni svg{width:15px;height:15px}
+.sq-p.on>.sq-t .os-ni{background:var(--c);color:var(--bg-deep)}
+.sq-t h2{flex:1;min-width:0;font-size:14px;font-weight:500;color:var(--t1);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sq-st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--warn-ink);padding:3px 9px;border-radius:999px;background:var(--warn-soft)}.sq-st svg{width:13px;height:13px}
+/* grupos como divisórias */
+.sq-g{display:flex;align-items:center;gap:12px;margin:52px 0 14px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ci,var(--c))}
+.sq-g::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 40%,transparent),transparent)}
+/* a visão geral abre a página e não repete o título no alto */
+
+/* Zona de risco: por último, longe do resto */
+.sq-dzs{height:1px;margin:64px 0 28px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--danger-ink) 45%,transparent) 0 6px,transparent 6px 12px)}
+.sq-risco{margin-top:0!important;padding-bottom:28px}
+.sq-risco>.sq-t h2{color:var(--danger-ink)}
+.sq-p .os-hl{padding-top:12px}
+/* fim da página: espaço para a última parte poder subir até o alto */
+.os-pane[data-sq]::after{content:"";display:block;height:24px}
+
+/* partes longas: o essencial à vista e o resto abre no lugar */
+.sq-more{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:14px;padding:10px 16px;border-radius:var(--r3);cursor:pointer;background:var(--s1);color:var(--t1);font-size:14px;font-weight:500;transition:background .15s}
+.sq-more:hover{background:color-mix(in srgb,var(--c) 10%,var(--s1))}
+.sq-more:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.sq-more>svg{width:16px;height:16px;color:var(--c);flex:none;transition:transform .2s}
+.sq-more[aria-expanded=true]>svg{transform:rotate(180deg)}
+.sq-more .ls{flex:1;min-width:0;color:var(--t2);font-weight:400;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq-more b{font-weight:500;white-space:nowrap}
+.sq-more .tx{display:flex;align-items:baseline;gap:10px;flex:1;min-width:0}
+
+@media(max-width:767px){
+ .sq-p+.sq-p{margin-top:28px}
+ .sq-g{margin:40px 0 12px}
+ .sq-t{margin:0 0 6px} .sq-dzs{margin:48px 0 22px}
+ .sq-more .tx{flex-direction:column;gap:2px}.sq-more .ls{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){.sq-t,.sq-t .os-ni,.sq-more>svg{transition:none}}
+
+/* vidro */
+html.lg:not(.a11y-light) .sq-more{background:rgba(255,255,255,.05)}
+.sq-hid{display:none!important}
+.sq-clip{max-height:var(--cc);overflow:hidden;overflow:clip;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 110px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 110px),transparent)}
+.sq-risco .risk>h3{display:none}
+.sq-risco .risk{padding-top:22px!important}
+/* exemplos de pedido à Iara: texto longo quebra linha dentro do botão, no celular também */
+.aq-chips .chip{height:auto;min-height:30px;max-width:100%;white-space:normal;text-align:left;line-height:1.3;padding-top:6px;padding-bottom:6px}
+/* tema claro: o texto das áreas escurece até 4,5:1 sobre o cinza; ícones e linhas seguem com a cor aprovada */
+html.a11y-light{--area-1-ink:#B73405;--area-2-ink:#7730F6;--area-3-ink:#905510;--area-4-ink:#1D6F59;--area-5-ink:#77621D}
+/* na sequência, o nome da parte é o título que orienta: maior que o título do painel logo abaixo */
+.sq-t{min-height:48px;margin-bottom:10px}
+.sq-t .os-ni{width:32px;height:32px;border-radius:9px}.sq-t .os-ni svg{width:17px;height:17px}
+.sq-t h2{font-size:22px;letter-spacing:-.015em;line-height:1.2}
+#os-pane .sq-p .os-hlt,#os-pane .sq-p .os-hl1{font-size:17px!important;font-weight:500!important;letter-spacing:-.005em!important;line-height:1.3!important;margin-bottom:4px!important}
+@media(max-width:767px){.sq-t h2{font-size:20px}#os-pane .sq-p .os-hlt,#os-pane .sq-p .os-hl1{font-size:16px!important}}
+/* tema claro sem areia: quadradinhos de ícone e estados escolhidos ficam em cinza neutro; a cor da área vai para o ícone, escurecida para ler bem */
+html.a11y-light :is(.os-ni,.os-ti,.lg-ico,.pn-kic,.pn-ic,.cf-pi,.pl-ic,.ta-ic,.b1-ic):not(.os-rail a[aria-current=page] .os-ni):not(.sq-p.on>.sq-t .os-ni){background:rgba(20,20,20,.06)!important;box-shadow:none!important}
+html.a11y-light :is(.os-ni,.os-ti,.lg-ico,.pn-kic,.pn-ic,.cf-pi,.pl-ic):not(.os-rail a[aria-current=page] .os-ni):not(.sq-p.on>.sq-t .os-ni){color:color-mix(in srgb,var(--c) 58%,#141414)!important}
+html.a11y-light .ta-ic{color:color-mix(in srgb,var(--ac) 58%,#141414)!important}
+html.a11y-light .b1-ic{color:color-mix(in srgb,var(--sc,var(--brand)) 58%,#141414)!important}
+html.a11y-light .b1-pill[aria-pressed=true],html.a11y-light .b1-fli[aria-current=true],html.a11y-light .b1-type[aria-pressed=true],html.a11y-light .b1-vc[aria-pressed=true]{background:rgba(20,20,20,.05)!important}
+html.a11y-light .b1-tag{background:rgba(20,20,20,.06)!important;color:color-mix(in srgb,var(--tc) 45%,#141414)!important}
+html.a11y-light .b1-vc .av{background:rgba(20,20,20,.07)!important;color:color-mix(in srgb,var(--vc) 55%,#141414)!important}
+html.a11y-light .os-ts.no{background:rgba(20,20,20,.07)!important;color:#8A5300!important}
+html.a11y-light :is(.b1-seg,.b1-days) button[aria-pressed=true]{background:rgba(20,20,20,.07)!important}
+html.a11y-light .ta-fan i{background:#EDEDED!important;color:color-mix(in srgb,var(--ac) 58%,#141414)!important}
+html.a11y-light .sq-st{background:rgba(20,20,20,.06)!important;color:#8A5300!important}
+html.a11y-light .ap-ic{background:rgba(20,20,20,.06)!important;color:color-mix(in srgb,var(--ac) 58%,#141414)!important}
+html.a11y-light .ap-pv{background:#EFEFEF!important}
+html.a11y-light .ps-sg .st{background:rgba(20,20,20,.07)!important}
+/* prévia de IAgente pausado ou em rascunho: estado real, sem a luz verde de "online" */
+.cnp-stt.off{background:rgba(255,255,255,.06)!important;color:var(--t2)!important}.cnp-stt.off i{background:#8A8A8A!important;animation:none!important}
+.cnc-nav small.off i{background:#8A8A8A}
+html.a11y-light .cnp-stt.off{background:rgba(20,20,20,.06)!important}
+/* vidro leve na sequência: o painel de fora já desfoca o fundo, então os cartões que rolam dentro dele ficam só com a tinta translúcida.
+   Antes eram 84 camadas de desfoque refeitas a cada quadro de rolagem; o desfoque fica no painel e nas barras fixas. */
+html.lg #os-pane *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* barra do protótipo legível com vidro no tema claro */
+html.lg.a11y-light .strip{background:rgba(0,0,0,.78)!important}
+/* etiquetas de Apps no tema claro: texto escuro sobre cinza, sem areia */
+html.a11y-light :is(.ps-pl.k1,.ps-pl.s-wt,.b-test){background:rgba(20,20,20,.07)!important;color:#8A5300!important}
+html.a11y-light .ps-pl.k2{background:rgba(20,20,20,.07)!important;color:#B42318!important}
+html.a11y-light :is(.ps-pl.k0,.ps-pl.s-ok){background:rgba(20,20,20,.07)!important;color:#1D6F59!important}
+html.lg:not(.a11y-light) .pr.alta{color:#FF9A95}
+/* respiro interno igual em cima e embaixo nos cartões do IAgente (regra: respiro fixo em todo painel) */
+#os-pane .ag-sec{padding-bottom:16px}
+#os-pane .ag-sec>.ag-row:last-child{padding-bottom:0}
+#os-pane .ag-sec>.os-crit:last-child{padding-bottom:0}
+#os-pane .ag-sec>:is(ol,ul):last-child>li:last-child{padding-bottom:0;margin-bottom:0}
+#os-pane .ag-sec:not(:has(>h3)){padding-top:16px;padding-bottom:16px}
+#os-pane .b1-card>:last-child{margin-bottom:0}
+#os-pane .risk{padding-bottom:20px!important}
+#os-pane .ag-sec:not(:has(>h3))>.ag-row:first-child{padding-top:0}
+#os-pane .ag-sec>.btn:last-child{display:flex;width:max-content}
+#os-pane .os-tile{align-items:center}
+#os-pane .b1-card table tr:last-child>td{padding-bottom:2px}
+#os-pane .ag-sec>.btn.g:last-child{margin-bottom:-8px}
+#os-pane .b1-card .ag-row:last-child{padding-bottom:0}
+#os-pane .ag-sec>h3:has(>.badge){flex-wrap:wrap;row-gap:6px}
+#os-pane .ag-sec>h3>.badge{margin-left:auto;flex:none;max-width:100%}
+#os-pane .ag-sec>dl.kv:last-child>dd:last-child{margin-bottom:0;padding-bottom:0}

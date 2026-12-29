@@ -109,7 +109,7 @@ function page(id){
  const adv=`<div class="spread" style="margin:36px 0 14px"><h2 style="font-size:17px" class="row">${ic('sliders-horizontal')}Avançado</h2><div class="seg" role="group" aria-label="Mostrar opções avançadas"><button aria-pressed="${!st.agAdv}" data-act="ag-adv" data-v="0">Esconder</button><button aria-pressed="${!!st.agAdv}" data-act="ag-adv" data-v="1">Mostrar</button></div></div>
   ${st.agAdv?ADV.map(([k,l,i])=>advBlock(a,k,l,i,ed)).join(''):`<p class="muted" style="font-size:14px">${ADV.map(x=>x[1]).join(', ')}. Ninguém precisa mexer aqui para publicar ${art(a)} ${esc(a.name)}.</p>`}`;
  const risk=`<section class="risk" id="b-risco"><h3>${ic('triangle-alert','s')}Zona de risco</h3><p>Ações que mudam o que ${art(a)} ${esc(a.name)} faz para clientes.</p>
-  <div class="ritem"><div><b>${a.status==='pausado'?'Reativar':'Pausar'} ${esc(a.name)}</b><p class="small">${a.status==='pausado'?`${ele(a)} volta a responder nos canais conectados.`:'Para de responder em todos os canais. Dá para reativar quando quiser.'}</p></div>${ed?(a.status==='pausado'?`<button class="btn s" data-act="ag-resume" data-id="${a.id}">${ic('play','s')}Reativar</button>`:`<button class="btn ds" data-act="ag-pause" data-id="${a.id}">${ic('pause','s')}Pausar</button>`):lockBtn('Pausar',LOCK_EDIT,'ds')}</div>
+  <div class="ritem"><div><b>${a.status==='pausado'?'Reativar':'Pausar'} ${esc(a.name)}</b><p class="small">${a.status==='pausado'?`${a.pron==='ela'?'Ela':'Ele'} volta a responder nos canais conectados.`:'Para de responder em todos os canais. Dá para reativar quando quiser.'}</p></div>${ed?(a.status==='pausado'?`<button class="btn s" data-act="ag-resume" data-id="${a.id}">${ic('play','s')}Reativar</button>`:`<button class="btn ds" data-act="ag-pause" data-id="${a.id}">${ic('pause','s')}Pausar</button>`):lockBtn('Pausar',LOCK_EDIT,'ds')}</div>
   <div class="ritem"><div><b>Excluir ${esc(a.name)}</b><p class="small">Apaga o IAgente e o que ${ele(a)} aprendeu. As conversas antigas ficam em Conversas.</p></div>${ed?`<button class="btn ds" data-act="ag-del" data-id="${a.id}">${ic('trash-2','s')}Excluir</button>`:lockBtn('Excluir',LOCK_EDIT,'ds')}</div></section>`;
  return `${top}${hero}<div class="ag-lay">${nav}<div>${ess}${adv}${risk}</div></div>`
 }
@@ -196,10 +196,10 @@ function XO(a){const x=X(a);if(x.os)return x.os;
   agendas:[{n:'Agenda da loja',c:'Google Agenda',ok:true},{n:'Agenda da Carla',c:'Google Agenda',ok:false}],
   rel:[{n:'Resumo do dia',q:'Todo dia, 19h'},{n:'Encomendas da semana',q:'Toda segunda, 8h'}],
   iniciais:[`Oi! Sou ${a.pron==='ela'?'a':'o'} ${a.name}, da ${O().name}. Quer fazer uma encomenda ou tirar uma dúvida?`,'Hoje temos pão de queijo saindo do forno a cada 30 minutos.'],
-  hist:[['Carla Mendes','trocou a mensagem de boas-vindas',-1],['André Nunes','ligou a skill Agendar retirada',-4]],
+  hist:[['Carla Mendes','trocou a mensagem de boas-vindas',-1],['Heitor Saraiva','ligou a skill Agendar retirada',-4]],
   canais:[['message-circle','WhatsApp','Conectado ao (31) 3000-0003',true],['globe','Balão no site','Instalado em headoffice.ai',true],['mail','E-mail','Não conectado',false],['phone','Telefone','Precisa de um número',false],['send','Telegram','Não conectado',false],['hash','Slack','Não conectado',false],['video','Reuniões','Entra em chamadas do Google Meet',false]],
   mcp:[{n:'Sistema de pedidos da loja',u:'mcp.headoffice.ai',ok:true}],
-  pessoas:[['Carla Mendes','Dona','Edita'],['André Nunes','Admin','Edita'],['Paula Reis','Equipe','Só vê']],
+  pessoas:[['Carla Mendes','Dona','Edita'],['Heitor Saraiva','Admin','Edita'],['Paula Reis','Equipe','Só vê']],
   qc:{nota:'8,6',amostra:42,top:'Respostas longas demais'}};
  return x.os}
 function osHead(c,l,i,hl,desc,right=''){return `<div class="ag-bh">${ic(i)}<h2 style="flex:1">${l}</h2>${right}</div><div class="os-hl"><p class="os-hlt">${hl}</p><p class="small">${desc}</p></div>`}
@@ -209,9 +209,9 @@ function agWeek(a){const T={luna:[148,81,19,'8,6',28,6],gui:[96,74,25,'7,9',41,-
  let w=T[a.id];if(!w){let h=0;for(const ch of a.id)h=(h*31+ch.charCodeAt(0))%997;w=[60+h%140,68+h%22,6+h%18,(7+(h%25)/10).toFixed(1).replace('.',','),18+h%30,h%8-2]}
  const paused=a.status==='pausado',draft=a.status==='rascunho';const days=a.saved?Math.max(1,Math.round((Date.now()-a.saved)/864e5)):1;
  return {conv:draft||paused?0:w[0],res:w[1],pass:draft||paused?0:w[2],nota:w[3],resp:w[4],gain:w[5],paused,draft,days}}
-function railNear(){/* v3.10 no computador a rolagem do menu começa num título de grupo, com o item aberto inteiro; no celular só traz o item para perto */
+function railNear(inst){/* v3.10 no computador a rolagem do menu começa num título de grupo, com o item aberto inteiro; no celular só traz o item para perto */
  const r=document.querySelector('.os-rail'),a=r&&r.querySelector('[aria-current=page]');if(!a)return;const horiz=r.scrollWidth>r.clientWidth+4&&r.scrollHeight<=r.clientHeight+4;
- if(horiz){const rr=r.getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.right>rr.right-16||ar.left<rr.left+16)r.scrollBy({left:ar.left-rr.left-24,behavior:'smooth'});return}
+ if(horiz){const rr=r.getBoundingClientRect(),ar=a.getBoundingClientRect();/* fora do esmaecido das pontas (48px): a parte marcada vai para o meio da fileira */if(ar.right>rr.right-56||ar.left<rr.left+56)r.scrollBy({left:ar.left-rr.left-(rr.width-ar.width)/2,behavior:inst||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
  let g=a.previousElementSibling;while(g&&!g.classList.contains('os-rg'))g=g.previousElementSibling;
  const R0=r.getBoundingClientRect().top-r.scrollTop,ot=el=>el.getBoundingClientRect().top-R0;/* posição dentro do menu, seja qual for o pai posicionado */
  const aTop=ot(a),aBot=aTop+a.offsetHeight;let t=g?ot(g)-8:aTop-8;if(aBot-t>r.clientHeight-8)t=aBot-r.clientHeight+12;const mx=r.scrollHeight-r.clientHeight;if(t>mx){const tops=[...r.children].map(c=>ot(c)-8).filter(v=>v<=mx);const sn=tops.length?Math.max(...tops):0;t=(aBot-sn>r.clientHeight-4)?mx:sn}t=Math.max(0,t);if(Math.abs(r.scrollTop-t)>2)r.scrollTo({top:t,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
@@ -219,6 +219,18 @@ function osSec(id,col,body){return `<section class="ag-b os-b" id="b-${id}" styl
 function osRow(icn,t,s,right=''){return `<div class="ag-row">${icn&&icn.startsWith('<')?icn:ic(icn,'s')}<div class="tx"><b>${t}</b>${s?`<span>${s}</span>`:''}</div>${right}</div>`}
 function osSw(act,id,i,on,ed,label){return `<label class="switch" aria-label="${esc(label)}"><input type="checkbox" data-act-change="${act}" data-id="${id}" data-i="${i}" ${on?'checked':''} ${ed?'':'disabled'}><span></span></label>`}
 
+/* 3.26 · Página do IAgente com tudo em sequência (escolhida na revisão de 28/12/2026).
+   Rolagem normal, sem prender. Cada parte com faixa de título que fica presa enquanto se lê (achado da Wikimedia),
+   grupos como divisórias, Zona de risco por último e separada. O menu acompanha (sqSpy, mais abaixo).
+   Estudo: reuniao-2026-12-28/teste-passagem/estudo-passagem.md */
+function sqPane(a,ovG,risk,S,SUM){const o=[];const pr=t=>a.pron==='ela'?t.replace(' ele ',' ela '):t;
+ const band=(k,l,i,c,st)=>`<div class="sq-t" id="sqt-${k}" tabindex="-1" style="--c:${c}"><span class="os-ni">${ic(i,'s')}</span><h2>${l}</h2>${st}</div>`;
+ o.push(`<section class="sq-p sq-geral" data-k="geral" aria-labelledby="sqt-geral" style="--c:var(--t1)">${band('geral','Visão geral','layout-grid','var(--t1)','')}${ovG}</section>`);
+ OSN.forEach(([k,l,i,c,g],n)=>{const id=NAVID[k]||k,ok=SUM[k][1];const h=S.find(x=>x.includes('id="b-'+id+'"'));if(!h)return;
+  if(n===0||OSN[n-1][4]!==g)o.push(`<div class="sq-g" style="--c:${c};--ci:${c.replace(')','-ink)')}" aria-hidden="true"><span>${pr(OSG[g][0])}</span></div>`);
+  o.push(`<section class="sq-p" data-k="${id}" aria-labelledby="sqt-${id}" style="--c:${c}">${band(id,l,i,c,ok?'':`<span class="sq-st">${ic('circle-alert','s')}Falta algo</span>`)}${h}</section>`)});
+ o.push(`<div class="sq-dzs" aria-hidden="true"></div><section class="sq-p sq-risco" data-k="risco" aria-labelledby="sqt-risco" style="--c:var(--danger-ink)">${band('risco','Zona de risco','triangle-alert','var(--danger-ink)','')}${risk}</section>`);
+ return o.join('')}
 function agPage(id){
  const a=O().agents.find(x=>x.id===id);
  if(!a)return emptyState('bot','Este IAgente não está neste escritório','Ele pode ter sido excluído ou ser de outro escritório.',`<a class="btn p" href="#inicio">Ir para o Início</a>`);
@@ -305,7 +317,7 @@ function agPage(id){
  S.push(cnSection(a,o,x,ed)); /* v3.12 Canais: abas Portal, Bolha no site e os outros canais (cnSection, no fim do arquivo) */
  S.push(b1Qc(a,ed,col.qc,live,o));
  const risk=`<section class="risk" id="b-risco"><h3>${ic('triangle-alert','s')}Zona de risco</h3><p>Ações que mudam o que ${art(a)} ${esc(a.name)} faz para clientes.</p>
-  <div class="ritem"><div><b>${a.status==='pausado'?'Reativar':'Suspender'} ${esc(a.name)}</b><p class="small">${a.status==='pausado'?`${ele(a)} volta a responder nos canais conectados.`:'Para de responder em todos os canais. Dá para reativar quando quiser.'}</p></div>${ed?(a.status==='pausado'?`<button class="btn s" data-act="ag-resume" data-id="${a.id}">${ic('play','s')}Reativar</button>`:`<button class="btn s" data-act="ag-pause" data-id="${a.id}">${ic('pause','s')}Suspender</button>`):lockBtn('Suspender',LOCK_EDIT,'s')}</div>
+  <div class="ritem"><div><b>${a.status==='pausado'?'Reativar':'Suspender'} ${esc(a.name)}</b><p class="small">${a.status==='pausado'?`${a.pron==='ela'?'Ela':'Ele'} volta a responder nos canais conectados.`:'Para de responder em todos os canais. Dá para reativar quando quiser.'}</p></div>${ed?(a.status==='pausado'?`<button class="btn s" data-act="ag-resume" data-id="${a.id}">${ic('play','s')}Reativar</button>`:`<button class="btn s" data-act="ag-pause" data-id="${a.id}">${ic('pause','s')}Suspender</button>`):lockBtn('Suspender',LOCK_EDIT,'s')}</div>
   <div class="ritem"><div><b>Transferir para outro escritório</b><p class="small">Leva ${art(a)} ${esc(a.name)} com tudo o que sabe.</p></div>${ed?`<button class="btn s" data-act="soon">${ic('arrow-right-left','s')}Transferir</button>`:''}</div>
   <div class="ritem"><div><b>Excluir ${esc(a.name)}</b><p class="small">Apaga o IAgente e o que ${ele(a)} aprendeu. As conversas antigas ficam em Conversas.</p></div>${ed?`<button class="btn ds" data-act="ag-del" data-id="${a.id}">${ic('trash-2','s')}Excluir</button>`:lockBtn('Excluir',LOCK_EDIT,'ds')}</div></section>`;
 
@@ -332,18 +344,18 @@ function agPage(id){
    <div class="os-g2 lg-low">${people}${learn}</div>${over}</div>`})();
  const keys=OSN.map(z=>NAVID[z[0]]||z[0]);st.agSec=st.agSec||{};let cur=st.agSec[a.id]||'geral';if(cur!=='geral'&&cur!=='risco'&&!keys.includes(cur))cur='geral';
  const ed2=st.editing&&st.editing.startsWith(a.id+':')?st.editing.split(':')[1]:null;if(ed2&&keys.includes(ed2))cur=ed2;
- const pane=cur==='geral'?ovG:cur==='risco'?risk:(S.find(x=>x.includes('id="b-'+cur+'"'))||S[0]);
+ const pane=sqPane(a,ovG,risk,S,SUM);
  const rail=`<div class="sbar"><nav class="os-rail" aria-label="Partes ${do_(a)} ${esc(a.name)}"><a href="#b-geral" data-act="ag-sec" data-id="${a.id}" data-k="geral" aria-current="${cur==='geral'?'page':'false'}" style="--c:var(--t1)"><span class="os-ni">${ic('layout-grid','s')}</span><span class="tx">Visão geral</span></a><span class="os-rsep"></span>
   ${OSN.map(([k,l,i,c,g],n)=>{const id=NAVID[k]||k,ok=SUM[k][1];return `${n===0||OSN[n-1][4]!==g?`<span class="os-rg" style="--c:${c}">${a.pron==='ela'?OSG[g][0].replace(' ele ',' ela '):OSG[g][0]}</span>`:''}<a href="#b-${id}" data-act="ag-sec" data-id="${a.id}" data-k="${id}" aria-current="${cur===id?'page':'false'}" style="--c:${c}"><span class="os-ni">${ic(i,'s')}</span><span class="tx">${l}</span>${ok?'':'<i class="os-rdot" aria-label="falta algo"></i>'}</a>`}).join('')}
   <span class="os-rsep"></span><a href="#b-risco" data-act="ag-sec" data-id="${a.id}" data-k="risco" aria-current="${cur==='risco'?'page':'false'}" class="dz" style="--c:#F87171"><span class="os-ni">${ic('triangle-alert','s')}</span><span class="tx">Zona de risco</span></a></nav></div>`;
- return `<div class="os-agw">${hero}<div class="os-agb">${rail}<div class="os-pane" id="os-pane" data-k="${cur}">${pane}</div></div></div>`
+ return `<div class="os-agw">${hero}<div class="os-agb">${rail}<div class="os-pane" id="os-pane" data-k="seq" data-sq="${a.id}" role="region" aria-label="Configuração ${do_(a)} ${esc(a.name)}" tabindex="-1">${pane}</div></div></div>`
 }
 POPS['ag-banner']=p=>`<div class="os-swatch">${BANNERS.map(c=>`<button class="sw" style="background:${c}" data-act="ag-setbanner" data-id="${p.id}" data-c="${c}" aria-label="Cor ${c}"></button>`).join('')}</div><button class="pi" data-act="soon">${ic('image')}Usar imagem ou vídeo</button>`;
 MODALS['ag-avatar']=m=>{const a=AG(m.id);const S=['real','3d','anime','aquarela','pixel','clay'];return {t:`Foto ${do_(a)} ${a.name}`,b:`<p class="small">Escolha um estilo e a Iara gera a foto. Você vê antes de trocar.</p><div class="os-styles">${['agent-r','style-pixar-3d','style-anime','style-aquarela','style-pixel','style-claymation'].map((s,i)=>`<button class="os-st ${i===(m.s||0)?'on':''}" data-act="ag-style" data-i="${i}"><img src="${i?'img/styles/'+s+'.webp':a.photo}" alt="" onerror="this.style.visibility='hidden'"><span>${['Realista','3D','Anime','Aquarela','Pixel','Massinha'][i]}</span></button>`).join('')}</div>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn s" data-act="ag-photo" data-id="${a.id}">${ic('upload','s')}Enviar foto</button><button class="btn p" data-act="ag-gen" data-id="${a.id}">${ic('wand-sparkles','s')}Gerar foto</button>`}};
 DRAWERS['ag-train']=d=>{const a=AG(d.id),x=X(a);return {t:`Histórico de treino ${do_(a)} ${a.name}`,icon:'graduation-cap',b:x.treino.map((z,i)=>`<div class="ag-row">${ic('graduation-cap','s')}<div class="tx"><b>${esc(z.t)}</b><span>${fData(plusDays(-i*3-1))} · resposta ideal aprovada</span></div></div>`).join('')}};
 Object.assign(A,{
- 'ag-sec'(el,e){e&&e.preventDefault();st.agSec=st.agSec||{};st.agSec[el.dataset.id]=el.dataset.k;st.editing=null;render();const p=document.getElementById('os-pane');if(p){p.scrollTop=0;p.classList.add('os-sw')}railNear()},
- 'ag-jump'(el,e){e&&e.preventDefault();const to=(el.dataset.to||'').replace(/^b-/,'');const id=(st.route||'').startsWith('agente-')?st.route.slice(7):null;if(el.dataset.close){st.modal=null}if(id&&to){st.agSec=st.agSec||{};st.agSec[id]=to;render();const p=document.getElementById('os-pane');if(p){p.scrollTop=0;p.classList.add('os-sw')}railNear()}else{render();jump(el.dataset.to)}},
+ 'ag-sec'(el,e){e&&e.preventDefault();if(st.editing){st.editing=null;render()}sqGo(el.dataset.id,el.dataset.k,true)},
+ 'ag-jump'(el,e){e&&e.preventDefault();const to=(el.dataset.to||'').replace(/^b-/,'');const id=(st.route||'').startsWith('agente-')?st.route.slice(7):null;if(el.dataset.close){st.modal=null;render()}if(id&&to&&document.querySelector('.sq-p[data-k="'+to+'"]')){sqGo(id,to,true)}else{if(!el.dataset.close)render();sqReveal(document.getElementById(el.dataset.to));jump(el.dataset.to)}},
  'ag-ptab'(el){const oo=XO(AG(el.dataset.id));oo.det=true;oo.ptab=el.dataset.k;render();focusSoon('#pt-in')},
  'ag-setbanner'(el){const o=XO(AG(el.dataset.id)),old=o.banner;const put=c=>{o.banner=c;const h=document.querySelector('.os-agh');if(h)h.style.setProperty('--bn',c);else render()};put(el.dataset.c);st.pop=null;document.getElementById('pop')?.remove();const u=()=>put(old);u.soft=1;toast('Banner trocado',u)},
  'ag-avatar'(el){openModal({k:'ag-avatar',id:el.dataset.id,s:0})},
@@ -561,7 +573,7 @@ function cnPortal(a,c,S,o){const p=c.p,K=cnPX(),n=esc(a.name),w=o.w||'p',acc=cnS
  const top=(nw)=>`<div class="cnp-top"><span class="cnp-mono" aria-hidden="true">${esc(initials(S.n))}</span><b class="cnp-bn">${esc(S.n)}</b><span class="sp"></span>${nw?(live?`<button type="button" class="cnp-new" data-act="cn-preset" ${p.chat.length||p.typing?'':'disabled'} data-tip="Começar do zero">${ic('square-pen','s')}<span>Nova conversa</span></button>`:`<span class="cnp-new ico" aria-hidden="true">${ic('square-pen','s')}</span>`):''}</div>`;
  const cls=`cnp ${o.phone?'ph':''} ${live?'live':''}`;
  if(!p.on||a.status==='pausado')return `<div class="${cls}" style="${sty}">${sb}${top(0)}<div class="cnp-closed">${cnAv(a,64,'dim')}<b>Este atendimento está fechado agora</b><span>Volte mais tarde. Se for urgente, fale com a loja pelo telefone.</span></div>${foot}${hm}</div>`;
- const hero=`<div class="cnp-hero${empty||(p.access==='senha'&&!o.unlocked)?'':' sm'}"><span class="cnp-avw">${cnAv(a,72)}<i class="cnp-on" aria-hidden="true"></i></span><div class="cnp-ht"><div class="cnp-h" data-cn-live="title">${esc(p.title)}</div><p>${esc(K.pd)}</p><span class="cnp-stt"><i aria-hidden="true"></i>Online · responde em segundos</span>${p.access==='data'?`<span class="cnp-until">${ic('calendar','s')}Aberto até ${cnDay(p.until)}</span>`:''}</div></div>`;
+ const hero=`<div class="cnp-hero${empty||(p.access==='senha'&&!o.unlocked)?'':' sm'}"><span class="cnp-avw">${cnAv(a,72)}<i class="cnp-on" aria-hidden="true"></i></span><div class="cnp-ht"><div class="cnp-h" data-cn-live="title">${esc(p.title)}</div><p>${esc(K.pd)}</p><span class="cnp-stt${a.status==='pausado'||a.status==='rascunho'?' off':''}"><i aria-hidden="true"></i>${a.status==='pausado'?'Pausado · não responde agora':a.status==='rascunho'?'Rascunho · ainda não está no ar':'Online · responde em segundos'}</span>${p.access==='data'?`<span class="cnp-until">${ic('calendar','s')}Aberto até ${cnDay(p.until)}</span>`:''}</div></div>`;
  if(p.access==='senha'&&!o.unlocked)return `<div class="${cls}" style="${sty}">${sb}${top(0)}<div class="cnp-scroll cnp-empty"><div class="cnp-col">${hero}<div class="cnp-gate"><span class="cnp-gi" aria-hidden="true">${ic('lock','s')}</span><b>Esta conversa pede uma senha</b><span>A loja passou a senha para você.</span><div class="f" aria-hidden="true">${'•'.repeat(Math.max(4,Math.min(10,(p.pass||'').length||6)))}</div><span class="go">Entrar</span></div></div></div>${foot}${hm}</div>`;
  const body=empty?`<div class="cnp-sug" role="group" aria-label="Atalhos para começar">${K.sug.map(([i,t,s_,q],k)=>`<button type="button" class="cnp-s" style="--k:${k}" data-act="cn-say" data-w="${w}" data-t="${esc(q)}"><span class="cnp-si" aria-hidden="true">${ic(i,'s')}</span><span class="cnp-st"><b>${esc(t)}</b><span>${esc(s_)}</span></span><span class="cnp-sa" aria-hidden="true">${ic('arrow-right','s')}</span></button>`).join('')}</div>`:`<div class="cnp-thread">${cnPMsgs(a,c,S,K,o)}</div>`;
  const ph=`Escreva para ${art(a)} ${n}`;
@@ -594,7 +606,7 @@ function cnChat(a,c,S,o){if(o.kind==='portal')return cnPortal(a,c,S,o);const p=c
  if(o.kind==='portal'&&(!p.on||a.status==='pausado'))return `<div class="cnc ${o.phone?'ph':''}">${o.phone?CN_SB:''}<div class="cnc-closed"><span class="lg">${esc(S.n)}</span>${cnAv(a,64,'dim')}<b>Este atendimento está fechado agora</b><span>Volte mais tarde. Se for urgente, fale com a loja pelo telefone.</span></div>${foot}${o.phone?'<div class="cnc-hm"><i></i></div>':''}</div>`;
  const brand=o.kind==='portal'?`<div class="cnc-brand"><span class="lg">${esc(S.n)}</span>${cnAv(a,64)}<b data-cn-live="title">${esc(p.title)}</b><span>Atendimento ${S.da} ${esc(S.n)} · responde em segundos</span>${p.access==='data'?`<em>Aberto até ${cnDay(p.until)}</em>`:''}</div>`:'';
  if(o.kind==='portal'&&p.access==='senha'&&!o.unlocked)return `<div class="cnc ${o.phone?'ph':''}">${o.phone?CN_SB:''}<div class="cnc-body">${brand}<div class="cnc-gate">${ic('lock','s')}<b>Esta conversa pede uma senha</b><span>A loja passou a senha para você.</span><div class="f" aria-hidden="true">${'•'.repeat(Math.max(4,Math.min(10,(p.pass||'').length||6)))}</div><span class="go" style="--acc:${acc};color:${cnInk(acc)}">Entrar</span></div></div>${foot}${o.phone?'<div class="cnc-hm"><i></i></div>':''}</div>`;
- const nav=o.kind==='win'?`<div class="cnc-nav"><div class="md"><span class="nm">${cnAv(a,26)}${n}</span><small><i></i>Responde em segundos</small></div><button type="button" class="bk" data-act="cn-bstep" data-v="0" aria-label="Fechar a conversa de teste">${ic('x','s')}</button></div>`:'';
+ const nav=o.kind==='win'?`<div class="cnc-nav"><div class="md"><span class="nm">${cnAv(a,26)}${n}</span><small${a.status==='pausado'||a.status==='rascunho'?' class="off"':''}><i></i>${a.status==='pausado'?'Pausado':a.status==='rascunho'?'Rascunho, ainda fora do ar':'Responde em segundos'}</small></div><button type="button" class="bk" data-act="cn-bstep" data-v="0" aria-label="Fechar a conversa de teste">${ic('x','s')}</button></div>`:'';
  return `<div class="cnc ${o.phone?'ph':''} ${o.kind==='win'?'win':''}">${o.phone?CN_SB:''}${nav}<div class="cnc-body" ${o.live?`id="cnb-${o.w}"`:''}>${brand}${cnMsgs(a,c,S,L,o)}</div>${cnCmp(a,o,acc)}${foot}${o.phone?'<div class="cnc-hm"><i></i></div>':''}</div>`}
 function cnPhone(inner,lbl){return `<div class="cn-iph" role="img" aria-label="${esc(lbl||'Prévia no celular')}"><div class="scr"><span class="isl"></span>${inner}</div></div>`}
 function cnWa(a,c,S){const p=c.p;return `<div class="cnw">${CN_SB}<div class="cnw-top">${ic('chevron-left','s')}<span class="jp">JP</span><div><b>Juliana Prado</b><small>online</small></div></div><div class="cnw-body"><span class="cnw-day">Hoje</span>
@@ -703,11 +715,11 @@ function cnOther(a,c,o,x,ed){const k=c.tab;
   ${ok?`<ul class="cn-what">${M[3].map(t=>`<li>${ic('check','s')}<span>${esc(t)}</span></li>`).join('')}</ul>`:`<div class="cn-offv"><div class="cn-offart">${cnArt(a,k,cnSite())}</div><div class="cn-offt"><b>Como fica para o cliente</b><ul class="cn-what">${M[3].map(t=>`<li>${ic('check','s')}<span>${esc(t)}</span></li>`).join('')}</ul>${ed?`<button class="btn p" data-act="${M[2]?'ag-connect':'soon'}" data-id="${a.id}" data-c="${M[2]}">${ic('plug','s')}Conectar ${M[1]}</button>`:''}</div></div>`}</div>`}
 
 
-/* 3.25b · Entrada de Canais (pedido do Marco, 28/12): antes da configuração, botões grandes com a IMAGEM do canal final,
+/* 3.25b · Entrada de Canais (revisão de 28/12): antes da configuração, botões grandes com a IMAGEM do canal final,
    como o cliente vê, e não a tela de configuração. Clica e entra; "Canais" volta. O título fica com o nome do canal
    (Portal continua Portal) e uma frase explica o que é. Refs: Intercom Omnichannel (conversa na cara de cada app),
    Shopify Sales channels (agrupar por onde o cliente está, logo oficial), Zapier (catálogo de apps). estudo/grupo-a.md */
-/* 3.25.2 · Apps e MCP, a tela mais visual de Canais (pedido do André em 27/12: "essa tela aqui tem que ser as mais visuais").
+/* 3.25.2 · Apps e MCP, a tela mais visual de Canais (revisão de 27/12).
    Cada app é um cartão com a logo grande, o que o IAgente faz com ele e quanto usou hoje. App caído fica vermelho, com o conserto ali mesmo.
    Refs: Zapier (apps com logo e o que cada um faz), Shopify Canais de venda (estado de cada canal no cartão), Linear Integrações (grade de logos para adicionar). */
 const APPI={'Google Agenda':{b:'googlecalendar',faz:['Vê os horários livres','Marca retiradas'],u:12,fail:'Sem ele, ninguém marca retiradas pelo chat'},'CRM do escritório':{faz:['Lê leads e vendas','Registra contatos novos'],u:0,fail:'Sem ele, o relatório de leads de segunda não sai'},'Sistema de pedidos da loja':{faz:['Consulta pedidos','Muda o status do pedido'],u:31,fail:'Sem ele, ninguém consulta pedidos pelo chat'}};
@@ -877,6 +889,79 @@ Object.assign(INPUTS,{
  'cn-seoD'(el){const a=cnA(),c=CN(a);c.p.seoD=el.value;cnPatch('seoD',el.value);const k=document.getElementById('cn-seoDc');if(k)k.textContent=el.value.length+'/160'},
  'cn-priv'(el){const a=cnA(),c=CN(a);c.p.priv=el.value}
 });
+
+/* 3.26 · Rolagem em sequência: ir até a parte, menu que acompanha sem piscar, ponto exato guardado por IAgente */
+const RMq=()=>document.documentElement.classList.contains('rm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sqPaneEl=()=>document.querySelector('#os-pane[data-sq]');
+function sqSc(){const p=sqPaneEl();if(!p)return null;let e=p;while(e&&e!==document.body){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+2)return e;e=e.parentElement}return document.scrollingElement}
+/* quanto do alto do que rola fica coberto por coisas presas (no celular, o topo e a fileira de partes) */
+function sqTop(sc){const p=sqPaneEl();if(!p)return 0;if(sc.contains(p)&&sc===p)return 0;const r=document.querySelector('.sbar')||document.querySelector('.os-rail');if(r&&getComputedStyle(r).position==='sticky')return Math.round((parseFloat(getComputedStyle(r).top)||0)+r.offsetHeight);return 0}
+function sqY(sc,el){const t=sc===document.scrollingElement?0:sc.getBoundingClientRect().top;return el.getBoundingClientRect().top-t+sc.scrollTop}
+const SQ={lock:0,t:0,cur:null};
+function sqMark(k,fromSpy,inst){const p=sqPaneEl();if(!p)return;const id=p.dataset.sq;st.agSec=st.agSec||{};st.agSec[id]=k;if(SQ.cur===k)return;SQ.cur=k;
+ document.querySelectorAll('.os-rail a[data-k]').forEach(x=>x.setAttribute('aria-current',x.dataset.k===k?'page':'false'));
+ document.querySelectorAll('.sq-p').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+ try{railNear(inst)}catch(e){}}
+function sqSpy(){const p=sqPaneEl(),sc=sqSc();if(!p||!sc)return;const parts=[...p.querySelectorAll(':scope>.sq-p')];if(!parts.length)return;
+ const top=sqTop(sc),vis=(sc===document.scrollingElement?innerHeight:sc.clientHeight)-top;const line=sc.scrollTop+top+vis/3;
+ let k=parts[0].dataset.k;for(const x of parts){if(sqY(sc,x)<=line)k=x.dataset.k}
+ if(sc.scrollTop+ (sc===document.scrollingElement?innerHeight:sc.clientHeight)>=sc.scrollHeight-4)k=parts[parts.length-1].dataset.k;/* no fim, a última parte, mesmo curta */
+ sqMark(k,true)}
+function sqGo(id,k,focus,inst){const p=sqPaneEl();if(!p||p.dataset.sq!==id){st.agSec=st.agSec||{};st.agSec[id]=k;st.sqGo=k;return}
+ const el=p.querySelector(`:scope>.sq-p[data-k="${k}"]`);const sc=sqSc();if(!el||!sc)return;
+ const y=Math.max(0,Math.min(sc.scrollHeight-(sc===document.scrollingElement?innerHeight:sc.clientHeight),Math.round(sqY(sc,el)-sqTop(sc)-(k==='geral'?0:6))));sqMark(k,false,inst);SQ.lock=Date.now()+1500;SQ.max=Date.now()+5000;SQ.to=y;
+ /* chegando de outra tela vai direto, sem deslizar pelo caminho */const smooth=!inst&&!RMq()&&Math.abs(sc.scrollTop-y)<6000;sc.scrollTo({top:y,behavior:smooth?'smooth':'auto'});
+ if(focus){const t=document.getElementById('sqt-'+k);if(t)setTimeout(()=>t.focus({preventScroll:true}),smooth?420:0)}
+ if(!smooth)SQ.lock=Date.now()+120}
+/* rolar: guarda o ponto e acende a parte quando a rolagem assenta (120 ms parada), para o menu não piscar ao passar rápido */
+document.addEventListener('scroll',e=>{const p=sqPaneEl();if(!p)return;const sc=sqSc();const tg=e.target===document?document.scrollingElement:e.target;if(tg!==sc)return;
+ st.sqY=st.sqY||{};st.sqY[p.dataset.sq]=sc.scrollTop;
+ /* enquanto rola, a luz do fundo do vidro para de se mexer: menos trabalho por quadro, sem mudar o que se vê */
+ /* enquanto rola, a luz do fundo do vidro para de se mexer: menos trabalho por quadro, sem mudar o que se vê */
+ const au=document.getElementById('ho-aura');if(au&&document.documentElement.classList.contains('lg')){if(!SQ.aw){SQ.aw=au.getAnimations({subtree:true});SQ.aw.forEach(x=>x.pause())}clearTimeout(SQ.rt);SQ.rt=setTimeout(()=>{(SQ.aw||[]).forEach(x=>{try{x.play()}catch(e){}});SQ.aw=null},220)}
+ /* indo até uma parte pelo menu: o menu fica no item clicado até chegar, sem acender os do meio */
+ if(Date.now()<SQ.lock){/* aparelho lento: enquanto ainda desliza até a parte, segura o menu um pouco mais (até 5 s) */SQ.lock=Math.min(SQ.max||0,Math.max(SQ.lock,Date.now()+300));clearTimeout(SQ.t);if(Math.abs(sc.scrollTop-SQ.to)<2){SQ.t=setTimeout(()=>{SQ.lock=0;sqSpy()},120)}else SQ.t=setTimeout(()=>{if(Date.now()>=SQ.lock){SQ.lock=0;sqSpy()}},SQ.lock-Date.now()+20);return}
+ clearTimeout(SQ.t);SQ.t=setTimeout(sqSpy,120)},true);
+/* partes longas: o essencial à vista e o resto abre no lugar. Nunca dobra parte com erro, com algo faltando ou em edição.
+   O que fica escondido sai também do teclado (inert); o botão diz o nome do que está guardado. */
+const SQF='.b1-card,.ag-sec,.b1-rule,.os-tile,.b1-node,.b1-btn,.b1-msg,.ritem,.os-crit,.b1-fli';
+function sqTitle(e){const h=e.querySelector('h3,h4,.b1-ct,b,strong');let t=(h?h.textContent:e.textContent||'').replace(/\s+/g,' ').trim();t=t.replace(/\s*·.*$/,'');return t.length>34?t.slice(0,32)+'…':t}
+function sqFold(p){const vh=innerHeight,mob=matchMedia('(max-width:767px)').matches,clip=Math.round(vh*(mob?1.35:.85));
+ p.querySelectorAll(':scope>.sq-p').forEach(w=>{const k=w.dataset.k,id=p.dataset.sq;if(['risco','onde','geral'].includes(k))return;
+  if(w.querySelector('.sq-st,.os-ed,[data-editing],.cap.off,.err,.ag-edit-on')||(st.editing&&st.editing===id+':'+k))return;
+  const cards=[...w.children].filter(e=>!e.classList.contains('sq-t'));if(!cards.length)return;const full=w.offsetHeight;if(full<clip*1.55)return;
+  const open=st.sqOpen&&st.sqOpen[id+':'+k];const t0=w.getBoundingClientRect().top;
+  /* o corte cai entre blocos, nunca no meio de um texto */
+  const tops=[...w.querySelectorAll(SQF)].map(e=>Math.round(e.getBoundingClientRect().top-t0)).filter(v=>v>clip*.6&&v<clip*1.15).sort((a,b)=>a-b);const cut=tops.length?tops[0]-6:clip;
+  const hid=[...w.querySelectorAll(SQF)].filter(e=>e.getBoundingClientRect().top-t0>=cut-2&&!e.parentElement.closest(SQF));
+  const top2=[...w.querySelectorAll('.ag-sec,.b1-card,.b1-rule')].filter(e=>e.getBoundingClientRect().top-t0>=cut-2&&!e.parentElement.closest('.ag-sec,.b1-card'));const names=[...new Set((top2.length?top2:hid).map(sqTitle).filter(Boolean))];if(!names.length)return;
+  const L=w.querySelector(':scope>.sq-t h2').textContent;
+  const btn=document.createElement('button');btn.type='button';btn.className='sq-more';btn.setAttribute('aria-expanded',open?'true':'false');
+  const ls=names.slice(0,3).join(', ')+(names.length>3?` e mais ${names.length-3}`:'');
+  btn.innerHTML=`${ic('chevron-down','s')}<span class="tx"><b>${open?`Mostrar menos de ${L}`:`Ver tudo de ${L}`}</b><span class="ls">${open?'':esc(ls)}</span></span>`;
+  w.appendChild(btn);w.classList.add('sq-cl');
+  if(open)return;
+  w.classList.add('sq-fold');
+  cards.forEach(c=>{const r=c.getBoundingClientRect(),ct=r.top-t0;if(ct>=cut-2){c.classList.add('sq-hid');c.inert=true}else if(ct+r.height>cut){c.classList.add('sq-clip');c.style.setProperty('--cc',Math.round(cut-ct)+'px');/* o que cai no esmaecido do corte (110px) também sai do teclado: só aparece como prévia, e o botão abre */c.querySelectorAll(SQF+',button,a[href],input,select,textarea,[tabindex]').forEach(e=>{if(e.getBoundingClientRect().bottom-t0>cut-110)e.inert=true})}})
+ })}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sq-more');if(!b)return;const p=sqPaneEl(),w=b.closest('.sq-p');if(!p||!w)return;const id=p.dataset.sq,k=w.dataset.k;
+ st.sqOpen=st.sqOpen||{};const open=!st.sqOpen[id+':'+k];st.sqOpen[id+':'+k]=open;const y0=b.getBoundingClientRect().top;
+ if(open){w.classList.remove('sq-fold');w.querySelectorAll('.sq-hid,.sq-clip,[inert]').forEach(x=>{x.classList.remove('sq-hid','sq-clip');x.inert=false});b.setAttribute('aria-expanded','true');b.querySelector('b').textContent='Mostrar menos de '+w.querySelector('.sq-t h2').textContent;b.querySelector('.ls').textContent=''}
+ else{render();queueMicrotask(()=>{const nb=document.querySelector(`.sq-p[data-k="${k}"]>.sq-more`),sc2=sqSc();if(nb&&sc2){const d=nb.getBoundingClientRect().top-y0;sc2.style.scrollBehavior='auto';sc2.scrollTop+=d;sc2.style.scrollBehavior='';st.sqY=st.sqY||{};st.sqY[id]=sc2.scrollTop;nb.focus({preventScroll:true})}})}},true);
+/* ir até algo que está dentro de uma parte dobrada abre a parte antes */
+window.sqReveal=el=>{const w=el&&el.closest&&el.closest('.sq-p.sq-fold');if(!w)return;const b=w.querySelector(':scope>.sq-more');if(b)b.click()};
+/* cada vez que a página do IAgente é desenhada: volta ao ponto exato (mesmo vindo de outra tela) ou vai até a parte pedida */
+(()=>{let last=null;const init=()=>{const p=document.querySelector('#os-pane[data-sq]:not([data-sqi])');if(!p)return;p.dataset.sqi='1';const id=p.dataset.sq,sc=sqSc();if(!sc)return;SQ.cur=null;
+  const t=sqTop(sc);p.style.setProperty('--sqtop',t+'px');try{sqFold(p)}catch(e){console.error(e)}sc.style.scrollPaddingTop=(t+16)+'px';
+  const go=st.sqGo;st.sqGo=null;const y=st.sqY&&st.sqY[id];
+  if(go){sqGo(id,go,false,true);requestAnimationFrame(()=>sqGo(id,go,false,true))}
+  else if(y!=null){const put=()=>{if(Math.abs(sc.scrollTop-y)>2){const sb=sc.style.scrollBehavior;sc.style.scrollBehavior='auto';sc.scrollTop=y;sc.style.scrollBehavior=sb}};put();/* fontes e fotos podem mudar a altura logo depois: confere de novo, se a pessoa não rolou */requestAnimationFrame(()=>requestAnimationFrame(()=>{if(st.sqY[id]===y||Math.abs(st.sqY[id]-y)<40)put()}))}
+  else if(y==null&&last!==id&&sc.scrollTop){/* primeira vez neste IAgente: começa no topo */}
+  last=id;requestAnimationFrame(sqSpy)};
+ new MutationObserver(init).observe(document.documentElement,{childList:true,subtree:true})})();
+/* abrir ou fechar algo acima do que se lê não empurra a leitura: o ponto lido fica no mesmo lugar */
+window.sqKeep=fn=>{const p=sqPaneEl(),sc=p&&sqSc();if(!sc){fn();return}const top=sqTop(sc);const ref=[...p.querySelectorAll('.sq-p')].find(x=>x.getBoundingClientRect().bottom>top+(sc===document.scrollingElement?0:sc.getBoundingClientRect().top)+10);const y0=ref&&ref.getBoundingClientRect().top;fn();if(ref&&document.contains(ref)){const d=ref.getBoundingClientRect().top-y0;if(Math.abs(d)>1){const sb=sc.style.scrollBehavior;sc.style.scrollBehavior='auto';sc.scrollTop+=d;sc.style.scrollBehavior=sb}}};
+
 }
 
 /* 3.25.2: a aba do canal aberto fica sempre à vista na fileira, também quando a tela é redesenhada sem clique (voltar para a página, trocar de tema) */

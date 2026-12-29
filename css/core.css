@@ -35,7 +35,7 @@
   --hero-grad2:linear-gradient(90deg,#FF3B3B 0%,#E0399B 50%,#8B5CF6 100%);
   --ok-on-light:#15803D;--ok-on-light2:#166534; /* verde sobre o aviso claro */
   --office:#F5A524;
-  --area-1:#FB9B79;--area-2:#C4A5FB;--area-3:#ECA758;--area-4:#4FD1AE;--area-5:#D4B54F;--risk:#F66D67;
+  --area-1:#FB9B79;--area-2:#C4A5FB;--area-3:#ECA758;--area-4:#4FD1AE;--area-5:#D4B54F;--area-1-ink:var(--area-1);--area-2-ink:var(--area-2);--area-3-ink:var(--area-3);--area-4-ink:var(--area-4);--area-5-ink:var(--area-5);--risk:#F66D67;
   --r1:6px;--r2:10px;--r3:14px;--r4:20px;--r-pill:999px; /* raio: 6 marcas pequenas, 10 campos e botões, 14 cartões internos e menus, 20 painéis; pílula só em chips e selos */
   --h:36px;--top:60px;--strip:41px;--dock:400px;--panel:400px;
 }

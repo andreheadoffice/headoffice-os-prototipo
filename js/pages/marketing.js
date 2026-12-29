@@ -8,7 +8,7 @@ const css=document.createElement('style');css.textContent=`
 .mk-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r3);overflow:hidden}
 .mk-cal > div{min-height:92px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px}
 .mk-cal .hd{min-height:auto;background:var(--s1);color:var(--t3);text-align:center;padding:8px 4px}
-.mk-cal .out{opacity:.35}.mk-cal .td{box-shadow:inset 0 0 0 1px var(--brand)}
+.mk-cal .out{opacity:1}.mk-cal .out>.num{color:var(--t2)}.mk-cal .out .mk-ev{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}.mk-cal .td{box-shadow:inset 0 0 0 1px var(--brand)}
 .mk-ev{display:block;margin-top:4px;padding:3px 6px;border-radius:var(--r1);background:var(--s3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:2px solid var(--c,#B0B0B0)}
 .mk-cr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .mk-tile{border-radius:var(--r3);overflow:hidden;border:1px solid var(--line);background:var(--s1)}

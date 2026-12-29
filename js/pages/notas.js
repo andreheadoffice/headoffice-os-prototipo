@@ -2,17 +2,17 @@
    as notas com data viram marcos numa linha do tempo. Dados fictícios da padaria. */
 {
 const TAGS={fornecedor:['Fornecedor','#ECA758','truck'],produto:['Produto','#FB9B79','cake-slice'],meta:['Meta','#D4B54F','target'],equipe:['Equipe','#C4A5FB','users'],cliente:['Cliente','#4FD1AE','user-round'],ideia:['Ideia','#B8B8B8','lightbulb']};
-const PEOPLE={carla:{name:'Carla Mendes',r:'Dona'},andre:{name:'André Nunes',r:'Admin'},paula:{name:'Paula Reis',r:'Equipe'},iara:{name:'Iara',r:'Gerente do escritório',photo:'img/iara.jpg'}};
-const who=k=>{const p=PEOPLE[k]||PEOPLE.andre;return k==='iara'?p:Object.assign({},p,{photo:(window.PHOTOS||{})[p.name]||''})};
+const PEOPLE={carla:{name:'Carla Mendes',r:'Dona'},heitor:{name:'Heitor Saraiva',r:'Admin'},paula:{name:'Paula Reis',r:'Equipe'},iara:{name:'Iara',r:'Gerente do escritório',photo:'img/iara.jpg'}};
+const who=k=>{const p=PEOPLE[k]||PEOPLE.heitor;return k==='iara'?p:Object.assign({},p,{photo:(window.PHOTOS||{})[p.name]||''})};
 function seedNotes(){return [
  {id:'n1',tag:'meta',pin:1,by:'carla',d:plusDays(-5),ev:plusDays(26),t:'Meta de janeiro: 90% das respostas em até 5 minutos',x:'Hoje estamos em 72%. A Iara vai avisar toda sexta como está o ritmo, e quem estiver de folga passa o celular da loja para quem fica.'},
- {id:'n2',tag:'fornecedor',by:'andre',d:plusDays(-7),ev:plusDays(16),t:'Reunião com o Moinho Boa Safra sobre a farinha',x:'Marcada para as 10h. Levar o consumo de dezembro (420 kg) e pedir preço fechado para 6 meses.'},
+ {id:'n2',tag:'fornecedor',by:'heitor',d:plusDays(-7),ev:plusDays(16),t:'Reunião com o Moinho Boa Safra sobre a farinha',x:'Marcada para as 10h. Levar o consumo de dezembro (420 kg) e pedir preço fechado para 6 meses.'},
  {id:'n3',tag:'produto',by:'paula',d:plusDays(-11),ev:plusDays(42),t:'Kit café da manhã para empresas',x:'Testar com 3 empresas da região a partir de fevereiro. Pão de queijo, mini croissant, bolo de pote e café. Preço de teste: R$ 189 para 10 pessoas.'},
  {id:'n4',tag:'cliente',by:'iara',d:plusDays(-3),t:'Escola Pequeno Saber quer orçamento mensal',x:'Pediram 80 salgados toda sexta. Se fecharmos, vira o maior cliente recorrente da loja. Rascunho do orçamento está nas Tarefas.'},
  {id:'n5',tag:'equipe',by:'carla',d:plusDays(-8),ev:plusDays(8),t:'Escala de fim de ano fechada',x:'Loja abre até as 14h nos dias 24 e 31. Paula e Lucas cobrem a manhã; a Iara avisa os clientes do horário especial.'},
  {id:'n6',tag:'fornecedor',by:'iara',d:plusDays(-2),t:'Embalagens: Caixa Forte é 8% mais barata, Embalabem entrega antes',x:'Caixa Forte entrega em 10 dias; Embalabem em 3. Para o Natal vale a Embalabem. Depois do dia 10, dá para trocar.'},
  {id:'n7',tag:'produto',by:'paula',d:plusDays(-6),t:'Bolo de pote vendeu 38% mais em dezembro',x:'Os sabores de doce de leite e de maracujá acabam antes das 16h. Vale aumentar a produção da tarde.'},
- {id:'n8',tag:'ideia',by:'andre',d:plusDays(-13),t:'Cartão fidelidade pelo WhatsApp',x:'A cada 10 pedidos, um bolo de pote de presente. A Iara contaria os pedidos sozinha e avisaria o cliente.'}]}
+ {id:'n8',tag:'ideia',by:'heitor',d:plusDays(-13),t:'Cartão fidelidade pelo WhatsApp',x:'A cada 10 pedidos, um bolo de pote de presente. A Iara contaria os pedidos sozinha e avisaria o cliente.'}]}
 const N=()=>{const s=store('neg',()=>({}));if(!s.notes){s.notes=O().id==='sabor'?seedNotes():[];if(!s.nt)s.nt={f:'todas',q:'',add:0,tag:'ideia',err:0,edit:null}}if(!s.nt)s.nt={f:'todas',q:'',add:0,tag:'ideia',err:0,edit:null};return s};
 const dd=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'short'}).format(new Date(d)).replace('.','');
 const tagPill=k=>{const t=TAGS[k];return `<span class="nt-tag" style="--c:${t[1]}">${ic(t[2],'s')}${t[0]}</span>`};
@@ -61,6 +61,6 @@ Object.assign(A,{
 });
 Object.assign(INPUTS,{'nt-q'(el){N().nt.q=el.value;applyFilter()}});
 Object.assign(FORMS,{'nt-save'(){const s=N(),z=s.nt,t=document.getElementById('nt-t').value.trim(),x=document.getElementById('nt-x').value.trim();if(!t){z.err=1;z.dx=x;render();focusSoon('#nt-t');return}
- if(z.edit){Object.assign(s.notes.find(n=>n.id===z.edit),{t,x,tag:z.tag});z.hl=z.edit;toast('Anotação salva')}else{const id='n'+Date.now().toString(36);s.notes.push({id,tag:z.tag,by:'andre',d:new Date(),t,x});z.hl=id;toast('Anotação adicionada',()=>{s.notes=s.notes.filter(n=>n.id!==id);render()})}
+ if(z.edit){Object.assign(s.notes.find(n=>n.id===z.edit),{t,x,tag:z.tag});z.hl=z.edit;toast('Anotação salva')}else{const id='n'+Date.now().toString(36);s.notes.push({id,tag:z.tag,by:'heitor',d:new Date(),t,x});z.hl=id;toast('Anotação adicionada',()=>{s.notes=s.notes.filter(n=>n.id!==id);render()})}
  Object.assign(z,{add:0,edit:null,err:0,dt:'',dx:''});render();setTimeout(()=>{if(z.hl){const c=document.getElementById('nt-'+z.hl);z.hl=null;if(c)c.classList.remove('hl')}},1800)}});
 }

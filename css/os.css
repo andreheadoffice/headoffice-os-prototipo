@@ -554,8 +554,8 @@ aside .kv dd .row{flex-wrap:nowrap}
 .os-rdot{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:none}
 .os-rsep{height:1px;background:rgba(255,255,255,.06);margin:6px 4px}
 .os-pane{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;border-radius:var(--r4);padding-right:2px}
-.os-pane>.ag-b,.os-pane>.os-b{margin:0}
-.os-pane>.risk{margin:0}
+:is(.os-pane,.sq-p)>.ag-b,:is(.os-pane,.sq-p)>.os-b{margin:0}
+:is(.os-pane,.sq-p)>.risk{margin:0}
 .os-pg .os-over{margin-top:14px}
 .os-pg>.card:first-child,.os-pg>.os-empty:first-child{margin-top:0!important}
 @media (prefers-reduced-motion:no-preference){.os-pane.os-sw>*{animation:mvUp .38s cubic-bezier(.2,.8,.2,1) backwards}}
@@ -835,8 +835,8 @@ h1,h2,h3,.cf-ph h1,.cf-pid h2,.os-agh h1,.hx-h1,.tc-in h4,.cbp.v2 .cbp-h .nm,.tc
 .os-rail a.dz .os-ni{background:color-mix(in srgb,var(--danger-ink) 12%,transparent)!important;color:var(--danger-ink)!important}
 .os-rail a.dz[aria-current=page] .os-ni{background:var(--danger-ink)!important;color:var(--on-danger)!important}
 .os-rail .os-rdot{background:var(--warn-ink)}
-.os-pane>.ag-b,.os-pane>.os-b{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0}
-.os-pane>.ag-b::before,.os-pane>.os-b::before{display:none!important}
+:is(.os-pane,.sq-p)>.ag-b,:is(.os-pane,.sq-p)>.os-b{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0}
+:is(.os-pane,.sq-p)>.ag-b::before,:is(.os-pane,.sq-p)>.os-b::before{display:none!important}
 .os-pane .ag-bh{display:none}
 .os-pane .os-hl{padding:6px 4px 14px;margin:0;border:0}
 .os-pane .os-hlt,.os-pane .os-hl1{font-size:24px!important;font-weight:500!important;letter-spacing:-.02em;line-height:1.2;margin-bottom:6px}
@@ -848,7 +848,7 @@ h1,h2,h3,.cf-ph h1,.cf-pid h2,.os-agh h1,.hx-h1,.tc-in h4,.cbp.v2 .cbp-h .nm,.tc
 .os-pane .ag-row{padding:12px 0}
 .os-pane .os-voices .choice{background:var(--s1);border:1px solid transparent}
 .os-pane .os-voices .choice:has(input:checked){border-color:rgba(45,221,0,.55)}
-.os-pane>.ag-b[style*="--sc"],.os-pane>.os-b[style*="--sc"]{border-top:0!important}
+:is(.os-pane,.sq-p)>.ag-b[style*="--sc"],:is(.os-pane,.sq-p)>.os-b[style*="--sc"]{border-top:0!important}
 /* Conversa aberta: como um app de mensagens, só a lista de mensagens rola */
 @media(min-width:768px){
  .cv-lay{align-items:stretch}
@@ -1442,15 +1442,15 @@ html:not(.lg) .lg-ph,html:not(.lg) #ho-aura{display:none!important}
 html:not(.lg) .frame .os-agh::before,html:not(.lg) .frame .os-agh::after{display:none!important}
 html:not(.lg) .frame .os-agh .os-agbg{background:none!important}
 /* Respiro interno fixo dos painéis do IAgente e de Configurações: 32px em cima e embaixo, 36px dos lados, com e sem vidro */
-.frame .os-pane>.ag-b,.frame .os-pane>.os-b,.frame .cf-pane>.cf-sec{padding:32px 36px!important;border-radius:var(--r4)!important}
-html:not(.lg) .frame .os-pane>.ag-b,html:not(.lg) .frame .os-pane>.os-b{background:#161618!important;border:1px solid rgba(255,255,255,.07)!important}
-.frame .os-pane>.ag-b+.ag-b,.frame .os-pane>.os-b+.os-b,.frame .os-pane>*+.ag-b{margin-top:16px!important}
+.frame :is(.os-pane,.sq-p)>.ag-b,.frame :is(.os-pane,.sq-p)>.os-b,.frame .cf-pane>.cf-sec{padding:32px 36px!important;border-radius:var(--r4)!important}
+html:not(.lg) .frame :is(.os-pane,.sq-p)>.ag-b,html:not(.lg) .frame :is(.os-pane,.sq-p)>.os-b{background:#161618!important;border:1px solid rgba(255,255,255,.07)!important}
+.frame :is(.os-pane,.sq-p)>.ag-b+.ag-b,.frame :is(.os-pane,.sq-p)>.os-b+.os-b,.frame :is(.os-pane,.sq-p)>*+.ag-b{margin-top:16px!important}
 .frame .os-pane .os-hl{padding:0 0 18px!important}
 .frame .os-pane .ag-bb{padding:0!important}
 .frame .lg-vit{padding:22px 24px;border-radius:var(--r4);background:#161618;border:1px solid rgba(255,255,255,.07);align-self:start}
 html.lg .frame .lg-vit{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02) 55%),rgba(24,24,26,.5);-webkit-backdrop-filter:blur(22px) saturate(1.45);backdrop-filter:blur(22px) saturate(1.45);border-color:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
 .frame .os-agb{gap:24px}
-@media(max-width:767px){.frame .os-pane>.ag-b,.frame .os-pane>.os-b,.frame .cf-pane>.cf-sec{padding:20px 18px!important}}
+@media(max-width:767px){.frame :is(.os-pane,.sq-p)>.ag-b,.frame :is(.os-pane,.sq-p)>.os-b,.frame .cf-pane>.cf-sec{padding:20px 18px!important}}
 /* v3.12.2: com o vidro ligado, os balões das conversas também são de vidro (balão da Iara, Iara em tela cheia, Conversas). Desligado, voltam aos sólidos. */
 html.lg .cv-b.out:not(.me) .bb{background:linear-gradient(180deg,rgba(45,221,0,.16),rgba(45,221,0,.07)),rgba(20,30,20,.45)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(45,221,0,.22)}
 html.lg .cm2.ag .bub,html.lg .cv-b:not(.out) .bb{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035)),rgba(30,30,34,.42)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
@@ -1498,7 +1498,7 @@ html.lg .cx>section{background:transparent}
 .tm-ren{flex-wrap:nowrap;height:34px}.tm-ren .inp{width:220px;height:34px!important;min-height:34px!important;padding-top:0;padding-bottom:0}.tm-ren .iconbtn{flex:none}
 @media(max-width:767px){.tm-h:has(.tm-ren)>h3,.tm-h:has(.tm-ren)>[data-pop=hm-team],.tm-h:has(.tm-ren)>span[style]{display:none}.tm-ren{flex:1 1 100%;min-width:0}.tm-ren .inp{flex:1 1 auto;width:auto;min-width:0}}
 
-/* 3.24.3 escala de texto do IAgente (pedido do André, 27/12: "3 tamanhos de fontes diferentes" no CRM).
+/* 3.24.3 escala de texto do IAgente: no CRM havia três tamanhos de letra diferentes.
    Um tamanho por papel: 24 título da seção · 15 título de cartão · 14 itens e controles · 13 apoio · 12 rótulo pequeno */
 html .os-pane .ag-sec>h3,html .os-pane .ag-sec h3{font-size:15px;font-weight:600;color:var(--t1);letter-spacing:-.005em}
 .os-pane .ag-sec>h3 svg{color:var(--t3)}
@@ -1508,7 +1508,7 @@ html .os-pane .ag-sec>h3,html .os-pane .ag-sec h3{font-size:15px;font-weight:600
 /* time que acabou de mudar de lugar: um contorno verde que some, visível com e sem vidro */
 section.tm.hl{outline:2px solid transparent;outline-offset:3px;animation:tmHl 1.8s ease-out}
 @keyframes tmHl{0%,35%{outline-color:rgba(45,221,0,.75)}100%{outline-color:rgba(45,221,0,0)}}
-/* 3.24.3 banner do IAgente (André, 27/12: "n tem banner no normal"): faixa de verdade atrás do retrato e do nome,
+/* 3.24.3 banner do IAgente também sem vidro: faixa de verdade atrás do retrato e do nome,
    com e sem vidro, nos dois temas. A cor escolhida em "Mudar a cor do cabeçalho" vem em --bn. */
 .frame .os-agh{isolation:isolate!important;border-radius:var(--r4)}
 html .frame .os-agh .os-agbg,html:not(.lg) .frame .os-agh .os-agbg{display:block!important;position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);background:radial-gradient(70% 240% at 0% 0%,color-mix(in srgb,var(--bn) 46%,#0f0f10) 0%,rgba(15,15,16,0) 62%),radial-gradient(50% 200% at 100% 100%,color-mix(in srgb,var(--bn) 30%,#141416) 0%,rgba(20,20,22,0) 70%),linear-gradient(100deg,color-mix(in srgb,var(--bn) 36%,#0f0f10),color-mix(in srgb,var(--bn) 18%,#121214) 60%,color-mix(in srgb,var(--bn) 22%,#121214))!important}
