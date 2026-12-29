@@ -239,7 +239,7 @@ html.a11y-light .fx-saving .inp{border-color:#2E7D1A!important}
 html.a11y-light .nt-tag{color:color-mix(in oklab,var(--c) 58%,#000)!important}
 html.a11y-light .lj-ag .lj-ph .lj-tag svg{color:var(--c)!important}
 html.a11y-light .crm-av{color:hsl(var(--h) 55% 26%)!important;background:hsl(var(--h) 50% 88%)!important}
-@media(max-width:767px){html.a11y-light:not(.lg) .frame .os-rail{background:rgba(250,250,250,.96)!important}}
+@media(max-width:767px){html.a11y-light:not(.lg) .frame .sbar{background:#FAFAFA!important}html.a11y-light .sbar.stuck{border-bottom-color:rgba(20,20,20,.12)!important}}
 html.a11y-light .frame .os-agh .os-agbg{box-shadow:inset 0 0 0 1px rgba(20,20,20,.06)!important;background:radial-gradient(70% 240% at 0% 0%,color-mix(in srgb,var(--bn) 30%,#fff) 0%,rgba(255,255,255,0) 62%),radial-gradient(50% 200% at 100% 100%,color-mix(in srgb,var(--bn) 16%,#fff) 0%,rgba(255,255,255,0) 70%),linear-gradient(100deg,color-mix(in srgb,var(--bn) 20%,#fff),color-mix(in srgb,var(--bn) 9%,#fff) 60%,color-mix(in srgb,var(--bn) 12%,#fff))!important}
 html.a11y-light:not(.lg) section.hb{background:#FFFFFF!important}
 html.a11y-light.lg :is(textarea.inp,input.inp:not([type=checkbox]):not([type=radio]),select.inp){background-color:rgba(255,255,255,.92)!important}
@@ -273,7 +273,7 @@ html.a11y-light.lg{--t2:#3D3D3D!important;--t3:#4A4A4A!important;--t4:#575757!im
 html.a11y-light.lg .cv-why{color:#7A4D00!important}
 html.a11y-light.lg :is(.cm2.ag .bub,.cv-b:not(.out):not(.me) .bb,.cbp .msg.ag .bub,.ix-m.ag .bub){background:rgba(240,240,240,.82)!important;border:1px solid rgba(20,20,20,.07)!important;box-shadow:0 1px 2px rgba(28,28,28,.06)!important}
 html.a11y-light.lg :is(.cm2.me .bub,.cv-b.me .bb){background:#DDF7D3!important;border:1px solid rgba(30,120,0,.16)!important;box-shadow:0 1px 2px rgba(30,90,0,.08)!important}
-@media(max-width:767px){html.a11y-light.lg .os-rail{background:rgba(255,255,255,.58)!important;border-color:rgba(20,20,20,.07)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}}
+@media(max-width:767px){html.a11y-light.lg .sbar{background:rgba(255,255,255,.9)!important}html.a11y-light.lg .sbar{-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}}
 html.a11y-light .lg-aura .l4{background:radial-gradient(closest-side,rgba(79,209,174,.26),transparent)}
 
 html.a11y-hc{--t2:#CFCFCF;--t3:#BDBDBD;--t4:#A3A3A3;--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.26)}

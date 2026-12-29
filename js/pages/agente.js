@@ -333,9 +333,9 @@ function agPage(id){
  const keys=OSN.map(z=>NAVID[z[0]]||z[0]);st.agSec=st.agSec||{};let cur=st.agSec[a.id]||'geral';if(cur!=='geral'&&cur!=='risco'&&!keys.includes(cur))cur='geral';
  const ed2=st.editing&&st.editing.startsWith(a.id+':')?st.editing.split(':')[1]:null;if(ed2&&keys.includes(ed2))cur=ed2;
  const pane=cur==='geral'?ovG:cur==='risco'?risk:(S.find(x=>x.includes('id="b-'+cur+'"'))||S[0]);
- const rail=`<nav class="os-rail" aria-label="Partes ${do_(a)} ${esc(a.name)}"><a href="#b-geral" data-act="ag-sec" data-id="${a.id}" data-k="geral" aria-current="${cur==='geral'?'page':'false'}" style="--c:var(--t1)"><span class="os-ni">${ic('layout-grid','s')}</span><span class="tx">Visão geral</span></a><span class="os-rsep"></span>
+ const rail=`<div class="sbar"><nav class="os-rail" aria-label="Partes ${do_(a)} ${esc(a.name)}"><a href="#b-geral" data-act="ag-sec" data-id="${a.id}" data-k="geral" aria-current="${cur==='geral'?'page':'false'}" style="--c:var(--t1)"><span class="os-ni">${ic('layout-grid','s')}</span><span class="tx">Visão geral</span></a><span class="os-rsep"></span>
   ${OSN.map(([k,l,i,c,g],n)=>{const id=NAVID[k]||k,ok=SUM[k][1];return `${n===0||OSN[n-1][4]!==g?`<span class="os-rg" style="--c:${c}">${a.pron==='ela'?OSG[g][0].replace(' ele ',' ela '):OSG[g][0]}</span>`:''}<a href="#b-${id}" data-act="ag-sec" data-id="${a.id}" data-k="${id}" aria-current="${cur===id?'page':'false'}" style="--c:${c}"><span class="os-ni">${ic(i,'s')}</span><span class="tx">${l}</span>${ok?'':'<i class="os-rdot" aria-label="falta algo"></i>'}</a>`}).join('')}
-  <span class="os-rsep"></span><a href="#b-risco" data-act="ag-sec" data-id="${a.id}" data-k="risco" aria-current="${cur==='risco'?'page':'false'}" class="dz" style="--c:#F87171"><span class="os-ni">${ic('triangle-alert','s')}</span><span class="tx">Zona de risco</span></a></nav>`;
+  <span class="os-rsep"></span><a href="#b-risco" data-act="ag-sec" data-id="${a.id}" data-k="risco" aria-current="${cur==='risco'?'page':'false'}" class="dz" style="--c:#F87171"><span class="os-ni">${ic('triangle-alert','s')}</span><span class="tx">Zona de risco</span></a></nav></div>`;
  return `<div class="os-agw">${hero}<div class="os-agb">${rail}<div class="os-pane" id="os-pane" data-k="${cur}">${pane}</div></div></div>`
 }
 POPS['ag-banner']=p=>`<div class="os-swatch">${BANNERS.map(c=>`<button class="sw" style="background:${c}" data-act="ag-setbanner" data-id="${p.id}" data-c="${c}" aria-label="Cor ${c}"></button>`).join('')}</div><button class="pi" data-act="soon">${ic('image')}Usar imagem ou vídeo</button>`;
@@ -423,7 +423,7 @@ Object.assign(A,{
  'ag-edit'(el){st.editing=`${el.dataset.id}:${el.dataset.k}`;render();focusSoon(`#b-${el.dataset.k} .inp`)},
  'ag-cancel'(){st.editing=null;render()},
  'ag-publish'(el){openModal({k:'ag-publish',id:el.dataset.id})},
- 'ag-fix'(el){const a=act(el.dataset.id);const old=a.status;a.status='noar';render();toast(a.id==='luna'?'CRM reconectado. A Luna voltou a gerar o relatório de leads':`Canal reconectado. ${a.name} voltou a atender`,()=>{a.status=old;render()})},
+ 'ag-fix'(el){const a=act(el.dataset.id);const old=a.status;a.status='noar';if(a.id==='luna'){const g=X(a).integ.find(z=>z.n==='CRM do escritório');if(g)g.ok=true}render();toast(a.id==='luna'?'CRM reconectado. A Luna voltou a gerar o relatório de leads':`Canal reconectado. ${a.name} voltou a atender`,()=>{a.status=old;render()})},
  'ag-aprov'(el){const a=act(el.dataset.id),o=XO(a),i=+el.dataset.i,q=o.aprov[i],old=a.status;o.aprov.splice(i,1);if(!o.aprov.length&&a.status==='precisa')a.status='noar';render();toast(el.dataset.ok==='1'?`Aprovado: ${q.t}`:`Recusado: ${q.t}`,()=>{o.aprov.splice(i,0,q);a.status=old;render()})},
  'ag-dopublish'(el){const a=act(el.dataset.id);a.status='noar';a.pub=`${fData(new Date())}, ${now()}`;a.saved=Date.now();st.modal=null;render();window.scrollTo(0,0);toast(`${a.name} está no ar`,()=>{a.status='rascunho';a.pub=null;render()})},
  'ag-connect'(el){openModal({k:'ag-connect',id:el.dataset.id,c:el.dataset.c});focusSoon('#cn-v')},
@@ -432,6 +432,7 @@ Object.assign(A,{
   m.err=0;m.busy=10;render();const t=setInterval(()=>{m.busy+=30;if(m.busy>=100){clearInterval(t);const a=act(m.id);let c=a.b.onde.canais.find(x=>x.id===m.c);if(!c){c={id:m.c,n:CH[m.c][1]};a.b.onde.canais.push(c)}c.ok=true;c.num=v;a.saved=Date.now();st.modal=null;render();toast(`${CH[m.c][1]} conectado ${do_(a)} ${a.name}`);jump('b-onde')}else render()},350)},
  'ag-ask'(el){const a=act(el.dataset.id),k=el.dataset.k,v=document.getElementById('ask-'+k).value.trim();openIara(v,{kind:'bloco',agent:a.id,k})},
  'ag-askchip'(el){openIara(el.dataset.t,{kind:'bloco',agent:el.dataset.id,k:el.dataset.k})},
+ 'cn-appfix'(el){const a=act(el.dataset.id),x=X(a),g=x.integ.find(z=>z.n===el.dataset.n);if(!g)return;const old=a.status;g.ok=true;if(a.id==='luna'&&a.status==='erro')a.status='noar';render();toast(`${g.n} reconectado. ${a.pron==="ela"?"A":"O"} ${a.name} já pode usar de novo`,()=>{g.ok=false;a.status=old;render()})},
  'ag-askint'(el){const a=act(el.dataset.id);openIara(`Conecte o ${el.dataset.n} ${do_(a)} ${a.name} para `)},
  'ag-photo'(el){const a=act(el.dataset.id),P=['bento','luna','gui','rita','otto','clara','davi','iris','mel','teo'].map(k=>'img/iagentes/'+k+'/foto.webp'),old=a.photo;a.photo=P[(P.indexOf(a.photo)+1)%P.length];a.saved=Date.now();render();toast('Foto trocada. Na versão real, você escolhe um arquivo ou pede à Iara.',()=>{a.photo=old;render()})},
  'ag-listen'(){toast('Tocando um exemplo da voz (simulado)')},
@@ -512,7 +513,7 @@ const cnInk=h=>cnLum(h)>.32?'#141414':'#FFFFFF';
 function cnRatio(a,b){const x=cnLum(a)+.05,y=cnLum(b)+.05;return Math.max(x,y)/Math.min(x,y)}
 const cnRatioTxt=h=>{const r=cnRatio(h,cnInk(h));return `${r>=10?Math.round(r):r.toFixed(1).replace('.',',')}:1 · ${r>=7?'ótimo':r>=4.5?'bom':'fraco'}`};
 function CN(a){const x=X(a);if(x.cn)return x.cn;const S=cnSite(),live=a.status!=='rascunho',wa=a.b.onde.canais.find(z=>z.id==='wa');const slug=cnSlug(a.name+'-'+S.n);
- x.cn={tab:'portal',
+ x.cn={tab:'home',
   p:{first:!live,step:0,on:true,slug,edit:false,title:`Converse com ${art(a)} ${a.name}`,acc:cnPX().b,access:'todos',pass:'',until:7,reply:'texto',prev:'cel',adv:false,sites:[S.d],ident:false,priv:S.d+'/privacidade',
    seoT:`Converse com ${art(a)} ${a.name}, ${S.da} ${S.n}`,seoD:`Tire dúvidas, veja horários e fale com ${art(a)} ${a.name}, que atende ${S.da} ${S.n} a qualquer hora.`,google:false,emb:'M',chat:[],typing:false,born:false},
   b:{step:0,model:'foto',msg:S.msg,side:'r',color:'#FFFFFF',swap:false,wa:!!(wa&&wa.ok),pages:'todas',dev:'pc',plat:'wp',installed:live,chk:0,chat:[],typing:false}};
@@ -695,18 +696,80 @@ function cnBolha(a,c,S,ed){const b=c.b,s=b.step;
 
 /* ---------- outros canais ---------- */
 function cnOther(a,c,o,x,ed){const k=c.tab;
- if(k==='apps')return `<div class="cn-card cn-oc"><div class="cn-och"><span class="oi big">${ic('plug')}</span><div><h3>Apps e servidores MCP</h3><p class="cn-sub">Sistemas que ${art(a)} ${esc(a.name)} usa para consultar e registrar coisas durante a conversa.</p></div></div>
-  <div class="cn-rows">${x.integ.map(g=>`<div class="cn-row"><span class="oi">${ic(g.i,'s')}</span><div class="tx"><b>${esc(g.n)}</b><span>${g.ok?'Conectado':'Não conectado'}</span></div>${g.ok?`<span class="badge b-noar">${ic('check','s')}Conectado</span>`:ed?`<button class="btn s sm" data-act="ag-askint" data-n="${esc(g.n)}" data-id="${a.id}">${ic('sparkles','s')}Pedir à Iara</button>`:''}</div>`).join('')}${o.mcp.map(m=>`<div class="cn-row"><span class="oi">${ic('server','s')}</span><div class="tx"><b>${esc(m.n)}</b><span>${esc(m.u)}</span></div><span class="badge b-noar">${ic('check','s')}Conectado</span></div>`).join('')}
-  <div class="cn-row"><span class="oi">${ic('download','s')}</span><div class="tx"><b>Exportar conversas</b><span>Planilha com todas as conversas deste IAgente.</span></div><button class="btn g sm" data-act="cv-export">Exportar</button></div></div>
-  ${ed?`<button class="btn s sm" data-act="ag-addtec" data-id="${a.id}">${ic('plus','s')}Adicionar MCP próprio</button>`:''}</div>`;
- const M={wa:['whatsapp','WhatsApp','wa',['Responde no número da loja, dia e noite.','Manda fotos do cardápio e confirma encomendas.','Passa para uma pessoa quando o cliente pedir.']],mail:['gmail','E-mail','mail',['Lê os e-mails que chegam e responde em minutos.','Separa o que é pedido, dúvida ou reclamação.','Você aprova as respostas antes, se quiser.']],tel:['','Telefone','tel',['Atende ligações com a voz escolhida em Voz.','Anota o recado quando a loja está fechada.','Transfere para uma pessoa quando precisa.']],tg:['telegram','Telegram','',['Responde no canal ou no grupo da loja.','Mesmas regras e respostas prontas do WhatsApp.']],slack:['slack','Slack','',['Responde a equipe dentro do Slack.','Bom para dúvidas internas e relatórios.']],meet:['google','Reuniões','',['Entra em chamadas do Google Meet para anotar.','Manda o resumo e as tarefas depois.']]}[k];
+ if(k==='apps')return cnApps(a,x,o,ed);
+ const M={wa:['whatsapp','WhatsApp','wa',['Responde no número da loja, dia e noite.','Manda fotos do cardápio e confirma encomendas.','Passa para uma pessoa quando o cliente pedir.']],mail:['gmail','E-mail','mail',['Lê os e-mails que chegam e responde em minutos.','Separa o que é pedido, dúvida ou reclamação.','Você aprova as respostas antes, se quiser.']],tel:['','Telefone','tel',['Atende ligações com a voz escolhida em Voz.','Anota o recado quando a loja está fechada.','Transfere para uma pessoa quando precisa.']],tg:['telegram','Telegram','',['Responde no canal ou no grupo da loja.','Mesmas regras e respostas prontas do WhatsApp.']],slack:['slack','Slack','',['Responde a equipe dentro do Slack.','Bom para dúvidas internas e relatórios.']],meet:['googlemeet','Reuniões','',['Entra em chamadas do Google Meet para anotar.','Manda o resumo e as tarefas depois.']]}[k];
  const ch=a.b.onde.canais.find(z=>z.id===M[2]),ok=!!(ch&&ch.ok);
- return `<div class="cn-card cn-oc"><div class="cn-och">${M[0]?brand(M[0],48):`<span class="oi big">${ic('phone')}</span>`}<div><h3>${M[1]}</h3><p class="cn-sub">${ok?(ch.num?`Conectado ao ${esc(ch.num)}`:'Conectado'):`${art(a).toUpperCase()} ${esc(a.name)} ainda não atende por aqui.`}</p></div><span class="sp"></span>${ok?`<span class="badge b-noar">${ic('check','s')}Conectado</span>`:ed?`<button class="btn s" data-act="${M[2]?'ag-connect':'soon'}" data-id="${a.id}" data-c="${M[2]}">${ic('plug','s')}Conectar</button>`:lockBtn('Conectar',LOCK_EDIT,'s')}</div>
-  <ul class="cn-what">${M[3].map(t=>`<li>${ic('check','s')}<span>${esc(t)}</span></li>`).join('')}</ul></div>`}
+ return `<div class="cn-card cn-oc"><div class="cn-och">${M[0]?brand(M[0],48):`<span class="oi big">${ic('phone')}</span>`}<div><h3>${M[1]}</h3><p class="cn-sub">${ok?(ch.num?`Conectado ao ${esc(ch.num)}`:'Conectado'):`${art(a).toUpperCase()} ${esc(a.name)} ainda não atende por aqui.`}</p></div><span class="sp"></span>${ok?`<span class="badge b-noar">${ic('check','s')}Conectado</span>`:ed?'':lockBtn('Conectar',LOCK_EDIT,'s')}</div>
+  ${ok?`<ul class="cn-what">${M[3].map(t=>`<li>${ic('check','s')}<span>${esc(t)}</span></li>`).join('')}</ul>`:`<div class="cn-offv"><div class="cn-offart">${cnArt(a,k,cnSite())}</div><div class="cn-offt"><b>Como fica para o cliente</b><ul class="cn-what">${M[3].map(t=>`<li>${ic('check','s')}<span>${esc(t)}</span></li>`).join('')}</ul>${ed?`<button class="btn p" data-act="${M[2]?'ag-connect':'soon'}" data-id="${a.id}" data-c="${M[2]}">${ic('plug','s')}Conectar ${M[1]}</button>`:''}</div></div>`}</div>`}
+
+
+/* 3.25b · Entrada de Canais (pedido do Marco, 28/12): antes da configuração, botões grandes com a IMAGEM do canal final,
+   como o cliente vê, e não a tela de configuração. Clica e entra; "Canais" volta. O título fica com o nome do canal
+   (Portal continua Portal) e uma frase explica o que é. Refs: Intercom Omnichannel (conversa na cara de cada app),
+   Shopify Sales channels (agrupar por onde o cliente está, logo oficial), Zapier (catálogo de apps). estudo/grupo-a.md */
+/* 3.25.2 · Apps e MCP, a tela mais visual de Canais (pedido do André em 27/12: "essa tela aqui tem que ser as mais visuais").
+   Cada app é um cartão com a logo grande, o que o IAgente faz com ele e quanto usou hoje. App caído fica vermelho, com o conserto ali mesmo.
+   Refs: Zapier (apps com logo e o que cada um faz), Shopify Canais de venda (estado de cada canal no cartão), Linear Integrações (grade de logos para adicionar). */
+const APPI={'Google Agenda':{b:'googlecalendar',faz:['Vê os horários livres','Marca retiradas'],u:12,fail:'Sem ele, ninguém marca retiradas pelo chat'},'CRM do escritório':{faz:['Lê leads e vendas','Registra contatos novos'],u:0,fail:'Sem ele, o relatório de leads de segunda não sai'},'Sistema de pedidos da loja':{faz:['Consulta pedidos','Muda o status do pedido'],u:31,fail:'Sem ele, ninguém consulta pedidos pelo chat'}};
+function cnApps(a,x,o,ed){
+ const nm=esc(a.name),A=art(a),L=[...x.integ.map(g=>({...g,t:'app'})),...o.mcp.map(m=>({n:m.n,u:m.u,ok:m.ok!==false,t:'mcp'}))];
+ const on=L.filter(g=>g.ok),tot=on.reduce((s,g)=>s+((APPI[g.n]||{}).u||0),0),off=L.filter(g=>!g.ok);
+ const bars=u=>`<span class="cap-sp" aria-hidden="true">${[3,5,2,6,4,7,5,8,6,9].map((v,i)=>`<i style="height:${u?Math.max(4,Math.round(v*2.4)):3}px"></i>`).join('')}</span>`;
+ const logo=g=>{const b=(APPI[g.n]||{}).b;return b?brand(b,44):`<span class="cap-lg">${ic(g.t==='mcp'?'server':g.i||'plug')}</span>`};
+ const tile=(g,i)=>{const f=(APPI[g.n]||{}).faz||['Consulta dados','Registra o que acontece'],u=(APPI[g.n]||{}).u||0;
+  return `<article class="cap ${g.ok?'on':'off'}"><div class="cap-h">${logo(g)}<div class="cap-t"><b>${esc(g.n)}</b>${g.ok?`<span class="cap-st ok">${ic('check','s')}Conectado${g.t==='mcp'?` · MCP`:''}</span>`:`<span class="cap-st bad">${ic('triangle-alert','s')}Desconectado</span>`}</div></div>
+   <ul class="cap-faz">${f.map(z=>`<li>${ic('arrow-right','s')}${z}</li>`).join('')}</ul>
+   <div class="cap-f">${g.ok?`${bars(u)}<span class="cap-u"><b class="num">${u}</b> ${u===1?'uso':'usos'} hoje</span>`:`<span class="cap-why">${(APPI[g.n]||{}).fail||'Sem ele, parte do trabalho para'}</span>`}
+   ${!g.ok&&ed?`<button class="btn p sm" data-act="cn-appfix" data-id="${a.id}" data-n="${esc(g.n)}">${ic('refresh-cw','s')}Reconectar</button>`:''}</div></article>`};
+ const pop=['googlecalendar','hubspot','slack','gmail','whatsapp','meta'];
+ return `<div class="cn-card cn-oc cap-wrap"><div class="cn-och"><span class="oi big">${ic('plug')}</span><div><h3>Apps e servidores MCP</h3><p class="cn-sub">Sistemas que ${A} ${nm} usa para consultar e registrar coisas durante a conversa.</p></div></div>
+  <div class="cap-sum"><div><b class="num">${on.length}</b><span>${on.length===1?'app ligado':'apps ligados'}</span></div><div><b class="num">${tot}</b><span>usos hoje</span></div><div class="${off.length?'bad':''}"><b class="num">${off.length}</b><span>para resolver</span></div></div>
+  <div class="cap-grid">${[...off,...on].map(tile).join('')}
+   <article class="cap add"><div class="cap-logos" aria-hidden="true">${pop.map(b=>brand(b,30)).join('')}</div><b>Conectar outro app</b><span>Mais de 40 apps prontos na Loja, ou um servidor MCP seu.</span><div class="cap-add-a"><a class="btn s sm" href="#loja">${ic('store','s')}Ver na Loja</a>${ed?`<button class="btn g sm" data-act="ag-addtec" data-id="${a.id}">${ic('plus','s')}MCP próprio</button>`:''}</div></article>
+  </div>
+  <div class="cn-rows cap-exp"><div class="cn-row"><span class="oi">${ic('download','s')}</span><div class="tx"><b>Exportar conversas</b><span>Planilha com todas as conversas deste IAgente.</span></div><button class="btn g sm" data-act="cv-export">Exportar</button></div></div></div>`;
+}
+const TXCN={tit:a=>`Canais ${do_(a)} ${a.name}`,sub:a=>`Escolha onde ${art(a)} ${a.name} atende. Cada cartão mostra o que o cliente vê.`,
+ grupos:{cli:'Onde seus clientes conversam',eq:'Onde sua equipe usa',fer:'Ferramentas que usa'},
+ on:'Ligado',off:'Desligado',ligar:'Conectar',abrir:'Abrir',hoje:n=>`${n} conversas hoje`,voltar:'Canais',
+ c:{portal:['Portal','Uma página só para conversar. O cliente abre o link ou o QR e fala, sem baixar nada.'],
+  bolha:['Bolha no site','Um balão no canto do seu site. O cliente clica e conversa ali mesmo.'],
+  wa:['WhatsApp','Responde no número da loja, com fotos, áudios e confirmação de pedido.'],
+  mail:['E-mail','Lê os e-mails que chegam e responde em minutos, do seu endereço.'],
+  tel:['Telefone','Atende ligações com a voz que você escolheu e anota recados.'],
+  slack:['Slack','Responde a equipe no canal e avisa quando algo precisa de alguém.'],
+  tg:['Telegram','Atende no grupo ou no canal da loja no Telegram.'],
+  meet:['Reuniões','Entra na chamada, anota tudo e manda o resumo depois.'],
+  apps:['Apps e MCP','Usa a agenda, o CRM e outros apps para resolver sozinho.']},
+ loja:['Quer outro IAgente para outro canal?','Na Loja há IAgentes prontos para vendas, encomendas e cobrança.','Ver a Loja']};
+function cnArt(a,k,S){const n=esc(a.name),av=s=>cnAv(a,s);
+ const M={
+ portal:`<div class="cna-ph"><div class="cna-pt"><span class="u">os.headoffice.ai</span></div><div class="cna-hd">${av(18)}<b>${n}</b></div><i class="b in">Oi! Quer ver o cardápio de hoje?</i><i class="b out">Quero sim</i><i class="b in">Aqui está 🍰</i><span class="cna-in">Mensagem</span></div>`,
+ bolha:`<div class="cna-site"><div class="bar"><i></i><i></i><i></i><span>${esc(S.d)}</span></div><div class="pg"><i style="width:62%"></i><i style="width:84%"></i><i style="width:46%"></i><i class="bt"></i></div><div class="cna-pp">Posso ajudar?</div><span class="cna-dt">${av(30)}</span></div>`,
+ wa:`<div class="cna-wa"><div class="hd">${av(18)}<b>${esc(S.n)}</b><span>online</span></div><i class="b in">Vocês fazem bolo para sábado?</i><i class="b out">Fazemos! Para quantas pessoas? ✓✓</i><i class="b in">Umas 30</i></div>`,
+ mail:`<div class="cna-mail"><div class="r"><b>Juliana</b><span>Orçamento de festa</span></div><div class="r on"><b>${n}</b><span>Re: Orçamento de festa</span></div><div class="r"><b>Pedro</b><span>Horário de sábado</span></div><div class="r"><b>Ana</b><span>Encomenda 1043</span></div></div>`,
+ tel:`<div class="cna-tel"><span class="av">${av(46)}</span><b>${n}</b><span class="t">em ligação · 00:42</span><div class="w">${Array.from({length:14},(_,i)=>`<i style="height:${4+((i*7)%11)*1.4}px"></i>`).join('')}</div><span class="end">${ic('phone','s')}</span></div>`,
+ slack:`<div class="cna-sl"><div class="sb"><i></i><i></i><i></i></div><div class="mn"><b># atendimento</b><div class="m"><span class="a">P</span><span><b>Paula</b> Alguém viu o pedido 1043?</span></div><div class="m">${av(18)}<span><b>${n} <em>app</em></b> Saiu às 10h, chega às 14h.</span></div></div></div>`,
+ tg:`<div class="cna-tg"><div class="hd">${brand('telegram',16,true)}<b>Grupo da loja</b></div><i class="b in">Tem pão de queijo hoje?</i><i class="b out">Tem! Sai do forno às 16h.</i></div>`,
+ meet:`<div class="cna-meet"><span class="t"><i>JS</i></span><span class="t"><i>MC</i></span><span class="t me">${av(30)}<em>${n} anotando</em></span><span class="t"><i>AL</i></span></div>`,
+ apps:`<div class="cna-apps"><i class="b out">Tem horário amanhã?</i><i class="b in"><span class="ap">${brand('googlecalendar',12,true)} Agenda</span>Tenho às 10h e às 15h. Reservo?</i><div class="lg">${brand('googlecalendar',22)}${brand('gmail',22)}${brand('hubspot',22)}${brand('slack',22)}</div></div>`};
+ return `<div class="cna k-${k}" aria-hidden="true">${M[k]||''}</div>`}
+function cnHome(a,c,S,ed){const h=[...a.id].reduce((x,ch)=>x+ch.charCodeAt(0),0);
+ const card=(k,i)=>{const on=cnTabOn(a,c,k),[t,f]=TXCN.c[k],lg={wa:'whatsapp',mail:'gmail',slack:'slack',tg:'telegram',meet:'googlemeet'}[k];
+  return `<button class="cnh-card ${on?'on':''}" data-act="cn-tab" data-k="${k}" aria-label="${esc(t)}. ${esc(f)} ${on?TXCN.on:TXCN.off}">${cnArt(a,k,S)}
+   <span class="cnh-tx"><span class="cnh-t">${lg?brand(lg,20):`<span class="cnh-ic">${ic({portal:'qr-code',bolha:'message-circle',tel:'phone',apps:'blocks'}[k]||'circle','s')}</span>`}<b>${esc(t)}</b></span><span class="cnh-f">${esc(f)}</span>
+   <span class="cnh-st">${on&&k==='apps'&&X(a).integ.some(g=>!g.ok)?`<i class="d bad"></i>${X(a).integ.filter(g=>!g.ok).length} para resolver`:on?`<i class="d on"></i>${k==='apps'||k==='meet'?TXCN.on:TXCN.hoje(2+(h+i*5)%17)}`:`<i class="d"></i>${TXCN.off}<span class="cnh-go">${TXCN.ligar}${ic('arrow-right','s')}</span>`}</span></span></button>`};
+ const grp=(g,ks,cls='')=>`<section class="cnh-g ${cls}"><h3>${TXCN.grupos[g]}</h3><div class="cnh-grid">${ks.map(card).join('')}</div></section>`;
+ const lf=['bento','rita','gui'].map(id=>AG(id)).filter(Boolean);
+ return `<div class="cnh">
+  <header class="cnh-h"><div><h2>${esc(TXCN.tit(a))}</h2><p>${esc(TXCN.sub(a))}</p></div></header>
+  ${grp('cli',['portal','bolha','wa','mail','tel'])}${grp('eq',['slack','tg','meet'])}${grp('fer',['apps'],'cnh-one')}
+  <a class="cnh-loja" href="#loja-iagentes"><span class="fc">${lf.map(x=>face(x,34)).join('')}</span><span class="tx"><b>${TXCN.loja[0]}</b><span>${TXCN.loja[1]}</span></span><span class="btn s sm">${TXCN.loja[2]}${ic('arrow-right','s')}</span></a></div>`}
 
 function cnSection(a,o,x,ed){const c=CN(a),S=cnSite();
+ if(c.tab==='home'){const enter2=cnLast!==a.id+':home';cnLast=a.id+':home';return `<section class="cn cn-home" id="b-onde" data-tab="home"><div class="cn-body${enter2?' cn-enter':''}">${cnHome(a,c,S,ed)}</div></section>`}
  const key=a.id+':'+c.tab+':'+(c.tab==='portal'?(c.p.first?'w'+c.p.step:'v'):c.tab==='bolha'?c.b.step:'');const enter=key!==cnLast;cnLast=key;if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>document.querySelectorAll('.cnc-body[id]').forEach(e=>{e.scrollTop=e.scrollHeight}));
- const tabs=`<nav class="cn-chans" aria-label="Canais ${do_(a)} ${esc(a.name)}">${CNT.map(([k,l])=>`<button data-act="cn-tab" data-k="${k}" aria-current="${c.tab===k?'page':'false'}"><i class="d ${cnTabOn(a,c,k)?'on':''}" aria-hidden="true"></i>${l}</button>`).join('')}</nav>`;
+ const tabs=`<div class="cn-chw"><button class="cn-back" data-act="cn-tab" data-k="home">${ic('arrow-left','s')}${TXCN.voltar}</button><nav class="cn-chans" aria-label="Canais ${do_(a)} ${esc(a.name)}">${CNT.map(([k,l])=>`<button data-act="cn-tab" data-k="${k}" aria-current="${c.tab===k?'page':'false'}"><i class="d ${cnTabOn(a,c,k)?'on':''}" aria-hidden="true"></i>${l}</button>`).join('')}</nav></div>`;
  const body=c.tab==='portal'?(c.p.first?cnWizard(a,c,S,ed):cnVitrine(a,c,S,ed)):c.tab==='bolha'?cnBolha(a,c,S,ed):cnOther(a,c,o,x,ed);
  return `<section class="cn" id="b-onde" data-tab="${c.tab}">${tabs}<div class="cn-body${enter?' cn-enter':''}">${body}</div></section>`}
 
@@ -751,7 +814,7 @@ document.addEventListener('pointerup',cnUp);document.addEventListener('pointerca
 function cnPatch(k,v){document.querySelectorAll(`[data-cn-live="${k}"]`).forEach(e=>{e.textContent=v})}
 
 Object.assign(A,{
- 'cn-tab'(el){const a=cnA();if(!a)return;const c=CN(a);c.tab=el.dataset.k;st.pop=null;const nv=document.querySelector('.cn-chans'),sl=nv?nv.scrollLeft:0;render();const n2=document.querySelector('.cn-chans');if(n2){n2.scrollLeft=sl;const cur=n2.querySelector('[aria-current=page]');if(cur){const r=n2.getBoundingClientRect(),q=cur.getBoundingClientRect();if(q.right>r.right-24)n2.scrollLeft+=q.right-r.right+40;else if(q.left<r.left+24)n2.scrollLeft-=r.left-q.left+40}}},
+ 'cn-tab'(el){const a=cnA();if(!a)return;const c=CN(a);const from=c.tab;const SCs=()=>[document.getElementById('os-pane'),document.querySelector('.frame'),document.scrollingElement].find(e=>e&&e.scrollHeight>e.clientHeight+2);if(from==='home'&&el.dataset.k!=='home'){const z=SCs();c.homeY=z?z.scrollTop:0}c.tab=el.dataset.k;st.pop=null;const nv=document.querySelector('.cn-chans'),sl=nv?nv.scrollLeft:0;render();if(from!=='home'&&c.tab==='home'&&c.homeY!=null){const z=SCs();if(z)z.scrollTop=c.homeY}else if((from==='home')!==(c.tab==='home')){/* 3.25.2: trocar entre a entrada e um canal abre a tela nova no começo da seção, sem mexer na rolagem dentro do mesmo canal */const sec=document.querySelector('.cn');const sc=[document.getElementById('os-pane'),document.querySelector('.frame'),document.scrollingElement].find(e=>e&&e.scrollHeight>e.clientHeight+2&&e.scrollTop>0);if(sec&&sc){const r=sec.getBoundingClientRect();let b=sc===document.scrollingElement?0:sc.getBoundingClientRect().top;document.querySelectorAll('.os-rail,.os-agh').forEach(e=>{const cs=getComputedStyle(e);if(cs.position==='sticky'||cs.position==='fixed'){const q=e.getBoundingClientRect();if(q.top<=b+4+q.height&&q.bottom>b)b=Math.max(b,q.bottom)}});const d=r.top-b-12;if(d<0)sc.scrollTop+=d}}const n2=document.querySelector('.cn-chans');if(n2){n2.scrollLeft=sl;const cur=n2.querySelector('[aria-current=page]');if(cur){const r=n2.getBoundingClientRect(),q=cur.getBoundingClientRect();if(q.right>r.right-24)n2.scrollLeft+=q.right-r.right+40;else if(q.left<r.left+24)n2.scrollLeft-=r.left-q.left+40}}},
  'cn-wstep'(el){const a=cnA(),c=CN(a),v=+el.dataset.v;if(c.p.step===0&&v>0&&!c.p.title.trim()){toast('Dê um título para a página.');focusSoon('#cn-title');return}if(c.p.step===1&&v>1&&c.p.access==='senha'&&!c.p.pass.trim()){toast('Escreva a senha que os clientes vão usar.');focusSoon('#cn-pass');return}c.p.edit=false;c.p.step=Math.max(0,Math.min(2,v));render()},
  'cn-wdone'(){const a=cnA(),c=CN(a);c.p.first=false;c.p.on=true;c.p.born=true;a.saved=Date.now();render();setTimeout(()=>{c.p.born=false},1600);toast(`A página ${do_(a)} ${a.name} está pronta. Copie o link ou baixe o QR.`,()=>{c.p.first=true;c.p.step=2;render()})},
  'cn-skip'(){const a=cnA(),c=CN(a);c.p.first=false;c.p.edit=false;render();toast('Roteiro pulado. Dá para refazer no menu da página.',()=>{c.p.first=true;render()})},
@@ -815,3 +878,7 @@ Object.assign(INPUTS,{
  'cn-priv'(el){const a=cnA(),c=CN(a);c.p.priv=el.value}
 });
 }
+
+/* 3.25.2: a aba do canal aberto fica sempre à vista na fileira, também quando a tela é redesenhada sem clique (voltar para a página, trocar de tema) */
+(()=>{const fit=()=>document.querySelectorAll('.cn-chans:not([data-fit])').forEach(n=>{n.dataset.fit='1';const cur=n.querySelector('[aria-current=page]');if(!cur)return;const r=n.getBoundingClientRect(),q=cur.getBoundingClientRect();if(q.right>r.right-8)n.scrollLeft+=q.right-r.right+40;else if(q.left<r.left+8)n.scrollLeft-=r.left-q.left+40});
+ new MutationObserver(fit).observe(document.documentElement,{childList:true,subtree:true})})();

@@ -74,10 +74,10 @@ class Vivo extends HTMLElement{
   fg.globalCompositeOperation='source-over';fg.globalAlpha=1;fg.clearRect(0,0,folha.width,folha.height);
   const G=this.G&&this.G.img;
   const grade=(fg,im,ew,eh)=>{const gx=this.x*(n-1),gy=this.y*(n-1),x0=Math.floor(gx),y0=Math.floor(gy),u=gx-x0,v=gy-y0,x1=Math.min(n-1,x0+1),y1=Math.min(n-1,y0+1),p=(i,j,al)=>{fg.globalAlpha=al;fg.drawImage(im,i*ew,j*eh,ew,eh,0,0,ew,eh)};
-   p(x0,y0,1);if(u>.02)p(x1,y0,u);if(v>.02){p(x0,y1,v*(1-u));if(u>.02)p(x1,y1,v*u)}fg.globalAlpha=1};
-  if(this.q>.02&&G){const gw=G.width/5,gh=G.height/6,q=Math.min(5,this.q),i=Math.floor(q),r=q-i;
-   if(i===0){fg.globalAlpha=1;fg.drawImage(A,(n>>1)*w,(n>>1)*h,w,h,0,0,w,h)}else{fg.globalAlpha=1;fg.drawImage(G,(i-1)*gw,this.gu*gh,gw,gh,0,0,w,h)}
-   if(r>.02&&i<5){fg.globalAlpha=r;fg.drawImage(G,i*gw,this.gu*gh,gw,gh,0,0,w,h)}}
+   /* 3.25.2: um quadro só, o mais perto. Misturar quadros vizinhos com transparência deixava olhos e boca dobrados (rosto borrado no hover) */p(u<.5?x0:x1,v<.5?y0:y1,1);fg.globalAlpha=1};
+  if(this.q>.02&&G){const gw=G.width/5,gh=G.height/6,i=Math.min(5,Math.round(this.q));
+   /* 3.25.2: cada passo da expressão é um quadro inteiro, sem sobrepor dois quadros, para o rosto ficar sempre nítido */
+   if(i===0){fg.globalAlpha=1;fg.drawImage(A,(n>>1)*w,(n>>1)*h,w,h,0,0,w,h)}else{fg.globalAlpha=1;fg.drawImage(G,(i-1)*gw,this.gu*gh,gw,gh,0,0,w,h)}}
   else{grade(fg,A,w,h);const P=this.P&&this.P.img;if(this.b>.02&&P){const [e,f]=m.olh,s=w/(c-a),ew=P.width/n,eh=P.height/n;
     if(palp.width!==ew||palp.height!==eh){palp.width=ew;palp.height=eh}pg.globalCompositeOperation='source-over';pg.clearRect(0,0,ew,eh);grade(pg,P,ew,eh);
     pg.globalCompositeOperation='destination-in';pg.drawImage(veu(ew,eh),0,0);fg.globalAlpha=this.b;fg.drawImage(palp,Math.round((e-a)*s),Math.round((f-b)*s))}}

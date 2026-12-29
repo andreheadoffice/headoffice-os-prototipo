@@ -1242,8 +1242,24 @@ html.lg .toast{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 40px rgba(0,
 @media(max-width:767px){
  .frame .os-agh .lg-ph{width:calc(100% + var(--gx,8px)*2)!important;height:520px!important;-webkit-mask-image:radial-gradient(ellipse 70% 52% at 26% 18%,#000 0%,rgba(0,0,0,.5) 32%,rgba(0,0,0,.14) 64%,transparent 100%),linear-gradient(180deg,transparent,#000 40px)!important;mask-image:radial-gradient(ellipse 70% 52% at 26% 18%,#000 0%,rgba(0,0,0,.5) 32%,rgba(0,0,0,.14) 64%,transparent 100%),linear-gradient(180deg,transparent,#000 40px)!important}
  .frame .os-agh::before{width:calc(100% + var(--gx,8px)*2)!important;height:560px!important;-webkit-mask-image:linear-gradient(180deg,transparent,#000 40px);mask-image:linear-gradient(180deg,transparent,#000 40px)}
- .frame .os-rail{border-image:none!important;border:0!important;background:rgba(18,18,18,.42)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-radius:14px!important}
+ .frame .os-rail{border-image:none!important;border:0!important;border-radius:14px!important}
+ /* 3.25.2: fileira presa no celular. Sem vidro, chapada; com vidro, fundo que segura o texto em 4,5:1 com qualquer coisa passando por baixo */
+ /* o fundo fica numa caixa em volta (.sbar), porque a fileira esmaece nas pontas e o esmaecido deixaria ver o que passa por baixo */
+ .sbar{display:block;position:sticky;top:56px;z-index:5;border-radius:14px}
+ .sbar>.os-rail,.sbar>.cf-nav{position:static!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+ html:not(.lg) .frame .sbar{background:var(--bg)}
+ html.lg .frame .sbar{background:rgba(18,18,18,.88);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+ /* presa: ocupa a moldura de borda a borda, sem canto próprio, com linha fina embaixo; só a largura muda, então não pula ao prender e ao soltar */
+ .sbar{border-bottom:1px solid transparent}
+ .sbar.stuck{margin-left:calc(-1*var(--sbl,16px));margin-right:calc(-1*var(--sbr,16px));padding-left:var(--sbl,16px);padding-right:var(--sbr,16px);border-radius:0;border-bottom-color:var(--line2)}
+ html.lg .sbar.stuck{border-bottom-color:rgba(255,255,255,.12)}
+ /* Configurações: a fileira acompanha a página inteira, não só a coluna do perfil */
+ .cf-side{display:contents}
+ /* o bloco que tem a fileira presa não desliza na entrada: se deslizasse, a fileira desceria junto e abriria folga em cima */
+ .content.enter>:has(.sbar){animation:none!important}
+ .cf-side>.cf-me{margin-bottom:12px}
 }
+@media(min-width:768px){.sbar{display:contents}}
 /* v3.10b topo apertado (painel aberto, tela estreita): o logo mantém distância fixa dos dois lados */
 .top.tight1 .credits .pl{display:none}
 .top.tight2 .officebtn{display:none}
@@ -1467,7 +1483,7 @@ html.lg .bub.au .vp,html.lg .cv-b .bb.au .vp{background:transparent!important}
  .app .top{flex:none;position:relative;top:auto}
  .frame{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
  .frame::-webkit-scrollbar{display:none}
- .os-rail,.cf-side .cf-nav{top:0!important}
+ .os-rail,.cf-side .cf-nav,.sbar{top:0!important}
  .frame .ag-top{top:0!important}
  .frame .cf-save{top:6px!important}
  .frame .ag-nav,.frame .lb-fold,.frame .cf-nav,.frame .cv-side{top:0}

@@ -1,6 +1,6 @@
 /* Service worker: guarda a casca do protótipo para abrir rápido e sem internet.
    Cada versão publicada troca o nome abaixo. Quem já instalou recebe o aviso de versão nova e escolhe quando atualizar. */
-const V='ho-proto-3.25.1';
+const V='ho-proto-3.25.2';
 self.addEventListener('install',e=>{if(!self.registration.active)self.skipWaiting()});
 self.addEventListener('message',e=>{if(e.data==='atualizar')self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

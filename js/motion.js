@@ -68,8 +68,10 @@ const fix=()=>{const f=document.querySelector('.frame');if(f&&getComputedStyle(f
  const SIDES=['.cbp','.panel','.drawer','.modal','.backdrop'];
  const key=e=>e.classList.contains('cbp')?'cbp':e.classList.contains('panel')?'panel':e.classList.contains('drawer')?'drawer':e.classList.contains('modal')?'modal':'backdrop';
  const edge=e=>{if(matchMedia('(max-width:767px)').matches&&!e.classList.contains('drawer'))return 'bottom';if(e.classList.contains('modal'))return 'center';if(e.classList.contains('backdrop'))return 'fade';if(e.classList.contains('cbp')&&e.classList.contains('dock'))return 'left';return 'right'};
- const off=(e,r)=>{const g=edge(e);if(g==='left')return `translateX(${-Math.round(r.right+8)}px)`;if(g==='right')return `translateX(${Math.round(innerWidth-r.left+8)}px)`;if(g==='bottom')return `translateY(${Math.round(innerHeight-r.top)}px)`;if(g==='center')return 'translate(-50%,-48%) scale(.97)';return 'none'};
- const onT=e=>edge(e)==='center'?'translate(-50%,-50%)':'none';
+ /* 3.25.2: a posição de repouso do próprio elemento (no celular, um modal centrado tem translate(-50%,-50%)) entra na animação, para ele não deslizar torto e pular no fim */
+ const base=e=>{if(e._b!==undefined)return e._b;const t=getComputedStyle(e).transform;return e._b=(t&&t!=='none')?t:''};
+ const off=(e,r)=>{const g=edge(e),b=base(e);if(g==='left')return `${b} translateX(${-Math.round(r.right+8)}px)`;if(g==='right')return `${b} translateX(${Math.round(innerWidth-r.left+8)}px)`;if(g==='bottom')return `${b} translateY(${Math.round(innerHeight-r.top)}px)`;if(g==='center')return 'translate(-50%,-48%) scale(.97)';return 'none'};
+ const onT=e=>edge(e)==='center'?'translate(-50%,-50%)':(base(e)||'none');
  const prev=render;
  render=function(){
   if(RM()||!Element.prototype.animate)return prev.apply(this,arguments);
@@ -81,9 +83,9 @@ const fix=()=>{const f=document.querySelector('.frame');if(f&&getComputedStyle(f
   if(!leaving.length&&!coming.length)return;
   const T=coming.some(k=>k!=='backdrop')?OPEN:CLOSE;
   leaving.forEach(k=>{const {el,r}=old[k];if(!r.width)return;el.classList.add('fx-ghost');el.setAttribute('aria-hidden','true');el.removeAttribute('id');el.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
-   const g=edge(el);const cs=el.style;if(g!=='center'){cs.left=r.left+'px';cs.top=r.top+'px';cs.width=r.width+'px';cs.height=r.height+'px';cs.right='auto';cs.bottom='auto';cs.margin='0'}cs.pointerEvents='none';cs.animation='none';document.body.appendChild(el);
+   const g=edge(el);const cs=el.style;if(g!=='center'){el._b='';cs.left=r.left+'px';cs.top=r.top+'px';cs.width=r.width+'px';cs.height=r.height+'px';cs.right='auto';cs.bottom='auto';cs.margin='0'}cs.pointerEvents='none';cs.animation='none';document.body.appendChild(el);
    const a=el.animate(g==='fade'?[{opacity:1},{opacity:0}]:[{transform:onT(el),opacity:1},{transform:off(el,r),opacity:g==='center'?0:.6}],{...CLOSE,fill:'forwards'});a.onfinish=()=>el.remove();setTimeout(()=>el.remove(),CLOSE.duration+120)});
-  coming.forEach(k=>{const el=now[k];el.style.animation='none';const r=el.getBoundingClientRect();const g=edge(el);
+  coming.forEach(k=>{const el=now[k];el.style.animation='none';delete el._b;base(el);const r=el.getBoundingClientRect();const g=edge(el);
    el.animate(g==='fade'?[{opacity:0},{opacity:1}]:[{transform:off(el,r),opacity:g==='center'?0:.6},{transform:onT(el),opacity:1}],T)});
   const f1=document.querySelector('.frame');if(f0&&f1&&fr0){Promise.resolve().then(()=>{const fr1=f1.getBoundingClientRect(),dl=fr0.left-fr1.left,dr=fr1.right-fr0.right;if(Math.abs(dl)<2&&Math.abs(dr)<2)return;const cs=getComputedStyle(f1),ml=parseFloat(cs.marginLeft)||0,mr=parseFloat(cs.marginRight)||0;
    const keep=[f1,...document.querySelectorAll('#os-pane,#cf-pane')].map(e=>[e,e.scrollTop]);
@@ -199,3 +201,11 @@ const fix=()=>{const f=document.querySelector('.frame');if(f&&getComputedStyle(f
  const ask=()=>{if(!q)q=requestAnimationFrame(upd)};
  document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('frame'))ask()},true);
  addEventListener('resize',ask);new MutationObserver(ask).observe(document.documentElement,{childList:true,subtree:true});ask()})();
+
+/* 3.25.2 fileira presa no celular (.sbar): ao prender no alto da moldura, passa a ocupar a moldura de borda a borda */
+;(function(){const fit=()=>{const f=document.querySelector('.frame');if(!f)return;const fr=f.getBoundingClientRect(),top=fr.top+f.clientTop;
+ document.querySelectorAll('.sbar').forEach(s=>{if(getComputedStyle(s).position!=='sticky'){s.classList.remove('stuck');return}
+  const r=s.getBoundingClientRect(),on=f.scrollTop>0&&Math.abs(r.top-top)<1.5;
+  if(!s.classList.contains('stuck')){const l=Math.round(r.left-fr.left-f.clientLeft),rr=Math.round(fr.right-f.clientLeft-r.right);s.style.setProperty('--sbl',l+'px');s.style.setProperty('--sbr',rr+'px')}
+  if(on!==s.classList.contains('stuck'))s.classList.toggle('stuck',on)})};
+ document.addEventListener('scroll',fit,true);addEventListener('resize',fit);document.addEventListener('animationend',()=>requestAnimationFrame(fit),true);new MutationObserver(()=>requestAnimationFrame(fit)).observe(document.documentElement,{childList:true,subtree:true})})();
