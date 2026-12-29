@@ -1159,7 +1159,9 @@ html.lg .lg-ov .card,html.lg .lg-ov .os-over{background:var(--lg-fill),rgba(20,2
 .os-rail .os-rdot,.os-rdot{background:var(--c)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 22%,transparent)}
 .os-rail a.dz{--c:var(--risk)!important}
 /* v3.9 quadros com altura da moldura: a página não rola, cada coluna rola por dentro */
-html.bfit-on .frame .content{padding-bottom:84px}
+html.bfit-on .frame .content{padding-bottom:16px}
+/* 3.28.1: o quadro vai até perto do fim da moldura; a última coluna ganha folga embaixo para o balão da Iara não cobrir o último cartão */
+.bfit>.tk-col:last-child .tk-cards,.bfit>.crm-col:last-child .crm-cards{padding-bottom:76px}
 .bfit{height:var(--bh);grid-auto-rows:100%;align-items:stretch;padding-bottom:0!important}
 .bfit>.tk-col,.bfit>.crm-col,.bfit>.db2-col{height:100%;min-height:0!important;display:flex;flex-direction:column;overflow:hidden}
 .bfit .tk-cards,.bfit .crm-cards,.bfit .db2-cards{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px;margin:0 -2px}

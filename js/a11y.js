@@ -177,7 +177,8 @@ function libras(){let w=document.getElementById('a11y-lb');
  const sc=document.createElement('script');sc.src='https://vlibras.gov.br/app/vlibras-plugin.js';sc.onload=()=>{if(P.libras)vlStart()};sc.onerror=()=>{vlState='fail'};document.head.appendChild(sc);setTimeout(()=>{if(vlState==='loading'&&!vlInit&&!window.VLibras)vlState='fail'},8000)}
 function librasPos(){const w=document.getElementById('a11y-lb');if(!w)return;const f=document.querySelector('.iara-fab,.cbub,.ib-fab,#iarafab,.fab');if(f){const r=f.getBoundingClientRect();if(r.width){w.style.right=Math.round(innerWidth-r.right+(r.width-48)/2)+'px';w.style.bottom=Math.round(innerHeight-r.top+12)+'px';return}}w.style.right='';w.style.bottom=''}
 addEventListener('resize',librasPos);
-A['a11y-lbgo']=()=>{const b=document.querySelector('[vw-access-button]');if(vlState==='ok'&&b){b.click();return}
+A['a11y-lbgo']=()=>{const W=window.VLibrasWidget;if(vlState==='ok'&&W&&typeof W.open==='function'){W.open();return}/* versão 7 do VLibras: abre pela função dele */
+ const b=document.querySelector('[vw-access-button]');if(vlState==='ok'&&b){b.click();return}
  openModal({k:'a11y-lb'})};
 const GH='https://andreheadoffice.github.io/headoffice-os-prototipo/';const onGH=()=>/github\.io$/.test(location.hostname);
 A['a11y-lbretry']=()=>{if(!window.VLibras){document.querySelectorAll('script[src*="vlibras.gov.br"]').forEach(e=>e.remove());vlState='off';vlInit=false}st.modal=null;libras();render();toast('Carregando o VLibras de novo.')};
@@ -302,6 +303,7 @@ html.a11y-big .btn,html.a11y-big .chip{height:auto;min-height:var(--h);padding-t
 #a11y-lb{position:fixed;right:24px;bottom:96px;z-index:89}
 .a11y-lbb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--t1);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
 .a11y-lbb svg{width:22px;height:22px}
+#vlibras-access-wrapper{display:none!important}
 [vw] [vw-access-button]{position:fixed!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
 .a11y{display:flex;flex-direction:column;gap:14px;max-width:780px}
 .a11y .a11y-card{margin:0}

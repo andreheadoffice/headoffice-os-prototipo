@@ -156,11 +156,15 @@ const fix=()=>{const f=document.querySelector('.frame');if(f&&getComputedStyle(f
  const fit=()=>{const b=document.querySelector(B);const de=document.documentElement;
   if(!b||matchMedia('(max-width:767px)').matches){de.classList.remove('bfit-on');if(b){b.classList.remove('bfit');b.style.removeProperty('--bh')}return}
   const fr=document.querySelector('.frame'),fs=fr?getComputedStyle(fr):null;let h;
-  if(fr&&/(auto|scroll)/.test(fs.overflowY)){const off=b.getBoundingClientRect().top-fr.getBoundingClientRect().top+fr.scrollTop;h=Math.floor(fr.clientHeight-off-24)}
+  if(fr&&/(auto|scroll)/.test(fs.overflowY)){const off=b.getBoundingClientRect().top-fr.getBoundingClientRect().top+fr.scrollTop;h=Math.floor(fr.clientHeight-off-16)}
   else{const top=b.getBoundingClientRect().top+scrollY;h=Math.floor(innerHeight-top-(fs?parseFloat(fs.marginBottom)||16:16)-24)}
+  /* 3.28.1 · em janelas onde o balão da Iara cai sobre o quadro (de 768 a uns 1280 px), o quadro termina acima dele, para nenhum cartão ficar por baixo */
+  const fb=document.querySelector('.cb-fab'),ct=document.querySelector('.frame .content');let fbo=false;if(fb){const q=fb.getBoundingClientRect(),br=b.getBoundingClientRect();if(q.width&&q.left<br.right-4&&q.right>br.left+4){fbo=true;const need=br.top+h-(q.top-10);if(need>0)h-=need}}
+  /* se a janela é baixa demais e o quadro fica no mínimo, a página rola: o fim ganha folga para o balão não ficar por cima */
+  if(ct)ct.style.paddingBottom=fbo&&h<300?'88px':'';
   h=Math.max(300,h);b.style.setProperty('--bh',h+'px');b.classList.add('bfit');de.classList.add('bfit-on');
   if(fr&&/(auto|scroll)/.test(fs.overflowY)){const over=fr.scrollHeight-fr.clientHeight;if(over>0){h=Math.max(300,h-over);b.style.setProperty('--bh',h+'px')}}
-  b.querySelectorAll(C).forEach(c=>{edge(c);if(!c.dataset.ye){c.dataset.ye=1;c.addEventListener('scroll',()=>edge(c),{passive:true})}})};
+  b.querySelectorAll(C).forEach(c=>{edge(c);if(!c.dataset.ye){c.dataset.ye=1;c.addEventListener('scroll',()=>edge(c),{passive:true})}})};window.hoFit=fit;
  if(typeof render==='function'){const r0=render;window.render=render=function(){const out=r0.apply(this,arguments);fit();requestAnimationFrame(fit);return out}}
  addEventListener('resize',fit);
 })();

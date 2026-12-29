@@ -103,7 +103,7 @@ html.lg .pj-stack>*{box-shadow:0 0 0 2px rgba(30,30,32,.9)}
 /* ---------- abas ---------- */
 const TABS=[['tarefas','Tarefas','list-checks'],['tarefas-projetos','Projetos','folder-kanban'],['tarefas-processos','Processos','workflow'],['tarefas-execucoes','Execuções','activity']];
 window.tkTabs=cur=>{const x=X(),need=x.ex.filter(e=>e.st==='need').length;return `<nav class="tabs tk-tabs" aria-label="Seções de Tarefas">${TABS.map(([r,l])=>`<a href="#${r}" ${cur===r?'aria-current="page"':''}>${l}${r==='tarefas-execucoes'&&need?`<span class="cnt num">${need}</span>`:''}</a>`).join('')}</nav>`};
-const head=cur=>pageHead('list-checks','Tarefas','O que a equipe e os IAgentes estão fazendo, e o que espera por você.',cur==='tarefas-projetos'?`<button class="btn p" data-act="pj-new">${ic('plus','s')}Novo projeto</button>`:cur==='tarefas-processos'?`<button class="btn s" data-act="pr-iara">${ic('sparkles','s')}Montar com a Iara</button><button class="btn p" data-act="pr-new">${ic('plus','s')}Novo processo</button>`:'')+tkTabs(cur);
+const head=cur=>phx({k:'tarefas',tog:false,icon:'list-checks',title:'Tarefas',tabs:tkTabs(cur),desc:'O que a equipe e os IAgentes estão fazendo, e o que espera por você.',acts:cur==='tarefas-projetos'?`<button class="btn p" data-act="pj-new">${ic('plus','s')}Novo projeto</button>`:cur==='tarefas-processos'?`<button class="btn s" data-act="pr-iara">${ic('sparkles','s')}Montar com a Iara</button><button class="btn p" data-act="pr-new">${ic('plus','s')}Novo processo</button>`:''});
 
 /* ---------- dados ---------- */
 const COLORS=[['var(--area-1)','Coral'],['var(--area-2)','Violeta'],['var(--area-3)','Âmbar'],['var(--area-4)','Menta'],['var(--area-5)','Dourado']];

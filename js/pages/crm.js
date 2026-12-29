@@ -101,21 +101,16 @@ function viewMatch(l,snap,pred,pipe){const q=(snap.q||'').trim().toLowerCase(),f
  return (pipe==='all'||l.ag===pipe)&&(!pred||pred(l))&&(!q||[l.n,l.emp,l.want,l.tel,l.mail].join(' ').toLowerCase().includes(q))
   &&(!f.src.length||f.src.includes(l.src))&&(!f.ag.length||f.ag.includes(l.ag))&&(!f.val||VALS.find(v=>v[0]===f.val)[2](l.v))}
 const pipeAgs=()=>[...new Set(S().leads.map(l=>l.ag))].filter(id=>AG(id));
-function pipeHtml(){
+function pipeParts(){
  const s=crmEnsure(),u=s.ui,pp=PIPE(),a=pp!=='all'&&AG(pp),L=s.leads.filter(l=>pp==='all'||l.ag===pp);
  const cv=curView(),dirty=vDirty(),pred=id=>(VW.find(v=>v[0]===id)||[])[3];
  const tabs=[...VW.map(v=>({id:v[0],n:v[1],i:v[2],snap:SNAP0(),pred:v[3]})),...s.views.filter(v=>v.pipe===pp).map(v=>({id:v.id,n:v.n,i:'bookmark',snap:v.snap,own:1,pred:(VW.find(x=>x[0]===v.base)||[])[3]}))];
  const tab=t=>{const on=u.vw===t.id,n=s.leads.filter(l=>viewMatch(l,t.snap,t.pred,pp)).length;
   return `<button class="crm-vt${on?' on':''}" aria-pressed="${on}" data-act="crm-vw" data-v="${t.id}">${ic(t.i,'s')}<span>${esc(t.n)}</span><span class="n num">${n}</span></button>${on&&t.own?`<button class="crm-vm" data-act="pop" data-pop="crm-vmenu" data-id="${t.id}" aria-haspopup="menu" aria-expanded="${st.pop?.k==='crm-vmenu'}" aria-label="Opções da visão ${esc(t.n)}">${ic('ellipsis','s')}</button>`:''}`};
  const open=L.filter(isOpen);
- return `<div class="crm-pipe">
-  <button class="crm-psel" data-act="pop" data-pop="crm-pipes" aria-haspopup="dialog" aria-expanded="${st.pop?.k==='crm-pipes'}">
-   ${a?face(a,34):`<span class="crm-pall">${ic('kanban','s')}</span>`}
-   <span class="tx"><b>${a?`Funil ${art(a)==='a'?'da':'do'} ${esc(a.name)}`:'Todos os funis'}</b><span>${a?esc(pipeName(pp))+' · ':''}${L.length} ${L.length===1?'lead':'leads'} · ${rs(open.reduce((x,l)=>x+l.v,0))} em aberto</span></span>
-   ${ic('chevrons-up-down','s')}<span class="sr">Trocar de funil</span></button>
-  <div class="crm-vrow"><div class="crm-vtabs" role="group" aria-label="Visões ${a?'do funil '+(art(a)==='a'?'da ':'do ')+esc(a.name):'de todos os funis'}">${tabs.map(tab).join('')}</div>
-  <div class="crm-vact" aria-live="polite">${dirty?`<span class="crm-vch">${ic('pencil','s')}Visão mudou</span>${cv.b?'':`<button class="btn s sm" data-act="crm-vsave">Salvar</button>`}<button class="btn ${cv.b?'s':'g'} sm" data-act="crm-vnewopen" data-pop="crm-vnew" aria-haspopup="dialog">Salvar como nova</button><button class="btn g sm" data-act="crm-vundo">Desfazer</button>`:`<button class="btn g sm" data-act="crm-vnewopen" data-pop="crm-vnew" aria-haspopup="dialog">${ic('plus','s')}Nova visão</button>`}</div></div>
- </div>`}
+ const sel=`<button class="phx-sel" data-act="pop" data-pop="crm-pipes" aria-haspopup="dialog" aria-expanded="${st.pop?.k==='crm-pipes'}" aria-label="Trocar de funil. Agora: ${a?`funil ${art(a)==='a'?'da':'do'} ${esc(a.name)}`:'todos os funis'}">${a?face(a,24):`<span class="crm-pall">${ic('kanban','s')}</span>`}<span class="tx">${a?`Funil ${art(a)==='a'?'da':'do'} ${esc(a.name)}`:'Todos os funis'}</span>${ic('chevrons-up-down','s')}</button>`;
+ return {sel,vrow:`<div class="crm-vrow"><div class="crm-vtabs" role="group" aria-label="Visões ${a?'do funil '+(art(a)==='a'?'da ':'do ')+esc(a.name):'de todos os funis'}">${tabs.map(tab).join('')}</div>
+  <div class="crm-vact" aria-live="polite">${dirty?`<span class="crm-vch">${ic('pencil','s')}Visão mudou</span>${cv.b?'':`<button class="btn s sm" data-act="crm-vsave">Salvar</button>`}<button class="btn ${cv.b?'s':'g'} sm" data-act="crm-vnewopen" data-pop="crm-vnew" aria-haspopup="dialog">Salvar como nova</button><button class="btn g sm" data-act="crm-vundo">Desfazer</button>`:`<button class="btn g sm" data-act="crm-vnewopen" data-pop="crm-vnew" aria-haspopup="dialog">${ic('plus','s')}Nova visão</button>`}</div></div>`}}
 POPS['crm-pipes']=()=>{const s=crmEnsure(),pp=PIPE();
  const row=(id,face_,n,sub,cnt,val)=>`<button class="crm-pr" data-act="crm-pipe" data-v="${id}" aria-pressed="${pp===id}">${face_}<span class="tx"><b>${n}</b><span>${sub}</span></span><span class="crm-cnt"><b class="num">${cnt}</b><span class="num">${val}</span></span>${pp===id?ic('check','s'):'<i class="ck"></i>'}</button>`;
  const tot=s.leads,ags=pipeAgs();
@@ -291,7 +286,7 @@ new MutationObserver(()=>{const r=document.querySelector('.crm-vtabs'),a=r&&r.qu
 function cardHtml(l){
  const a=AG(l.ag),d=due(l.nd),open=l.stage!=='fechado'&&l.stage!=='perdido';
  return `<a class="crm-card ${window._crmDrop===l.id?'dropped':''}" style="--sc:${SC(l.stage)}" href="#lead-${l.id}" draggable="true" data-id="${l.id}" aria-label="${esc(l.n)}, ${esc(l.emp)}, ${rs(l.v)}">
-  <div class="crm-top"><span class="crm-av" style="--h:${AVH[[...l.emp].reduce((x,c)=>x+c.charCodeAt(0),0)%AVH.length]}">${esc(initials(l.emp))}</span><div class="crm-nm"><div class="t">${esc(l.n)}</div><div class="e">${esc(l.emp)}</div></div></div>
+  <div class="crm-top"><span class="crm-av" style="--h:${AVH[[...l.n].reduce((x,c)=>x+c.charCodeAt(0),0)%AVH.length]}">${esc(initials(l.n))}</span><div class="crm-nm"><div class="t">${esc(l.n)}</div><div class="e">${esc(l.emp)}</div></div></div>
   <div class="crm-vb" aria-hidden="true"><i style="width:${Math.max(6,Math.min(100,l.v/Math.max(...S().leads.map(z=>z.v))*100))}%"></i></div>
   <div class="r"><span class="v num">${rs(l.v)}</span><span class="m"><span data-tip="Origem: ${SRC[l.src][1]}">${srcIc(l.src)}</span>${a?`<span data-tip="Atendido por ${esc(a.name)}">${face(a,20)}</span>`:''}</span></div>
   ${l.stage==='perdido'?`<div class="nx">${ic('circle-x')}<span>${esc(l.lost||'Sem motivo anotado')}</span></div>`:l.next?`<div class="nx ${open&&d.late?'late':''}">${ic(open&&d.late?'clock':'calendar')}<span>${esc(l.next)} · ${open&&d.late?'atrasada, era ':''}${d.t}</span></div>`:''}
@@ -325,9 +320,16 @@ function bodyHtml(){
  if(!list.length)return `<div class="empty"><div class="eic">${ic('search')}</div><h3>Nenhum lead com esses filtros</h3><p>Tente outra busca ou tire um filtro. Os ${s.leads.length} leads continuam no funil.</p><button class="btn s" data-act="crm-clear">Limpar busca e filtros</button></div>`;
  return s.ui.view==='lista'?listHtml(list):boardHtml(list);
 }
-function sumHtml(){const s=S(),list=filtered(),open=list.filter(l=>l.stage!=='fechado'&&l.stage!=='perdido');const tot=s.leads.filter(l=>PIPE()==='all'||l.ag===PIPE()).length;
+function sumHtml(){const s=S(),list=filtered(),open=list.filter(l=>l.stage!=='fechado'&&l.stage!=='perdido');const tot=s.leads.filter(l=>PIPE()==='all'||l.ag===PIPE()).length;if(list.length===tot)return '';
  const part=list.length===tot?`<b class="num">${list.length}</b> leads`:`<b class="num">${list.length}</b> de ${tot} leads`;
  return `${part} · <b class="num">${rs(open.reduce((x,l)=>x+l.v,0))}</b> em aberto`}
+/* 3.28.1: os quatro números numa faixa baixa, uma linha só */
+function kpiStrip(){
+ const L=S().leads.filter(l=>PIPE()==='all'||l.ag===PIPE()),open=L.filter(l=>!['fechado','perdido'].includes(l.stage)),won=L.filter(l=>l.stage==='fechado'),lost=L.filter(l=>l.stage==='perdido');
+ const late=open.filter(l=>l.nd&&dayDiff(l.nd)<0).length,today=open.filter(l=>l.nd&&dayDiff(l.nd)===0).length;
+ const conv=won.length+lost.length?Math.round(won.length/(won.length+lost.length)*100)+'%':null;
+ const it=(i,c,k,v,d,dc)=>`<div class="phx-ki" style="--kc:${c}"><span class="ki">${ic(i,'s')}</span><span class="kk">${k}</span><b class="num">${v}</b><span class="kd${dc?' '+dc:''}">${d}</span></div>`;
+ return `<div class="phx-k" role="group" aria-label="Resumo do funil">${it('kanban','var(--area-2)','Em aberto',rs(open.reduce((x,l)=>x+l.v,0)),`${open.length} ${open.length===1?'lead':'leads'}`)}${it('handshake','var(--brand)','Fechado',rs(won.reduce((x,l)=>x+l.v,0)),`${won.length} ${won.length===1?'pedido':'pedidos'}`)}${it('target','var(--area-4)','Conversão',conv||'ainda não',conv?`${won.length} de ${won.length+lost.length} decididos`:'aparece no primeiro fechado')}${it('clock','var(--area-3)','Próximas ações',`${today} hoje`,late?`${late} ${late===1?'atrasada':'atrasadas'}`:'nenhuma atrasada',late?'down':'')}</div>`}
 function kpisHtml(){
  const L=S().leads.filter(l=>PIPE()==='all'||l.ag===PIPE()),open=L.filter(l=>!['fechado','perdido'].includes(l.stage)),won=L.filter(l=>l.stage==='fechado'),lost=L.filter(l=>l.stage==='perdido');
  const late=open.filter(l=>l.nd&&dayDiff(l.nd)<0).length,today=open.filter(l=>l.nd&&dayDiff(l.nd)===0).length;
@@ -342,15 +344,18 @@ function kpisHtml(){
 PAGES['crm']=()=>{
  const s=S(),u=s.ui,nf=nFilters();
  const mn=phMin('crm'),Lp=s.leads.filter(l=>PIPE()==='all'||l.ag===PIPE()),op=Lp.filter(l=>l.stage!=='fechado'&&l.stage!=='perdido'),lt=op.filter(l=>l.nd&&dayDiff(l.nd)<0).length,td=op.filter(l=>l.nd&&dayDiff(l.nd)===0).length;
- const head=`<div class="phc${mn?' min':''}">`+pageHead('users','CRM',mn?`<span class="ph-sum"><b class="num">${rs(op.reduce((x,l)=>x+l.v,0))}</b> em aberto · <b class="num">${td}</b> para hoje${lt?` · <b class="num crm-late">${lt}</b> ${lt===1?'atrasada':'atrasadas'}`:''}</span>`:'Contatos de fora que podem virar clientes, do primeiro oi ao pedido fechado.',`${phTog('crm','CRM')}<button class="btn p" data-act="crm-new">${ic('user-plus','s')}Novo lead</button>`)+'</div>';
- if(!s.leads.length)return head+emptyState('users','Seu funil ainda está vazio','Quando alguém de fora falar com um IAgente no WhatsApp ou no site, vira lead aqui, com valor e próxima ação. Assim você vê quanto dinheiro está em negociação e o que fazer hoje.',`<button class="btn p" data-act="crm-new">${ic('user-plus','s')}Adicionar o primeiro lead</button>`)+note();
- return head+(mn?'':kpisHtml())+pipeHtml()+`
- <div class="crm-bar">
+ const P=pipeParts();
+ const head=phx({k:'crm',icon:'users',title:'CRM',sel:P.sel,sum:`<b class="num">${rs(op.reduce((x,l)=>x+l.v,0))}</b> em aberto · <b class="num">${td}</b> para hoje${lt?` · <b class="num crm-late">${lt}</b> ${lt===1?'atrasada':'atrasadas'}`:''}`,desc:'Contatos de fora que podem virar clientes, do primeiro oi ao pedido fechado. Mensagens dos IAgentes para a equipe ficam em Conversas e nunca viram lead.',big:s.leads.length?kpiStrip():'',acts:`<button class="btn p" data-act="crm-new">${ic('user-plus','s')}Novo lead</button>`});
+ if(!s.leads.length)return head+emptyState('users','Seu funil ainda está vazio','Quando alguém de fora falar com um IAgente no WhatsApp ou no site, vira lead aqui, com valor e próxima ação. Assim você vê quanto dinheiro está em negociação e o que fazer hoje.',`<button class="btn p" data-act="crm-new">${ic('user-plus','s')}Adicionar o primeiro lead</button>`);
+ return head+`
+ <div class="crm-bar phx-tools">
+  ${P.vrow}
+  <span class="grow"></span>
   <div class="seg" role="group" aria-label="Forma de ver"><button aria-pressed="${u.view==='funil'}" data-act="crm-view" data-v="funil">${ic('kanban','s')}Funil</button><button aria-pressed="${u.view==='lista'}" data-act="crm-view" data-v="lista">${ic('list','s')}Lista</button></div>
   <label class="search"><span class="sr">Buscar leads</span>${ic('search','s')}<input class="inp" id="crm-q" type="search" aria-label="Buscar lead por nome, empresa ou telefone" placeholder="Buscar nome ou telefone" value="${esc(u.q)}" data-act-input="crm-q" autocomplete="off"></label>
   <button class="btn s" data-act="pop" data-pop="crm-filtros" aria-haspopup="dialog" aria-expanded="${st.pop?.k==='crm-filtros'}">${ic('sliders-horizontal','s')}Filtros${nf?`<span class="crm-fc num">${nf}</span>`:''}</button>
-  <span class="grow"></span><span class="crm-sum" id="crm-sum" aria-live="polite">${sumHtml()}</span>
- </div>${appliedHtml()}<div id="crm-body">${bodyHtml()}</div>${note()}`;
+  <span class="crm-sum" id="crm-sum" aria-live="polite">${sumHtml()}</span>
+ </div>${appliedHtml()}<div id="crm-body">${bodyHtml()}</div>`;
 };
 const note=()=>`<p class="crm-note">${ic('info','s')}Só contatos de fora entram aqui. Mensagens dos IAgentes para a equipe ficam em Conversas e nunca viram lead.</p>`;
 

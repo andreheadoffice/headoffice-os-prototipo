@@ -24,7 +24,7 @@ const IARA={id:'iara',name:'Iara',role:'Gerente do escritório',pron:'ela',statu
 window.PHOTOS=window.PHOTOS||{};
 function face(a,size,rad){
  a=typeof a==='string'?(a==='iara'?IARA:AG(a)):a;size=size||40;
- if(a&&!a.photo&&a.name&&PHOTOS[a.name])a=Object.assign({},a,{photo:PHOTOS[a.name]});
+ if(a&&!a.photo&&!a.nophoto&&a.name&&PHOTOS[a.name])a=Object.assign({},a,{photo:PHOTOS[a.name]});
  const r=rad||'50%';
  if(a&&a.photo){const v=/iagentes\/(\w+)\//.exec(a.photo),src=v&&size<=132?a.photo.replace('foto.webp','rosto.webp'):a.photo,
   im=`<img class="av" src="${src}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;border-radius:${r}" loading="lazy">`;
@@ -375,8 +375,22 @@ function skeleton(){return `<div class="skel" style="height:34px;width:38%;margi
 function notFound(){return `<div class="empty"><div class="eic">${ic('circle-help')}</div><h3>Esta página não existe</h3><p>O endereço pode estar errado ou o item foi apagado.</p><a class="btn p" href="#inicio">Ir para o Início</a></div>`}
 /* cabeçalho que a pessoa pode recolher (Tarefas, CRM): fica só o título numa linha fina com o resumo, e a escolha fica guardada */
 function phMin(k){if(!st.phMin){try{st.phMin=JSON.parse(localStorage.getItem('ho-phmin')||'{}')}catch(e){st.phMin={}}}return !!st.phMin[k]}
-function phTog(k,label){const m=phMin(k);return `<button class="btn g sm ph-tg" data-act="ph-min" data-k="${k}" aria-expanded="${!m}" aria-label="${m?'Abrir':'Recolher'} o cabeçalho de ${label}" data-tip="${m?'Abrir o cabeçalho':'Recolher o cabeçalho'}">${ic(m?'chevron-down':'chevron-up','s')}<span>${m?'Abrir':'Recolher'}</span></button>`}
-A['ph-min']=el=>{const k=el.dataset.k;phMin(k);st.phMin[k]=!st.phMin[k];try{localStorage.setItem('ho-phmin',JSON.stringify(st.phMin))}catch(e){}render();requestAnimationFrame(()=>{const b=document.querySelector(`[data-act="ph-min"][data-k="${k}"]`);if(b)b.focus({preventScroll:true})})};
+/* o botão diz o que faz agora: Compacto quando o topo está aberto, Expandir quando está compacto; a largura não muda */
+const phTL=m=>`${ic(m?'unfold-vertical':'fold-vertical','s')}<span>${m?'Expandir':'Compacto'}</span>`;
+function phTog(k,label){const m=phMin(k);return `<button class="btn s ph-tg" data-act="ph-min" data-k="${k}" aria-pressed="${m}" aria-label="Topo compacto em ${label}" data-tip="${m?'Mostrar o resumo de novo':'Esconder o resumo e dar mais espaço ao quadro'}">${phTL(m)}</button>`}
+/* 3.28.1 · cabeçalho único de Tarefas e CRM (refs: Linear, Attio, Pipedrive):
+   linha 1 = título, seletor ou abas, resumo curto (só no compacto) e ações, que nunca saem do lugar;
+   linha 2 = resumo (descrição e indicadores), que fecha com transição contínua; o quadro cresce junto */
+function phx(o){const m=o.k&&o.tog!==false?phMin(o.k):false;
+ return `<div class="phx${m?' min':''}"${o.k?` data-phx="${o.k}"`:''}><div class="phx-a"><h1 class="phx-t">${o.icon?`<span class="hic">${ic(o.icon)}</span>`:''}<span class="phx-tn">${esc(o.title)}</span></h1>${o.sel||''}${o.tabs?`<div class="phx-tabs">${o.tabs}</div>`:''}<span class="phx-sum" aria-hidden="${!m}">${o.sum||''}</span><div class="acts">${o.acts||''}${o.k&&o.tog!==false?phTog(o.k,o.title):''}</div></div>${o.desc||o.big?`<div class="phx-b"${m?' inert':''}><div class="phx-bi">${o.desc?`<p class="phx-d">${o.desc}</p>`:''}${o.big||''}</div></div>`:''}</div>`}
+window.phx=phx;
+A['ph-min']=el=>{const k=el.dataset.k;phMin(k);st.phMin[k]=!st.phMin[k];const m=st.phMin[k];try{localStorage.setItem('ho-phmin',JSON.stringify(st.phMin))}catch(e){}
+ const box=document.querySelector(`[data-phx="${k}"]`);if(!box){render();return}
+ box.classList.toggle('min',m);const b=box.querySelector('.phx-b');if(b){if(m)b.setAttribute('inert','');else b.removeAttribute('inert')}
+ const sm=box.querySelector('.phx-sum');if(sm)sm.setAttribute('aria-hidden',String(!m));
+ el.setAttribute('aria-pressed',String(m));el.innerHTML=phTL(m);el.dataset.tip=m?'Mostrar o resumo de novo':'Esconder o resumo e dar mais espaço ao quadro';
+ /* o quadro acompanha a altura do resumo quadro a quadro, sem salto */
+ const t0=performance.now();const loop=()=>{if(window.hoFit)hoFit();if(performance.now()-t0<460)requestAnimationFrame(loop)};loop()};
 function pageHead(icon,title,desc,acts,crumbs){
  return `${crumbs?`<nav class="crumbs" aria-label="Você está em">${crumbs.map((c,i)=>i<crumbs.length-1?`<a href="#${c[0]}">${esc(c[1])}</a>${ic('chevron-right','s')}`:`<span>${esc(c[1])}</span>`).join('')}</nav>`:''}<div class="pagehead"><div><h1>${icon?`<span class="hic">${ic(icon)}</span>`:''}${esc(title)}</h1>${desc?`<p>${desc}</p>`:''}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`
 }
