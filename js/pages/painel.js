@@ -207,7 +207,10 @@ Object.assign(A,{
  'pn-table'(el){const t=S().table;t[el.dataset.k]=!t[el.dataset.k];render();document.querySelectorAll('.pnl-g .fx-in').forEach(e=>e.classList.remove('fx-in'))},
  'pn-add'(){st.pop=null;openDrawer({k:'pn-gal'})},
  'pn-pick'(el){st.drawer.sel=el.dataset.k;render()},
- 'pn-addgo'(){const b=cur(),k=st.drawer.sel;b.b.push(k);st.drawer=null;render();const e=document.querySelector(`.pnl-b.k-${k}`),m=document.querySelector('.pnl-rola.fit');if(e){if(m)m.scrollTo({top:e.offsetTop-m.offsetTop-20,behavior:calmo()?'auto':'smooth'});else e.scrollIntoView({block:'center',behavior:calmo()?'auto':'smooth'});e.classList.add('novo');setTimeout(()=>e.classList.remove('novo'),1600)}toast(`${LIB[k][0]} entrou em ${b.n}`,()=>{const i=b.b.lastIndexOf(k);if(i>=0)b.b.splice(i,1);render()})},
+ 'pn-addgo'(){const b=cur(),k=st.drawer.sel,rol=()=>[document.querySelector('.pnl-rola'),document.querySelector('.frame')].filter(Boolean),de=rol().map(e=>e.scrollTop);b.b.push(k);st.drawer=null;render();
+  toast(`${LIB[k][0]} entrou em ${b.n}`,()=>{const i=b.b.lastIndexOf(k);if(i>=0)b.b.splice(i,1);render();requestAnimationFrame(()=>rol().forEach((e,i)=>e.scrollTop=de[i]))});
+  /* espera a área que rola ser medida (rola.js) e leva só ela até o bloco novo, com o topo parado */
+  const vai=()=>{const e=document.querySelector(`.pnl-b.k-${k}`);if(!e)return;const m=e.closest('.pnl-rola.fit')||e.closest('.frame');if(m){const r=e.getBoundingClientRect(),q=m.getBoundingClientRect();m.scrollTo({top:m.scrollTop+r.top-q.top-(q.height-Math.min(r.height,q.height-32))/2,behavior:calmo()?'auto':'smooth'})}e.classList.add('novo');setTimeout(()=>e.classList.remove('novo'),1600)};requestAnimationFrame(()=>requestAnimationFrame(vai))},
  'pn-move'(el){const b=cur(),i=+el.dataset.i,j=i+(+el.dataset.d),R={};document.querySelectorAll('.pnl-g .pnl-b').forEach((e,q)=>R[b.b[q]]=e.getBoundingClientRect());const vai=()=>{[b.b[i],b.b[j]]=[b.b[j],b.b[i]];st.pop=null;render();if(!calmo())document.querySelectorAll('.pnl-g .pnl-b').forEach((e,q)=>{const a=R[b.b[q]],z=e.getBoundingClientRect();if(a&&(a.top!==z.top||a.left!==z.left))e.animate([{transform:`translate(${a.left-z.left}px,${a.top-z.top}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'})})};vai();toast(`${LIB[b.b[j]][0]} mudou de lugar`,()=>{[b.b[i],b.b[j]]=[b.b[j],b.b[i]];render()})},
  'pn-rm'(el){const b=cur(),i=+el.dataset.i,k=b.b[i];b.b.splice(i,1);st.pop=null;render();toast(`${LIB[k][0]} saiu de ${b.n}`,()=>{b.b.splice(i,0,k);render()})},
  'pn-volta'(){const b=cur(),p=[...b.b];b.b=[...PRONTA[b.id].b];st.pop=null;render();toast(`${b.n} voltou aos blocos de antes`,()=>{b.b=p;render()})},
@@ -219,7 +222,7 @@ Object.assign(A,{
  'pn-newboard'(el){openModal({k:'pn-newboard',c:el&&el.dataset.c?1:0});focusSoon('#nb-n')},
  'pn-ren'(){const b=cur();st.pop=null;openModal({k:'pn-newboard',ren:b.id,n:b.n});focusSoon('#nb-n')},
  'pn-de'(el){st.modal.n=document.getElementById('nb-n').value;st.modal.de=el.dataset.v;render()},
- 'pn-createboard'(){const m=st.modal,n=document.getElementById('nb-n').value.trim();if(!n){m.err=1;render();focusSoon('#nb-n');return}const s=S(),b=cur();
+ 'pn-createboard'(){if(!st.modal)return;const m=st.modal,n=document.getElementById('nb-n').value.trim();if(!n){m.err=1;render();focusSoon('#nb-n');return}const s=S(),b=cur();
   if(m.ren){const q=b.n;b.n=n;st.modal=null;render();toast(`Agora se chama ${n}`,()=>{b.n=q;render()});return}
   const id='p'+Date.now().toString(36),w=agora(b);s.boards.push({id,n,per:w.per,ag:w.ag,b:m.c||(m.de||'copia')==='copia'?[...b.b]:[]});if(m.c)delete s.now[b.id];st.modal=null;const de=b.id;go('painel-'+id);toast(`Visão ${n} ${m.c?'salva':'criada'}`,()=>{s.boards=s.boards.filter(q=>q.id!==id);s.cur=de;go('painel-'+de);render()})},
  'pn-dup'(){const s=S(),b=cur(),id='p'+Date.now().toString(36);s.boards.push({...clone(b),id,n:`${b.n} (cópia)`});st.pop=null;go('painel-'+id);toast('Visão duplicada',()=>{s.boards=s.boards.filter(q=>q.id!==id);s.cur=b.id;go('painel-'+b.id);render()})},

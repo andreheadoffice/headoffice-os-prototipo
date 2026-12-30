@@ -27,15 +27,16 @@ let st_='',t0=0,tt=[],chama=null,mk='',ro=null,quadro=0;
 const calma=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||H.classList.contains('a11y-rm');
 const depois=(f,ms)=>{const t=setTimeout(f,ms);tt.push(t);return t},limpa=()=>{tt.forEach(clearTimeout);tt=[]};
 /* ---- medida: a moldura no computador; no celular, a janela entre a barra de cima e a de baixo ---- */
-function mede(){const f=D.querySelector('.frame');if(!f)return false;const r=f.getBoundingClientRect(),tp=D.querySelector('header.top'),bn=D.querySelector('.bnav');
- let T=r.top,B=r.bottom,L=r.left,R=r.right;const mob=innerWidth<768;
+/* BV.alvo: outra tela cheia, como a ligação, pode pedir a linha para ela */
+function mede(){const alvo=BV.alvo,f=alvo||D.querySelector('.frame');if(!f)return false;const r=f.getBoundingClientRect(),tp=D.querySelector('header.top'),bn=D.querySelector('.bnav');
+ let T=r.top,B=r.bottom,L=r.left,R=r.right;if(alvo){/* sem contar a animação de entrada dela */L=alvo.offsetLeft;T=alvo.offsetTop;R=L+alvo.offsetWidth;B=T+alvo.offsetHeight}const mob=innerWidth<768&&!alvo;
  if(mob){const t=tp?tp.getBoundingClientRect().bottom:0,b=bn&&bn.offsetHeight?bn.getBoundingClientRect().top:innerHeight;T=Math.max(T,t);B=Math.min(Math.max(B,b),b);el.style.setProperty('--bv-pe',innerHeight-b+'px');av.style.setProperty('--bv-pe',innerHeight-b+'px')}
  else{T=Math.max(T,0);B=Math.min(B,innerHeight)}
  const w=Math.round(R-L),h=Math.round(B-T);if(w<40||h<40)return false;
- const cs=getComputedStyle(f),ra=mob?'20px 20px 0 0':cs.borderRadius;
+ const cs=getComputedStyle(f),ra=mob?'20px 20px 0 0':cs.borderRadius||'0px';
  el.style.transform=`translate(${Math.round(L*2)/2}px,${Math.round(T*2)/2}px)`;el.style.width=w+'px';el.style.height=h+'px';el.style.setProperty('--bv-raio',ra);
  el.style.setProperty('--bv-lado',Math.ceil(Math.hypot(w+52,h+52))+'px');
- const k=w+'x'+h+ra;if(k!==mk){mk=k;pinta(w,h,mob?20:parseFloat(ra)||24,mob)}return true}
+ const k=w+'x'+h+ra;if(k!==mk){mk=k;pinta(w,h,mob?20:parseFloat(ra)||0,mob)}return true}
 /* o brilho em volta da linha, desenhado em meia resolução */
 function pinta(w,h,r,mob){const m=26,s=.5,c=D.createElement('canvas');c.width=Math.round((w+m*2)*s);c.height=Math.round((h+m*2)*s);const g=c.getContext('2d');g.scale(s,s);
  const p=()=>{g.beginPath();const x=m+1,y=m+1,W=w-2,Hh=h-2,b=mob?0:r;g.moveTo(x+r,y);g.arcTo(x+W,y,x+W,y+Hh,r);g.arcTo(x+W,y+Hh,x,y+Hh,b);g.arcTo(x,y+Hh,x,y,b);g.arcTo(x,y,x+W,y,r);g.closePath()};
@@ -82,5 +83,5 @@ new MutationObserver(()=>{if(!quadro)quadro=requestAnimationFrame(ve)}).observe(
 {const t1=window.toast;window.toast=toast=function(t){const r=t1.apply(this,arguments);try{const x=String(t);if(NAO.test(x)){const k='n'+performance.now();JOBS.set(k,{});erro(k)}else if(/exportação começou/i.test(x))tarefa('Montando o arquivo',2400,'Arquivo pronto');
   else if(PAR.some(([a,b],i)=>{if(a.test(x)){comeca('par'+i,{em:performance.now()});setTimeout(()=>{if(JOBS.has('par'+i)){JOBS.get('par'+i).quieto=1;pronto('par'+i)}},LIM);return true}if(b.test(x)&&JOBS.has('par'+i)){pronto('par'+i);return true}}));
   else if(OK.test(x)&&![...JOBS.keys()].some(k=>k.startsWith('ve-')))pulso()}catch(e){}return r}}
-window.BV={comeca,pronto,erro,pulso,tarefa,fala,voz,cala,mede,VE,get estado(){return st_},get trabalhos(){return [...JOBS.keys()]}};
+const BV=window.BV={alvo:null,comeca,pronto,erro,pulso,tarefa,fala,voz,cala,mede,VE,get estado(){return st_},get trabalhos(){return [...JOBS.keys()]}};
 })();

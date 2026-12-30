@@ -110,7 +110,7 @@ const fix=()=>{const f=document.querySelector('.frame');if(f&&getComputedStyle(f
  const all=()=>document.querySelectorAll(SEL).forEach(upd);
  document.addEventListener('scroll',ev=>{const t=ev.target;if(t.matches&&t.matches(SEL))upd(t)},true);
  addEventListener('resize',all);
- const r=document.getElementById('root');if(r&&window.MutationObserver)new MutationObserver(()=>requestAnimationFrame(all)).observe(r,{childList:true,subtree:false});
+ const r=document.getElementById('root');if(r&&window.MutationObserver)new MutationObserver(()=>{if(cur&&!document.contains(cur)){/* a tela mudou: a seta sai junto com a fileira */cur=null;place()}requestAnimationFrame(all)}).observe(r,{childList:true,subtree:false});
  /* roda vertical vira lateral só nas fileiras baixas (num quadro alto, a roda continua rolando a página) */
  addEventListener('wheel',ev=>{if(ev.ctrlKey)return;const e=ev.target.closest&&ev.target.closest(ROW);if(!e||!canX(e))return;if(e.clientHeight>140)return;
   if(Math.abs(ev.deltaX)>Math.abs(ev.deltaY))return;const d=ev.deltaY*(ev.deltaMode===1?32:1);const max=e.scrollWidth-e.clientWidth;

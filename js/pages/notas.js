@@ -2,7 +2,7 @@
    as notas com data viram marcos numa linha do tempo. Dados fictícios da padaria. */
 {
 const TAGS={fornecedor:['Fornecedor','#ECA758','truck'],produto:['Produto','#FB9B79','cake-slice'],meta:['Meta','#D4B54F','target'],equipe:['Equipe','#C4A5FB','users'],cliente:['Cliente','#4FD1AE','user-round'],ideia:['Ideia','#B8B8B8','lightbulb']};
-const PEOPLE={carla:{name:'Carla Mendes',r:'Dona'},heitor:{name:'Heitor Saraiva',r:'Admin'},paula:{name:'Paula Reis',r:'Equipe'},iara:{name:'Iara',r:'Gerente do escritório',photo:'img/iara.jpg'}};
+const PEOPLE={carla:{name:'Carla Mendes',r:'Dona'},heitor:{name:'Heitor Saraiva',r:'Admin'},paula:{name:'Paula Nunes',r:'Equipe'},iara:{name:'Iara',r:'Gerente do escritório',photo:'img/iara.jpg'}};
 const who=k=>{const p=PEOPLE[k]||PEOPLE.heitor;return k==='iara'?p:Object.assign({},p,{photo:(window.PHOTOS||{})[p.name]||''})};
 function seedNotes(){return [
  {id:'n1',tag:'meta',pin:1,by:'carla',d:plusDays(-5),ev:plusDays(26),t:'Meta de janeiro: 90% das respostas em até 5 minutos',x:'Hoje estamos em 72%. A Iara vai avisar toda sexta como está o ritmo, e quem estiver de folga passa o celular da loja para quem fica.'},
@@ -14,7 +14,7 @@ function seedNotes(){return [
  {id:'n7',tag:'produto',by:'paula',d:plusDays(-6),t:'Bolo de pote vendeu 38% mais em dezembro',x:'Os sabores de doce de leite e de maracujá acabam antes das 16h. Vale aumentar a produção da tarde.'},
  {id:'n8',tag:'ideia',by:'heitor',d:plusDays(-13),t:'Cartão fidelidade pelo WhatsApp',x:'A cada 10 pedidos, um bolo de pote de presente. A Iara contaria os pedidos sozinha e avisaria o cliente.'}]}
 const N=()=>{const s=store('neg',()=>({}));if(!s.notes){s.notes=O().id==='sabor'?seedNotes():[];if(!s.nt)s.nt={f:'todas',q:'',add:0,tag:'ideia',err:0,edit:null}}if(!s.nt)s.nt={f:'todas',q:'',add:0,tag:'ideia',err:0,edit:null};return s};
-const dd=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'short'}).format(new Date(d)).replace('.','');
+const dd=d=>new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short'}).format(new Date(d)).replace('.','');
 const tagPill=k=>{const t=TAGS[k];return `<span class="nt-tag" style="--c:${t[1]}">${ic(t[2],'s')}${t[0]}</span>`};
 function card(n,big){const p=who(n.by);return `<article class="nt-card ${big?'pin':''} ${N().nt.hl===n.id?'hl':''}" id="nt-${n.id}" data-q="${esc((n.t+' '+n.x+' '+TAGS[n.tag][0]+' '+p.name).toLowerCase())}" data-tag="${n.tag}">
  <header>${tagPill(n.tag)}${n.pin?`<span class="nt-pinb">${ic('pin','s')}Fixada</span>`:''}${n.ev?`<span class="nt-ev ${new Date(n.ev)<new Date()?'past':''}">${ic('calendar','s')}${dd(n.ev)}</span>`:''}<button class="iconbtn sm nt-more" data-act="pop" data-pop="nt-more" data-id="${n.id}" aria-label="Opções da anotação" data-tip="Opções">${ic('ellipsis')}</button></header>

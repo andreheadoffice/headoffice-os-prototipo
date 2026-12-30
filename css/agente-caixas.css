@@ -1,0 +1,81 @@
+/* Mensagens iniciais e Follow-ups sem caixa dentro de caixa: faixas separadas por linha. Só aparência, entra sozinho */
+:is(#b-mensagens,#b-follow) .b1-card{background:none!important;border:0;border-radius:0;padding:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+:is(#b-mensagens,#b-follow) .b1-card+.b1-card{margin-top:28px;padding-top:28px;border-top:1px solid var(--line)}
+:is(#b-mensagens,#b-follow) .b1-card>h4{font-size:16px!important;font-weight:500!important;margin-bottom:3px}
+:is(#b-mensagens,#b-follow) .b1-card>h4>svg{display:none}
+:is(#b-mensagens,#b-follow) .b1-card>p.small{font-size:14px;color:var(--t2)}
+:is(#b-mensagens,#b-follow) .b1-2c.rev{gap:40px}
+/* adicionar: um botão de texto, não outra caixa */
+:is(#b-mensagens,#b-follow) .b1-add{width:auto;min-height:44px;height:auto;margin:6px 0 0 -12px;padding:0 12px;border:0;border-radius:var(--r2);color:var(--t1);justify-content:flex-start}
+:is(#b-mensagens,#b-follow) .b1-add:hover{background:var(--s2)}
+/* escolhas: só a marcada tem fundo */
+:is(#b-mensagens,#b-follow) .b1-pill:not([aria-pressed=true]){border-color:transparent;background:none}
+:is(#b-mensagens,#b-follow) .b1-pill:not([aria-pressed=true]):not(:disabled):hover{background:var(--s2);color:var(--t1)}
+:is(#b-mensagens,#b-follow) .b1-seg{border-color:transparent;background:none;padding:0}
+/* botões de início */
+#b-mensagens .b1-btn{border:0;border-radius:0;background:none;padding:12px 0;column-gap:12px;row-gap:2px}
+#b-mensagens .b1-btn+.b1-btn{margin-top:0;border-top:1px solid var(--line)}
+#b-mensagens .b1-btn .em{background:none;border-color:transparent}
+#b-mensagens .b1-btn .em:not(:disabled):hover{background:var(--s2)}
+#b-mensagens .b1-btn .b1-in{background:none;border-color:transparent;margin-left:-10px;width:calc(100% + 10px);font-size:15px;font-weight:500}
+#b-mensagens .b1-btn .b1-in:not(:disabled):hover{border-color:var(--line2)}
+#b-mensagens .b1-btn .b1-in:focus{background:var(--s1);border-color:var(--line2)}
+#b-mensagens .b1-btn .meta{gap:2px 14px}
+#b-mensagens .b1-btn .meta span{background:none!important;border:0;padding:0;font-size:13px;color:var(--t2)}
+#b-mensagens .b1-btn .meta svg{display:none}
+/* boas-vindas: a sequência é a linha tracejada entre os números */
+#b-mensagens .b1-msg{border:0;border-radius:0;background:none!important;padding:0 0 0 38px}
+#b-mensagens .b1-msg+.b1-msg{margin-top:26px}
+#b-mensagens .b1-msg .b1-nb{position:absolute;left:0;top:4px;width:26px;height:26px;font-weight:500;color:var(--t1)}
+#b-mensagens .b1-msg::before{display:none}
+#b-mensagens .b1-msg:has(+.b1-msg)::after{content:"";position:absolute;left:12px;top:38px;bottom:-22px;border-left:2px dashed var(--line2)}
+#b-mensagens .b1-msgh{min-height:34px}#b-mensagens .b1-msgh b{font-size:15px;font-weight:500}
+#b-mensagens .b1-var{border:0;padding:0 8px;margin-left:-4px;height:30px;font-size:13px;color:var(--t2)}
+#b-mensagens .b1-var:not(:disabled):hover{color:var(--t1)}
+/* ideias prontas */
+#b-mensagens .b1-sugs{gap:0}
+#b-mensagens .b1-sug{border:0;border-radius:0;background:none!important;padding:13px 0;border-top:1px solid var(--line)}
+#b-mensagens .b1-sug:first-child{border-top:0}
+#b-mensagens .b1-sug:hover{color:var(--t1);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+/* follow-ups: números numa faixa, lista sem caixas e passos presos só à linha do tempo */
+#b-follow .b1-kpis{background:none;border:0;border-radius:0;gap:0;margin-bottom:26px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+#b-follow .b1-kpis>div{background:none!important;border-left:1px solid var(--line);padding:0 18px;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#b-follow .b1-kpis>div:first-child{border-left:0;padding-left:0}
+#b-follow .b1-kpis b{font-size:24px;font-weight:500}#b-follow .b1-kpis span{font-size:13px;color:var(--t2)}
+#b-follow .b1-fl{gap:2px}
+#b-follow .b1-fli{border-color:transparent;background:none!important;padding:12px}
+#b-follow .b1-fli:hover{background:var(--s1)!important}
+#b-follow .b1-fli[aria-current=true]{background:color-mix(in srgb,var(--sc) 12%,transparent)!important;border-color:transparent}
+#b-follow .b1-fli b{font-weight:500;font-size:14.5px}#b-follow .b1-fli span{font-size:13px;color:var(--t2)}
+#b-follow .b1-step{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0 6px;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#b-follow .b1-node+.b1-node{margin-top:18px}
+#b-follow .b1-wait{border:0;padding:0;background:none!important}
+#b-follow .b1-steph b{font-size:15px!important;font-weight:500!important}
+#b-follow .b1-pill:not([aria-pressed=true]){padding-left:8px;padding-right:8px}
+#b-follow .b1-stop{gap:14px;margin-top:12px}
+#b-follow .b1-fgs{margin-top:30px}
+@media(max-width:767px){
+ :is(#b-mensagens,#b-follow) .b1-2c.rev{gap:28px}
+ #b-mensagens .b1-btn{grid-template-columns:32px minmax(0,1fr) auto}#b-mensagens .b1-btn .em{width:44px;margin-left:-10px}#b-mensagens .b1-btn .meta{grid-column:2/4}
+ #b-mensagens .b1-msg{padding-left:0}#b-mensagens .b1-msg .b1-nb{position:static}#b-mensagens .b1-msg:has(+.b1-msg)::after{display:none}
+ #b-mensagens .b1-msg+.b1-msg{padding-top:22px;border-top:1px solid var(--line)}
+ #b-mensagens .b1-seg button,#b-follow .b1-seg button,#b-follow .b1-pill{min-height:44px}
+ #b-follow .b1-kpis{grid-template-columns:1fr 1fr;gap:18px 0}#b-follow .b1-kpis>div:nth-child(odd){border-left:0;padding-left:0}
+ #b-follow .b1-days{gap:2px;flex-wrap:nowrap}#b-follow .b1-days button{flex:1;width:auto;min-width:0;max-width:44px;height:44px}
+ #b-follow .b1-wait .b1-in,#b-follow .b1-card .b1-in{height:44px}#b-follow .b1-wait .b1-in{width:60px;text-align:center}
+ #b-follow .b1-x{width:44px;height:44px;margin-right:-7px}
+}
+/* CRM do IAgente: dados e etapas sem caixinhas */
+#b-crm .os-fields{gap:4px 26px}
+#b-crm .os-fields .choice{border:0!important;background:none!important;padding:0;min-height:40px;gap:10px;color:var(--t2);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#b-crm .os-fields .choice:has(input:checked){color:var(--t1)}
+#b-crm .os-fields .choice:not(:has(:disabled)):hover{color:var(--t1);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+#b-crm .os-stages{gap:4px 10px}#b-crm .os-stages span{gap:10px}
+#b-crm .os-stages b{background:none;border:0;padding:5px 0;font-size:15px}
+#b-crm .ag-sec>h3+.ag-row{border-top:0;padding-top:4px}
+#b-mensagens [data-act="b1-ini-play"]{margin-left:-12px}
+@media(max-width:767px){#b-crm .os-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#b-crm .os-fields .choice{min-height:44px}#b-crm .os-stages{gap:2px}#b-crm .os-stages b{padding:8px 0}}
+/* no vidro, nada disso ganha sombra de cartão de volta */
+#b-crm .os-fields .choice,#b-follow .b1-kpis,#b-follow .b1-kpis>div,#b-follow .b1-fli,#b-mensagens :is(.b1-btn,.b1-msg,.b1-sug,.b1-btn .em),#b-crm .os-stages b{box-shadow:none!important}
+/* letra grande no celular: o "Mostrar menos de…" comprido quebra a linha em vez de alargar a página */
+@media(max-width:767px){.sq-more,.sq-more .tx{min-width:0;max-width:100%}.sq-more .tx b{white-space:normal}}

@@ -39,11 +39,15 @@ html.lg :is(.da-sum,.da-seg){background:rgba(255,255,255,.055)!important}
 const LV=[['nada','Não vê'],['ver','Só consulta'],['preenche','Consulta e preenche'],['edita','Edita tudo']];
 const PV=[['todos','Todos veem'],['equipe','Só a equipe'],['adm','Só donos e admins']];
 const SENS=/telefone|whats|cpf|cnpj|e-?mail|endere|nascimento|cart[ãa]o|pix|sal[áa]rio|documento/i;
+/* no CRM, quem vende registra; quem cuida do pós-venda e dos relatórios só lê */
+const CRMA={bento:'preenche',rita:'preenche',otto:'ver',luna:'ver',gui:'nada'};
+/* IAgente parado por falta de acesso ao CRM: não vê a pasta até alguém liberar, aqui, no Início ou em Conexões; Desfazer tira de novo */
+const semCrm=(b,x)=>{if(b.id==='sys-crm')O().agents.forEach(g=>{if(g.status==='erro'&&!(x.livre||{})[g.id]){if(x.ags[g.id]!=='nada'){(x.lib=x.lib||{})[g.id]=x.ags[g.id];x.ags[g.id]='nada'}}else if(x.lib&&x.lib[g.id]){x.ags[g.id]=x.lib[g.id];delete x.lib[g.id]}});return x};
 const ACC=b=>{const s=S();s.acc=s.acc||{};if(s.acc[b.id])return s.acc[b.id];const o=O(),t=TB(b);
- const a={teams:Object.fromEntries(o.teams.map(t=>[t.id,'ver'])),ags:Object.fromEntries(o.agents.map((a,i)=>[a.id,i<2?'preenche':i<4?'ver':'nada'])),prot:{}};
+ const a={teams:Object.fromEntries(o.teams.map(t=>[t.id,'ver'])),ags:Object.fromEntries(o.agents.map((a,i)=>[a.id,(b.id==='sys-crm'&&CRMA[a.id])||(i<2?'preenche':i<4?'ver':'nada')])),prot:{}};
  t.cols.forEach((c,i)=>{if(SENS.test(c[0]))a.prot[i]='equipe'});return s.acc[b.id]=a};
 /* um lugar só: cada tabela da pasta tem quem vê e quem mexe; começa igual à pasta */
-const ACT=(b,t)=>{const a=ACC(b);a.tb=a.tb||{};if(a.tb[t.id])return a.tb[t.id];const x={teams:{...a.teams},ags:{...a.ags},prot:{}};t.cols.forEach((c,i)=>{if(SENS.test(c[0]))x.prot[i]='equipe'});if(t.id===TB(b).id&&a.prot)Object.assign(x.prot,a.prot);return a.tb[t.id]=x};
+const ACT=(b,t)=>{const a=ACC(b);a.tb=a.tb||{};if(a.tb[t.id])return semCrm(b,a.tb[t.id]);const x={teams:{...a.teams},ags:{...a.ags},prot:{}};t.cols.forEach((c,i)=>{if(SENS.test(c[0]))x.prot[i]='equipe'});if(t.id===TB(b).id&&a.prot)Object.assign(x.prot,a.prot);return semCrm(b,a.tb[t.id]=x)};
 const TBI=(b,id)=>b.tables.find(x=>x.id===id)||TB(b);
 const protN=(b,t)=>Object.values(ACT(b,t).prot).filter(v=>v!=='todos').length;
 const LVS={nada:'não vê',ver:'consulta',preenche:'consulta e preenche',edita:'edita'};
@@ -59,6 +63,9 @@ window.dbFolderAcc=(b,cur)=>{const o=O(),ed=can('editar');
    <button class="btn s sm" data-act="db-access" data-id="${b.id}" data-t="${t.id}">${ed?'Mudar':'Ver'}<span class="sr"> acessos de ${esc(t.n)}</span></button></li>`}).join('')}</ul></section>`};
 
 window.dbAccessBtn=(b,t)=>{const n=protN(b,t),x=ACT(b,t),g=O().agents.filter(a=>x.ags[a.id]!=='nada'),u=g.length?`${g.length} ${g.length===1?'IAgente usa':'IAgentes usam'}`:'Nenhum IAgente usa';return `<button class="db2-q da-btn" data-act="db-accgo" data-b="${b.id}" data-t="${t.id}" data-tip="Quem vê e quem mexe em ${esc(t.n)}${n?`. ${n} ${n===1?'campo protegido':'campos protegidos'}`:''}">${g.length?`<span class="fc">${g.slice(0,4).map(a=>face(a,24)).join('')}</span>`:''}<span class="u">${u}</span><span class="dbk">${ic(n?'lock':'shield','s')}Acessos</span></button>`};
+/* a tabela aberta pelos olhos de um IAgente: o que ele pode e que campos ficam escondidos */
+window.dbAsv=(b,t)=>{const s=S(),g=s.as&&AG(s.as.id);if(!g)return null;const a=ACT(b,t),lv=a.ags[g.id]||'nada',hid=lv==='nada'?[]:t.cols.map((c,i)=>i).filter(i=>(a.prot[i]||'todos')!=='todos'),L=hid.map(i=>t.cols[i][0]),de=(g.pron==='ela'?'da ':'do ')+g.name;
+ return {g,lv,hid,de,tx:lv==='nada'?'não vê esta tabela.':`${lvN(lv)}.${L.length?` ${L.join(' e ')} ${L.length===1?'fica escondido':'ficam escondidos'}.`:''}`}};
 const lvN=k=>LV.find(x=>x[0]===k)[1].toLowerCase();
 
 DRAWERS['db-access']=d=>{const s=S(),b=window.DBX.BS(d.id);if(!b)return null;const t=TBI(b,d.t),a=ACT(b,t),o=O(),ed=can('editar');
@@ -71,14 +78,14 @@ DRAWERS['db-access']=d=>{const s=S(),b=window.DBX.BS(d.id);if(!b)return null;con
 
 Object.assign(CHANGES,{
  'da-team'(el){const b=window.DBX.BS(el.dataset.b),a=ACT(b,TBI(b,el.dataset.t)),old=a.teams[el.dataset.id];a.teams[el.dataset.id]=el.value;const tm=TEAM(el.dataset.id);render();toast(`Time ${tm.name}: ${lvN(el.value)}. Salvo.`,()=>{a.teams[el.dataset.id]=old;render()})},
- 'da-ag'(el){const b=window.DBX.BS(el.dataset.b),a=ACT(b,TBI(b,el.dataset.t)),old=a.ags[el.dataset.id];a.ags[el.dataset.id]=el.value;const g=AG(el.dataset.id);render();toast(`${g.name}: ${lvN(el.value)}. Vale na próxima conversa.`,()=>{a.ags[el.dataset.id]=old;render()})}
+ 'da-ag'(el){const b=window.DBX.BS(el.dataset.b),a=ACT(b,TBI(b,el.dataset.t)),old=a.ags[el.dataset.id];a.ags[el.dataset.id]=el.value;const g=AG(el.dataset.id);if(b.id==='sys-crm'&&g.status==='erro'&&el.value!=='nada'){const n=(O().needs||[]).find(x=>x.kind==='falha'&&x.ag.includes(g.id));a.ags[g.id]='nada';(a.lib=a.lib||{})[g.id]=el.value;if(n&&window.PV&&window.PV.resolve('n:'+n.id,'acesso')){render();return}delete a.lib[g.id];a.livre={...(a.livre||{}),[g.id]:1};a.ags[g.id]=el.value}render();toast(`${g.name}: ${lvN(el.value)}. Vale na próxima conversa.`,()=>{a.ags[el.dataset.id]=old;if(a.livre)delete a.livre[g.id];render()})}
 });
 Object.assign(A,{
  'db-access'(el){openDrawer({k:'db-access',id:el.dataset.id,t:el.dataset.t})},
  /* o botão Acessos da tabela leva à lista da pasta, na linha dela */
  'db-accgo'(el){const id=el.dataset.t;go('dados-pasta-'+el.dataset.b);setTimeout(()=>{const r=document.getElementById('da-r-'+id);if(!r)return;r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1400);const bt=r.querySelector('button');if(bt&&window.__kbd)setTimeout(()=>bt.focus({preventScroll:true}),350)},60)},
  'da-prot'(el){const b=window.DBX.BS(el.dataset.b),t=TBI(b,el.dataset.t),a=ACT(b,t),i=+el.dataset.i,old=a.prot[i]||'todos';if(old===el.dataset.v)return;a.prot[i]=el.dataset.v;const n=t.cols[i][0];render();toast(`${n}: ${PV.find(x=>x[0]===el.dataset.v)[1].toLowerCase()}`,()=>{a.prot[i]=old;render()})},
- 'da-as'(el){const b=window.DBX.BS(el.dataset.b),t=TBI(b,el.dataset.t),a=ACT(b,t),g=O().agents.find(x=>a.ags[x.id]!=='nada')||O().agents[0];const hid=Object.entries(a.prot).filter(([,v])=>v!=='todos').map(([i])=>t.cols[+i][0]);
-  S().cur=b.id;S().tbl[b.id]=t.id;S().as={n:g.name,d:`${lvN(a.ags[g.id]||'nada')}${hid.length?`; não vê ${hid.join(', ')}`:''}`};st.drawer=null;if(st.route==='base-'+b.id)render();else go('base-'+b.id)}
+ 'da-as'(el){const b=window.DBX.BS(el.dataset.b),t=TBI(b,el.dataset.t),a=ACT(b,t),g=O().agents.find(x=>a.ags[x.id]!=='nada')||O().agents[0];
+  S().cur=b.id;S().tbl[b.id]=t.id;S().as={id:g.id};st.drawer=null;if(st.route==='base-'+b.id)render();else go('base-'+b.id)}
 });
 }

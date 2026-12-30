@@ -146,7 +146,7 @@ html.ent-vt::view-transition-group(*){animation-duration:.62s;animation-timing-f
 html.ent-vt::view-transition-old(root){animation:vtSai .15s ease-out both;mix-blend-mode:normal}
 html.ent-vt::view-transition-new(root){animation:vtVem .3s ease-out .13s both;mix-blend-mode:normal}
 html.ent-vt::view-transition{background:#111111}html.ent-vt.a11y-light::view-transition{background:#FFFFFF}
-html.ent-vt #strip{view-transition-name:faixa}html.ent-vt .em{view-transition-name:marca}
+html.ent-vt #strip{view-transition-name:faixa}html.ent-vt #ent .em{view-transition-name:marca}
 html.ent-vt::view-transition-old(faixa),html.ent-vt::view-transition-old(marca){display:none}html.ent-vt::view-transition-new(faixa),html.ent-vt::view-transition-new(marca){animation:none}
 html.ent-vt::view-transition-image-pair(.pn){overflow:clip}
 html.ent-vt::view-transition-old(.pn),html.ent-vt::view-transition-new(.pn){height:100%;width:100%;object-fit:cover;object-position:50% 0;mix-blend-mode:normal}
