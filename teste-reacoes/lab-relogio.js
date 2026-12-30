@@ -1,6 +1,8 @@
 /* só para conferência: relógio controlado, para fotografar cada instante do movimento. Não vai ao ar. */
 (()=>{if(!/[?&]relogio/.test(location.search))return;
-const claro=/[?&]tema=claro/.test(location.search);try{const k=JSON.parse(localStorage.getItem('ho-a11y')||'{}');k.tema=claro?'claro':'escuro';localStorage.setItem('ho-a11y',JSON.stringify(k))}catch(_){}
+const claro=/[?&]tema=claro/.test(location.search);
+/* a escolha de acessibilidade guardada neste navegador não muda: aqui ela só é lida como se fosse outra */
+const gi=Storage.prototype.getItem,sti=Storage.prototype.setItem,K='ho-a11y';Storage.prototype.getItem=function(k){return k===K?JSON.stringify({tema:claro?'claro':'escuro',libras:0}):gi.call(this,k)};Storage.prototype.setItem=function(k,v){if(k!==K)sti.call(this,k,v)};
 /* celular de verdade: o navegador de conferência tem mouse, então as regras de toque são ligadas à força */
 if(/[?&]toque/.test(location.search)){const mm=window.matchMedia.bind(window),T=q=>q.replace(/\(hover:\s*none\)|\(pointer:\s*coarse\)/g,'(min-width:1px)').replace(/\(hover:\s*hover\)|\(pointer:\s*fine\)/g,'(max-width:1px)');window.matchMedia=q=>mm(T(q));
  window.LABTOQUE=()=>{const f=r=>{for(const x of r.cssRules||[]){if(x.media&&/hover|pointer/.test(x.media.mediaText))x.media.mediaText=T(x.media.mediaText);if(x.cssRules)f(x)}};for(const s of document.styleSheets)try{f(s)}catch(_){}}}
