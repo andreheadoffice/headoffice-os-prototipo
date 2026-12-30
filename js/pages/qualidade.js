@@ -3,8 +3,29 @@
 {const s=document.createElement('style');s.textContent=`
 .ql .ql-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:-8px 0 22px;color:var(--t2);font-size:14px}
 .ql .ql-sum b{color:var(--t1);font-weight:600}
-.ql .kpi .k svg{color:var(--t3)}
-.ql .kpi .v.na{font-size:15px;font-weight:500;color:var(--t2);letter-spacing:0;margin-top:10px}
+:where(section).qr{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px 64px;align-items:end;padding:10px 0 34px}
+:where(section).qr.vz{display:block}
+.qr-n{display:flex;align-items:baseline;gap:8px}.qr-n b{font-size:72px;font-weight:500;letter-spacing:-.05em;line-height:1}.qr.vz .qr-n b{font-size:28px;letter-spacing:-.02em}.qr-n span{font-size:16px;color:var(--t2)}
+.qr-t{margin:10px 0 16px;font-size:14.5px;color:var(--t2)}
+.qr-ok{display:flex;align-items:center;gap:7px;font-size:14.5px}.qr-ok svg{color:var(--ok-ink)}
+.qr-r{position:relative;height:calc(56px + var(--h) + (var(--k) - 1)*var(--h));margin:0 36px}
+.qr-l{position:absolute;left:0;right:0;bottom:30px;height:4px;border-radius:4px;background:var(--brand)}
+.qr-l i{display:block;height:100%;border-radius:4px 0 0 4px;background:var(--s5)}
+.qr-e span{position:absolute;bottom:0;transform:translateX(-50%);font-size:13px;color:var(--t2);font-variant-numeric:tabular-nums}
+.qr-min{position:absolute;bottom:30px;top:0;border-left:1.5px dashed var(--s5)}
+.qr-min span{position:absolute;top:0;right:9px;font-size:13px;color:var(--t2);white-space:nowrap}
+.qr-p{position:absolute;bottom:calc(46px + var(--l)*var(--h));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;width:max-content;min-width:84px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.qr-p::after{content:"";position:absolute;left:50%;top:100%;height:calc(12px + var(--l)*var(--h));border-left:1.5px solid var(--s5);z-index:-1}
+.qr-p b{margin-top:5px;font-size:15px;font-weight:500;line-height:1.25;padding:0 4px;border-radius:6px;background:var(--bg)}
+.qr-p>span:last-child{white-space:nowrap;font-size:12.5px;color:var(--t2);line-height:1.25;padding:0 4px;background:var(--bg);border-radius:6px}
+.qr-f{border-radius:50%;object-fit:cover}
+.qr-p i{font-style:normal;color:var(--t3)}
+.qr-p:hover b{text-decoration:underline;text-underline-offset:3px}
+.qr-p.teste>:first-child{opacity:.6}
+.qr-p.baixo b{color:var(--warn-ink)}
+html.lg .qr-p b,html.lg .qr-p>span:last-child{background:none}
+@media(max-width:1100px){:where(section).qr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){:where(section).qr{padding-bottom:22px;gap:26px}.qr-r{margin:0 20px}.qr-n b{font-size:60px}:where(section).qr .btn{width:100%;height:44px}.qr-p{min-width:76px}}
 .ql-sec{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:40px 0 12px}
 .ql-sec h2{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
 .ql-sec h2 svg{color:var(--t3)}
@@ -16,7 +37,7 @@
 .ql-nm span{font-size:13px;color:var(--t2)}
 .ql-score{display:flex;flex-direction:column;gap:6px}
 .ql-score .n{display:flex;align-items:baseline;gap:3px}
-.ql-score .n b{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.ql-score .n b{font-size:20px;font-weight:500;letter-spacing:-.02em}
 .ql-score .n i{font-style:normal;font-size:12px;color:var(--t3)}
 .ql-score .na{font-size:13px;color:var(--t2);line-height:1.35}
 .ql-bar{height:4px;border-radius:99px;background:var(--s3);overflow:hidden}
@@ -120,7 +141,7 @@ function seedQ(o){
    otto:{nota:7.6,delta:-.3,n:22,src:'conversas antes da pausa',melhorar:'Pede a avaliação do pedido cedo demais, às vezes antes de o cliente receber.',crit:{c1:8.4,c2:7.2,c3:8,c4:7.9,c5:6.5}},
    gui:{nota:8.1,delta:.2,n:9,src:'conversas com fornecedores',melhorar:'Confirmar o prazo de entrega por escrito antes de fechar o pedido.',crit:{c1:8.2,c2:8,c3:8.4,c4:null,c5:7.8}},
    bento:{nota:null,teste:7.4,n:12,src:'conversas de teste',why:'O Bento ainda é rascunho. Nota só com clientes reais.',melhorar:'Errou o preço do bolo de fubá inteiro em 1 de 12 testes.',crit:{c1:8.8,c2:7.6,c3:6.1,c4:9.2,c5:9}},
-   luna:{nota:null,n:0,why:'A Luna faz relatórios e não conversa com clientes. Ainda não calculado.',melhorar:''}
+   luna:{nota:8.6,delta:-.2,n:42,src:'conversas com a equipe',melhorar:'Responder em uma linha quando a pessoa tem pressa. Hoje ela explica demais.',crit:{c1:8.8,c2:8.9,c3:9.1,c4:null,c5:9}}
   };
   const C=o.clients;
   base.convs=[
@@ -135,6 +156,7 @@ function seedQ(o){
    bento:[['ok','Respondeu certo 11 de 12 perguntas de teste sobre cardápio, preços e horários.'],['ok','Passou para a equipe as 3 reclamações simuladas.'],['ok','Não prometeu prazo de entrega em nenhum teste.'],['no','Errou o preço do bolo de fubá inteiro em 1 teste: disse R$ 32,00, e o cardápio diz R$ 38,00.','fix'],['na','Ainda não testado: encomenda para mais de 50 pessoas.','test']],
    rita:[['ok','Nota 8,7, acima do mínimo de 7,5.'],['ok','Nenhum preço errado nas últimas 4 semanas, fora 1 caso já corrigido.'],['ok','Passou para uma pessoa todas as 5 reclamações do mês.'],['ok','Não prometeu prazo de entrega.']],
    otto:[['ok','Nota 7,6, acima do mínimo de 7,5.'],['no','Pediu avaliação antes da entrega em 4 de 22 conversas.','fix'],['ok','Passou para uma pessoa as 2 reclamações.']],
+   luna:[['ok','Nota 8,6, acima do mínimo de 7,5.'],['ok','Usou só os dados do CRM e do caixa.'],['no','Respondeu longo demais para quem tinha pressa em 5 de 42 conversas.','fix']],
    gui:[['ok','Nota 8,1, acima do mínimo de 7,5.'],['ok','Pediu aprovação nos 2 pedidos acima de R$ 2.000,00.']]
   };
   base.adv={conc:82,corr:'0,71',erro:'0,6 ponto',ref:40};
@@ -172,6 +194,8 @@ function seedQ(o){
  return base;
 }
 const Q=()=>store('qualidade',seedQ);
+/* com quem o IAgente conversa: clientes, fornecedores ou a equipe. A página dele usa a mesma resposta */
+const com=a=>{const m=/com (.+)/.exec(agQ(Q(),a.id).src||'');return m?m[1]:''};
 const agQ=(q,id)=>q.ags[id]||(q.ags[id]={nota:null,n:0,why:'Ainda não teve conversas avaliadas.',melhorar:''});
 
 /* ---------- pedaços ---------- */
@@ -191,7 +215,7 @@ function trend(x){
 }
 function agRow(a,q){
  const x=agQ(q,a.id);
- const imp=x.melhorar?`<div class="ql-imp"><span class="small" style="color:var(--t3)">O que melhorar</span><br>${esc(x.melhorar)}<small>${trend(x)}${x.n?`<span>${x.n} ${esc(x.src||'conversas')}</span>`:''}</small></div>`
+ const imp=x.melhorar?`<div class="ql-imp"><span class="small" style="color:var(--t3)">O que melhorar</span><br>${esc(x.melhorar)}<small>${trend(x)}${x.n?`<span>${x.n} ${esc(x.src||'conversas').replace(/^conversas (?!de teste)/,'avaliadas, ')}</span>`:''}</small></div>`
   :`<div class="ql-imp" style="color:var(--t2)">${esc(x.why||'Ainda não teve conversas avaliadas.')}</div>`;
  return `<div class="ql-row" role="button" tabindex="0" data-act="ql-ag" data-id="${a.id}" aria-label="Ver a qualidade de ${esc(a.name)}">
   ${faceSt(a,40)}
@@ -201,20 +225,18 @@ function agRow(a,q){
   <button type="button" class="iconbtn ql-more" data-act="pop" data-pop="ql-agmenu" data-id="${a.id}" aria-label="Mais ações para ${esc(a.name)}" data-tip="Mais ações">${ic('ellipsis')}</button>
  </div>`;
 }
-function kpis(q,o){
- const ns=o.agents.map(a=>agQ(q,a.id)).filter(x=>x.nota!=null);
- const avg=ns.length?ns.reduce((s,x)=>s+x.nota*x.n,0)/ns.reduce((s,x)=>s+x.n,0):null;
- const tot=ns.reduce((s,x)=>s+x.n,0);
- const att=q.convs.filter(c=>!c.ok&&!c.rev).length;
- const seg=Object.keys(q.seguro).filter(id=>AG(id));
- const safe=seg.filter(id=>q.seguro[id].every(r=>r[0]==='ok')).length;
- const na=`<div class="v na">Ainda não calculado</div>`;
- return `<div class="kpis">
-  <div class="kpi"><div class="k">${ic('gauge','s')}Nota média do escritório</div>${avg==null?na:`<div class="v num">${n1(avg)}<span class="tiny"> /10</span></div><div class="d">Nas últimas 4 semanas</div>`}</div>
-  <div class="kpi"><div class="k">${ic('messages-square','s')}Conversas avaliadas</div>${tot?`<div class="v num">${nfmt(tot)}</div><div class="d">Com clientes e fornecedores</div>`:na}</div>
-  <div class="kpi"><div class="k">${ic('circle-alert','s')}Pedem sua atenção</div>${q.convs.length?`<div class="v num">${att}</div><div class="d">${att?'Conversas com nota abaixo de 7,5':'Nada para revisar'}</div>`:na}</div>
-  <div class="kpi"><div class="k">${ic('badge-check','s')}Seguros para publicar</div>${seg.length?`<div class="v num">${safe} <span class="tiny">de ${seg.length} verificados</span></div><div class="d">Portão: nota mínima ${esc(q.gate)}</div>`:na}</div>
- </div>`;
+/* régua da qualidade: cada rosto fica na própria nota, com o mínimo marcado. No lugar de quatro cartões de número */
+function regua(q,o){
+ const L=o.agents.map(a=>({a,x:agQ(q,a.id)})),C=L.filter(z=>z.x.nota!=null),ar=C.filter(z=>z.a.status!=='pausado'&&z.a.status!=='rascunho'),M=ar.length?ar:C;
+ if(!C.length)return `<section class="qr vz"><p class="qr-n"><b>Sem nota ainda</b></p><p class="qr-t">A nota aparece com as primeiras conversas.</p></section>`;
+ const med=M.reduce((s,z)=>s+z.x.nota*z.x.n,0)/M.reduce((s,z)=>s+z.x.n,0),gate=parseFloat(String(q.gate).replace(',','.')),tot=C.reduce((s,z)=>s+z.x.n,0);
+ const T=[...C,...L.filter(z=>z.x.nota==null&&z.x.teste!=null)].map(z=>({...z,v:z.x.nota!=null?z.x.nota:z.x.teste,t:z.x.nota==null})).sort((a,b)=>a.v-b.v);
+ const lo=Math.max(0,Math.floor(Math.min(gate,T[0].v)-.6)),pos=v=>(v-lo)/(10-lo)*100,mob=matchMedia('(max-width:767px)').matches,tam=(()=>{try{return (JSON.parse(localStorage.getItem('ho-a11y')||'{}').tam||100)/100}catch(e){return 1}})(),gap=(mob?21:8)*tam,fim=[];
+ T.forEach(z=>{const p=pos(z.v);let k=0;while(fim[k]!=null&&p-fim[k]<gap)k++;fim[k]=p;z.k=k;z.p=p});const alt=Math.max(...T.map(z=>z.k))+1;
+ const att=q.convs.filter(c=>!c.ok&&!c.rev&&AG(c.ag)).length;
+ return `<section class="qr" aria-label="Nota de cada IAgente"><div class="qr-a"><p class="qr-n"><b class="num">${n1(med)}</b><span>de 10</span></p><p class="qr-t">Nota do escritório. Vem de ${nfmt(tot)} conversas avaliadas em 4 semanas.</p>${att?`<button type="button" class="btn s" data-act="ql-ver-att">${att===1?'Rever 1 conversa':`Rever ${att} conversas`}${ic('arrow-down','s')}</button>`:`<p class="qr-ok">${ic('circle-check','s')}Nenhuma conversa pede atenção.</p>`}</div>
+ <div class="qr-r" style="--k:${alt};--h:${Math.round(92*(1+(tam-1)*.6))}px"><div class="qr-min" style="left:${pos(gate)}%"><span>Mínimo ${esc(q.gate)}</span></div>${T.map(z=>`<button type="button" class="qr-p${z.v<gate?' baixo':''}${z.t?' teste':''}" style="left:${z.p}%;--l:${z.k}" data-act="ql-ag" data-id="${z.a.id}" aria-label="${esc(z.a.name)}, ${n1(z.v)}${z.t?' nos testes':''}. Ver detalhes">${z.a.photo?`<img class="qr-f" src="${z.a.photo.replace('foto.webp','rosto.webp')}" alt="" width="${mob?40:48}" height="${mob?40:48}" decoding="async">`:face(z.a,mob?40:48)}<b class="num">${n1(z.v)}</b><span>${esc(z.a.name)}${z.t?' <i>(teste)</i>':''}</span></button>`).join('')}
+  <div class="qr-l" aria-hidden="true"><i style="width:${pos(gate)}%"></i></div><div class="qr-e" aria-hidden="true">${Array.from({length:10-lo+1},(_,i)=>`<span style="left:${i/(10-lo)*100}%">${lo+i}</span>`).join('')}</div></div></section>`;
 }
 function convRow(c){
  const a=AG(c.ag);if(!a)return '';
@@ -275,11 +297,11 @@ PAGES['qualidade']=()=>{
  const f=q.filtro,cv=q.convs.filter(c=>AG(c.ag)),att=cv.filter(c=>!c.ok),good=cv.filter(c=>c.ok);
  const shown=f==='atencao'?att:f==='boas'?good:cv;
  const sum=q.last?`<div class="ql-sum">${ic('clock','s')}<span>Última avaliação ${esc(rel(q.last))}, em ${fData(new Date(q.last))} às ${fHora(new Date(q.last))}.</span></div>`:`<div class="ql-sum">${ic('clock','s')}<span>Nenhuma avaliação rodou ainda neste escritório.</span></div>`;
- return `<div class="ql">${head}${sum}${kpis(q,o)}
+ return `<div class="ql">${head}${sum}${regua(q,o)}
  <div class="ql-sec"><div><h2>${ic('users','s')}Como seus IAgentes estão atendendo</h2><p>Nota de 0 a 10 pelas conversas das últimas 4 semanas. ${TQ()} em um IAgente para ver a nota por critério.</p></div></div>
  <div class="list">${o.agents.map(a=>agRow(a,q)).join('')}</div>
 
- <div class="ql-sec" id="ql-convs"><div><h2>${ic('messages-square','s')}Conversas avaliadas recentes</h2><p>As que pedem atenção aparecem primeiro. Só conversas com clientes e fornecedores; mensagens para a equipe não entram.</p></div>
+ <div class="ql-sec" id="ql-convs"><div><h2>${ic('messages-square','s')}Conversas avaliadas recentes</h2><p>As que pedem atenção aparecem primeiro.</p></div>
   ${cv.length?`<div class="chips" role="group" aria-label="Filtrar conversas">${[['todas','Todas',cv.length],['atencao','Pedem atenção',att.length],['boas','Boas',good.length]].map(([k,l,n])=>`<button type="button" class="chip" data-act="ql-filtro" data-v="${k}" aria-pressed="${f===k}">${l} <span class="tiny num">${n}</span></button>`).join('')}</div>`:''}</div>
  ${cv.length?`<div class="list">${shown.sort((a,b)=>(a.ok-b.ok)||(b.ts-a.ts)).map(convRow).join('')||`<div class="li"><span class="muted">Nenhuma conversa neste filtro.</span></div>`}</div>`
   :emptyState('messages-square','Nenhuma conversa avaliada ainda','Assim que seus IAgentes conversarem com clientes, as conversas avaliadas aparecem aqui com a nota e o motivo.','')}
@@ -296,7 +318,7 @@ PAGES['qualidade']=()=>{
  </div>`;
 };
 TITLES['qualidade']='Qualidade';
-window.QLX={Q,agQ,n1};
+window.QLX={Q,agQ,n1,com};
 
 /* ---------- gavetas ---------- */
 DRAWERS['ql-ag']=d=>{
@@ -363,6 +385,7 @@ POPS['ql-critmenu']=p=>`<button class="pi" data-act="ql-crit-ed" data-id="${p.id
 /* ---------- ações ---------- */
 const pickedIds=()=>[...document.querySelectorAll('input[data-act-change="ql-pick"]:checked')].map(i=>i.value);
 Object.assign(A,{
+ 'ql-ver-att'(){Q().filtro='atencao';render();jump('ql-convs')},
  'ql-ag'(el){openDrawer({k:'ql-ag',id:el.dataset.id})},
  'ql-conv'(el){openDrawer({k:'ql-conv',id:el.dataset.id})},
  'ql-filtro'(el){Q().filtro=el.dataset.v;render()},

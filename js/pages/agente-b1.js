@@ -377,7 +377,7 @@ window.b1Fol=function(a,ed,c){const F=D(a).fol,id=a.id,f=F.list[F.sel]||F.list[0
 /* ---------- Controle de qualidade ---------- */
 const CHQ={wa:['message-circle','WhatsApp'],site:['globe','Chat do site'],mail:['mail','E-mail'],tel:['phone','Telefone']};
 window.b1Qc=function(a,ed,c,live,o){const Q=D(a).qc,id=a.id;
- const nComp=Math.round(Q.comp.filter(z=>z[1]).length/Q.comp.length*100),nSeg=Math.round(Q.seg.filter(z=>z[1]).length/Q.seg.length*100),nSim=Q.hist[0]?Q.hist[0].n:0,nQual=live?Math.round(parseFloat(String(agWeek(a).nota).replace(',','.'))*10):0;
+ const nComp=Math.round(Q.comp.filter(z=>z[1]).length/Q.comp.length*100),nSeg=Math.round(Q.seg.filter(z=>z[1]).length/Q.seg.length*100),nSim=Q.hist[0]?Q.hist[0].n:0,nQual=live?(Math.round(parseFloat(String(agWeek(a).nota).replace(',','.'))*10)||0):0;
  const ger=Math.round((nComp+nSeg+nSim+(nQual||nSim))/4);
  const rings=`<div class="b1-rings">${[['sim','Simulações',nSim,'última suíte'],['qual','Qualidade',nQual,live?'conversas reais':'sem conversas ainda'],['comp','Compliance',nComp,'LGPD e avisos'],['seg','Segurança',nSeg,'tentativas de burlar']].map(([k,l,v,s])=>`<button class="b1-ring" ${pressed(Q.tab===k)} data-act="b1-qc-tab" data-id="${id}" data-k="${k}" style="--rc:${v>=85?'var(--ok-ink)':v>=70?'var(--warn-ink)':v?'var(--danger-ink)':'var(--t4)'}"><i style="--p:${v}"><b class="num">${v?v+'%':'—'}</b></i><span style="min-width:0"><strong>${l}</strong><span>${s}</span></span></button>`).join('')}</div>`;
  const ok=ger>=75&&Q.seg.every(z=>z[1]||z[0].includes('desconto'));

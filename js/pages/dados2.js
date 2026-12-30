@@ -58,7 +58,7 @@ window.dbFolderAcc=(b,cur)=>{const o=O(),ed=can('editar');
    <span class="pr">${pn?`${ic('lock','s')}${pn} ${pn===1?'campo protegido':'campos protegidos'}`:`${ic('eye','s')}Nenhum campo protegido`}</span>
    <button class="btn s sm" data-act="db-access" data-id="${b.id}" data-t="${t.id}">${ed?'Mudar':'Ver'}<span class="sr"> acessos de ${esc(t.n)}</span></button></li>`}).join('')}</ul></section>`};
 
-window.dbAccessBtn=(b,t)=>{const n=protN(b,t);return `<button class="db2-q da-btn" data-act="db-accgo" data-b="${b.id}" data-t="${t.id}" data-tip="Quem vê e quem mexe nesta tabela, na lista da pasta">${ic('shield','s')}Acessos${n?`<span class="n">${n}</span>`:''}</button>`};
+window.dbAccessBtn=(b,t)=>{const n=protN(b,t),x=ACT(b,t),g=O().agents.filter(a=>x.ags[a.id]!=='nada'),u=g.length?`${g.length} ${g.length===1?'IAgente usa':'IAgentes usam'}`:'Nenhum IAgente usa';return `<button class="db2-q da-btn" data-act="db-accgo" data-b="${b.id}" data-t="${t.id}" data-tip="Quem vê e quem mexe em ${esc(t.n)}${n?`. ${n} ${n===1?'campo protegido':'campos protegidos'}`:''}">${g.length?`<span class="fc">${g.slice(0,4).map(a=>face(a,24)).join('')}</span>`:''}<span class="u">${u}</span><span class="dbk">${ic(n?'lock':'shield','s')}Acessos</span></button>`};
 const lvN=k=>LV.find(x=>x[0]===k)[1].toLowerCase();
 
 DRAWERS['db-access']=d=>{const s=S(),b=window.DBX.BS(d.id);if(!b)return null;const t=TBI(b,d.t),a=ACT(b,t),o=O(),ed=can('editar');
@@ -76,9 +76,9 @@ Object.assign(CHANGES,{
 Object.assign(A,{
  'db-access'(el){openDrawer({k:'db-access',id:el.dataset.id,t:el.dataset.t})},
  /* o botão Acessos da tabela leva à lista da pasta, na linha dela */
- 'db-accgo'(el){const r=document.getElementById('da-r-'+el.dataset.t);if(!r)return;r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1400);const bt=r.querySelector('button');if(bt)setTimeout(()=>bt.focus({preventScroll:true}),350)},
+ 'db-accgo'(el){const id=el.dataset.t;go('dados-pasta-'+el.dataset.b);setTimeout(()=>{const r=document.getElementById('da-r-'+id);if(!r)return;r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1400);const bt=r.querySelector('button');if(bt&&window.__kbd)setTimeout(()=>bt.focus({preventScroll:true}),350)},60)},
  'da-prot'(el){const b=window.DBX.BS(el.dataset.b),t=TBI(b,el.dataset.t),a=ACT(b,t),i=+el.dataset.i,old=a.prot[i]||'todos';if(old===el.dataset.v)return;a.prot[i]=el.dataset.v;const n=t.cols[i][0];render();toast(`${n}: ${PV.find(x=>x[0]===el.dataset.v)[1].toLowerCase()}`,()=>{a.prot[i]=old;render()})},
  'da-as'(el){const b=window.DBX.BS(el.dataset.b),t=TBI(b,el.dataset.t),a=ACT(b,t),g=O().agents.find(x=>a.ags[x.id]!=='nada')||O().agents[0];const hid=Object.entries(a.prot).filter(([,v])=>v!=='todos').map(([i])=>t.cols[+i][0]);
-  S().as={n:g.name,d:`${lvN(a.ags[g.id]||'nada')}${hid.length?`; não vê ${hid.join(', ')}`:''}`};st.drawer=null;render()}
+  S().cur=b.id;S().tbl[b.id]=t.id;S().as={n:g.name,d:`${lvN(a.ags[g.id]||'nada')}${hid.length?`; não vê ${hid.join(', ')}`:''}`};st.drawer=null;if(st.route==='base-'+b.id)render();else go('base-'+b.id)}
 });
 }

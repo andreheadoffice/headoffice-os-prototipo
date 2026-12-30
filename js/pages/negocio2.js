@@ -80,7 +80,7 @@ function seed(o){const isHO=o.id==='sabor';
   :[{id:'u1',n:o.unit||'Matriz',ad:'Endereço ainda não informado',hr:'Horário não informado',g:null,rv:0,ped:0,c:3,ags:o.agents.slice(0,1).map(a=>a.id),st:'aberta'}],
   sel:[]}}
 const X=()=>store('neg2',seed);
-const ROI=a=>{const i=O().agents.indexOf(a),on=a.status!=='rascunho';const conv=(on?[640,0,120,310,90,40][i%6]:0)*(X().per/30),horas=Math.round(conv*4/60),vend=(on?[18400,0,0,26900,3200,0][i%6]:0)*(X().per/30),cred=(on?[3900,600,1100,2600,900,300][i%6]:40)*(X().per/30);return {conv:Math.round(conv),horas,vend,cred,custo:cred*0.25}};
+const ROI=a=>{const f=X().per/30,conv=Math.round(HN.conversas({dias:30,ag:a.id}).n*f),horas=Math.round(conv*4/60),vend=HN.vendas({dias:30,ag:a.id}).v*f,cred=((HN.creditos().find(x=>x[0].id===a.id)||[0,0])[1])*f;return {conv,horas,vend,cred,custo:cred*0.25}};
 
 B.retorno=()=>{const x=X(),A=O().agents,R=A.map(a=>[a,ROI(a)]);const tot=R.reduce((s,[,r])=>({h:s.h+r.horas,v:s.v+r.vend,c:s.c+r.custo,cv:s.cv+r.conv}),{h:0,v:0,c:0,cv:0});
  const tempo=tot.h*x.hora,vale=tempo+tot.v*0.3,mult=tot.c?vale/tot.c:0;

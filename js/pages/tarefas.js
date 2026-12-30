@@ -1,93 +1,173 @@
-/* Tarefas: quadro, lista e linha do tempo; tarefa com endereço próprio; criar com 3 campos. Cobre D01, D02. */
-{
-const css=document.createElement('style');css.textContent=`
-.tk-board{display:grid;grid-template-columns:repeat(5,minmax(160px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
-.tk-col{background:var(--s1);border:1px solid var(--line);border-radius:var(--r3);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:200px;position:relative}
-.tk-col::before{content:"";position:absolute;left:12px;right:12px;top:0;height:2px;border-radius:2px;background:var(--c,var(--line2))}
-.tk-col h3{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;padding:4px 4px 2px}
-.tk-card{display:block;background:var(--s2);border:1px solid var(--line);border-radius:var(--r2);padding:11px 12px;text-decoration:none;color:inherit;transition:border-color .12s}
-.tk-card:hover{border-color:var(--line2)}
-.tk-card .k{font-size:12px;color:var(--t3)}
-.tk-card b{display:block;font-weight:500;font-size:14px;line-height:1.4;margin:3px 0 8px}
-.tk-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--t2);flex-wrap:nowrap;min-width:0}
-.tk-card{container-type:inline-size}
-.tk-who{display:flex;align-items:center;gap:6px;min-width:0;flex:1}.tk-who>*:first-child{flex:none}
-.tk-who .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tk-due{flex:none;white-space:nowrap}
-@container (max-width:150px){.tk-who .nm{display:none}}
-@container (max-width:190px){.tk-due .lt{display:none}}
-.tk-say{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--warn-ink);margin:-2px 0 8px;line-height:1.35}
-.tk-late{color:#F87171}
-.tk-tl{display:grid;grid-template-columns:200px repeat(14,minmax(28px,1fr));font-size:12px;border:1px solid var(--line);border-radius:var(--r3);overflow:hidden}
-.tk-tl > div{padding:8px 6px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
-.tk-tl .hd{color:var(--t3);background:var(--s1);text-align:center}
-.tk-tl .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
-.tk-bar{height:18px;border-radius:var(--r1);background:var(--brand-soft);box-shadow:inset 0 0 0 1px rgba(45,221,0,.35)}
-.tk-bar.wait{background:rgba(245,165,36,.18);box-shadow:inset 0 0 0 1px rgba(245,165,36,.5)}
-.tk-need{border:1px solid rgba(245,165,36,.5);background:rgba(245,165,36,.06);border-radius:var(--r3);padding:16px;margin-bottom:20px}
-.tk-lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
-.tk-hist{display:flex;flex-direction:column;gap:12px;position:relative}
-.tk-hist .ev{display:flex;gap:10px;align-items:flex-start;font-size:14px}
-.tk-hist .ev .dt{font-size:12px;color:var(--t3)}
-@media(max-width:1023px){.tk-lay{grid-template-columns:1fr}.tk-tl{overflow-x:auto;grid-template-columns:150px repeat(14,30px)}}
-`;document.head.appendChild(css);
+/* Tarefas: quadro com arrastar, lista e linha do tempo por pessoa; tarefa com endereço próprio, editada no lugar,
+   em que responder faz o trabalho andar de verdade. Estilos em css/dia-a-dia.css. Cobre D01, D02.
+   Refs e decisões em ui-ux/pacotes/celular-inicio-tarefas/LEIA.md */
+(()=>{
+const COLS=[['afazer','A fazer'],['fazendo','Fazendo'],['voce','Precisa de você'],['revisao','Em revisão'],['feita','Concluída']];
+const colN=k=>(COLS.find(c=>c[0]===k)||['',''])[1];
+/* situação: cada uma tem um desenho próprio, para não depender só da cor */
+const GL={afazer:'<circle cx="8" cy="8" r="6.2"/>',fazendo:'<circle cx="8" cy="8" r="6.2"/><path class="f" d="M8 4.4a3.6 3.6 0 0 1 0 7.2z"/>',voce:'<path class="f" d="M8 1.2a6.8 6.8 0 1 1 0 13.6A6.8 6.8 0 0 1 8 1.2z"/><path class="n" d="M8 4.6v4.2M8 11.4v.1"/>',revisao:'<circle cx="8" cy="8" r="6.2"/><path class="f" d="M8 4.4a3.6 3.6 0 1 1-3.6 3.6H8z"/>',feita:'<path class="f" d="M8 1.2a6.8 6.8 0 1 1 0 13.6A6.8 6.8 0 0 1 8 1.2z"/><path class="n" d="M5 8.3l2.1 2.1L11.2 6"/>'};
+const gl=(k,l)=>`<svg class="tg tg-${k}" viewBox="0 0 16 16" ${l?`role="img" aria-label="${colN(k)}"`:'aria-hidden="true"'}>${GL[k]||GL.afazer}</svg>`;
+const DAY=864e5,mid=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x},today=()=>mid(Date.now()),dDiff=(a,b)=>Math.round((mid(a)-mid(b))/DAY),pd=n=>fData(plusDays(n)),ms=n=>+plusDays(n);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),art=a=>a&&a.pron==='ela'?'a':'o';
 
-const COLS=[['afazer','A fazer','#6E6E6E'],['fazendo','Fazendo','#B0B0B0'],['voce','Precisa de você','#F5A524'],['revisao','Em revisão','#8B5CF6'],['feita','Concluída','#2DDD00']];
-const colN=k=>(COLS.find(c=>c[0]===k)||['','',''])[1];
-function seedT(o){
- const ag=o.agents,m=o.members.filter(x=>x.n!=='Você');const A_=i=>ag.length?{t:'a',id:ag[i%ag.length].id}:{t:'p',id:'Você'};const nm=i=>ag.length?ag[i%ag.length].name:'A equipe';
- const base=[
-  ['Escolher fornecedor de embalagens de janeiro','voce',2,0,nm(2)+' perguntou em '+fData(plusDays(-5))+' e espera sua resposta: Embalabem ou Caixa Forte?',['Compras']],
-  ['Revisar texto da campanha de Natal no tom da marca','revisao',1,1,'',['Marketing']],
-  ['Responder 3 avaliações do Google desta semana','fazendo',0,3,'',['Clientes']],
-  ['Montar relatório de leads de dezembro','voce',1,-1,nm(1)+' parou: não tem acesso ao CRM. Dê o acesso para continuar.',['Vendas']],
-  ['Atualizar cardápio de festas no site','afazer',3,6,'',['Site']],
-  ['Ligar para clientes com pedido acima de R$ 1.000','afazer',2,4,'',['Vendas']],
-  ['Conferir estoque de farinha para a semana','feita',4,-2,'',['Compras']],
-  ['Preparar roteiro de boas-vindas para clientes novos','fazendo',0,2,'',['Clientes']],
-  ['Organizar fotos dos produtos na Biblioteca','afazer','p',9,'',['Marketing']],
-  ['Enviar resumo da semana para a equipe','feita',1,-1,'',['Equipe']]
- ];
- return {list:base.map(([t,c,who,due,need,tags],i)=>({id:String(12+i),t,c,who:who==='p'?{t:'p',id:(m[0]||{n:'Você'}).n}:A_(who),due:fData(plusDays(due)),need,tags,desc:'',client:i===5?'Restaurante Dona Lia':'',made:plusDays(-(8-i%5)),cm:[],hist:null})),view:'quadro',f:'todas',ag:'todos',q:'',done:true,more:false}
-}
-const S=()=>{const s=store('tasks',seedT);if(!s.v323){const PR=['alta','media','alta','media','baixa','alta','baixa','media','baixa','media'],OR=['whats','equipe','rotina','iara','site','equipe','rotina','whats','equipe','rotina'],CL=['','Café Aurora','','','','Restaurante Dona Lia','','Escola Pequeno Saber','',''];s.list.forEach((t,i)=>{t.pr=t.pr||PR[i%PR.length];t.orig=t.orig||OR[i%OR.length];if(!t.client)t.client=CL[i%CL.length]||''});s.fp=s.fp||[];s.fo=s.fo||[];s.fc=s.fc||[];s.v323=1}return s};
+/* ---------- dados por escritório ---------- */
+const P=n=>({t:'p',id:n}),G=id=>({t:'a',id});
+const SEEDS={
+ sabor:()=>[
+  {id:'12',t:'Escolher fornecedor de embalagens de janeiro',c:'voce',who:G('gui'),d0:-6,d1:0,ask:-5,need:'Embalabem ou Caixa Forte? A Caixa Forte sai 8% mais barata, mas entrega em 10 dias.',needId:'n1',tags:['Compras'],pr:'alta',orig:'whats',desc:'Caixas e sacolas para o mês inteiro. O estoque atual dura até a segunda semana de janeiro.',
+   steps:[['Pediu orçamento a dois fornecedores','Embalabem e Caixa Forte responderam por e-mail.','ok'],['Comparou preço e prazo','A Caixa Forte sai 8% mais barata e entrega em 10 dias. A Embalabem entrega em 4.','ok'],['Perguntou qual você prefere','A compra só anda com a sua escolha.','wait'],['Fazer o pedido','{pick:Pedido feito na|Pedido feito como você respondeu.}','todo'],['Avisar a data de entrega','A data foi para o grupo de Compras.','todo']]},
+  {id:'13',t:'Revisar o texto da campanha de verão para empresas',c:'revisao',who:G('rita'),d0:-3,d1:1,tags:['Marketing'],pr:'media',orig:'equipe',client:'',end:'revisao',desc:'Mensagem de WhatsApp para empresas que já compraram para eventos.',
+   rvq:'O texto da campanha de verão pode sair?',rvx:'A Rita trocou 3 trechos para ficar no tom da marca.',
+   rv:['Oi! Aqui é a Rita, da HeadOffice. O verão chegou e [[vossa empresa já pode efetuar pedidos de|a sua empresa já pode pedir]] salgados e doces gelados para eventos.','[[Solicite um orçamento sem compromisso.|Me diga a data e quantas pessoas vão, que eu monto o orçamento.]]','Pedidos com 5 dias de antecedência entram na agenda da cozinha. [[Aguardamos seu contato.|Quer que eu reserve um dia para vocês?]]'],
+   rv2:['Oi! Aqui é a Rita, da HeadOffice. Já dá para pedir salgados e doces gelados para os eventos de verão da sua empresa.','Me diga a data e quantas pessoas vão. Eu monto o orçamento e reservo o dia na cozinha.'],
+   steps:[['Leu o rascunho da campanha','Três parágrafos, escritos pela equipe.','ok'],['Comparou com o tom da marca','Trocou 3 trechos formais demais.','ok'],['Mandou para você aprovar','','ok']]},
+  {id:'14',t:'Responder 3 orçamentos pedidos pelo site',c:'fazendo',who:G('rita'),d0:-1,d1:2,tags:['Vendas'],pr:'alta',orig:'site',client:'Café Aurora',
+   steps:[['Leu os 3 pedidos','Dois para empresas e um para festa de escola.','ok'],['Respondeu ao Café Aurora','Orçamento enviado por e-mail.','ok'],['Montar os outros dois orçamentos','Enviados com validade de 7 dias.','run'],['Avisar quem respondeu','O retorno fica registrado no CRM.','todo']]},
+  {id:'15',t:'Montar o relatório de leads de dezembro',c:'voce',who:G('luna'),d0:-4,d1:-1,ask:-1,need:'Sem acesso ao CRM. Dê o acesso de leitura para o relatório sair.',needId:'n2',tags:['Vendas'],pr:'media',orig:'rotina',end:'revisao',desc:'De onde vieram os contatos do mês e quantos viraram cliente.',
+   rvq:'O relatório de leads de dezembro está pronto. Envio para a equipe?',rvx:'A Luna usou só o CRM. Vai para Carla Mendes e Rafael Souza.',
+   rv:['O WhatsApp foi a principal origem dos contatos de dezembro, seguido do site.','A semana do dia 14 teve mais pedidos de orçamento para empresas.','Sugestão da Luna: responder os orçamentos no mesmo dia. Os contatos que esperaram mais de um dia quase não voltaram.'],
+   steps:[['Separou o período do relatório','De 1 a 28 de dezembro.','ok'],['Tentou abrir o CRM','Parou aqui: falta o acesso de leitura.','err','Abriu o CRM, só leitura'],['Montar os números e o gráfico','Contatos por origem e por semana.','todo'],['Mandar para você aprovar','','todo']]},
+  {id:'22',t:'Conferir as encomendas de sábado',c:'afazer',who:P('Você'),d0:-1,d1:1,tags:['Clientes'],pr:'media',orig:'equipe'},
+  {id:'16',t:'Atualizar o cardápio de festas no site',c:'afazer',who:P('Paula Nunes'),d0:1,d1:6,tags:['Site'],pr:'baixa',orig:'site'},
+  {id:'17',t:'Ligar para clientes com pedido acima de R$ 1.000',c:'afazer',who:P('Rafael Souza'),d0:2,d1:4,tags:['Vendas'],pr:'alta',orig:'equipe',client:'Restaurante Dona Lia'},
+  {id:'20',t:'Organizar as fotos dos produtos na Biblioteca',c:'afazer',who:P('Paula Nunes'),d0:4,d1:9,tags:['Marketing'],pr:'baixa',orig:'equipe'},
+  {id:'19',t:'Escrever o roteiro de boas-vindas para clientes novos',c:'fazendo',who:P('Marina Costa'),d0:-3,d1:2,tags:['Clientes'],pr:'media',orig:'whats',client:'Escola Pequeno Saber'},
+  {id:'18',t:'Conferir o estoque de farinha para a semana',c:'feita',who:G('gui'),d0:-3,d1:-2,tags:['Compras'],pr:'baixa',orig:'rotina',steps:[['Conferiu o estoque na planilha','Farinha para 6 dias.','ok'],['Avisou a equipe','Mensagem no grupo de Compras.','ok']]},
+  {id:'21',t:'Enviar o resumo da semana para a equipe',c:'feita',who:G('luna'),d0:-2,d1:-1,tags:['Equipe'],pr:'media',orig:'rotina',steps:[['Juntou o que aconteceu na semana','Conversas, encomendas e reclamações.','ok'],['Escreveu e enviou o resumo','Por e-mail, para 4 pessoas.','ok']]}],
+ viva:()=>[
+  {id:'12',t:'Remarcar as consultas de sábado',c:'voce',who:G('davi'),d0:-1,d1:0,ask:0,need:'A Dra. Lúcia não atende neste sábado. São 6 pacientes para avisar.',needId:'v1',tags:['Agenda'],pr:'alta',orig:'whats',
+   steps:[['Viu que a agenda de sábado fechou','6 pacientes marcados.','ok'],['Perguntou se pode remarcar','Espera a sua resposta.','wait'],['Oferecer dois horários a cada paciente','Mensagem enviada aos 6.','todo'],['Atualizar a agenda','Horários confirmados na agenda da semana.','todo']]},
+  {id:'13',t:'Confirmar as consultas de amanhã',c:'fazendo',who:G('clara'),d0:0,d1:0,tags:['Agenda'],pr:'alta',orig:'rotina',steps:[['Separou as consultas de amanhã','11 pacientes.','ok'],['Pedir a confirmação por WhatsApp','9 confirmaram, 2 ainda não responderam.','run'],['Avisar a recepção','A lista final foi para a Rosa.','todo']]},
+  {id:'14',t:'Conferir a agenda da Dra. Lúcia para janeiro',c:'fazendo',who:P('Você'),d0:-1,d1:2,tags:['Agenda'],pr:'media',orig:'equipe'},
+  {id:'15',t:'Atualizar a tabela de convênios',c:'afazer',who:P('Rosa Lima'),d0:1,d1:5,tags:['Recepção'],pr:'media',orig:'equipe'},
+  {id:'16',t:'Treinar a equipe na ficha nova',c:'afazer',who:P('Marta Alves'),d0:3,d1:8,tags:['Equipe'],pr:'baixa',orig:'equipe'},
+  {id:'17',t:'Avisar quem faltou ontem',c:'feita',who:G('davi'),d0:-1,d1:-1,tags:['Pacientes'],pr:'media',orig:'rotina',steps:[['Viu quem faltou','2 pacientes.','ok'],['Ofereceu um novo horário','1 já remarcou.','ok']]}],
+ norte:()=>[
+  {id:'12',t:'Fechar o briefing da marca Café Aurora',c:'fazendo',who:P('Lívia Ramos'),d0:-3,d1:1,tags:['Marca'],pr:'alta',orig:'equipe'},
+  {id:'13',t:'Revisar a proposta da Livraria Norte',c:'afazer',who:P('Você'),d0:0,d1:2,tags:['Vendas'],pr:'media',orig:'equipe'},
+  {id:'14',t:'Separar as fotos do portfólio novo',c:'afazer',who:P('Lívia Ramos'),d0:3,d1:9,tags:['Site'],pr:'baixa',orig:'equipe'},
+  {id:'15',t:'Enviar a primeira versão da embalagem',c:'feita',who:P('Lívia Ramos'),d0:-5,d1:-2,tags:['Marca'],pr:'media',orig:'equipe'}]};
+const stepOf=([t,s,st,ok])=>({t,s,st,...(ok?{ok}:{})});
+const seedT=o=>({list:(SEEDS[o.id]?SEEDS[o.id]():[]).map(x=>{const {d0,d1,ask,steps,...r}=x;return {need:'',desc:'',client:'',cm:[],hist:null,...r,made:ms(Math.min(d0,-1)),...(ask!==undefined?{asked:ask?+mid(plusDays(ask))+385e5:Date.now()-26e5}:{}),ini:pd(d0),due:pd(d1),...(steps?{steps:steps.map(stepOf)}:{})}}),
+ view:'quadro',f:'todas',ag:'todos',q:'',done:true,more:false,fp:[],fo:[],fc:[],seq:40});
+/* o Painel pode abrir antes e deixar só a lista vazia: completa o que falta */
+const S=()=>{const s=store('tasks',seedT);if(!s.view)Object.assign(s,seedT(O()));return s};
 const PRI={alta:['Alta','var(--danger-ink)','arrow-up'],media:['Média','var(--warn-ink)','chevron-up'],baixa:['Baixa','var(--t3)','chevron-down']};
 const ORI={whats:['WhatsApp','message-circle'],site:['Chat do site','globe'],rotina:['Rotina automática','repeat'],iara:['Pedido à Iara','sparkles'],equipe:['Criada pela equipe','users']};
 const nF=s=>s.fp.length+s.fo.length+s.fc.length+(s.ag!=='todos'?1:0)+(s.done?0:1);
 const T=id=>S().list.find(x=>x.id===id);
+const isA=t=>t.who.t==='a';
 const whoName=w=>w.t==='a'?((AG(w.id)||{}).name||'IAgente'):w.id;
-const whoFace=(w,s)=>w.t==='a'?face(AG(w.id)||IARA,s):face({name:w.id,nophoto:1},s);
-const parseD=s=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s||'');return m?new Date(+m[3],m[2]-1,+m[1]):null};
-const late=t=>{const d=parseD(t.due);return d&&t.c!=='feita'&&d<new Date(new Date().toDateString())};
-const needN=()=>S().list.filter(t=>t.c==='voce').length;
+const whoFace=(w,s)=>w.t==='a'?face(AG(w.id)||IARA,s):w.id==='Você'?`<span class="ini tk-me" style="width:${s}px;height:${s}px;font-size:${Math.max(9,Math.round(s*.4))}px" aria-hidden="true">HS</span>`:face({name:w.id},s);
+/* data só vale se existe no calendário: 45/13/2026 não passa */
+const parseD=s=>{const m=/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(s||'');if(!m)return null;const d=new Date(+m[3],m[2]-1,+m[1],12);return d.getDate()===+m[1]&&d.getMonth()===m[2]-1&&+m[3]>=2020&&+m[3]<=2099?d:null};
+const late=t=>{const d=parseD(t.due);return !!d&&t.c!=='feita'&&d<today()};
+/* espera a pessoa: a pergunta aberta e o que um IAgente terminou e mandou aprovar */
+const needMe=t=>t.c==='voce'||(t.c==='revisao'&&isA(t));
+const needN=()=>S().list.filter(needMe).length;
 window.hoTaskNeed=needN;
-function filtered(){const s=S(),q=s.q.toLowerCase();return s.list.filter(t=>(s.done||t.c!=='feita')&&(s.f==='todas'||(s.f==='voce'&&t.c==='voce')||(s.f==='minhas'&&t.who.t==='p')||(s.f==='ia'&&t.who.t==='a')||(s.f==='atrasadas'&&late(t)))&&(s.ag==='todos'||(t.who.t==='a'&&t.who.id===s.ag))&&(!s.fp.length||s.fp.includes(t.pr))&&(!s.fo.length||s.fo.includes(t.orig))&&(!s.fc.length||s.fc.includes(t.client||'—'))&&(t.t.toLowerCase().includes(q)||(t.client||'').toLowerCase().includes(q)))}
-/* muitas tarefas: a partir de 40, cada cartão vira uma linha só (número, título, quem e prazo), e um aviso bem à vista diz isso */
-const cardC=t=>`<a class="tk-card tk-cp" href="#tarefa-${t.id}"><span class="k num">T-${t.id}</span><b>${esc(t.t)}</b>${t.pr==="alta"?`<span class="tk-pri" aria-label="Prioridade alta" data-tip="Prioridade alta">${ic("arrow-up","s")}</span>`:""}<span class="tk-who" data-tip="${esc(whoName(t.who))}"><span class="tk-due num ${late(t)?'tk-late':''}" ${late(t)?'title="Atrasada"':''}>${t.due.slice(0,5)}</span>${whoFace(t.who,18)}</span></a>`;
-const TK_MANY=40;
-function tkDense(s,L){const many=L.length>TK_MANY,d=s.dens||'auto',cp=d==='compacto'||(d==='auto'&&many);
- const bar=many||d!=='auto'?`<div class="tk-dense${cp?' on':''}" role="status">${ic(cp?'rows-3':'kanban','s')}<span>${cp?`<b>Visão compacta${d==='auto'?' automática':''}</b> · ${L.length} tarefas, uma por linha`:`<b>Cartões completos</b> · ${L.length} tarefas`}</span><button class="btn s sm" data-act="tk-dens" data-v="${cp?'completo':(many?'auto':'compacto')}">${cp?'Ver cartões completos':(many?'Voltar à compacta':'Usar a compacta')}</button></div>`:'';
+/* prazo em palavras: quem lê entende sem fazer conta */
+const WD=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const dueW=t=>{const d=parseD(t.due);if(!d)return 'Sem prazo';const n=dDiff(d,today());if(t.c==='feita')return t.due.slice(0,5);return n===0?'Hoje':n===1?'Amanhã':n<0?`Atrasada ${-n} ${n===-1?'dia':'dias'}`:n<6?cap(WD[d.getDay()]):t.due.slice(0,5)};
+const dueH=(t,c)=>`<span class="tk-due num ${late(t)?'tk-late':''}">${late(t)?ic('clock','s'):''}${c?dueW(t).replace('Atrasada ',''):dueW(t)}</span>`;
+const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filtered(){const s=S(),q=norm(s.q.trim());return s.list.filter(t=>(s.done||t.c!=='feita')&&(s.f==='todas'||(s.f==='voce'&&needMe(t))||(s.f==='minhas'&&!isA(t))||(s.f==='ia'&&isA(t))||(s.f==='atrasadas'&&late(t)))&&(s.ag==='todos'||(isA(t)&&t.who.id===s.ag))&&(!s.fp.length||s.fp.includes(t.pr))&&(!s.fo.length||s.fo.includes(t.orig))&&(!s.fc.length||s.fc.includes(t.client||'—'))&&(norm(t.t).includes(q)||norm(t.client).includes(q)||norm(whoName(t.who)).includes(q)||('t-'+t.id)===q))}
+
+/* ---------- passos do IAgente: andam sozinhos quando a pessoa responde ---------- */
+function steps(t){if(!t.steps){const n={feita:4,revisao:4,fazendo:1}[t.c]||0;t.steps=[['Entendeu o pedido','','todo'],['Separou o que precisa','','todo'],['Fazer a tarefa','','todo'],['Avisar quando terminar','','todo']].map(stepOf);t.steps.forEach((x,i)=>{if(i<n)x.st='ok'});if(t.c==='fazendo')t.steps[1].st='run'}return t.steps}
+window.tkSteps=steps;
+const nOk=t=>steps(t).filter(x=>x.st==='ok').length;
+const txS=(s,t)=>(s||'').replace(/\{pick:([^|]*)\|([^}]*)\}/,(_,a,b)=>t.pick?`${a} ${t.pick}.`:b);
+function hist(t){if(t.hist)return t.hist;const w=whoName(t.who),d=k=>t.made+k*DAY;t.hist=[[t.made,isA(t)?`${w} recebeu a tarefa.`:t.who.id==='Você'?'Você criou a tarefa.':`Tarefa criada para ${w}.`],...(['fazendo','voce','revisao','feita'].includes(t.c)?[[Math.min(d(1),t.asked?t.asked-36e5:Infinity,Date.now()-36e5),`${w} começou.`]]:[]),...(t.c==='voce'?[[t.asked||Date.now()-26e5,`${w} parou e perguntou para você.`]]:[]),...(t.c==='revisao'?[[Date.now()-26e5,`${w} terminou e mandou para você aprovar.`]]:[]),...(t.c==='feita'?[[+(parseD(t.due)||Date.now()),`${w} concluiu.`]]:[])];return t.hist}
+const log=(t,x)=>{hist(t).push([Date.now(),x])};
+const TM=new Map(),kOf=t=>O().id+':'+t.id;
+const stop=t=>{const k=kOf(t);clearTimeout(TM.get(k));TM.delete(k);t.live=0};
+/* um passo por vez, com tempo para a pessoa ver acontecer; muda só as partes da tela que mudaram */
+function run(t,first){stop(t);const of=O().id,k=kOf(t);t.live=1;const L=()=>steps(t);
+ const next=()=>{const n=L().find(x=>x.st==='todo');if(n){n.st='run';n.at=Date.now();sched(1900);return}
+  t.live=0;TM.delete(k);t.c=t.end||'feita';if(t.c==='revisao'){log(t,`${whoName(t.who)} terminou e mandou para você aprovar.`)}else log(t,`${whoName(t.who)} concluiu a tarefa.`);
+  if(st.office===of){const v=st.route;if(v!=='tarefa-'+t.id)toast(t.c==='revisao'?`${whoName(t.who)} terminou. Falta você aprovar.`:`${whoName(t.who)} concluiu: ${t.t}`)}};
+ const tick=()=>{const c=L().find(x=>x.st==='run');if(c){c.st='ok';c.s=txS(c.s,t);if(c.ok)c.t=c.ok}next();if(st.office===of)paint(1)};
+ const sched=d=>TM.set(k,setTimeout(tick,d));
+ if(!L().some(x=>x.st==='run'))next();else sched(first||1900)}
+/* a pessoa respondeu: o passo parado fecha com a resposta dela e o próximo começa */
+function advance(t,tx,o={}){const p=steps(t).find(x=>x.st==='wait'||x.st==='err');log(t,tx);t.need='';t.pick=o.pick||'';t.c='fazendo';if(p){p.st='ok';p.t=p.ok||p.t;p.s=tx}run(t)}
+function redo(t,v){t.end='revisao';t.steps=steps(t).filter(x=>!x.rd);t.steps.forEach(x=>x.st='ok');t.steps.push({t:'Mudar o que você pediu',s:`“${v}”`,st:'run',rd:1},{t:'Mandar de novo para você aprovar',s:'',st:'todo',rd:1});t.v=(t.v||1)+1;t.ask=v;if(t.rv2){t.rv=t.rv2;t.rv2=null}t.rvx=`Versão ${t.v}, com a mudança que você pediu.`;run(t,2600)}
+/* conversa que ficou no meio (recarregou a página): continua de onde parou */
+const wake=()=>S().list.forEach(t=>{if(t.live&&!TM.has(kOf(t)))run(t)});
+
+/* ---------- pintar só o que mudou ---------- */
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a11y-rm');
+const LAST=new WeakMap();
+function reg(el,html){if(!el||LAST.get(el)===html)return false;const f=el.contains(document.activeElement)&&document.activeElement.dataset?.fk;el.innerHTML=html;LAST.set(el,html);if(window.a11yFix)a11yFix(el);if(f)el.querySelector(`[data-fk="${CSS.escape(f)}"]`)?.focus({preventScroll:true});return true}
+const popOff=()=>{if(st.pop){st.pop=null;document.getElementById('pop')?.remove()}};
+function rects(){const m=new Map();document.querySelectorAll('#tk-body [data-tk]').forEach(e=>{const r=e.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)m.set(e.dataset.tk,r)});return m}
+function flip(m){if(RM())return;document.querySelectorAll('#tk-body [data-tk]').forEach(e=>{const a=m.get(e.dataset.tk);if(!a)return;const b=e.getBoundingClientRect(),x=a.left-b.left,y=a.top-b.top;if((Math.abs(x)>2||Math.abs(y)>2)&&b.top<innerHeight&&b.bottom>0)e.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'})})}
+function paint(mv){const r=st.route;
+ if(r==='tarefas'){const b=document.getElementById('tk-body');if(!b){return}const s=S(),L=filtered();reg(document.getElementById('tk-chips'),chips(s));
+  const m=mv?rects():null,bd=document.getElementById('tk-board');
+  if(s.view==='quadro'&&bd&&L.length){const D=tkDense(s,L);COLS.forEach(([k])=>{const c=bd.querySelector(`[data-col="${k}"]`),box=c.querySelector('.tk-cards'),y=box.scrollTop,it=L.filter(t=>t.c===k);c.querySelector('h3 .num').textContent=it.length;if(reg(box,colBody(it,D.cp)))box.scrollTop=y})}
+  else{const w=document.getElementById('tl-w'),x=w?[w.scrollLeft,w.scrollTop]:null;reg(b,body());const w2=document.getElementById('tl-w');if(x&&w2){w2.scrollLeft=x[0];w2.scrollTop=x[1]}if(window.hoFit)hoFit();fitT()}
+  if(m)flip(m)}
+ else if(r.startsWith('tarefa-')&&document.getElementById('tk-pg')){const t=T(r.slice(7));if(!t){render();return}const g=id=>document.getElementById(id);
+  reg(g('tk-hd'),hdHtml(t));askPaint(t);reg(g('tk-tx'),txHtml(t));reg(g('tk-ia'),iaHtml(t));reg(g('tk-hi'),hiHtml(t));reg(g('tk-pp'),ppHtml(t));reg(g('tk-ds'),dsHtml(t))}
+ else if(r==='tarefas-projetos'||r==='tarefas-processos')return}
+/* a pergunta respondida ali vira uma linha com Desfazer: se ela já está na tela, fica como está */
+function askPaint(t){const e=document.getElementById('tk-ask');if(!e||!window.PV)return;const h=askHtml(t),op=/data-pv="([^"]+)"/.exec(h),dn=/data-pvd="([^"]+)"/.exec(h),sel=op?`[data-pv="${CSS.escape(op[1])}"]`:dn?`[data-pvd="${CSS.escape(dn[1])}"]`:null;if(sel?e.querySelector(sel):!h&&!e.children.length)return;LAST.delete(e);reg(e,h)}
+const askHtml=t=>window.PV&&PV.forTask?PV.forTask(t):'';
+
+/* ---------- quadro ---------- */
+const segs=t=>{const L=steps(t);return `<span class="tk-sg" role="img" aria-label="${nOk(t)} de ${L.length} passos">${L.map(x=>`<i class="${x.st}"></i>`).join('')}</span>`};
+const mvB=t=>`<button type="button" class="iconbtn tk-mb" data-act="pop" data-pop="tk-mv" data-id="${t.id}" data-fk="m${t.id}" aria-label="Mover ou editar: ${esc(t.t)}" aria-haspopup="menu">${ic('ellipsis','s')}</button>`;
+const card=t=>`<article class="tk-card" data-tk="${t.id}" draggable="${can('responder')}"><a class="tk-go" draggable="false" href="#tarefa-${t.id}" data-fk="c${t.id}" aria-label="${esc(t.t)}. ${esc(whoName(t.who))}. ${dueW(t)}${t.pr==='alta'?'. Prioridade alta':''}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"><b>${esc(t.t)}</b></a>${t.c==='voce'&&t.need?`<p class="tk-say">${esc(t.need.replace(/^([^?.]*[?.]).*$/s,'$1'))}</p>`:t.c==='revisao'&&isA(t)?`<p class="tk-say rv">Pronta para você aprovar</p>`:''}${isA(t)&&t.c==='fazendo'?segs(t):''}<div class="tk-meta"><span class="tk-who">${whoFace(t.who,22)}<span class="nm">${esc(whoName(t.who))}</span></span>${t.pr==='alta'&&t.c!=='feita'?`<span class="tk-pri" data-tip="Prioridade alta">${ic('arrow-up','s')}</span>`:''}${dueH(t)}</div>${mvB(t)}</article>`;
+/* muitas tarefas: a partir de 40, cada cartão vira uma linha só */
+const cardC=t=>`<article class="tk-card tk-cp" data-tk="${t.id}" draggable="${can('responder')}"><a class="tk-go" draggable="false" href="#tarefa-${t.id}" data-fk="c${t.id}" aria-label="${esc(t.t)}. ${esc(whoName(t.who))}. ${dueW(t)}"><b>${esc(t.t)}</b></a><span class="tk-meta"><span class="tk-who">${whoFace(t.who,18)}</span>${t.pr==='alta'?`<span class="tk-pri" data-tip="Prioridade alta">${ic('arrow-up','s')}</span>`:''}${dueH(t,1)}</span>${mvB(t)}</article>`;
+const TK_MANY=40,EMP={afazer:'Nada na fila.',fazendo:'Ninguém trabalhando agora.',voce:'Nenhuma pergunta aberta.',revisao:'Nada para aprovar.',feita:'Nenhuma ainda.'};
+const colBody=(it,cp)=>it.map(cp?cardC:card).join('');
+function tkDense(s,L){const many=L.length>TK_MANY,d=s.dens||'auto',cp=d==='compacto'||(d==='auto'&&many),dm=s.list.some(t=>t.demo);
+ const bar=many||d!=='auto'||dm?`<div class="tk-dn" role="status"><span><b class="num">${L.length} tarefas</b> ${cp?'uma por linha, para caber mais':'em cartões completos'}</span><button class="tk-lk" data-act="tk-dens" data-v="${cp?'completo':(many?'auto':'compacto')}">${cp?'Ver cartões completos':'Uma por linha'}</button>${dm?`<button class="tk-lk" data-act="tk-demo">Tirar as de exemplo</button>`:''}</div>`:'';
  return {cp,bar}}
-const card=t=>`<a class="tk-card" href="#tarefa-${t.id}"><span class="k num">T-${t.id}${t.pr==="alta"?`<span class="tk-pri" style="color:var(--danger-ink);margin-left:6px;gap:3px" aria-label="Prioridade alta">${ic("arrow-up","s")}Alta</span>`:""}</span><b>${esc(t.t)}</b>${t.c==='voce'&&t.need?`<div class="tk-say">${ic('hand','s')}<span>${esc(t.need.split(':')[0])}</span></div>`:''}<div class="tk-meta"><span class="tk-who" title="${esc(whoName(t.who))}" data-tip="${esc(whoName(t.who))}">${whoFace(t.who,20)}<span class="nm">${esc(whoName(t.who))}</span></span><span class="tk-due num ${late(t)?'tk-late':''}" ${late(t)?'title="Atrasada"':''}>${late(t)?'<span class="lt">Atrasada · </span>':''}${t.due.slice(0,5)}</span></div></a>`;
+const boardHtml=(s,L)=>{const D=tkDense(s,L);return D.bar+`<div class="tk-bwrap${D.cp?' tk-compact':''}"><div class="tk-board${L.length<s.list.length?' fl':''}" id="tk-board">${COLS.map(([k,l])=>{const it=L.filter(t=>t.c===k);return `<section class="tk-col" data-col="${k}" aria-label="${l}"><h3>${gl(k)}<span>${l}</span><span class="num">${it.length}</span></h3><div class="tk-cards" data-e="${EMP[k]}">${colBody(it,D.cp)}</div>${k==='afazer'?`<button class="tk-add" data-act="tk-new">${ic('plus','s')}Nova tarefa</button>`:''}</section>`}).join('')}</div></div>`};
 
-PAGES.tarefas=()=>{const s=S(),o=O(),L=filtered(),n=needN();
- const mn=phMin('tarefas'),nl=s.list.filter(t=>late(t)).length;
- const top=phx({k:'tarefas',icon:'list-checks',title:'Tarefas',tabs:window.tkTabs?tkTabs('tarefas'):'',desc:'O que a equipe e os IAgentes estão fazendo, e o que espera por você.',acts:`<button class="btn s tk-iara" data-act="tk-iara" aria-label="Pedir à Iara">${ic('sparkles','s')}<span class="lb">Pedir à Iara</span></button><button class="btn p" data-act="tk-new">${ic('plus','s')}Nova tarefa</button>`})
- +`<div class="row phx-tools" style="gap:10px;margin-bottom:16px"><div class="seg" role="group" aria-label="Visualização">${[['quadro','Quadro','kanban'],['lista','Lista','list'],['tempo','Linha do tempo','chart-gantt']].map(([k,l,i])=>`<button aria-pressed="${s.view===k}" data-act="tk-view" data-v="${k}" aria-label="${l}">${ic(i,'s')}<span class="lb">${l}</span></button>`).join('')}</div>
- <div class="chips">${[['todas','Todas'],['voce',`Precisam de você · ${n}`],['minhas','Da equipe'],['ia','Dos IAgentes'],['atrasadas',nl?`Atrasadas · ${nl}`:'Atrasadas']].map(([k,l])=>`<button class="chip" aria-pressed="${s.f===k}" data-act="tk-f" data-v="${k}">${l}</button>`).join('')}</div>
- <div class="search tk-search" style="flex:1;min-width:160px">${ic('search','s')}<input class="inp" id="tk-q" placeholder="Buscar tarefa" value="${esc(s.q)}" data-act-input="tk-q" aria-label="Buscar tarefa"></div>
- <button class="btn s tk-fbtn" data-act="tk-fpanel" aria-expanded="${!!s.fopen}" aria-label="Filtros${nF(s)?', '+nF(s)+' ligados':''}">${ic('list-filter','s')}<span class="lb">Filtros</span>${nF(s)?`<span class="tk-fn num">${nF(s)}</span>`:''}</button></div>${tkFPanel(s,o)}`;
- if(!L.length)return top+emptyState('list-checks','Nenhuma tarefa com esses filtros','Tire um filtro ou crie uma tarefa nova.',`<button class="btn s" data-act="tk-clear">Limpar filtros</button>`);
- if(s.view==='lista')return top+`<div class="tblwrap"><table class="tbl stack"><thead><tr><th>Tarefa</th><th>Situação</th><th>Responsável</th><th>Prazo</th></tr></thead><tbody>${L.map(t=>`<tr class="click" data-act="tk-open" data-id="${t.id}" tabindex="0"><td><span class="small num">T-${t.id}</span> ${esc(t.t)}</td><td><span class="badge ${t.c==='voce'?'b-prec':t.c==='feita'?'b-noar':'b-neu'}">${colN(t.c)}</span></td><td><span class="row" style="gap:6px">${whoFace(t.who,22)}${esc(whoName(t.who))}</span></td><td class="num ${late(t)?'tk-late':''}">${t.due}</td></tr>`).join('')}</tbody></table></div>`;
- if(s.view==='tempo'){const d0=plusDays(-3);const days=[...Array(14)].map((_,i)=>plusDays(i-3));
-  return top+`<div class="tk-tl" role="table" aria-label="Linha do tempo das tarefas"><div class="hd" style="text-align:left">Tarefa</div>${days.map(d=>`<div class="hd num">${fData(d).slice(0,5)}</div>`).join('')}
-  ${L.map(t=>{const st_=Math.max(0,Math.round((t.made-d0)/864e5)),en=Math.min(13,Math.round(((parseD(t.due)||t.made)-d0)/864e5));return `<div class="nm"><a href="#tarefa-${t.id}" style="color:inherit">${esc(t.t)}</a></div>${days.map((_,i)=>`<div>${i>=st_&&i<=en?`<div class="tk-bar ${t.c==='voce'?'wait':''}" title="${esc(t.t)}"></div>`:''}</div>`).join('')}`}).join('')}</div><p class="small" style="margin-top:8px">Barra laranja: espera por você. Horário de Brasília.</p>`}
- const DN=tkDense(s,L),demo=s.list.some(t=>t.demo);
- return top+DN.bar+`<div class="tk-bwrap${DN.cp?' tk-compact':''}"><div class="tk-board" id="tk-board">${COLS.map(([k,l,c])=>{const it=L.filter(t=>t.c===k);return `<section class="tk-col" style="--c:${c}" aria-label="${l}"><h3>${l}<span class="small num">${it.length}</span></h3><div class="tk-cards">${it.map(DN.cp?cardC:card).join('')||`<p class="small" style="padding:4px">Nada aqui.</p>`}</div>${k==='afazer'?`<button class="btn g sm" data-act="tk-new">${ic('plus','s')}Nova tarefa</button>`:''}</section>`}).join('')}</div><button class="tk-more" data-act="tk-scrollr" aria-label="Ver as outras colunas">Mais colunas${ic('chevron-right','s')}</button></div>`};
+/* ---------- lista: por situação, com o que espera a pessoa em cima ---------- */
+const LO=['voce','revisao','fazendo','afazer','feita'];
+const listHtml=L=>`<div class="tk-ls">${LO.map(k=>{const it=L.filter(t=>t.c===k).sort((a,b)=>(parseD(a.due)||0)-(parseD(b.due)||0));return it.length?`<section aria-label="${colN(k)}"><h3>${gl(k)}<span>${colN(k)}</span><span class="num">${it.length}</span></h3><ul>${it.map(t=>`<li class="tk-lr" data-tk="${t.id}"><a href="#tarefa-${t.id}" data-fk="c${t.id}"><span class="t"><b>${esc(t.t)}</b>${t.client?`<span>${esc(t.client)}</span>`:''}</span><span class="w">${whoFace(t.who,22)}<span>${esc(whoName(t.who))}</span></span><span class="p">${t.pr==='alta'&&k!=='feita'?`${ic('arrow-up','s')}Alta`:''}</span>${dueH(t)}</a>${mvB(t)}</li>`).join('')}</ul></section>`:''}).join('')}</div>`;
 
+/* ---------- linha do tempo: uma faixa por pessoa, uma barra por tarefa; puxar a ponta muda o prazo ---------- */
+const D0=-5,ND=22;/* de 5 dias atrás até 16 à frente */
+const mob=()=>matchMedia('(max-width:767px)').matches;
+function lanes(L){const m=new Map();L.forEach(t=>{const k=t.who.t+':'+t.who.id;if(!m.has(k))m.set(k,{w:t.who,l:[]});m.get(k).l.push(t)});return [...m.values()].sort((a,b)=>(a.w.id==='Você'?-1:b.w.id==='Você'?1:0)||(a.w.t===b.w.t?0:a.w.t==='a'?-1:1)||b.l.filter(late).length-a.l.filter(late).length)}
+const span=t=>{const e=dDiff(parseD(t.due)||today(),today()),s=Math.min(e,dDiff(parseD(t.ini)||new Date(t.made),today()));return [s,e]};
+function tlHtml(L){if(mob())return agHtml(L);const cw=st.tlW||56,x=d=>(d-D0)*cw,tx=x(0),s=S();
+ const hd=[...Array(ND)].map((_,i)=>{const d=plusDays(i+D0),w=d.getDay(),n=i+D0;return `<span class="${n===0?'td':''} ${w===0||w===6?'we':''}" style="left:${i*cw}px;width:${cw}px"><i>${WD[w].slice(0,3)}</i><b class="num">${d.getDate()}</b></span>`}).join('');
+ const wk=[...Array(ND)].map((_,i)=>{const w=plusDays(i+D0).getDay();return w===6?`<i class="we" style="left:${i*cw}px;width:${cw*(i===ND-1?1:2)}px"></i>`:i===0&&w===0?`<i class="we" style="left:0;width:${cw}px"></i>`:''}).join('');
+ const ln=lanes(L).map((g,gi)=>{const rows=[];const it=g.l.map(t=>{const [a,b]=span(t);return {t,a,b}}).filter(z=>(late(z.t)||z.b>=D0)&&z.a<D0+ND).sort((p,q)=>p.a-q.a||p.b-q.b);
+  it.forEach(z=>{const a=Math.max(z.a,D0),b=Math.min(z.b,D0+ND-1),w=(b-a+1)*cw-6,tw=z.t.t.length*6.5+42,L_=late(z.t),end=L_?tx+cw*.5:x(b+1);z.x=x(a)+3;z.w=Math.max(w,cw-6);z.out=tw>z.w;const lab=z.out?(L_?Math.max(end,z.x+z.w):z.x+z.w)+tw-28+(L_?112:0):L_?end+104:z.x+z.w;z.tail=L_?[z.x+z.w,end-(z.x+z.w)]:null;let r=rows.findIndex(q=>q<=z.x);if(r<0){r=rows.length;rows.push(0)}rows[r]=lab+8;z.r=r});
+  const max=6,op=(s.tlo||{})[g.w.t+g.w.id],n=op?rows.length:Math.min(rows.length,max),hid=it.filter(z=>z.r>=n).length;
+  return `<div class="tl-r" style="height:${n*42+18+(hid||op&&rows.length>max?30:0)}px"><div class="tl-n">${whoFace(g.w,28)}<span><b>${esc(whoName(g.w))}</b><span>${g.l.filter(t=>t.c!=='feita').length||'nada'} em aberto</span></span></div><div class="tl-g">${it.filter(z=>z.r<n).map(z=>{const t=z.t,p=dueW(t);return `<div class="tl-b c-${t.c} ${late(t)?'lt':''} ${z.out?'out':''} ${z.b>D0+ND-1?'cut':''}" data-tk="${t.id}" style="left:${z.x}px;width:${z.w}px;top:${z.r*42+9}px"><a href="#tarefa-${t.id}" data-fk="c${t.id}" data-tl="${t.id}" aria-label="${esc(t.t)}. ${colN(t.c)}. Prazo ${t.due}. Setas para os lados mudam o prazo." style="${z.out?'':'width:100%'}">${gl(t.c)}<span ${z.out?`style="margin-left:${z.w-34+(z.tail?Math.max(0,z.tail[1]):0)+8}px"`:''}>${esc(t.t)}${z.out&&late(t)?`<em>${p}</em>`:''}</span></a>${z.tail&&z.tail[1]>0?`<i class="tail" style="left:${z.w}px;width:${z.tail[1]}px"></i>`:''}${late(t)&&!z.out?`<em style="left:${z.w+(z.tail?Math.max(0,z.tail[1]):0)+8}px">${p}</em>`:''}${can('responder')&&t.c!=='feita'&&z.b<=D0+ND-1?`<span class="tl-h" data-h="${t.id}" aria-hidden="true"></span>`:''}</div>`}).join('')}${hid||op&&rows.length>max?`<button class="tk-lk tl-m" data-act="tl-more" data-k="${esc(g.w.t+g.w.id)}" style="left:${tx}px">${op?'Mostrar menos':`Mais ${hid} ${hid===1?'tarefa':'tarefas'}`}</button>`:''}</div></div>`}).join('');
+ return `<div class="tl-w" id="tl-w" tabindex="-1"><div class="tl" style="--cw:${cw}px;width:${ND*cw+190}px"><div class="tl-hd"><span class="tl-c"></span><div class="tl-g">${hd}</div></div><div class="tl-bg" aria-hidden="true">${wk}<i class="now" style="left:${tx+cw/2}px"></i></div>${ln}</div></div><p class="tl-ft">${ic('grip-vertical','s')}Puxe a ponta da barra para mudar o prazo.</p>`}
+/* no celular, a linha do tempo vira uma agenda: o que atrasou, hoje, amanhã e adiante */
+function agHtml(L){const B=[['Atrasadas',t=>late(t)],['Hoje',(t,n)=>n===0],['Amanhã',(t,n)=>n===1],['Nos próximos 7 dias',(t,n)=>n>1&&n<=7],['Depois',(t,n)=>n>7],['Concluídas',t=>t.c==='feita']],put=B.map(()=>[]);
+ L.forEach(t=>{const n=dDiff(parseD(t.due)||today(),today());if(t.c==='feita'){put[5].push(t);return}const i=B.findIndex(b=>b[1](t,n));put[i<0?4:i].push(t)});
+ return `<div class="tk-ag">${B.map(([l],i)=>put[i].length?`<section aria-label="${l}"><h3 class="${i===0?'lt':''}">${i===0?ic('clock','s'):''}<span>${l}</span><span class="num">${put[i].length}</span></h3><ul>${put[i].sort((a,b)=>(parseD(a.due)||0)-(parseD(b.due)||0)).map(t=>`<li data-tk="${t.id}"><a href="#tarefa-${t.id}" data-fk="c${t.id}">${gl(t.c,1)}<span class="t"><b>${esc(t.t)}</b><span>${esc(whoName(t.who))}${i===0||i===3||i===4?` · <span class="num">${i===3?dueW(t):t.due.slice(0,5)}</span>`:''}</span></span>${whoFace(t.who,26)}</a>${mvB(t)}</li>`).join('')}</ul></section>`:'').join('')}</div>`}
+function fitT(){const w=document.getElementById('tl-w');if(!w)return;const r=w.getBoundingClientRect(),nw=Math.max(48,Math.floor((w.clientWidth-190)/ND));if(nw!==(st.tlW||56)){st.tlW=nw;const b=document.getElementById('tk-body');LAST.delete(b);reg(b,body());fitT();return}
+ w.style.maxHeight=Math.max(280,innerHeight-r.top-64)+'px'}
+addEventListener('resize',()=>{if(st.route==='tarefas'&&S().view==='tempo'){const b=document.getElementById('tk-body');if(!b)return;if(!!document.getElementById('tl-w')===mob())reg(b,body());fitT()}});
 
-/* v3.23 Filtros (prioridade, cliente, origem, responsável, concluídas) e o que o IAgente fez dentro da tarefa.
-   Refs: filtros e opções de exibição do Linear, registro de ações do kit de IA da ServiceTitan (Anvil). */
+/* ---------- página ---------- */
+const chips=s=>{const n=needN(),nl=s.list.filter(late).length;return [['todas','Todas'],['voce','Precisam de você',n],['minhas','Da equipe'],['ia','Dos IAgentes'],['atrasadas','Atrasadas',nl]].map(([k,l,c])=>`<button class="chip" aria-pressed="${s.f===k}" data-act="tk-f" data-v="${k}" data-fk="f${k}">${l}${c?`<span class="num">${c}</span>`:''}</button>`).join('')};
+function body(){const s=S(),L=filtered();
+ if(!s.list.length)return `<div class="tk-0">${whoFace(G('iara'),56)}<h2>Nenhuma tarefa ainda</h2><p>Escreva a primeira ou conte para a Iara o que precisa ser feito. Ela monta e passa para a pessoa certa.</p><div><button class="btn p" data-act="tk-new">${ic('plus','s')}Criar a primeira</button><button class="btn s" data-act="tk-iara">Pedir à Iara</button></div></div>`;
+ if(!L.length)return `<div class="tk-0"><h2>${s.q.trim()?`Nada com “${esc(s.q.trim())}”`:s.f==='voce'?'Nada espera você':s.f==='atrasadas'?'Nenhuma tarefa atrasada':'Nada com esses filtros'}</h2><p>${s.f==='voce'||s.f==='atrasadas'?'Está tudo em dia por aqui.':'Tire um filtro ou procure com outra palavra.'}</p><div><button class="btn s" data-act="tk-clear">Ver todas as tarefas</button></div></div>`;
+ return s.view==='lista'?listHtml(L):s.view==='tempo'?tlHtml(L):boardHtml(s,L)}
+PAGES.tarefas=()=>{const s=S(),o=O();wake();queueMicrotask(fitT);requestAnimationFrame(()=>{fitT()});
+ return phx({k:'tarefas',icon:'list-checks',title:'Tarefas',tabs:window.tkTabs?tkTabs('tarefas'):'',desc:'O que a equipe e os IAgentes estão fazendo, e o que espera por você.',acts:`<button class="btn s tk-iara" data-act="tk-iara" aria-label="Pedir à Iara">${ic('sparkles','s')}<span class="lb">Pedir à Iara</span></button><button class="btn p" data-act="tk-new">${ic('plus','s')}Nova tarefa</button>`})
+ +`<div class="row phx-tools" style="gap:10px;margin-bottom:16px"><div class="seg" role="group" aria-label="Forma de ver">${[['quadro','Quadro','kanban'],['lista','Lista','list'],['tempo',mob()?'Agenda':'Linha do tempo','chart-gantt']].map(([k,l,i])=>`<button aria-pressed="${s.view===k}" data-act="tk-view" data-v="${k}" aria-label="${l}">${ic(i,'s')}<span class="lb">${l}</span></button>`).join('')}</div>
+ <div class="chips" id="tk-chips">${chips(s)}</div>
+ <div class="search tk-search" style="flex:1;min-width:160px">${ic('search','s')}<input class="inp" id="tk-q" placeholder="Buscar tarefa" value="${esc(s.q)}" data-act-input="tk-q" aria-label="Buscar tarefa" autocomplete="off"></div>
+ <button class="btn s tk-fbtn" data-act="tk-fpanel" aria-expanded="${!!s.fopen}" aria-label="Filtros${nF(s)?', '+nF(s)+' ligados':''}">${ic('list-filter','s')}<span class="lb">Filtros</span>${nF(s)?`<span class="tk-fn num">${nF(s)}</span>`:''}</button></div>${tkFPanel(s,o)}<div id="tk-body">${body()}</div><p class="sr" id="tk-live" aria-live="polite"></p>`};
+
+/* filtros: prioridade, origem, cliente, responsável e concluídas */
 function tkFPanel(s,o){const cls=[...new Set(s.list.map(t=>t.client||'—'))].sort((a,b)=>a==='—'?1:b==='—'?-1:a.localeCompare(b));
  const grp=(k,l,arr)=>`<div class="tk-fg"><span class="tk-fl">${l}</span><div class="tk-fc">${arr.map(([v,t,i,c])=>`<button class="chip" aria-pressed="${(s[k]||[]).includes(v)}" data-act="tk-fx" data-k="${k}" data-v="${esc(v)}">${i?`<span style="color:${c||'inherit'};display:inline-flex">${ic(i,'s')}</span>`:''}${esc(t)}</button>`).join('')}</div></div>`;
  const act=[...s.fp.map(v=>['fp',v,'Prioridade '+PRI[v][0].toLowerCase()]),...s.fo.map(v=>['fo',v,ORI[v][0]]),...s.fc.map(v=>['fc',v,v==='—'?'Sem cliente':v]),...(s.ag!=='todos'?[['ag',s.ag,(AG(s.ag)||{}).name||'IAgente']]:[]),...(s.done?[]:[['done','','Sem concluídas']])];
@@ -99,146 +179,156 @@ function tkFPanel(s,o){const cls=[...new Set(s.list.map(t=>t.client||'—'))].so
   ${grp('fc','Cliente',cls.map(c=>[c,c==='—'?'Sem cliente':c]))}
   <div class="tk-fg"><span class="tk-fl">Responsável</span><div class="tk-fc"><button class="chip" aria-pressed="${s.ag==='todos'}" data-act="tk-agx" data-v="todos">Todos</button>${o.agents.map(a=>`<button class="chip" aria-pressed="${s.ag===a.id}" data-act="tk-agx" data-v="${a.id}">${face(a,18)}${esc(a.name)}</button>`).join('')}</div></div>
   <div class="tk-fg"><span class="tk-fl">Concluídas</span><div class="tk-fc"><label class="row small" style="gap:8px"><span class="switch"><input type="checkbox" data-act-change="tk-done" ${s.done?'checked':''}><span></span></span>Mostrar as concluídas</label></div></div>
-  <div class="tk-ff"><span class="small">${filtered().length} de ${s.list.length} tarefas</span><button class="btn g sm" data-act="tk-demo">${s.list.some(t=>t.demo)?'Tirar as tarefas de exemplo':'Ver com 200 tarefas de exemplo'}</button><button class="btn g sm" data-act="tk-clear">Limpar tudo</button><button class="btn s sm" data-act="tk-fpanel">Pronto</button></div></div>${row}`}
+  <div class="tk-ff"><span class="small">${filtered().length} de ${s.list.length} tarefas</span><button class="btn g sm" data-act="tk-clear">Limpar tudo</button><button class="btn s sm" data-act="tk-fpanel">Pronto</button></div></div>${row}`}
 window.tkFPanel=tkFPanel;
-/* passos do IAgente: título, situação e detalhe que abre */
-function tkSteps(t){if(t.steps)return t.steps;const w=whoName(t.who),tt=t.t.toLowerCase(),c=t.c;
- const kind=/avalia/.test(tt)?'rev':/relat/.test(tt)?'rel':/campanha|texto/.test(tt)?'txt':/fornecedor|embalag/.test(tt)?'forn':/ligar|clientes/.test(tt)?'lig':/estoque/.test(tt)?'est':/resumo/.test(tt)?'res':'gen';
- const P={rev:[['Leu as avaliações novas no Google','3 avaliações: duas de 5 estrelas e uma de 2.','Conector Google Meu Negócio · leitura'],['Escreveu uma resposta para cada uma','No tom da marca, citando o nome de quem avaliou.','Usou o Tom de voz e o histórico do cliente no CRM'],['Pediu sua aprovação para a resposta da avaliação de 2 estrelas','Por ser uma reclamação, a regra pede que uma pessoa aprove.','Regra: reclamação vai para aprovação'],['Publicar as respostas','','']],
-  rel:[['Juntou os leads de dezembro','Buscou os contatos novos do mês.',''],['Tentou abrir o CRM','Sem permissão de leitura no CRM.','Erro: acesso negado à base CRM'],['Montar os números e o gráfico','',''],['Enviar o relatório para você','','']],
-  txt:[['Leu o texto da campanha','Rascunho com 4 parágrafos.',''],['Comparou com o tom da marca','Trocou 6 palavras para deixar mais próximo.','DNA da marca e Tom de voz'],['Mandou para revisão','Fica com a equipe até alguém aprovar.','']],
-  forn:[['Pediu orçamento a dois fornecedores','Embalabem e Caixa Forte responderam.','E-mail · 2 respostas'],['Comparou preço, prazo e quantidade mínima','Embalabem é 8% mais barata; Caixa Forte entrega 3 dias antes.',''],['Perguntou qual você prefere','A compra precisa da sua escolha.',''],['Fazer o pedido','','']],
-  lig:[['Separou os clientes com pedido acima de R$ 1.000','12 clientes no último trimestre.','Base Pedidos · filtro por valor'],['Ligar para cada cliente','',''],['Anotar o que cada um disse no CRM','','']],
-  est:[['Conferiu o estoque na planilha','Farinha para 6 dias.',''],['Avisou a equipe','Mensagem no grupo de Compras.',''],['Concluiu a tarefa','','']],
-  res:[['Juntou o que aconteceu na semana','42 conversas, 9 encomendas, 2 reclamações.',''],['Escreveu o resumo','',''],['Enviou para a equipe','Por e-mail, para 4 pessoas.','']],
-  gen:[['Entendeu o pedido','',''],['Separou o que precisa','',''],['Fazer a tarefa','',''],['Avisar quando terminar','','']]}[kind];
- const n=P.length,done=c==='feita'?n:c==='revisao'?n-0:c==='voce'?Math.max(1,n-2):c==='fazendo'?Math.max(1,n-2):0;
- t.steps=P.map(([a,b,d],i)=>({t:a,s:b,d,st:i<done?'ok':i===done?(c==='voce'?'wait':c==='afazer'?'todo':kind==='rel'&&i===1?'err':'run'):'todo'}));
- if(kind==='rel'&&c==='voce'){t.steps[1].st='err';t.steps.slice(2).forEach(x=>x.st='todo')}
- if(c==='revisao')t.steps[n-1].st='ok';
- return t.steps}
-window.tkSteps=tkSteps;
 
-function tkStepsHtml(t){const L=tkSteps(t),a=AG(t.who.id)||IARA,ok=L.filter(x=>x.st==='ok').length,open=(t.sopen=t.sopen||{});
- const IC={ok:['circle-check','var(--ok-ink)','Feito'],run:['loader-circle','var(--t1)','Fazendo agora'],wait:['hand','var(--warn-ink)','Esperando você'],err:['circle-x','var(--danger-ink)','Parou aqui'],todo:['circle','var(--t3)','Ainda não']};
- return `<section class="card pad tk-ia" style="margin-bottom:18px"><div class="tk-iah">${face(a,32)}<div style="flex:1;min-width:0"><h3 class="sec-title" style="margin:0">O que ${a.pron==="ela"?"a":"o"} ${esc(a.name)} fez</h3><span class="small">${ok} de ${L.length} passos</span></div><button class="btn g sm" data-act="tk-sall" data-id="${t.id}" aria-expanded="${!t.shide}">${t.shide?'Mostrar passos':'Esconder passos'}</button></div>
-  <div class="progress" style="margin:10px 0 4px"><i style="width:${Math.round(ok/L.length*100)}%"></i></div>
-  ${t.shide?'':`<ol class="tk-steps">${L.map((x,i)=>{const I=IC[x.st];return `<li class="st-${x.st}"><span class="dot" style="color:${I[1]}">${ic(I[0],'s')}</span><div class="bd"><div class="tt"><b>${esc(x.t)}</b><span class="tag" style="color:${I[1]}">${I[2]}</span></div>${x.s?`<p>${esc(x.s)}</p>`:''}${x.d?`<button class="lnk" data-act="tk-sdet" data-id="${t.id}" data-i="${i}" aria-expanded="${!!open[i]}">${ic(open[i]?'chevron-up':'chevron-down','s')}${open[i]?'Esconder detalhes':'Ver detalhes'}</button>${open[i]?`<div class="det">${esc(x.d)}</div>`:''}`:''}${x.st==='err'?`<div class="row" style="gap:8px;margin-top:8px"><a class="btn s sm" href="#dados">${ic('key-round','s')}Dar acesso ao CRM</a></div>`:''}</div></li>`}).join('')}</ol>`}</section>`}
-function hist(t){if(t.hist)return t.hist;const w=whoName(t.who);t.hist=[[t.made,`${t.who.t==='a'?w:'Você'} criou a tarefa.`],[plusDays(-4),`${w} começou a trabalhar nela.`],...(t.c==='voce'?[[plusDays(-3),t.need]]:[]),...(t.c==='feita'?[[plusDays(-1),`${w} concluiu a tarefa.`]]:[])];return t.hist}
-PAGES['tarefa-']=id=>{const t=T(id);if(!t)return notFound();const o=O(),s=S(),ed=can('responder');
- return `${pageHead('',esc(t.t),'',`<button class="btn s" data-act="tk-copy" data-id="${t.id}">${ic('link','s')}Copiar link</button><button class="iconbtn" data-act="pop" data-pop="tk-more" data-id="${t.id}" aria-label="Mais ações" data-tip="Mais ações">${ic('ellipsis')}</button>`,[['tarefas','Tarefas'],['tarefa-'+id,'T-'+id]])}
- <div class="tk-lay"><div>
- ${t.c==='voce'?`<section class="tk-need"><h3 class="row" style="gap:8px;font-size:15px;margin-bottom:6px">${ic('hand')}Precisa da sua resposta</h3><p style="margin-bottom:12px">${esc(t.need)}</p><form data-form="tk-answer" data-id="${t.id}"><label class="sr" for="tk-a">Sua resposta</label><textarea class="inp" id="tk-a" placeholder="Escreva sua resposta para ${esc(whoName(t.who))}"></textarea><div class="row" style="margin-top:10px"><button class="btn p" type="submit">${ic('send','s')}Responder e continuar</button><span class="small">${esc(whoName(t.who))} volta a trabalhar assim que você responder.</span></div></form></section>`:''}
- <section class="card pad" style="margin-bottom:18px"><h3 class="sec-title">Descrição</h3><p class="${t.desc?'':'muted'}">${esc(t.desc)||'Sem descrição ainda.'}</p></section>
- ${t.who.t==='a'?tkStepsHtml(t):''}<section class="card pad"><h3 class="sec-title">O que aconteceu</h3><div class="tk-hist">${hist(t).map(([d,x])=>`<div class="ev">${ic('circle-dot','s')}<div>${esc(x)}<div class="dt num">${fData(d)}</div></div></div>`).join('')}${t.cm.map(c=>`<div class="ev">${ic('message-square','s')}<div><b style="font-weight:500">Você:</b> ${esc(c.x)}<div class="dt num">${fData(new Date(c.d))} ${fHora(new Date(c.d))}</div></div></div>`).join('')}</div>
-  <form class="row" data-form="tk-cm" data-id="${t.id}" style="margin-top:14px"><label class="sr" for="tk-c">Comentar</label><input class="inp" id="tk-c" style="flex:1" placeholder="Escreva um comentário"><button class="btn s" type="submit">Comentar</button></form>
-  <details style="margin-top:14px"><summary class="small" style="cursor:pointer">Ver registro técnico</summary><pre class="small" style="white-space:pre-wrap;margin-top:8px;color:var(--t3)">${fData(t.made)} etapa: plano pronto\n${fData(plusDays(-4))} verificação de andamento (x3)\n${t.c==='voce'?fData(plusDays(-3))+' aguardando resposta humana':''}</pre></details></section></div>
- <aside class="card pad" style="position:sticky;top:125px"><dl class="kv">
-  <dt>Situação</dt><dd><button class="tk-colbtn" style="--c:${(COLS.find(c=>c[0]===t.c)||COLS[0])[2]}" ${ed?`data-act="pop" data-pop="tk-col" data-id="${t.id}"`:'disabled'} aria-label="Situação: ${colN(t.c)}. Trocar"><i></i><span>${colN(t.c)}</span>${ic('chevron-down','s')}</button></dd>
-  <dt>Responsável</dt><dd><span class="row" style="gap:8px">${whoFace(t.who,24)}${esc(whoName(t.who))}</span></dd>
-  <dt>Prazo</dt><dd class="num ${late(t)?'tk-late':''}">${t.due}${late(t)?' · atrasada':''}</dd>
-  <dt>Prioridade</dt><dd><span class="row" style="gap:6px;color:${PRI[t.pr||'media'][1]}">${ic(PRI[t.pr||'media'][2],'s')}<span style="color:var(--t1)">${PRI[t.pr||'media'][0]}</span></span></dd>
-  <dt>De onde veio</dt><dd><span class="row" style="gap:6px">${ic(ORI[t.orig||'equipe'][1],'s')}${ORI[t.orig||'equipe'][0]}</span></dd>
-  <dt>Cliente</dt><dd>${t.client?`<a href="#conversas-contatos">${esc(t.client)}</a>`:'<span class="muted">Nenhum</span>'}</dd>
-  <dt>Etiquetas</dt><dd><div class="chips">${t.tags.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></dd>
-  <dt>Código</dt><dd class="num">T-${t.id}</dd></dl></aside></div>`};
-TITLES['tarefa-']=id=>'Tarefa T-'+id;
+/* ---------- a tarefa ---------- */
+/* um próximo passo só, conforme a situação */
+function nextB(t){if(!can('responder'))return '';const b=(k,l,i,p)=>`<button class="btn ${p?'p':'s'}" data-act="tk-next" data-id="${t.id}" data-k="${k}" data-fk="nx">${ic(i,'s')}${l}</button>`;
+ if(isA(t)){const a=AG(t.who.id)||IARA;return t.c==='afazer'&&['noar','precisa','erro',undefined].includes(a.status)?b('fazendo','Começar agora','play',1):t.c==='feita'?b('afazer','Reabrir','rotate-ccw'):''}
+ return t.c==='afazer'?b('fazendo','Começar','play',1):t.c==='feita'?b('afazer','Reabrir','rotate-ccw'):b('feita','Concluir','check',1)}
+const hdHtml=t=>{const ed=can('responder');return `<div class="tk-hl"><h1 ${ed?`class="tk-ed"`:''}>${st.tkEd==='t'?`<form data-form="tk-ttl" data-id="${t.id}"><label class="sr" for="tk-ti">Título da tarefa</label><textarea class="tk-ti" id="tk-ti" rows="1" maxlength="120">${esc(t.t)}</textarea></form>`:ed?`<button type="button" data-act="tk-ed" data-k="t" data-fk="tt" aria-label="Editar o título: ${esc(t.t)}">${esc(t.t)}<span aria-hidden="true">${ic('pencil','s')}</span></button>`:esc(t.t)}</h1></div><div class="tk-ha">${nextB(t)}<button class="iconbtn" data-act="tk-copy" data-id="${t.id}" aria-label="Copiar link" data-tip="Copiar link">${ic('link','s')}</button><button class="iconbtn" data-act="pop" data-pop="tk-more" data-id="${t.id}" aria-label="Mais ações" data-tip="Mais ações">${ic('ellipsis','s')}</button></div>`};
+/* o texto que espera aprovação, com o que mudou marcado */
+const txHtml=t=>{if(!t.rv||!['revisao','feita'].includes(t.c))return '';const mk=t.rv.some(p=>p.includes('[[')),on=mk&&t.dif!==0&&t.c==='revisao',a=AG(t.who.id)||IARA;
+ const p=s=>esc(s).replace(/\[\[(.*?)\|(.*?)\]\]/g,(_,o,n)=>on?`<del>${o}</del> <ins>${n}</ins>`:n);
+ return `<section class="tk-doc" aria-label="Texto para aprovar"><header>${face(a,24)}<b>${t.v>1?`Versão ${t.v}`:`O que ${art(a)} ${esc(a.name)} escreveu`}</b>${mk&&t.c==='revisao'?`<button class="tk-lk" data-act="tk-dif" data-id="${t.id}" aria-pressed="${on}" data-fk="df">${on?'Ver como vai ficar':'Ver o que mudou'}</button>`:''}</header>${t.ask&&t.c==='revisao'?`<p class="tk-askd">Você pediu: “${esc(t.ask)}”</p>`:''}${t.rv.map(x=>`<p>${p(x)}</p>`).join('')}</section>`};
+const SI={ok:'check',run:'loader-circle',wait:'hand',err:'circle-x',todo:''};
+const iaHtml=t=>{if(!isA(t))return '';const a=AG(t.who.id)||IARA,L=steps(t),n=nOk(t);const off=['rascunho','pausado'].includes(a.status)&&t.c!=='feita';
+ return `<section class="tk-ia" aria-label="Passos ${a.pron==='ela'?'da':'do'} ${esc(a.name)}"><header>${face(a,36)}<div><h2>${t.c==='afazer'?`O que ${art(a)} ${esc(a.name)} vai fazer`:t.live?`${cap(art(a))} ${esc(a.name)} está trabalhando`:`O que ${art(a)} ${esc(a.name)} fez`}</h2><p class="num">${n} de ${L.length} passos</p></div></header>${off?`<p class="tk-off">${ic('pause','s')}${a.status==='rascunho'?`${cap(art(a))} ${esc(a.name)} ainda é rascunho.`:`${cap(art(a))} ${esc(a.name)} está fora do ar.`} <a href="#agente-${a.id}">Colocar no ar</a></p>`:''}
+ <ol>${L.map(x=>`<li class="${x.st}"><span class="d" aria-hidden="true">${SI[x.st]?ic(SI[x.st],'s'):''}</span><div><b>${esc(x.t)}</b>${x.st==='todo'?'':x.st==='run'?`<p>Fazendo agora</p>`:x.s?`<p>${esc(txS(x.s,t))}</p>`:''}</div></li>`).join('')}</ol></section>`};
+const wh=d=>{const x=new Date(d);return dDiff(x,today())===0?`Hoje, ${fHora(x)}`:dDiff(x,today())===-1?`Ontem, ${fHora(x)}`:fData(x)};
+const hiHtml=t=>{const L=[...hist(t).map(([d,x])=>({d:+new Date(d),x})),...t.cm.map((c,i)=>({d:c.d,x:c.x,me:1,i}))].sort((a,b)=>a.d-b.d);return `<ol class="tk-hist">${L.map(e=>`<li class="${e.me?'me':''}">${e.me?`<b>Você</b> <q>${esc(e.x)}</q>`:esc(e.x)}<span class="num">${wh(e.d)}</span></li>`).join('')}</ol>`};
+const dsHtml=t=>st.tkEd==='d'?`<form data-form="tk-dsc" data-id="${t.id}"><label class="sr" for="tk-di">Descrição</label><textarea class="inp" id="tk-di" rows="3" placeholder="Contexto, links e como saber que está pronta">${esc(t.desc)}</textarea><div class="tk-fa"><button type="button" class="btn g sm" data-act="tk-edx">Cancelar</button><button class="btn p sm" type="submit">Salvar</button></div></form>`:can('responder')?`<button type="button" class="tk-dsb ${t.desc?'':'no'}" data-act="tk-ed" data-k="d" data-fk="ds" aria-label="${t.desc?'Editar a descrição':'Escrever uma descrição'}">${esc(t.desc)||'Escrever uma descrição'}</button>`:`<p class="tk-dsb">${esc(t.desc)||'Sem descrição.'}</p>`;
+const ppHtml=t=>{const ed=can('responder'),row=(l,pop,v,al)=>`<div><dt>${l}</dt><dd>${ed&&pop?`<button type="button" class="tk-pb" data-act="pop" data-pop="${pop}" data-id="${t.id}" data-fk="${pop}" aria-haspopup="menu" aria-label="${l}: ${esc(al)}. Trocar">${v}${ic('chevron-down','s')}</button>`:`<span class="tk-pv">${v}</span>`}</dd></div>`;const p=PRI[t.pr||'media'],or=ORI[t.orig||'equipe'],pj=window.TKX2&&t.pj&&TKX2.X().pj.find(x=>x.id===t.pj);
+ return `<dl>${row('Situação','tk-col',`${gl(t.c)}<span>${colN(t.c)}</span>`,colN(t.c))}${row('Responsável','tk-who',`${whoFace(t.who,20)}<span>${esc(whoName(t.who))}</span>`,whoName(t.who))}${row('Prazo','tk-due',`${ic(late(t)?'clock':'calendar','s')}<span class="num ${late(t)?'tk-late':''}">${dueW(t)}${/\d/.test(dueW(t).slice(-2))?'':`, ${t.due.slice(0,5)}`}</span>`,t.due+(late(t)?', atrasada':''))}${row('Prioridade','tk-pri',`<span style="color:${p[1]};display:inline-flex">${ic(p[2],'s')}</span><span>${p[0]}</span>`,p[0])}${row('Cliente','tk-cli',t.client?`${ic('user-round','s')}<span>${esc(t.client)}</span>`:`${ic('user-round','s')}<span class="muted">Nenhum</span>`,t.client||'nenhum')}${window.TKX2?row('Projeto','tk-pj',`${ic('folder-kanban','s')}<span class="${pj?'':'muted'}">${pj?esc(pj.n):'Nenhum'}</span>`,pj?pj.n:'nenhum'):''}${row('Veio de','',`${ic(or[1],'s')}<span>${or[0]}</span>`,'')}</dl><p class="tk-cod num">T-${t.id}${t.tags.length?` · ${t.tags.map(esc).join(', ')}`:''}</p>`};
+let edK='';
+PAGES['tarefa-']=id=>{const t=T(id);if(!t)return notFound();if(edK!==id){edK=id;st.tkEd=null}wake();
+ return `<nav class="crumbs" aria-label="Você está em"><a href="#tarefas">Tarefas</a>${ic('chevron-right','s')}<span>T-${t.id}</span></nav><div class="tk-pg" id="tk-pg"><header class="tk-hd" id="tk-hd">${hdHtml(t)}</header>
+ <div class="tk-main"><div id="tk-ask" class="tk-ask pv-l">${askHtml(t)}</div><div id="tk-tx">${txHtml(t)}</div><div id="tk-ds" class="tk-ds">${dsHtml(t)}</div><div id="tk-ia">${iaHtml(t)}</div>
+ <section class="tk-hc" aria-label="O que aconteceu"><h2>O que aconteceu</h2><div id="tk-hi">${hiHtml(t)}</div>${can('responder')?`<form class="tk-cf" data-form="tk-cm" data-id="${t.id}"><label class="sr" for="tk-c">Comentar</label><input class="inp" id="tk-c" placeholder="Escreva um comentário" autocomplete="off"><button class="btn s" type="submit">Comentar</button></form>`:''}</section></div>
+ <aside class="tk-pp" id="tk-pp" aria-label="Detalhes da tarefa">${ppHtml(t)}</aside></div><p class="sr" id="tk-live" aria-live="polite"></p>`};
+TITLES['tarefa-']=id=>{const t=T(id);return t?t.t:'Tarefa T-'+id};
 
-/* v3.24 outras telas criam tarefa por aqui (ex.: avaliação ruim em Marketing) */
-window.tkAdd=o=>{const s=S(),id=String(30+s.list.length);s.list.push({id,t:o.t,c:'afazer',who:o.who||{t:'p',id:'Você'},due:o.due||fData(plusDays(1)),need:'',tags:o.tags||[],desc:o.desc||'',client:o.client||'',made:new Date(),cm:[],hist:null,pr:o.pr||'media',orig:o.orig||'equipe'});return id};
-window.tkDel=id=>{const s=S();s.list=s.list.filter(x=>x.id!==id)};
-DRAWERS['tk-new']=d=>{const o=O(),s=S();const opts=[...o.agents.map(a=>[`a:${a.id}`,a.name+' (IAgente)']),...o.members.map(m=>[`p:${m.n}`,m.n==='Você'?'Eu (Heitor)':m.n])];
- return {t:'Nova tarefa',icon:'list-checks',b:`<form id="tk-form" data-form="tk-create"><div class="field"><label for="tn-t">O que precisa ser feito</label><input class="inp ${d.err?'bad':''}" id="tn-t" value="${esc(d.t||'')}" placeholder="ex.: Revisar o cardápio de festas">${d.err?`<span class="err">${ic('circle-alert','s')}Escreva o que precisa ser feito.</span>`:''}</div>
- <div class="field"><label for="tn-w">Responsável</label><select class="inp" id="tn-w">${opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div>
- <div class="field"><label for="tn-d">Prazo</label><input class="inp ${d.derr?'bad':''}" id="tn-d" value="${esc(d.d||fData(plusDays(3)))}" placeholder="dd/mm/aaaa" inputmode="numeric">${d.derr?`<span class="err">${ic('circle-alert','s')}Use o formato dd/mm/aaaa, por exemplo ${fData(plusDays(3))}.</span>`:'<span class="help">dd/mm/aaaa</span>'}</div>
- <details ${s.more?'open':''}><summary class="small" style="cursor:pointer;margin-bottom:10px">Mais detalhes (opcional)</summary>
-  <div class="field"><label for="tn-desc">Descrição</label><textarea class="inp" id="tn-desc" placeholder="Contexto, links e como saber que está pronta"></textarea></div>
-  <div class="field"><label for="tn-c">Cliente ligado</label><select class="inp" id="tn-c"><option value="">Nenhum</option>${o.clients.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
-  <div class="field"><span class="lbl">Etiquetas</span><div class="chips">${['Vendas','Clientes','Compras','Marketing','Site','Equipe'].map(x=>`<label class="chip"><input type="checkbox" name="tn-tag" value="${x}" class="sr">${x}</label>`).join('')}</div></div>
-  <div class="grid2"><div class="field"><label for="tn-p">Faz parte de</label><select class="inp" id="tn-p"><option value="">Nenhuma tarefa</option>${s.list.slice(0,5).map(t=>`<option>T-${t.id}</option>`).join('')}</select></div><div class="field"><label for="tn-e">Esforço</label><select class="inp" id="tn-e"><option>Pequeno</option><option>Médio</option><option>Grande</option></select></div></div></details></form>`,
- f:`<button class="btn g" data-act="closedrawer">Cancelar</button><button class="btn p" type="submit" form="tk-form">Criar tarefa</button>`}};
+/* ---------- mudar um campo: na hora, com Desfazer, sem refazer a tela ---------- */
+const clone_=x=>structuredClone(x),back=(o,s)=>{Object.keys(o).forEach(k=>{if(!(k in s))delete o[k]});Object.assign(o,s)};
+const soft=f=>(f.soft=1,f);
+const say=x=>{const l=document.getElementById('tk-live');if(l)l.textContent=x};
+function edit(t,fn,msg,lg){const s=clone_(t);fn(t);if(lg)log(t,lg);popOff();paint(1);if(window.PV)PV.badge();say(msg);toast(msg,soft(()=>{stop(t);back(t,s);paint(1);if(window.PV)PV.badge();say('Desfeito')}))}
+function move(id,c,bef){const t=T(id),s=S();if(!t)return;if(!can('responder')){toast('Leitores só veem. Peça a um admin para mudar seu papel.');return}if(t.c===c&&bef===undefined)return;
+ const old=t.c,o=O();if(old==='voce'&&c!=='voce'&&t.needId&&o.needs.some(n=>n.id===t.needId)){const a=AG(t.who.id);toast(`${cap(art(a))} ${a.name} espera a sua resposta. É ela que faz esta tarefa andar.`);paint(1);return}
+ const ord=s.list.slice(),sn=clone_(t);s.list.splice(s.list.indexOf(t),1);t.c=c;let j=bef?s.list.findIndex(x=>x.id===bef):-1;if(j<0){j=s.list.length;for(let i=s.list.length-1;i>=0;i--)if(s.list[i].c===c){j=i+1;break}}s.list.splice(j,0,t);
+ if(old!==c){log(t,`Você moveu para ${colN(c)}.`);if(isA(t)&&c==='fazendo'&&old==='afazer'&&!['rascunho','pausado'].includes((AG(t.who.id)||{}).status))run(t);else stop(t)}
+ popOff();paint(1);if(window.PV)PV.badge();if(old!==c){say(`${t.t}: agora em ${colN(c)}`);toast(`Agora em ${colN(c)}`,soft(()=>{stop(t);back(t,sn);s.list.splice(0,s.list.length,...ord);paint(1);if(window.PV)PV.badge()}))}}
+const setDue=(t,d)=>{const v=fData(d);if(v===t.due){popOff();paint();return}edit(t,x=>{x.due=v;const i=parseD(x.ini);if(i&&i>d)x.ini=v},`Prazo: ${dueW({...t,due:v}).toLowerCase()}${/\d/.test(dueW({...t,due:v}))?'':`, ${v.slice(0,5)}`}`,`Você mudou o prazo para ${v.slice(0,5)}.`)};
+
+/* menus */
+const pick=(act,id,arr,cur)=>arr.map(([v,l,i])=>`<button class="pi" role="menuitemradio" aria-checked="${v===cur}" data-act="${act}" data-id="${id}" data-v="${esc(v)}">${i||''}<span class="pm-l">${esc(l)}</span>${v===cur?`<span class="ck">${ic('check','s')}</span>`:''}</button>`).join('');
+POPS['tk-col']=p=>{const t=T(p.id);return t?pick('tk-colset',t.id,COLS.map(([k,l])=>[k,l,gl(k)]),t.c):''};
+POPS['tk-mv']=p=>{const t=T(p.id);if(!t)return '';const ed=can('responder');return `<div class="ph">Mover para</div>${ed?pick('tk-colset',t.id,COLS.map(([k,l])=>[k,l,gl(k)]),t.c):''}<hr><button class="pi" data-act="pop" data-pop="tk-due" data-id="${t.id}">${ic('calendar')}<span class="pm-l">Mudar o prazo</span><span class="pm-v num">${t.due.slice(0,5)}</span></button><button class="pi" data-act="pop" data-pop="tk-who" data-id="${t.id}">${ic('user-round')}<span class="pm-l">Trocar responsável</span></button><a class="pi" href="#tarefa-${t.id}" data-act="closepop">${ic('arrow-right')}Abrir a tarefa</a>`};
+const people=()=>{const o=O();return [...o.members.filter(m=>m.r!=='leitor').sort((a,b)=>(b.n==='Você')-(a.n==='Você')).map(m=>['p:'+m.n,m.n==='Você'?'Você':m.n,whoFace(P(m.n),24)]),...o.agents.map(a=>['a:'+a.id,a.name,face(a,24)])]};
+POPS['tk-who']=p=>{const t=T(p.id),L=people(),n=L.filter(x=>x[0][0]==='p').length;return `<div class="ph">Pessoas</div>${pick('tk-setwho',t.id,L.slice(0,n),t.who.t+':'+t.who.id)}${L.length>n?`<div class="ph">IAgentes</div>${pick('tk-setwho',t.id,L.slice(n),t.who.t+':'+t.who.id)}`:''}`};
+POPS['tk-pri']=p=>{const t=T(p.id);return pick('tk-setpri',t.id,Object.entries(PRI).map(([k,[l,c,i]])=>[k,l,`<span style="color:${c};display:inline-flex">${ic(i)}</span>`]),t.pr)};
+POPS['tk-cli']=p=>{const t=T(p.id),o=O(),L=[...new Set([...(t.client?[t.client]:[]),...o.clients])];return pick('tk-setcli',t.id,[['','Nenhum',ic('x')],...L.map(c=>[c,c,ic('user-round')])],t.client||'')};
+POPS['tk-pj']=p=>{const t=T(p.id);return pick('tk-setpj',t.id,[['','Nenhum',ic('x')],...TKX2.X().pj.map(x=>[x.id,x.n,ic('folder-kanban')])],t.pj||'')};
+/* calendário pequeno: atalhos em cima, mês embaixo, setas no teclado */
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function calHtml(cur,m,act,id){const b=today(),f=new Date(b.getFullYear(),b.getMonth()+m,1),off=f.getDay(),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate(),k=cur?fData(cur):'';
+ const fr=(5-b.getDay()+7)%7||7,mo=(1-b.getDay()+7)%7||7,Q=[['Hoje',0],['Amanhã',1],['Sexta',fr],['Segunda',mo]];
+ return `<div class="cal"><div class="cal-q">${Q.map(([l,d])=>`<button type="button" class="chip" aria-pressed="${k===pd(d)}" data-act="${act}" data-id="${id}" data-v="${pd(d)}">${l}</button>`).join('')}</div><div class="cal-h"><button type="button" class="iconbtn" data-act="cal-m" data-d="-1" aria-label="Mês anterior">${ic('chevron-left','s')}</button><b aria-live="polite">${cap(MES[f.getMonth()])} de ${f.getFullYear()}</b><button type="button" class="iconbtn" data-act="cal-m" data-d="1" aria-label="Próximo mês">${ic('chevron-right','s')}</button></div><div class="cal-g"><i>D</i><i>S</i><i>T</i><i>Q</i><i>Q</i><i>S</i><i>S</i>${'<span></span>'.repeat(off)}${[...Array(n)].map((_,i)=>{const d=new Date(f.getFullYear(),f.getMonth(),i+1,12),v=fData(d),q=dDiff(d,b);return `<button type="button" class="num ${q===0?'td':''} ${q<0?'ps':''}" aria-pressed="${v===k}" data-act="${act}" data-id="${id}" data-v="${v}" aria-label="${WD[d.getDay()]}, ${i+1} de ${MES[d.getMonth()]}">${i+1}</button>`}).join('')}</div></div>`}
+POPS['tk-due']=p=>{const t=T(p.id),d=parseD(t.due)||today(),b=today();if(p.m===undefined)p.m=(d.getFullYear()-b.getFullYear())*12+d.getMonth()-b.getMonth();return calHtml(d,p.m,'tk-setdue',t.id)};
 POPS['tk-more']=p=>`<button class="pi" data-act="tk-dup" data-id="${p.id}">${ic('copy')}Duplicar</button><button class="pi" data-act="tk-copykey" data-id="${p.id}">${ic('hash')}Copiar código</button><hr><button class="pi danger" data-act="tk-del" data-id="${p.id}">${ic('trash-2')}Excluir tarefa</button>`;
 
-const keepQ=(k,id)=>el=>{S()[k]=el.value;const p=el.selectionStart;render();const i=document.getElementById(id);if(i){i.focus();i.setSelectionRange(p,p)}};
+/* ---------- outras telas criam tarefa por aqui (ex.: avaliação ruim em Marketing) ---------- */
+const newId=()=>{const s=S();s.seq=(s.seq||40)+1;while(s.list.some(t=>t.id===String(s.seq)))s.seq++;return String(s.seq)};
+const mk=o=>({id:newId(),t:o.t,c:o.c||'afazer',who:o.who||P('Você'),ini:fData(new Date()),due:o.due||pd(1),need:'',tags:o.tags||[],desc:o.desc||'',client:o.client||'',made:Date.now(),cm:[],hist:null,pr:o.pr||'media',orig:o.orig||'equipe'});
+window.tkAdd=o=>{const t=mk(o);S().list.push(t);return t.id};
+window.tkDel=id=>{const s=S();s.list=s.list.filter(x=>x.id!==id)};
+DRAWERS['tk-new']=d=>{const o=O(),s=S(),cur=parseD(d.d)||plusDays(3);
+ return {t:'Nova tarefa',icon:'list-checks',b:`<form id="tk-form" data-form="tk-create" novalidate><div class="field"><label for="tn-t">O que precisa ser feito</label><input class="inp ${d.err?'bad':''}" id="tn-t" value="${esc(d.t||'')}" placeholder="ex.: Revisar o cardápio de festas" autocomplete="off" maxlength="120" ${d.err?'aria-invalid="true" aria-describedby="tn-te"':''}>${d.err?`<span class="err" id="tn-te">${ic('circle-alert','s')}Escreva o que precisa ser feito.</span>`:''}</div>
+ <div class="field"><label for="tn-w">Responsável</label><select class="inp" id="tn-w">${people().map(([v,l])=>`<option value="${esc(v)}" ${v===d.w?'selected':''}>${esc(l)}${v[0]==='a'?' (IAgente)':''}</option>`).join('')}</select></div>
+ <div class="field"><label for="tn-d">Prazo</label><div class="tn-dq">${[['Hoje',0],['Amanhã',1],['Em 3 dias',3],['Em 1 semana',7]].map(([l,n])=>`<button type="button" class="chip" data-act="tn-dq" data-v="${pd(n)}" aria-pressed="${fData(cur)===pd(n)&&!d.derr}">${l}</button>`).join('')}</div><input class="inp ${d.derr?'bad':''}" id="tn-d" value="${esc(d.d||fData(cur))}" placeholder="dd/mm/aaaa" inputmode="numeric" autocomplete="off" ${d.derr?'aria-invalid="true" aria-describedby="tn-de"':''}>${d.derr?`<span class="err" id="tn-de">${ic('circle-alert','s')}Essa data não existe. Escreva dia, mês e ano, como ${pd(3)}.</span>`:''}</div>
+ <details ${s.more||d.desc?'open':''}><summary class="small" style="cursor:pointer;margin-bottom:10px">Mais detalhes (opcional)</summary>
+  <div class="field"><label for="tn-desc">Descrição</label><textarea class="inp" id="tn-desc" placeholder="Contexto, links e como saber que está pronta">${esc(d.desc||'')}</textarea></div>
+  <div class="field"><label for="tn-c">Cliente</label><select class="inp" id="tn-c"><option value="">Nenhum</option>${o.clients.map(c=>`<option ${c===d.c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+  <div class="field"><label for="tn-pr">Prioridade</label><select class="inp" id="tn-pr">${Object.entries(PRI).map(([k,[l]])=>`<option value="${k}" ${k===(d.pr||'media')?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="field"><span class="lbl">Etiquetas</span><div class="chips">${['Vendas','Clientes','Compras','Marketing','Site','Equipe'].map(x=>`<label class="chip"><input type="checkbox" name="tn-tag" value="${x}" class="sr" ${(d.tags||[]).includes(x)?'checked':''}>${x}</label>`).join('')}</div></div></details></form>`,
+ f:`<button class="btn g" data-act="closedrawer">Cancelar</button><button class="btn p" type="submit" form="tk-form">Criar tarefa</button>`}};
+
+const V=id=>document.getElementById(id);
 Object.assign(A,{
- 'tk-colset'(el){const t=T(el.dataset.id);st.pop=null;if(t.c===el.dataset.v){render();return}CHANGES['tk-col']({dataset:{id:el.dataset.id},value:el.dataset.v})},
- 'tk-scrollr'(){const b=document.getElementById('tk-board');if(b)b.scrollBy({left:b.clientWidth*.8,behavior:'smooth'})},
+ 'tk-colset'(el){move(el.dataset.id,el.dataset.v);popOff()},
+ 'tk-setwho'(el){const t=T(el.dataset.id),[k,i]=el.dataset.v.split(/:(.+)/);if(t.who.t===k&&t.who.id===i){popOff();return}const w={t:k,id:i};edit(t,x=>{stop(x);x.who=w;if(x.needId){x.needId=null;if(x.c==='voce'){x.c='afazer';x.need=''}}x.steps=null;x.rv=null},`Agora com ${whoName(w)}`,`Você passou a tarefa para ${whoName(w)}.`)},
+ 'tk-setpri'(el){const t=T(el.dataset.id),v=el.dataset.v;if(t.pr===v){popOff();return}edit(t,x=>{x.pr=v},`Prioridade ${PRI[v][0].toLowerCase()}`)},
+ 'tk-setcli'(el){const v=el.dataset.v;edit(T(el.dataset.id),x=>{x.client=v},v?`Cliente: ${v}`:'Sem cliente')},
+ 'tk-setpj'(el){const v=el.dataset.v,p=TKX2.X().pj.find(x=>x.id===v);edit(T(el.dataset.id),x=>{x.pj=v},p?`Entrou em ${p.n}`:'Saiu do projeto')},
+ 'tk-setdue'(el){setDue(T(el.dataset.id),parseD(el.dataset.v))},
+ 'cal-m'(el){const p=st.pop;if(!p)return;p.m=(p.m||0)+ +el.dataset.d;const e=V('pop');if(!e)return;const d=el.dataset.d;e.innerHTML=POPS[p.k](p);if(window.a11yFix)a11yFix(e);e.querySelector(`[data-act=cal-m][data-d="${d}"]`)?.focus({preventScroll:true})},
+ 'tk-next'(el){move(el.dataset.id,el.dataset.k)},
+ 'tk-ed'(el){st.tkEd=el.dataset.k;paint();const i=V(st.tkEd==='t'?'tk-ti':'tk-di');if(i){i.focus();grow(i);const n=i.value.length;i.setSelectionRange(n,n)}},
+ 'tk-edx'(){const k=st.tkEd;st.tkEd=null;paint();document.querySelector(`[data-fk="${k==='t'?'tt':'ds'}"]`)?.focus()},
+ 'tk-dif'(el){const t=T(el.dataset.id);t.dif=t.dif===0?1:0;paint()},
  'tk-new'(){openDrawer({k:'tk-new'});focusSoon('#tn-t')},
+ 'tn-dq'(el){const i=V('tn-d');i.value=el.dataset.v;i.classList.remove('bad');i.removeAttribute('aria-invalid');V('tn-de')?.remove();el.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===el)))},
  'tk-iara'(){openIara('Crie uma tarefa para ',{page:'Tarefas'})},
- 'tk-view'(el){S().view=el.dataset.v;render()},
- 'tk-dens'(el){S().dens=el.dataset.v;render()},
+ 'tk-view'(el){S().view=el.dataset.v;const b=V('tk-body');if(!b){render();return}el.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===el)));LAST.delete(b);reg(b,body());if(window.hoFit)hoFit();fitT();if(!RM())b.animate([{opacity:.4},{opacity:1}],{duration:160,easing:'ease-out'})},
+ 'tk-dens'(el){S().dens=el.dataset.v;const b=V('tk-body');LAST.delete(b);reg(b,body());if(window.hoFit)hoFit()},
+ 'tl-more'(el){const s=S(),k=el.dataset.k;s.tlo=s.tlo||{};s.tlo[k]=!s.tlo[k];paint()},
  'tk-demo'(){const s=S();if(s.list.some(t=>t.demo)){const n=s.list.filter(t=>t.demo).length;s.list=s.list.filter(t=>!t.demo);s.dens='auto';render();toast(`${n} tarefas de exemplo tiradas`);return}
-  const base=s.list.filter(t=>!t.demo),V=['Responder','Conferir','Atualizar','Mandar','Revisar','Separar','Ligar para','Confirmar'],O_=['o pedido da Escola Aquarela','o cardápio de festas','as fotos da vitrine','a escala de sábado','o orçamento do Hotel Liberdade','a entrega da Clínica Bem Estar','o estoque de farinha','as avaliações do Google','a encomenda de 300 docinhos','o contrato do Coworking Savassi'];
-  let id=Math.max(...s.list.map(t=>+t.id||0))+1;const ks=['afazer','afazer','fazendo','voce','revisao','feita'];
-  for(let i=0;i<200;i++){const b=base[i%base.length];s.list.push({...clone(b),id:id++,t:`${V[i%V.length]} ${O_[(i*7)%O_.length]}`,c:ks[(i*5)%ks.length],pr:i%9===0?'alta':'media',need:null,due:fData(plusDays((i%21)-6)),demo:true})}
-  s.dens='auto';render();toast('200 tarefas de exemplo no quadro',()=>{s.list=s.list.filter(t=>!t.demo);render();toast('Tarefas de exemplo tiradas')})},
- 'tk-f'(el){S().f=el.dataset.v;render()},
- 'tk-clear'(){Object.assign(S(),{f:'todas',ag:'todos',q:'',done:true,fp:[],fo:[],fc:[]});render();toast('Filtros limpos')},
+  const base=s.list.filter(t=>!t.demo),Vb=['Responder','Conferir','Atualizar','Mandar','Revisar','Separar','Ligar para','Confirmar'],O_=['o pedido da Escola Aquarela','o cardápio de festas','as fotos da vitrine','a escala de sábado','o orçamento do Hotel Liberdade','a entrega da Clínica Bem Estar','o estoque de farinha','as avaliações do Google','a encomenda de 300 docinhos','o contrato do Coworking Savassi'],W=people().map(([v])=>{const [k,i]=v.split(/:(.+)/);return {t:k,id:i}}),ks=['afazer','afazer','fazendo','voce','revisao','feita'];
+  let id=Math.max(100,...s.list.map(t=>+t.id||0))+1;
+  for(let i=0;i<200;i++){const w=W[(i*3)%W.length],d=(i%21)-6;s.list.push({id:String(id++),t:`${Vb[i%Vb.length]} ${O_[(i*7)%O_.length]}`,c:ks[(i*5)%ks.length],who:w,ini:pd(d-1-i%4),due:pd(d),need:'',tags:[],desc:'',client:'',made:ms(-7),cm:[],hist:null,pr:i%9===0?'alta':'media',orig:'equipe',demo:true})}
+  s.dens='auto';s.view='quadro';render();toast('200 tarefas de exemplo no quadro',()=>{s.list=s.list.filter(t=>!t.demo);render()})},
+ 'tk-f'(el){S().f=el.dataset.v;refilter()},
+ 'tk-clear'(){Object.assign(S(),{f:'todas',ag:'todos',q:'',done:true,fp:[],fo:[],fc:[]});render()},
  'tk-fpanel'(){const s=S();s.fopen=!s.fopen;render()},
  'tk-fx'(el){const s=S(),k=el.dataset.k,v=el.dataset.v;if(k==='ag'){s.ag='todos'}else if(k==='done'){s.done=true}else{const a=s[k];const i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1)}render()},
  'tk-agx'(el){S().ag=el.dataset.v;render()},
- 'tk-sdet'(el){const t=T(el.dataset.id);t.sopen=t.sopen||{};t.sopen[el.dataset.i]=!t.sopen[el.dataset.i];render()},
- 'tk-sall'(el){const t=T(el.dataset.id);t.shide=!t.shide;render()},
  'tk-open'(el){go('tarefa-'+el.dataset.id)},
  'tk-copy'(el){navigator.clipboard?.writeText(location.href.split('#')[0]+'#tarefa-'+el.dataset.id).then(()=>toast('Link da tarefa copiado'),()=>toast('Não deu para copiar. Copie o endereço do navegador.'))},
- 'tk-copykey'(el){st.pop=null;navigator.clipboard?.writeText('T-'+el.dataset.id).then(()=>toast('Código copiado'),()=>toast('Não deu para copiar'));render()},
- 'tk-dup'(el){const s=S(),t=T(el.dataset.id),n=clone(t);n.id=String(12+s.list.length+Math.floor(Math.random()*90));n.t+=' (cópia)';n.made=new Date();n.hist=null;n.cm=[];s.list.push(n);st.pop=null;go('tarefa-'+n.id);toast('Tarefa duplicada')},
- 'tk-del'(el){const s=S(),t=T(el.dataset.id);confirmBox({t:`Excluir a tarefa T-${t.id}?`,body:`"${esc(t.t)}" sai do quadro e do histórico do responsável.`,ok:'Excluir',danger:1},()=>{const i=s.list.indexOf(t);s.list.splice(i,1);go('tarefas');toast('Tarefa excluída',()=>{s.list.splice(i,0,t);render()})})}
+ 'tk-copykey'(el){popOff();navigator.clipboard?.writeText('T-'+el.dataset.id).then(()=>toast('Código copiado'),()=>toast('Não deu para copiar'))},
+ 'tk-dup'(el){const s=S(),t=T(el.dataset.id),n=clone_(t);Object.assign(n,{id:newId(),t:t.t+' (cópia)',c:'afazer',made:Date.now(),hist:null,cm:[],need:'',needId:null,live:0,demo:false});if(n.steps)n.steps.forEach(x=>x.st='todo');s.list.push(n);st.pop=null;go('tarefa-'+n.id);toast('Tarefa duplicada',()=>{s.list=s.list.filter(x=>x!==n);go('tarefa-'+t.id)})},
+ 'tk-del'(el){const s=S(),t=T(el.dataset.id),i=s.list.indexOf(t);stop(t);s.list.splice(i,1);st.pop=null;go('tarefas');toast('Tarefa excluída',()=>{s.list.splice(i,0,t);render()})}
 });
-POPS['tk-col']=p=>{const t=T(p.id);return `<div class="ph">Situação</div>${COLS.map(([k,l,c])=>`<button class="pi" data-act="tk-colset" data-id="${t.id}" data-v="${k}" aria-pressed="${t.c===k}"><span class="tk-cdot" style="background:${c}"></span>${l}${t.c===k?`<span style="margin-left:auto;display:inline-flex">${ic('check','s')}</span>`:''}</button>`).join('')}`};
-Object.assign(INPUTS,{'tk-q':keepQ('q','tk-q')});
-Object.assign(CHANGES,{
- 'tk-ag'(el){S().ag=el.value;render()},
- 'tk-done'(el){S().done=el.checked;render()},
- 'tk-col'(el){const t=T(el.dataset.id),old=t.c;t.c=el.value;hist(t).push([new Date(),`Você mudou a situação para ${colN(t.c)}.`]);render();toast(`Agora em ${colN(t.c)}`,()=>{t.c=old;t.hist.pop();render()})}
-});
+/* filtro rápido e busca: só o miolo muda, o campo não perde o cursor */
+function refilter(){const b=V('tk-body');if(!b){render();return}reg(V('tk-chips'),chips(S()));LAST.delete(b);reg(b,body());if(window.hoFit)hoFit();fitT()}
+const grow=i=>{i.style.height='auto';i.style.height=i.scrollHeight+'px'};
+Object.assign(INPUTS,{'tk-q'(el){S().q=el.value;refilter()}});
+Object.assign(CHANGES,{'tk-done'(el){S().done=el.checked;render()}});
+const saveT=(t,v)=>{st.tkEd=null;v=v.replace(/\s+/g,' ').trim();if(!v||v===t.t){paint();return}edit(t,x=>{x.t=v},'Título salvo')};
 Object.assign(FORMS,{
- 'tk-create'(f){const t=document.getElementById('tn-t').value.trim(),d=document.getElementById('tn-d').value.trim();const dr=st.drawer;dr.t=t;dr.d=d;dr.err=!t;dr.derr=!parseD(d);if(dr.err||dr.derr){render();focusSoon(dr.err?'#tn-t':'#tn-d');return}
-  const [wt,wid]=document.getElementById('tn-w').value.split(/:(.+)/);const s=S(),id=String(30+s.list.length);
-  s.list.push({id,t,c:'afazer',who:{t:wt,id:wid},due:d,need:'',tags:[...document.querySelectorAll('input[name=tn-tag]:checked')].map(x=>x.value),desc:document.getElementById('tn-desc').value,client:document.getElementById('tn-c').value,made:new Date(),cm:[],hist:null});
-  st.drawer=null;render();toast(`Tarefa T-${id} criada`,()=>{s.list=s.list.filter(x=>x.id!==id);render()})},
- 'tk-answer'(f){const t=T(f.dataset.id),v=document.getElementById('tk-a').value.trim();if(!v){toast('Escreva sua resposta antes de enviar.');focusSoon('#tk-a');return}const old=t.c;t.c='fazendo';hist(t).push([new Date(),`Você respondeu: "${v}". ${whoName(t.who)} voltou a trabalhar.`]);render();toast(`${whoName(t.who)} recebeu sua resposta e continuou`,()=>{t.c=old;t.hist.pop();render()})},
- 'tk-cm'(f){const t=T(f.dataset.id),v=document.getElementById('tk-c').value.trim();if(!v)return;t.cm.push({x:v,d:Date.now()});render()}
+ 'tk-create'(){const t=V('tn-t').value.trim(),d=V('tn-d').value.trim(),dr=st.drawer,tags=[...document.querySelectorAll('input[name=tn-tag]:checked')].map(x=>x.value);Object.assign(dr,{t,d,w:V('tn-w').value,desc:V('tn-desc').value,c:V('tn-c').value,pr:V('tn-pr').value,tags});dr.err=!t;dr.derr=!parseD(d);if(dr.err||dr.derr){render();focusSoon(dr.err?'#tn-t':'#tn-d');return}
+  const [k,i]=dr.w.split(/:(.+)/),s=S(),n=mk({t,who:{t:k,id:i},due:fData(parseD(d)),tags,desc:dr.desc,client:dr.c,pr:dr.pr});s.list.push(n);Object.assign(s,{f:'todas',q:''});st.drawer=null;render();toast('Tarefa criada',()=>{s.list=s.list.filter(x=>x!==n);render()});const c=document.querySelector(`#tk-body [data-tk="${n.id}"]`);if(c){c.scrollIntoView({block:'nearest',inline:'nearest'});c.classList.add('hl')}return n},
+ 'tk-ttl'(f){saveT(T(f.dataset.id),V('tk-ti').value)},
+ 'tk-dsc'(f){const t=T(f.dataset.id),v=V('tk-di').value.trim();st.tkEd=null;if(v===t.desc){paint();return}edit(t,x=>{x.desc=v},'Descrição salva')},
+ 'tk-cm'(f){const t=T(f.dataset.id),i=V('tk-c'),v=i.value.trim();if(!v){i.focus();return}const c={x:v,d:Date.now()};t.cm.push(c);i.value='';paint();toast('Comentário publicado',soft(()=>{t.cm=t.cm.filter(z=>z.d!==c.d);paint()}))}
 });
-window.TKX={S,T,whoName,whoFace,late,colN,parseD};
-SEARCH.push(()=>S().list.map(t=>['tarefa-'+t.id,`T-${t.id} ${t.t}`,'list-checks','Tarefas']));
-}
+document.addEventListener('input',e=>{if(e.target.id==='tk-ti'){e.target.value=e.target.value.replace(/\n/g,' ');grow(e.target)}});
+document.addEventListener('focusout',e=>{if(e.target.id==='tk-ti'&&st.tkEd==='t'){const t=T(st.route.slice(7));if(t)saveT(t,e.target.value)}});
+document.addEventListener('keydown',e=>{const x=e.target;
+ if(x.id==='tk-ti'){if(e.key==='Enter'){e.preventDefault();saveT(T(st.route.slice(7)),x.value);document.querySelector('[data-fk=tt]')?.focus()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();st.tkEd=null;paint();document.querySelector('[data-fk=tt]')?.focus()}return}
+ if(x.id==='tk-di'&&e.key==='Escape'){e.preventDefault();e.stopPropagation();A['tk-edx']();return}
+ const a=x.closest&&x.closest('.cal-g button');if(a&&e.key.startsWith('Arrow')){e.preventDefault();const B=[...a.parentNode.querySelectorAll('button')],i=B.indexOf(a)+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7})[e.key];if(B[i])B[i].focus();return}
+ const c=x.closest&&x.closest('.tk-card .tk-go');if(c&&e.shiftKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const id=c.closest('[data-tk]').dataset.tk,i=COLS.findIndex(k=>k[0]===T(id).c)+(e.key==='ArrowRight'?1:-1);if(COLS[i]){move(id,COLS[i][0]);document.querySelector(`#tk-body [data-fk="c${id}"]`)?.focus()}return}
+ const b=x.dataset&&x.dataset.tl;if(b&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&can('responder')){e.preventDefault();const t=T(b),d=parseD(t.due)||today();d.setDate(d.getDate()+(e.key==='ArrowRight'?1:-1));setDue(t,d);document.querySelector(`#tk-body [data-fk="c${b}"]`)?.focus({preventScroll:true})}
+},true);
 
-/* v3.23 estilos dos filtros e dos passos do IAgente */
-{const css=document.createElement('style');css.textContent=`
-.tk-fbtn{position:relative}
-.tk-fn{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--brand);color:var(--on-brand);font-size:11.5px;font-weight:700;display:inline-grid;place-items:center;margin-left:2px}
-.tk-fp{border:1px solid var(--line2);background:var(--s1);border-radius:var(--r3);padding:6px 16px 12px;margin:-4px 0 14px;animation:tkFp .22s cubic-bezier(.2,.8,.2,1)}
-@keyframes tkFp{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.tk-fg{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
-.tk-fl{font-size:12.5px;color:var(--t3);font-weight:500;padding-top:6px}
-.tk-fc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.tk-fc .chip{gap:6px}
-.tk-ff{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding-top:12px}.tk-ff .small{margin-right:auto}
-.tk-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-4px 0 14px}
-.tk-act .chip.on{gap:6px;border-color:color-mix(in srgb,var(--brand) 50%,transparent);background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--t1)}
-.tk-ia .tk-iah{display:flex;gap:12px;align-items:center}
-.tk-steps{list-style:none;margin:12px 0 0;padding:0;position:relative}
-.tk-steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:8px 0;position:relative}
-.tk-steps li:not(:last-child)::before{content:"";position:absolute;left:13px;top:34px;bottom:-6px;border-left:2px solid var(--line2)}
-.tk-steps li.st-ok:not(:last-child)::before{border-left-color:color-mix(in srgb,var(--ok-ink) 45%,transparent)}
-.tk-steps .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--s2);border:1px solid var(--line2)}
-.tk-steps .dot svg{width:15px;height:15px}
-.tk-steps li.st-run .dot svg{animation:tkSpin 1.2s linear infinite}
-@keyframes tkSpin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.tk-steps li.st-run .dot svg{animation:none}}
-.tk-steps .tt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding-top:4px}
-.tk-steps .tt b{font-weight:500;font-size:14px;color:var(--t1)}
-.tk-steps li.st-todo .tt b{color:var(--t3)}
-.tk-steps .tag{font-size:12px;font-weight:600}
-.tk-steps p{margin:2px 0 0;font-size:13px;color:var(--t2)}
-.tk-steps .lnk{border:0;background:none;color:var(--t2);font-size:12.5px;display:inline-flex;gap:4px;align-items:center;padding:4px 0;cursor:pointer;margin-top:2px}
-.tk-steps .lnk:hover{color:var(--t1)}
-.tk-steps .det{margin-top:4px;padding:8px 10px;border-radius:var(--r2);background:var(--s0);border:1px solid var(--line);font-size:12.5px;color:var(--t2)}
-.tk-pri{display:inline-flex;align-items:center}
-.tk-lay .card>.sec-title:first-child{margin-top:0}
-.tk-colbtn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px 0 12px;border-radius:var(--r2);border:1px solid var(--line2);background:var(--s1);color:var(--t1);font:inherit;font-size:13.5px;cursor:pointer;max-width:100%;text-align:left}
-.tk-colbtn i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}.tk-colbtn span{flex:1;min-width:0}.tk-colbtn svg{color:var(--t3);margin-left:4px;flex:none}
-.tk-cdot{width:8px;height:8px;border-radius:50%;flex:none}
-@media(max-width:767px){.tk-fg{grid-template-columns:minmax(0,1fr);gap:6px}.tk-fl{padding-top:0}.tk-fp{padding:4px 12px 12px}.tk-ff{flex-wrap:wrap}}
-html.a11y-big .tk-fg{grid-template-columns:minmax(0,1fr)}`;document.head.appendChild(css)}
+/* ---------- arrastar no quadro, como no CRM: o lugar abre onde vai cair ---------- */
+let ph=null,phH=0,drg=null;
+const clr=()=>{if(ph){ph.remove();ph=null}drg=null;document.querySelectorAll('.tk-col.over').forEach(x=>x.classList.remove('over'));document.querySelectorAll('.tk-card.drag').forEach(x=>x.classList.remove('drag'))};
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('#tk-board .tk-card');if(!c)return;if(!can('responder')){e.preventDefault();return}drg=c.dataset.tk;e.dataTransfer.setData('text/plain',drg);e.dataTransfer.effectAllowed='move';phH=c.offsetHeight;
+ const g=c.cloneNode(true),r=c.getBoundingClientRect();g.classList.add('tk-ghost');g.style.width=c.offsetWidth+'px';document.body.appendChild(g);try{e.dataTransfer.setDragImage(g,e.clientX-r.left,e.clientY-r.top)}catch(_){}setTimeout(()=>g.remove(),0);requestAnimationFrame(()=>c.classList.add('drag'))});
+document.addEventListener('dragover',e=>{if(!drg)return;const col=e.target.closest&&e.target.closest('#tk-board .tk-col');if(!col)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.tk-col.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over');
+ const box=col.querySelector('.tk-cards');if(!ph){ph=document.createElement('div');ph.className='tk-ph'}ph.style.height=phH+'px';const af=[...box.querySelectorAll('.tk-card:not(.drag)')].find(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2});if(af){if(ph.nextSibling!==af)box.insertBefore(ph,af)}else if(box.lastChild!==ph)box.appendChild(ph)});
+document.addEventListener('dragend',clr);
+document.addEventListener('drop',e=>{if(!drg)return;const col=e.target.closest&&e.target.closest('#tk-board .tk-col');if(!col){clr();return}e.preventDefault();const id=drg;let n=ph&&ph.nextElementSibling;while(n&&!n.dataset.tk)n=n.nextElementSibling;const bef=n?n.dataset.tk:null;clr();if(bef!==id)move(id,col.dataset.col,bef)});
+
+/* ---------- puxar a ponta da barra muda o prazo ---------- */
+let pl=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.tl-h');if(!h||e.button)return;e.preventDefault();const b=h.parentNode,t=T(h.dataset.h);pl={t,b,x:e.clientX,w:b.offsetWidth,cw:st.tlW||56,n:0,d:parseD(t.due)};b.classList.add('pull');const tp=document.createElement('span');tp.className='tl-tip num';tp.textContent=t.due.slice(0,5);b.appendChild(tp);pl.tp=tp;try{h.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!pl)return;if(!pl.b.isConnected){/* a tela se redesenhou no meio do gesto: continua na barra nova */const nb=document.querySelector(`.tl-b[data-tk="${pl.t.id}"]`);if(!nb)return;pl.b=nb;nb.classList.add('pull');nb.appendChild(pl.tp)}const mn=1-Math.round((pl.w+6)/pl.cw);pl.n=Math.max(mn,Math.round((e.clientX-pl.x)/pl.cw));pl.b.style.width=pl.w+pl.n*pl.cw+'px';const d=new Date(pl.d);d.setDate(d.getDate()+pl.n);pl.to=d;pl.tp.textContent=`${WD[d.getDay()].slice(0,3)}, ${fData(d).slice(0,5)}`});
+const plEnd=ok=>{if(!pl)return;const p=pl;pl=null;p.tp.remove();p.b.classList.remove('pull');if(ok&&p.n)setDue(p.t,p.to);else p.b.style.width=p.w+'px'};
+document.addEventListener('pointerup',()=>plEnd(1));document.addEventListener('pointercancel',()=>plEnd(0));
+
+window.TKX={S,T,needMe,whoName,whoFace,late,colN,parseD,advance,log,stop,redo,run,paint,steps,gl,dueW,move,calHtml,SEEDS};
+SEARCH.push(()=>S().list.filter(t=>!t.demo).map(t=>['tarefa-'+t.id,t.t,'list-checks','Tarefas']));
+})();

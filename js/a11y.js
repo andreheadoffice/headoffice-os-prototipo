@@ -169,7 +169,7 @@ function vlShow(on){document.querySelectorAll('body > *, head > style, head > li
 new MutationObserver(ms=>{if(P.libras||vlState==='off')return;for(const m of ms)for(const n of m.addedNodes)if(vlOwned(n)){vlShow(false);return}}).observe(document.documentElement,{childList:true,subtree:true});
 function vlStart(){if(vlInit||!window.VLibras)return;vlInit=true;try{new window.VLibras.Widget('https://vlibras.gov.br/app');vlState='ok';setTimeout(()=>{try{window.dispatchEvent(new Event('load'))}catch(e){}},50)}catch(e){vlState='fail'}}
 function libras(){let w=document.getElementById('a11y-lb');
- if(!P.libras){if(w)w.remove();if(vlState!=='off')vlShow(false);return}
+ if(!P.libras){H.classList.remove('vl-ab');if(w)w.remove();if(vlState!=='off')vlShow(false);return}
  if(!w){w=document.createElement('div');w.id='a11y-lb';w.setAttribute('data-a11y-skip','');w.innerHTML=`<button class="a11y-lbb" data-act="a11y-lbgo" aria-label="Traduzir para Libras" data-tip="Libras">${ic('hand')}</button>`;document.body.appendChild(w)}
  librasPos();
  if(vlState!=='off'){vlShow(true);if(vlState==='loading'&&window.VLibras)vlStart();return}
@@ -177,7 +177,13 @@ function libras(){let w=document.getElementById('a11y-lb');
  const sc=document.createElement('script');sc.src='https://vlibras.gov.br/app/vlibras-plugin.js';sc.onload=()=>{if(P.libras)vlStart()};sc.onerror=()=>{vlState='fail'};document.head.appendChild(sc);setTimeout(()=>{if(vlState==='loading'&&!vlInit&&!window.VLibras)vlState='fail'},8000)}
 function librasPos(){const w=document.getElementById('a11y-lb');if(!w)return;const f=document.querySelector('.iara-fab,.cbub,.ib-fab,#iarafab,.fab');if(f){const r=f.getBoundingClientRect();if(r.width){w.style.right=Math.round(innerWidth-r.right+(r.width-48)/2)+'px';w.style.bottom=Math.round(innerHeight-r.top+12)+'px';return}}w.style.right='';w.style.bottom=''}
 addEventListener('resize',librasPos);
-A['a11y-lbgo']=()=>{const W=window.VLibrasWidget;if(vlState==='ok'&&W&&typeof W.open==='function'){W.open();return}/* versão 7 do VLibras: abre pela função dele */
+/* ligar a chave só mostra o botão. A janela do intérprete fica recortada até a pessoa tocar nele,
+   e fecha pelo mesmo botão (que vira um X), pelo Esc ou pelo X dela */
+const vlAberta=()=>[...document.querySelectorAll('body > *')].filter(vlOwned).some(n=>[n,...n.querySelectorAll('*')].some(e=>{const r=e.getBoundingClientRect();return r.width>=150&&r.height>=150&&getComputedStyle(e).visibility!=='hidden'}));
+const vlVe=on=>{H.classList.toggle('vl-ab',on);const b=document.querySelector('#a11y-lb .a11y-lbb');if(!b)return;b.innerHTML=ic(on?'x':'hand');b.setAttribute('aria-label',on?'Fechar o intérprete de Libras':'Traduzir para Libras');b.dataset.tip=on?'Fechar Libras':'Libras'};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&H.classList.contains('vl-ab')&&!st.modal&&!st.drawer&&!st.pop){e.preventDefault();e.stopPropagation();vlVe(false);document.querySelector('#a11y-lb .a11y-lbb')?.focus()}},true);
+addEventListener('click',e=>{if(!H.classList.contains('vl-ab'))return;const r=[...document.querySelectorAll('body > *')].find(n=>vlOwned(n)&&n.contains(e.target));if(!r)return;const x=e.target.closest('[class*="close" i],[class*="fechar" i],[aria-label*="fechar" i],[title*="fechar" i],[alt*="fechar" i]');setTimeout(()=>{if(x||!vlAberta())vlVe(false)},120)},true);
+A['a11y-lbgo']=()=>{const W=window.VLibrasWidget;if(H.classList.contains('vl-ab')){vlVe(false);return}if(vlState==='ok'){const ja=vlAberta();vlVe(true);if(ja)return}if(vlState==='ok'&&W&&typeof W.open==='function'){W.open();return}/* versão 7 do VLibras: abre pela função dele */
  const b=document.querySelector('[vw-access-button]');if(vlState==='ok'&&b){b.click();return}
  openModal({k:'a11y-lb'})};
 const GH='https://andreheadoffice.github.io/headoffice-os-prototipo/';const onGH=()=>/github\.io$/.test(location.hostname);
@@ -213,13 +219,15 @@ window.a11yBody=()=>{const idx=Math.max(0,STOPS.indexOf(P.tam));
    <div class="a11y-row a11y-keys"><span class="a11y-rt"><b>Atalhos de teclado</b><span>Ver a lista com a tecla ?</span></span><button class="btn s sm" data-act="a11y-keys">${ic('keyboard','s')}Ver atalhos</button></div>`)}
  <div class="a11y-end"><button class="btn s" data-act="a11y-reset">${ic('rotate-ccw','s')}Voltar ao padrão</button><span class="small">Vale só para você, neste aparelho. Nada muda para o resto da equipe.</span></div></div>`};
 const keepY=fn=>{const p=document.querySelector('#cf-pane'),y=p?p.scrollTop:0,se=document.scrollingElement,y2=se?se.scrollTop:0,fr=document.querySelector('.frame'),y3=fr?fr.scrollTop:0;fn();requestAnimationFrame(()=>{const q=document.querySelector('#cf-pane');if(q)q.scrollTop=y;if(se)se.scrollTop=y2;const f2=document.querySelector('.frame');if(f2)f2.scrollTop=y3})};
+/* mudar o tamanho do texto refaz a página inteira: o controle fica no mesmo ponto da tela, para continuar mexendo */
+const keepC=fn=>{const a=document.querySelector('.a11y-sz'),y=a?a.getBoundingClientRect().top:0;fn();const vai=()=>{const b=document.querySelector('.a11y-sz');if(!b)return;const d=b.getBoundingClientRect().top-Math.min(y,innerHeight*.6);if(Math.abs(d)<2)return;for(let e=b.parentElement;e;e=e.parentElement){const s=getComputedStyle(e);if(!/(auto|scroll)/.test(s.overflowY)||e.scrollHeight<=e.clientHeight+1)continue;const h=e.style.scrollBehavior;e.style.scrollBehavior='auto';e.scrollTop+=d;e.style.scrollBehavior=h;return}scrollBy({top:d,behavior:'instant'})};vai();requestAnimationFrame(()=>requestAnimationFrame(vai));setTimeout(vai,260)};
 const MSG={tema:{escuro:'Tema escuro ligado',claro:'Tema claro ligado',seguir:'O tema agora segue o aparelho'},mov:{seguir:'O movimento segue o aparelho',reduzir:'Animações reduzidas',sempre:'Animações sempre ligadas'}};
 Object.assign(A,{
  'a11y-set'(el){const k=el.dataset.k,v=el.dataset.v;if(P[k]===v)return;P[k]=v;save();keepY(()=>apply(true));if(MSG[k])toast(MSG[k][v]);else if(k==='avatar')toast('Avatar do Libras: '+el.textContent)},
- 'a11y-sz'(el){const i=Math.max(0,Math.min(4,STOPS.indexOf(P.tam)+(+el.dataset.d)));P.tam=STOPS[i];save();keepY(()=>apply(true));toast('Texto em '+P.tam+'%')},
+ 'a11y-sz'(el){const i=Math.max(0,Math.min(4,STOPS.indexOf(P.tam)+(+el.dataset.d)));P.tam=STOPS[i];save();keepC(()=>apply(true));toast('Texto em '+P.tam+'%')},
  'a11y-keys'(){openModal({k:'a11y-keys'})},
  'a11y-reset'(){const old=Object.assign({},P);Object.assign(P,DEF);save();keepY(()=>apply(true));toast('Acessibilidade de volta ao padrão',()=>{Object.assign(P,old);save();apply(true)})}});
-Object.assign(INPUTS,{'a11y-tam'(el){P.tam=STOPS[+el.value];save();keepY(()=>apply(true));setTimeout(()=>{const r=document.querySelector('.a11y-sl input');if(r)r.focus()},0)}});
+Object.assign(INPUTS,{'a11y-tam'(el){P.tam=STOPS[+el.value];save();keepC(()=>apply(true));setTimeout(()=>{const r=document.querySelector('.a11y-sl input');if(r)r.focus({preventScroll:true})},0)}});
 Object.assign(CHANGES,{'a11y-tg'(el){const k=el.dataset.k;P[k]=el.checked?1:0;save();keepY(()=>apply(true));toast({hc:P.hc?'Mais contraste ligado':'Contraste padrão',libras:P.libras?'Botão de Libras ligado':'Botão de Libras desligado',sub:P.sub?'Links sublinhados':'Links sem sublinhado',alvos:P.alvos?'Botões maiores no toque':'Botões no tamanho padrão',avisos:P.avisos?'Avisos ficam até você fechar':'Avisos somem sozinhos'}[k])}});
 
 /* estilos próprios (não passam pelo motor) */
@@ -304,6 +312,7 @@ html.a11y-big .btn,html.a11y-big .chip{height:auto;min-height:var(--h);padding-t
 .a11y-lbb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--t1);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
 .a11y-lbb svg{width:22px;height:22px}
 #vlibras-access-wrapper{display:none!important}
+html:not(.vl-ab) body>:is([vw],[id*="vlibras"],[class*="vlibras"],[class*="vpw-"],[class*="vw-plugin"]){clip-path:inset(50%)!important;pointer-events:none!important}
 [vw] [vw-access-button]{position:fixed!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
 .a11y{display:flex;flex-direction:column;gap:14px;max-width:780px}
 .a11y .a11y-card{margin:0}

@@ -53,10 +53,10 @@ const CHS=[['wa','whatsapp','WhatsApp'],['ig','instagram','Instagram'],['site','
 const AGID=['wa','site','mail','tel'];/* estes também aparecem na página de cada IAgente */
 const slug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function seed(o){const s=slug(o.name);
- const conn={wa:{on:1,id:'(31) 90000-1003',wk:148},ig:{on:1,id:'@'+s,wk:63},site:{on:1,id:s+'.com.br',wk:91},mail:{on:1,id:'contato@'+s+'.com.br',wk:27},tel:{on:0,id:'Precisa de um número',wk:0}};
+ const conn={wa:{on:1,id:'(31) 90000-1003',wk:148},ig:{on:1,id:'@'+s,wk:63},site:{on:1,id:s+'.com.br',wk:91},mail:{on:1,id:'contato@'+s+'.com.br',wk:27},tel:(t=>t?{on:1,id:t.num,wk:12}:{on:0,id:'Precisa de um número',wk:0})(window.CNX&&CNX.S().tel[0])};
  const ig={};o.agents.forEach((a,i)=>{ig[a.id]=i===0||a.id==='rita'});return {conn,ig}}
 const X=()=>store('chn',seed);
-const has=(a,k)=>{if(k==='ig')return X().ig[a.id]?{ok:true}:null;return a.b.onde.canais.find(c=>c.id===k)||null};
+const has=(a,k)=>{if(k==='tel'&&window.CNX&&CNX.S().tel[0])return CNX.S().tel.some(t=>t.recebe===a.id)?{ok:true}:null;if(k==='ig')return X().ig[a.id]?{ok:true}:null;return a.b.onde.canais.find(c=>c.id===k)||null};
 const stateOf=(a,k)=>{const c=has(a,k),x=X();if(!c)return 'off';if(!x.conn[k].on||!c.ok)return 'wait';return 'on'};
 const live=a=>a.status==='noar'||a.status==='precisa';
 const who=k=>O().agents.filter(a=>stateOf(a,k)==='on'&&live(a));
@@ -64,7 +64,7 @@ const nChan=a=>CHS.filter(([k])=>stateOf(a,k)==='on').length;
 
 PAGES['conversas-canais']=()=>{const o=O(),x=X();
  const cards=CHS.map(([k,b,n])=>{const c=x.conn[k],W=who(k);return `<section class="chn" aria-label="${n}"><div class="chn-t">${brand(b,36)}<div><b>${n}</b><span class="small">${esc(c.id)}</span></div></div>
-  ${c.on?`<div class="chn-n"><b>${c.wk}</b><span>conversas nesta semana</span></div>`:`<div class="chn-n"><b>—</b><span>ainda não conectado</span></div>`}
+  ${c.on?`<div class="chn-n"><b>${window.HN?HN.conversas({dias:7}).porCanal[b]||0:c.wk}</b><span>conversas em 7 dias</span></div>`:`<div class="chn-n"><b>—</b><span>ainda não conectado</span></div>`}
   ${c.on&&!W.length?`<div class="chn-none">${ic('triangle-alert','s')}<span>Nenhum IAgente responde aqui. As mensagens vão direto para a Fila.</span></div>`:''}
   <div class="chn-ft">${c.on?`<span class="chn-st on">Conectado</span><span class="pj-stack" data-tip="${W.map(a=>a.name).join(', ')||'Ninguém'}">${W.slice(0,3).map(a=>face(a,24)).join('')}${W.length>3?`<span class="ini" style="width:24px;height:24px;font-size:10px">+${W.length-3}</span>`:''}</span>`:`<span class="chn-st">Desconectado</span><button class="btn s sm" data-act="chn-conn" data-k="${k}">${ic('plug','s')}Conectar</button>`}</div></section>`}).join('');
  const rows=o.agents.map(a=>`<tr class="${live(a)?'':'dim'}"><td><a class="chm-ag" href="#agente-${a.id}">${face(a,34)}<span><b>${esc(a.name)}${live(a)?'':`<span class="chm-st">${STAT[a.status][1]}</span>`}</b><span class="small">${esc(a.role)}</span></span></a></td>${CHS.map(([k,,n])=>{const s=stateOf(a,k),dis=!x.conn[k].on;
@@ -78,6 +78,7 @@ PAGES['conversas-canais']=()=>{const o=O(),x=X();
 Object.assign(A,{
  'chn-cell'(el){if(el.getAttribute('aria-disabled')==='true'){const n=CHS.find(c=>c[0]===el.dataset.k)[2];toast(`Conecte o ${n} primeiro, no cartão lá em cima.`);return}
   const a=AG(el.dataset.id),k=el.dataset.k,x=X(),n=CHS.find(c=>c[0]===k)[2],s=stateOf(a,k);
+  if(k==='tel'&&window.CNX&&CNX.S().tel[0]){if(s==='on')toast(`${a.name} atende o telefone. Escolha outro IAgente para trocar.`);else A['cnx-tag']({dataset:{t:CNX.S().tel[0].id,ag:a.id}});return}
   const snap=k==='ig'?x.ig[a.id]:JSON.stringify(a.b.onde.canais);
   const undo=()=>{if(k==='ig')x.ig[a.id]=snap;else a.b.onde.canais=JSON.parse(snap);render()};
   if(k==='ig'){x.ig[a.id]=!x.ig[a.id]}

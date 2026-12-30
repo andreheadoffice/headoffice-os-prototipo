@@ -42,9 +42,11 @@ addEventListener('resize',()=>{const sp=document.getElementById('strip');if(sp)d
 function pill(el,txt,bad){if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(!r.width)return;const p=document.createElement('div');p.className='fx-pill'+(bad?' bad':'');p.innerHTML=(bad?'':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>')+txt;
  p.style.left=Math.min(innerWidth-110,r.right-8)+'px';p.style.top=Math.max(8,r.top-14)+'px';document.body.appendChild(p);setTimeout(()=>p.classList.add('out'),1100);setTimeout(()=>p.remove(),1500)}
 window.fxPill=pill;
-document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-act-change]');if(!t)return;const box=t.closest('.ag-row,.choice,.os-sl,label,.field')||t;setTimeout(()=>pill(box,'Salvo'),30)},true);
+/* escolher filtro, marcar linha ou preencher antes de confirmar não salva nada: ali não aparece "Salvo". Campo recusado também não. */
+const mudo=t=>!!t.closest('[data-semsalvo]')||t.getAttribute('aria-invalid')==='true';
+document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-act-change]');if(!t)return;const box=t.closest('.ag-row,.choice,.os-sl,label,.field')||t;setTimeout(()=>{if(!mudo(t))pill(box,'Salvo')},30)},true);
 let tmr=null;document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('textarea[data-act-input],input[data-act-input]:not([type=search]):not([id*="q"])'))return;if(/busca|buscar/i.test(t.placeholder||''))return;
- clearTimeout(tmr);t.closest('.field')?.classList.add('fx-saving');tmr=setTimeout(()=>{t.closest('.field')?.classList.remove('fx-saving');pill(t,'Salvo')},700)},true);
+ clearTimeout(tmr);t.closest('.field')?.classList.add('fx-saving');tmr=setTimeout(()=>{t.closest('.field')?.classList.remove('fx-saving');if(!mudo(t))pill(t,'Salvo')},700)},true);
 }
 ;(function(){if(!window.matchMedia)return;const m=matchMedia('(hover:hover) and (pointer:fine)');const f=()=>document.documentElement.classList.toggle('can-hover',m.matches);f();m.addEventListener&&m.addEventListener('change',f)})();
 

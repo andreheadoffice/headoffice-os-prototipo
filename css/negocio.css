@@ -4,7 +4,7 @@
 .nx-link{border:0;background:none;color:var(--t1);font:inherit;font-size:13px;font-weight:500;cursor:pointer;padding:0;margin-left:4px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}
 .nx-link:hover{text-decoration-color:currentColor}
 .nx-small{font-size:13px;color:var(--t3);line-height:1.45}
-.nx{display:flex;flex-direction:column;gap:0;position:relative}
+.nx:not(.pm-r .nx){display:flex;flex-direction:column;gap:0;position:relative}
 .nx .card{border-radius:20px}
 .nx-sh{display:flex;align-items:baseline;gap:12px;margin:32px 0 12px}.nx-sh h3{font-size:15px;font-weight:500;color:var(--t1)}
 .nx-by{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--t3)}.nx-by img{width:20px;height:20px;border-radius:50%;object-fit:cover}

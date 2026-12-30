@@ -84,7 +84,7 @@ function seed(){
       })},
      {id:'luna',team:'atend',name:'Luna',role:'Analista de relatórios',pron:'ela',status:'erro',saved:t0-86400000*3,photo:'img/iagentes/luna/foto.webp',unread:1,b:agentBlocks({faz:{tarefas:['Montar o relatório semanal de leads','Avisar quando as vendas caírem mais de 10%'],regras:['Só usa dados do CRM e do caixa']}})},
      {id:'gui',team:'atend',name:'Guilherme',role:'Compras',pron:'ele',status:'precisa',saved:t0-86400000*6,photo:'img/iagentes/gui/foto.webp',unread:2,b:agentBlocks({faz:{tarefas:['Fazer pedidos de embalagens e insumos','Comparar preços de 3 fornecedores'],regras:['Pede aprovação para pedidos acima de R$ 2.000']}})},
-     {id:'rita',team:'com',name:'Rita',role:'Vendas para empresas',pron:'ela',status:'noar',saved:t0-86400000*8,photo:'img/iagentes/rita/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1001'},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Sou a Rita, cuido de pedidos para empresas e eventos.'}})},
+     {id:'rita',team:'com',name:'Rita',role:'Vendas para empresas',pron:'ela',status:'noar',saved:t0-86400000*8,photo:'img/iagentes/rita/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1001'},{id:'site',n:'Chat do site',ok:true},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Sou a Rita, cuido de pedidos para empresas e eventos.'}})},
      {id:'otto',team:'com',name:'Otto',role:'Pós-venda',pron:'ele',status:'pausado',saved:t0-86400000*20,photo:'img/iagentes/otto/foto.webp',unread:0,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1001'}],boas:'Oi! Aqui é o Otto. Como foi seu pedido?'}})}
     ],
     needs:[
@@ -155,7 +155,7 @@ function go(r){if(location.hash.slice(1)===r){onRoute(true);return}location.hash
 /* ---------- topo, celular, faixa ---------- */
 const GREENS=[['#2DDD00','HeadOffice']];
 function navActive(k){const r=st.route;if(r===k)return true;if(r.startsWith(k+'-'))return true;
- const map={inicio:['agente-','novo-iagente'],tarefas:['tarefa-'],conversas:['conversa-'],crm:['lead-'],painel:['painel-'],apps:['app-'],dados:['base-']};
+ const map={inicio:matchMedia('(max-width:767px)').matches?['agente-','novo-iagente']:['agente-','novo-iagente','pra-voce'],tarefas:['tarefa-'],conversas:['conversa-'],crm:['lead-'],painel:['painel-'],apps:['app-'],dados:['base-']};
  return (map[k]||[]).some(p=>r.startsWith(p))}
 function officeLogo(o,cls){const t=o.theme||{};return t.logo?`<img class="${cls||''}" src="${t.logo}" alt="${esc(o.name)}">`:`<span class="logotext ${cls||''}">${esc(t.logoText||o.name)}</span>`}
 function topbar(){
@@ -177,17 +177,19 @@ function topbar(){
  </header>`
 }
 function bottomnav(){
- const cur=k=>navActive(k)?'aria-current="page"':'';
+ const cur=k=>navActive(k)?'aria-current="page"':'',pv=window.PV?PV.count():0;
  return `<nav class="bnav" aria-label="Menu do celular">
  <a href="#inicio" ${cur('inicio')}>${ic('house')}Início</a>
  <a href="#tarefas" ${cur('tarefas')}>${ic('list-checks')}Tarefas</a>
  <a href="#conversas" ${cur('conversas')}>${ic('messages-square')}Conversas${waiting()?`<span class="bn num">${waiting()}</span>`:''}</a>
  <button type="button" data-act="chat-open"><img src="img/iara.jpg" alt="">Iara</button>
- <button type="button" data-act="mais">${ic('menu')}Mais</button>
+ <a href="#pra-voce" data-act-pv ${st.route==='pra-voce'?'aria-current="page"':''} aria-label="${pv?`Pra você, ${pv} ${pv===1?'decisão espera':'decisões esperam'}`:'Pra você, tudo em dia'}">${ic('hand')}Pra você<span class="bn num pv-bn" data-n="${pv}" aria-hidden="true" ${pv?'':'hidden'}><i>${pv}</i></span></a>
  </nav>`
 }
+/* 3.29 · a prévia (pasta /previa/) mostra o número da versão na faixa; a raiz não mostra */
+const HO_V='3.29-p3',HO_PREV=/\/previa\//.test(location.pathname);
 function stripHtml(){
- return `<span class="sp-t"><b>Protótipo<span class="sp-l"> navegável</span></b><span class="sp-l"> · dados fictícios</span></span>
+ return `<span class="sp-t"><b>Protótipo<span class="sp-l"> navegável</span></b><span class="sp-l"> · dados fictícios</span>${HO_PREV?`<span class="sp-v num"> · prévia ${HO_V}</span>`:''}</span>
  <button type="button" data-act="roteiro" aria-label="Roteiro de teste">${ic('route','s')}<span class="sp-l">Roteiro de teste</span><span class="sp-s">Roteiro</span></button>
  <button type="button" class="lg-tg" data-act="glass" role="switch" aria-checked="${!!st.glass}" data-tip="${st.glass?'Desligar':'Ligar'} o estilo com vidro líquido no topo, no painel da Iara, nos menus e na Visão geral dos IAgentes"><span class="lg-sw" aria-hidden="true"><i></i></span><span class="sp-l">Vidro líquido</span><span class="sp-s">Vidro</span></button>
 
@@ -201,7 +203,7 @@ function unreadOf(a){return a.id==='iara'?st.iaraUnread:(a.unread||0)}
 const cnt=n=>n>9?'9+':String(n);
 function convo(id){const k=O().id+':'+id;if(!st.convos[k]){const a=AG(id);
  st.convos[k]=id==='iara'?(()=>{/* 3.28.1.2 · a Iara fala do escritório aberto, não da HeadOffice */const o=O(),n=(o.needs||[]).length,N=['Nada','Uma coisa','Duas coisas','Três coisas','Quatro coisas','Cinco coisas'];
-   if(o.id==='sabor')return chatSeed('',[['ag','Bom dia! Três coisas precisam de você hoje. A mais urgente é o Guilherme, que espera uma resposta sobre as embalagens há 5 dias.',1],['ag','Quer que eu abra a pergunta dele para você responder?']]);
+   const pv=window.PV?PV.count():n;if(o.id==='sabor'&&n)return chatSeed('',[['ag',`Bom dia! ${pv} decisões esperam você hoje, todas em Pra você. A mais urgente é a do Guilherme, que espera uma resposta sobre as embalagens há 5 dias.`,1],['ag','Quer que eu abra a pergunta dele para você responder?']]);
    if(!n)return chatSeed('',[['ag',`Bom dia! Nada precisa de você agora no ${o.name}. Quer que eu ajude a montar o primeiro IAgente?`,1]]);
    const t=o.needs[0].title.replace(/[.!?]?$/,'.');return chatSeed('',[['ag',n===1?`Bom dia! Uma coisa precisa de você hoje: ${t}`:`Bom dia! ${n<6?N[n]:n+' coisas'} precisam de você hoje. A mais urgente: ${t}`,1],['ag','Quer que eu abra esse pedido para você responder?']])})()
  :a.status==='precisa'?chatSeed(a.name,[['ag','Oi! Preciso de você para seguir com uma tarefa. Abri o pedido em Precisa de você, no Início.',1]])
@@ -343,9 +345,9 @@ const AREPLY=[[/card[aá]pio|menu/i,'O cardápio de hoje tem pão de queijo, bro
 function testSend(){
  const p=st.panel,a=AG(p.id),text=(p.draft||'').trim();if(!text){focusSoon('#ts-in');return}
  p.msgs.push({who:'me',t:text,tm:now()});p.draft='';p.typing=true;render();
- setTimeout(()=>{p.typing=false;const hit=AREPLY.find(([re])=>re.test(text));
+ setTimeout(()=>{p.typing=false;const fora=st.panel!==p;const hit=AREPLY.find(([re])=>re.test(text));
   if(hit&&!hit[1]){p.msgs.push({who:'ag',t:'Sinto muito por isso. Vou passar sua conversa para a Carla, da nossa equipe, que resolve com você ainda hoje.',tm:now()});p.msgs.push({who:'sys',t:`${a.name} passaria esta conversa para a equipe, em Conversas › Clientes.`})}
-  else p.msgs.push({who:'ag',t:hit?hit[1]:'Posso ajudar com cardápio, horários e encomendas. O que você precisa?',tm:now()});render()},700);
+  else p.msgs.push({who:'ag',t:hit?hit[1]:'Posso ajudar com cardápio, horários e encomendas. O que você precisa?',tm:now()});if(!fora)render()},700);
 }
 
 /* ---------- camadas ---------- */
@@ -353,7 +355,8 @@ function popHtml(){const p=st.pop;if(!p)return '';const f=POPS[p.k];if(!f)return
 /* 3.24.4: o menu fica preso ao botão. Cabe embaixo: abre embaixo. Só sobe se couber inteiro acima sem cobrir a barra do topo.
    Se não couber em nenhum lado, abre no lado com mais espaço e a lista rola por dentro (título e busca ficam parados). */
 function popFit(pp,ar){if(!pp||!ar||!st.pop)return;const top=document.querySelector('header.top'),tr=top&&top.getBoundingClientRect(),tb=tr&&tr.height&&tr.top<140&&tr.bottom<ar.top?Math.max(12,tr.bottom+6):12;
- pp.style.maxHeight='';const h=pp.scrollHeight+2,below=innerHeight-ar.bottom-6-12,above=ar.top-6-tb;let y=ar.bottom+6,mh=0;
+ const bn=document.querySelector('.bnav'),br=bn&&bn.getBoundingClientRect(),fim=br&&br.height&&ar.bottom<br.top?br.top:innerHeight;
+ pp.style.maxHeight='';const h=pp.scrollHeight+2,below=fim-ar.bottom-6-(fim<innerHeight?8:12),above=ar.top-6-tb;let y=ar.bottom+6,mh=0;
  if(h>below){if(h<=above)y=ar.top-h-6;else if(above>below&&below<200){mh=Math.floor(above);y=ar.top-6-mh}else mh=Math.floor(below)}
  mh=mh?Math.max(160,mh):0;if(mh&&y<tb&&y!==ar.bottom+6)y=tb;pp.style.top=y+'px';pp.style.maxHeight=mh?mh+'px':'';st.pop.y=y;st.pop.mh=mh||0}
 function drawerHtml(){const d=st.drawer;if(!d)return '';const f=DRAWERS[d.k];if(!f)return '';const r=f(d);if(!r)return '';
@@ -410,12 +413,16 @@ function setGlass(on,withToast){
  const back=()=>{if(se)se.scrollTop=y;SEL.forEach((q,k)=>{const e=document.querySelector(q);if(e&&keep[k]!=null)e.scrollTop=keep[k]})};
  const go=()=>{st.glass=on;if(!(st.pop&&st.pop.k==='profile'))st.pop=null;try{localStorage.setItem('ho-glass',on?'1':'0')}catch(e){}render();back()};
  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(document.startViewTransition&&!rm){const de=document.documentElement;let ran=false;const run=()=>{if(ran)return;ran=true;go()};de.classList.add('lg-vt');const t=document.startViewTransition(run);t.finished.finally(()=>de.classList.remove('lg-vt'));setTimeout(()=>{if(!ran){try{t.skipTransition()}catch(e){}run();de.classList.remove('lg-vt')}},260)}else go();
+ if(document.startViewTransition&&!rm){const de=document.documentElement;let ran=false;const run=()=>{if(ran)return;ran=true;go()};de.classList.add('lg-vt');const t=document.startViewTransition(run);t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>de.classList.remove('lg-vt'));setTimeout(()=>{if(!ran){try{t.skipTransition()}catch(e){}run();de.classList.remove('lg-vt')}},260)}else go();
  if(withToast)toast(on?'Vidro líquido ligado':'Vidro líquido desligado',()=>setGlass(!on,false));
 }
 /* Clique no computador, Toque no celular */
 function TQ(){try{return matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches?'Toque':'Clique'}catch(e){return 'Clique'}}
+/* 3.29 · um painel de lado por vez: abrir a Iara (ou outra conversa) guarda o teste, e abrir o teste fecha a conversa. O teste volta de onde parou */
+let panelWas=false;const testes={};
+function umPainel(){if(st.panel){testes[O().id+st.panel.id]=st.panel;if(st.chat.open){if(panelWas)st.panel=null;else st.chat.open=false}}panelWas=!!st.panel}
 function render(){
+ umPainel();
  const o=O(),de=document.documentElement;
  de.style.setProperty('--office',o.color);de.style.setProperty('--brand',st.green);de.style.setProperty('--brand-soft',hexA(st.green,.12));
  {const t=o.theme||{};de.style.setProperty('--bg1',t.bg1||'#0B1220');de.style.setProperty('--bg2',t.bg2||'#1E3A8A')}
@@ -426,9 +433,10 @@ function render(){
  else{const f=pageFor(st.route);page=f?f():notFound()}
  const dock=st.chat.open&&st.chat.dock;
  /* 3.28.1.2 · o relógio do fundo vai na própria camada; mudar uma variável na página inteira a cada desenho refazia o estilo de tudo */
- const auT=(performance.now()/1000).toFixed(2)+'s';
+ const auT=(performance.now()/1000).toFixed(2)+'s';const pv0=document.getElementById('pop'),pvC=pv0&&pv0.className,pvY=pv0?pv0.scrollTop:0;
  root.innerHTML=`<div class="app ${dock?'docked':''} ${st.chat.open&&!dock?'chat-float':''} ${st.panel?'panel-open':''}">${topbar()}<div class="frame"><div class="lg-aura" aria-hidden="true" style="--aura-t:${auT}"><div><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i></div></div><main class="content" id="main">${page}</main></div></div>
  ${panelHtml()}${chatHtml()}${bottomnav()}${popHtml()}${drawerHtml()}${modalHtml()}${paletteHtml()}${toastsHtml()}`;
+ {const p=pvY&&document.getElementById('pop');if(p&&p.className.split(' ')[1]===pvC.split(' ')[1])p.scrollTop=pvY}
  const sw=document.getElementById('strip');if(sw)sw.innerHTML=stripHtml();
  document.body.classList.toggle('ix-on',st.route==='iara');
  ['pb','cbb','cvth','ixs'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.scrollBehavior='auto';e.scrollTop=e.scrollHeight;e.style.scrollBehavior=''}});
@@ -460,22 +468,24 @@ const openDrawer=d=>{st.pop=null;st.drawer=d;render()};
 
 /* ---------- modais do núcleo ---------- */
 MODALS.confirm=m=>({t:m.t,b:`<div class="consq">${m.body}</div>${m.type?`<div class="field"><label for="cf-t">Para confirmar, digite <b>${esc(m.type)}</b></label><input class="inp" id="cf-t" autocomplete="off" data-act-input="typecheck"></div>`:''}`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn ${m.danger?'d':'p'}" data-act="confirmok" ${m.type?'disabled':''} id="cf-ok">${esc(m.ok)}</button>`});
-MODALS.leave=m=>({t:'Sair sem salvar?',b:`<div class="consq">Você mudou ${esc(m.what)} e ainda não salvou.</div>`,f:`<button class="btn g" data-act="leave-discard">Descartar e sair</button><button class="btn s" data-act="closemodal">Continuar editando</button><button class="btn p" data-act="leave-save">Salvar e sair</button>`});
+MODALS.leave=m=>({t:'Sair sem salvar?',b:`<div class="consq">Você mudou ${esc(m.what)} e ainda não salvou.</div>`,f:`<button class="btn g" data-act="leave-discard">Descartar e sair</button><button class="btn s" data-act="closemodal" autofocus>Continuar editando</button><button class="btn p" data-act="leave-save">Salvar e sair</button>`});
 MODALS.newoffice=m=>({t:'Criar escritório',b:`<p>Um escritório é um espaço separado: equipe, IAgentes, dados e cobrança próprios. Nada do ${esc(O().name)} vai junto.</p><div class="field"><label for="no-n">Nome</label><input class="inp ${m.err?'bad':''}" id="no-n" placeholder="Exemplo: Sabor Mineiro Savassi">${m.err?`<span class="err">${ic('circle-alert','s')}Dê um nome ao escritório.</span>`:''}</div><p class="small">Incluído no seu plano: até 3 escritórios.</p>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="createoffice">Criar escritório</button>`});
 MODALS.call=m=>{const a=AG(m.id);return {t:`Ligar para ${a.name}`,b:`<div class="row" style="gap:14px;margin-bottom:12px">${face(a,56)}<div><b>${esc(a.name)}</b><div class="small">${esc(a.role)}</div></div></div><p>A ligação usa o microfone do seu computador. No protótipo ela não acontece de verdade.</p>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="callgo">${ic('phone','s')}Ligar agora</button>`}};
 MODALS.chathist=m=>({t:'Conversas anteriores',b:`<div class="list">${[['Configurar o Bento',2],['Relatório de vendas de novembro',6],['Dúvida sobre créditos',11]].map(([t,d])=>`<div class="li click" data-act="closemodal">${ic('message-square')}<div style="flex:1"><b style="font-weight:500">${t}</b><div class="small">${fData(plusDays(-d))}</div></div>${ic('chevron-right','s')}</div>`).join('')}</div>`,f:''});
 MODALS.roteiro=()=>{
- const R=[['Responder o IAgente parado','No Início, o primeiro aviso é o Guilherme. Responda ali mesmo e desfaça pelo aviso no rodapé.','inicio'],
+ const R=[['Responder o IAgente parado','No Início, a primeira decisão é a do Guilherme. Responda com um toque e use o Desfazer na própria linha.','inicio'],
+  ['Pra você','Tudo o que espera uma decisão, num lugar só: perguntas, aprovações e clientes que pediram uma pessoa.','pra-voce'],
   ['Publicar o Bento','A faixa diz 3 de 5. Conecte o WhatsApp, escolha para quem vai o resumo e publique.','agente-bento'],
   ['Pedir à Iara e desfazer','Na página do Bento, '+TQ().toLowerCase()+' em uma sugestão de “Peça à Iara”. O texto vai para o campo; nada sai sem você enviar.','agente-bento'],
   ['Chat bubble','A bolha da Iara fica no canto. Abra, troque de IAgente na coluna e encaixe na lateral.','inicio'],
-  ['Tarefas e Precisa de você','Abra uma tarefa parada, responda ali e veja o histórico em frases.','tarefas'],
+  ['Tarefa que espera você','Escolha o fornecedor, veja os passos andarem sozinhos e desfaça se quiser.','tarefa-12'],
+  ['Tarefas com muito volume','Enche o quadro com 200 tarefas de exemplo. O mesmo botão tira.','tarefas','tk-demo'],
   ['CRM só com clientes','Leads e funil sem as mensagens internas dos IAgentes.','crm'],
   ['Trocar de escritório','No canto direito, troque para Clínica Viva: lá você é Membro e vê o padrão de cadeado.','inicio'],
   ['Configurações seguras','Mude o papel de alguém, reduza a guarda de conversas e tente sair sem salvar.','config-geral'],
-  ['Menu do topo','Ícones no topo, como no OS de hoje. O da página atual mostra o nome. No seu perfil, “Mostrar nomes no menu” escreve todos.','inicio'],
-  ['Celular','Estreite a janela: menu embaixo, chat em tela cheia, páginas em uma coluna.','inicio']];
- return {wide:1,t:'Roteiro de teste',b:`<p>Caminhos para mostrar o protótipo ao time. A busca (Ctrl K) e o Esc funcionam em qualquer tela.</p><div class="list">${R.map(([h,d,r],i)=>`<div class="li"><span class="ini num">${i+1}</span><div style="flex:1"><b style="font-weight:600">${h}</b><div class="small">${d}</div></div><button class="btn s sm" data-act="roteiro-go" data-r="${r}">Ir</button></div>`).join('')}</div>`,f:`<button class="btn s" data-act="closemodal">Fechar</button>`}
+  ['Menu do topo','Ícones no topo, como no OS de hoje. O da página atual mostra o nome. No menu da sua foto, “Nomes nos ícones do topo” escreve todos.','inicio'],
+  ['Celular','Embaixo fica o que se usa todo dia. As outras áreas estão na setinha, ao lado da sua foto.','inicio']];
+ return {wide:1,t:'Roteiro de teste',b:`<p>Caminhos para mostrar o protótipo ao time. A busca (Ctrl K) e o Esc funcionam em qualquer tela.</p><div class="list">${R.map(([h,d,r,x],i)=>`<div class="li"><span class="ini num">${i+1}</span><div style="flex:1"><b style="font-weight:600">${h}</b><div class="small">${d}</div></div><button class="btn s sm" data-act="roteiro-go" data-r="${r}" ${x?`data-x="${x}"`:''} aria-label="Ir: ${h}">Ir</button></div>`).join('')}</div>`,f:`<button class="btn s" data-act="closemodal">Fechar</button>`}
 };
 
 /* ---------- popovers do núcleo ---------- */
@@ -492,10 +502,15 @@ POPS.profile=()=>{const o=O(),A11=window.a11yP?window.a11yP():{tema:'escuro'},lt
  const swr=(act,icon,label,on,dis,note)=>`<button class="pi pm-row${dis?' dis':''}" data-act="${dis?'pm-why':act}"${dis?` data-why="${esc(note)}"`:''} role="menuitemcheckbox" aria-checked="${!!on}"${dis?' aria-disabled="true"':''}>${ic(icon)}<span class="pm-l">${label}${dis&&note?`<span class="pm-n">${note}</span>`:''}</span><span class="pm-sw${on?' on':''}" aria-hidden="true"><i></i></span></button>`;
  return `<div class="pm-hd"><span class="pm-av" aria-hidden="true">HS</span><span class="pm-who"><b>Heitor Saraiva</b><span>${ROLES[o.role].n} no ${esc(o.name)}</span></span></div>
  <button class="pi pi-mob" data-act="pop" data-pop="office">${ic('building-2')}<span class="pm-l">Trocar de escritório</span><span class="pm-v">${esc(o.name)}</span></button>
+ <div class="pm-g pm-mob" role="group" aria-labelledby="pm-ar">
+ <div class="pm-ph" id="pm-ar">Áreas</div>
+ ${NAV.flatMap(([,it])=>it).filter(([k])=>!['inicio','tarefas','conversas'].includes(k)).map(([k,l,i])=>`<a class="pi" href="#${k}" data-act="closepop" ${navActive(k)?'aria-current="page"':''}>${ic(i)}${l}</a>`).join('')}
+ <hr></div>
  <div class="pm-g">
  <a class="pi" href="#config-perfil" data-act="closepop">${ic('user')}Meu perfil</a>
  <a class="pi" href="#config-notificacoes" data-act="closepop">${ic('bell')}Notificações</a>
  <a class="pi" href="#config-geral" data-act="closepop">${ic('settings')}Configurações</a>
+ <a class="pi pm-mob" href="#config-faturamento" data-act="closepop">${ic('zap')}<span class="pm-l">Créditos e plano</span><span class="pm-v num">${nfmt(o.credits.limit-o.credits.used)}</span></a>
  </div><hr>
  <div class="pm-g">
  <div class="pm-ph" id="pm-tema">Aparência</div>
@@ -507,23 +522,22 @@ POPS.profile=()=>{const o=O(),A11=window.a11yP?window.a11yP():{tema:'escuro'},lt
  </div><hr>
  <div class="pm-g">
  <button class="pi" data-act="help">${ic('life-buoy')}Ajuda</button>
- <button class="pi" data-act="pwa">${ic('download')}Instalar o app</button>
+ ${matchMedia('(display-mode: standalone)').matches?'':`<button class="pi" data-act="pwa">${ic('download')}Instalar o app</button>`}
  <button class="pi" data-act="logout">${ic('log-out')}Sair</button>
  </div>`};
-/* menu Mais do celular: folha que sobe de baixo, com a marca do escritório no topo, páginas em grade e Instalar o app no fim */
-POPS.mais=()=>{const o=O(),cur=(st.route||'').split('-')[0];const inst=window.matchMedia&&matchMedia('(display-mode: standalone)').matches;
- return `<div class="mx-h"><b class="mx-tt">Menu</b><button class="iconbtn mx-x" data-act="closepop" aria-label="Fechar o menu">${ic('x')}</button></div>${inst?'':`<button class="pi mx-inst" data-act="pwa"><img src="img/pwa-192.png" alt="" width="36" height="36"><span>Instalar o app<span class="sub">Ícone da HeadOffice na tela de início, abre sem a barra do navegador</span></span>${ic('download','s')}</button>`}`+NAV.map(([g,it])=>`<div class="ph">${g}</div><div class="mx-g">`+it.map(([k,l,i])=>`<a class="pi" href="#${k}" data-act="closepop" ${cur===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></a>`).join('')+'</div>').join('')+`<hr><a class="pi" href="#config-geral" data-act="closepop">${ic('settings')}Configurações</a><a class="pi" href="#config-faturamento" data-act="closepop">${ic('zap')}Créditos e plano</a>`};
+/* sobra do menu do topo no computador estreito: só os ícones que não couberam. No celular não existe: as áreas ficam no menu da setinha */
+POPS.mais=()=>{const fora=[...document.querySelectorAll('.tnav a')].filter(a=>a.classList.contains('ovf')).map(a=>a.getAttribute('href').slice(1));if(fora.length)st.pop.fora=fora;const F=st.pop.fora||[];
+ return NAV.flatMap(([,it])=>it).filter(([k])=>!F.length||F.includes(k)).map(([k,l,i])=>`<a class="pi" href="#${k}" data-act="closepop" ${navActive(k)?'aria-current="page"':''}>${ic(i)}${l}</a>`).join('')};
 
 /* ---------- ações do núcleo ---------- */
 Object.assign(A,{
  roteiro(){openModal({k:'roteiro'})},
- 'roteiro-go'(el){st.modal=null;go(el.dataset.r)},
- reset(){st=SEED();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);toast('Protótipo recomeçado')},
+ 'roteiro-go'(el){const x=el.dataset.x;st.modal=null;if(x&&A[x])A[x](el);go(el.dataset.r)},
+ reset(){for(const k in testes)delete testes[k];st=SEED();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);const up=()=>{const f=document.querySelector('.frame');if(f)f.scrollTop=0;scrollTo(0,0)};up();requestAnimationFrame(up);setTimeout(up,320);/* a transição guarda a rolagem de antes */toast('Protótipo recomeçado')},
  green(el){st.green=el.dataset.c;render()},
  font(el){st.font=el.dataset.f;render()},
  pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;render();return}const pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();render();const pp=document.getElementById('pop');if(pp){const pw=pp.offsetWidth;if(pos.x+pw>innerWidth-8){const nx=Math.max(8,innerWidth-pw-8);pp.style.left=nx+'px';st.pop.x=nx}popFit(pp,ar)}setTimeout(()=>{const q=document.querySelector('#pop #emj-q');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)document.querySelector('#pop .pi:not(.dis)')?.focus({preventScroll:true});else document.getElementById('pop')?.setAttribute('tabindex','-1')},20)},
  closepop(el,e){st.pop=null;const h=el.getAttribute('href');if(h&&h.startsWith('#')){e.preventDefault();go(h.slice(1))}else render()},
- mais(){st.pop={k:'mais',x:12,y:Math.max(12,innerHeight-620)};render()},
  locked(el){toast(el.dataset.why||LOCK_EDIT)},
  soon(){toast('No protótipo, esta ação só mostra onde ela fica.')},
  glass(){if(st.pop&&st.pop.k==='profile'){setGlass(!st.glass,false);return}setGlass(!st.glass,true)},
@@ -538,17 +552,18 @@ Object.assign(A,{
   const id='o'+Date.now().toString(36);st.offices.push({id,name:n,unit:'Matriz',role:'dono',color:'#34D399',ini:initials(n),owner:'Você',plan:'Essencial',credits:{used:0,limit:20000},goal:null,stage:0,settings:{nome:n,regiao:'Brasil (São Paulo)',alcance:'rede',reten:'1 ano',ips:[],ipOn:false},teams:[],agents:[],needs:[],clients:[],members:[{id:'x1',n:'Você',c:'Dono',r:'dono'}],seats:5});
   st.modal=null;st.office=id;go('inicio');toast(`Escritório ${n} criado. Você é o dono.`)},
  switch(el){const id=el.dataset.id;if(id===st.office){st.pop=null;render();return}
-  const prev=O(),r=st.route;st.office=id;st.pop=null;st.loading=true;st.draft=null;st.dirty=false;st.editing=null;st.panel=null;st.chat.agent='iara';
+  const prev=O(),r=st.route;st.office=id;st.pop=null;st.draft=null;st.dirty=false;st.editing=null;st.panel=null;st.chat.agent='iara';
   const f=pageFor(r);let keep=true;
   if(r.includes('-')&&!r.startsWith('config-')){keep=false}
   if(!keep){location.hash='inicio';st.route='inicio';toast(`Essa página é do ${prev.name}. Abrimos o Início do ${O().name}.`)}
   else toast(`Agora você está no ${O().name}, como ${ROLES[O().role].n}.`);
-  render();setTimeout(()=>{st.loading=false;render()},550)},
+  render()},
  closedrawer(){st.drawer=null;render()},
  closemodal(){if(st.modal?.k==='leave'){st.modal=null;pendingRoute=null;render();return}st.modal=null;confirmCb=null;render()},
  confirmok(){const f=confirmCb;confirmCb=null;st.modal=null;f&&f();render()},
  'leave-discard'(){st.draft=null;st.dirty=false;st.modal=null;const r=pendingRoute;pendingRoute=null;go(r)},
- 'leave-save'(){if(typeof saveCfg==='function')saveCfg(true);st.modal=null;const r=pendingRoute;pendingRoute=null;go(r)},
+ /* salvar pode precisar de uma pergunta própria (ou ter um campo com erro): nesse caso só sai depois dela */
+ 'leave-save'(){const r=pendingRoute,vai=()=>{pendingRoute=null;go(r)};st.modal=null;if(typeof saveCfg==='function'&&saveCfg(true,vai)===false)return;vai()},
  undo(el){const id=+el.dataset.id,f=undoFns.get(id);if(f){undoFns.delete(id);st.toasts=st.toasts.filter(x=>x.id!==id);f();if(f.soft)softToasts();else render()}},
  /* chat */
  'chat-open'(){st.chat.open=true;const a=AG(st.chat.agent);if(a)a.id==='iara'?st.iaraUnread=0:a.unread=0;render();focusSoon('#cb-in',true)},
@@ -575,7 +590,7 @@ Object.assign(A,{
  seechange(el){const id=el.dataset.id;if(st.route!=='agente-'+id)location.hash='agente-'+id;else render();jump('b-'+el.dataset.k)},
  undochange(el){const m=convo('iara').find(x=>x.id===el.dataset.c),f=changeRestore.get(el.dataset.c);if(f){f();changeRestore.delete(el.dataset.c)}if(m&&m.change)m.change.undone=true;render();toast('Mudança desfeita')},
  /* teste */
- test(el){st.modal=null;st.panel={id:el.dataset.id,msgs:[],draft:''};render();focusSoon('#ts-in')},
+ test(el){st.modal=null;st.panel=testes[O().id+el.dataset.id]||{id:el.dataset.id,msgs:[],draft:''};render();focusSoon('#ts-in')},
  'test-sug'(el){st.panel.draft=el.dataset.t;testSend()},
  'test-reset'(){st.panel.msgs=[];render()},
  closepanel(){st.panel=null;render()}
@@ -641,7 +656,7 @@ let pendingRoute=null;
 function onRoute(force){
  const r=location.hash.slice(1)||'inicio';
  if(/^b-/.test(r))return;
- if(st.dirty&&st.route.startsWith('config-')&&r!==st.route){pendingRoute=r;history.replaceState(null,'','#'+st.route);st.modal={k:'leave',what:'as configurações'};render();return}
+ if(st.dirty&&st.route.startsWith('config-')&&r!==st.route){pendingRoute=r;history.replaceState(null,'','#'+st.route);st.modal={k:'leave',what:st.route==='config-perfil'?'o seu perfil':'as configurações'};render();return}
  if(st.route!==r){st.editing=null;st.pop=null;st.draft=null;st.dirty=false}
  st.route=r;st.drawer=null;if(st.modal&&st.modal.k!=='leave')st.modal=null;
  hideTip();window.scrollTo(0,0);render();

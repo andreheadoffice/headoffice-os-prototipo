@@ -1,0 +1,62 @@
+/* Borda viva: a moldura do conteúdo acende enquanto a plataforma trabalha.
+   Uma camada presa por cima da moldura, fora do #root, para o redesenho da tela não cortar a volta da luz.
+   O que gira é um quadrado pronto; o recorte em forma de moldura fica parado. Só existe enquanto há trabalho. */
+#bv{--bv-1:#2DDD00;--bv-2:#2FE6B0;--bv-3:#FFC53D;--bv-4:#FF7A59;--bv-5:#B57BFF;--bv-ok:#2DDD00;--bv-er:#FF4D4D;--bv-ag:#4FD1AE;--bv-raio:24px;--bv-esp:2px;--bv-luz:.42;
+ position:fixed;left:0;top:0;width:0;height:0;z-index:48;pointer-events:none;contain:layout style;display:none;opacity:0;transition:opacity .28s ease-out}
+#bv.bv-vivo{display:block}
+#bv.bv-acesa{opacity:1}
+#bv.bv-sai{transition:opacity .9s cubic-bezier(.3,0,.2,1)}
+#bv.bv-sobe{z-index:97} /* há uma janela aberta: a linha passa por cima do escurecido */
+html.lg #bv{--bv-luz:.95}
+html.a11y-light #bv{--bv-1:#1FA300;--bv-2:#0A9C74;--bv-3:#D08900;--bv-4:#E4512F;--bv-5:#8A4AE3;--bv-ok:#1FA300;--bv-er:#D92D20;--bv-luz:.4}
+html.a11y-light.lg #bv{--bv-luz:.8}
+/* a linha: anel de 2 px recortado por máscara */
+.bv-linha{position:absolute;inset:0;border-radius:var(--bv-raio);padding:var(--bv-esp);overflow:hidden;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* o brilho: a máscara é um desenho pronto, feito uma vez por tamanho de tela */
+.bv-luz{position:absolute;inset:-26px;overflow:hidden;opacity:var(--bv-luz);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.bv-roda{position:absolute;left:50%;top:50%;width:var(--bv-lado);height:var(--bv-lado);margin:calc(var(--bv-lado)/-2) 0 0 calc(var(--bv-lado)/-2);will-change:transform;transition:opacity .3s ease-out;
+ background:conic-gradient(from 0deg,transparent 0deg,color-mix(in srgb,var(--bv-5) 30%,transparent) 50deg,var(--bv-5) 105deg,var(--bv-4) 165deg,var(--bv-3) 220deg,var(--bv-2) 280deg,var(--bv-1) 318deg,color-mix(in srgb,var(--bv-1) 55%,#fff) 338deg,color-mix(in srgb,var(--bv-1) 45%,transparent) 350deg,transparent 360deg);
+ animation:bv-gira 3s linear infinite;animation-play-state:paused}
+#bv[data-st=on] .bv-roda{animation-play-state:running}
+@keyframes bv-gira{to{transform:rotate(1turn)}}
+.bv-cor{position:absolute;inset:0;opacity:0;background:var(--bv-ok);transition:opacity .28s ease-out,background-color .35s ease-out}
+#bv[data-st=ok] .bv-cor,#bv[data-st=er] .bv-cor,#bv[data-st=ag] .bv-cor{opacity:1}
+#bv[data-st=er] .bv-cor{background:var(--bv-er)}
+#bv[data-st=ag] .bv-cor{background:var(--bv-ag)}
+#bv[data-st=ok] .bv-roda,#bv[data-st=er] .bv-roda,#bv[data-st=ag] .bv-roda{opacity:0}
+#bv[data-st=ok] .bv-luz{animation:bv-pulsa .75s ease-out}
+@keyframes bv-pulsa{0%{opacity:var(--bv-luz)}35%{opacity:1}100%{opacity:var(--bv-luz)}}
+/* em ligação: a linha fica na cor de quem fala e o brilho acompanha a voz */
+#bv[data-st=ag] .bv-luz{opacity:calc(var(--bv-luz)*(.28 + .72*var(--bv-voz,0)));transition:opacity .12s linear}
+/* o aviso, quando nada mais na tela conta o que está acontecendo */
+#bv-av{position:fixed;z-index:128;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:min(560px,calc(100vw - 32px));padding:11px 18px 11px 14px;border-radius:22px;background:#232323;border:1px solid rgba(255,255,255,.14);color:#F5F5F5;font-size:14px;line-height:1.4;box-shadow:0 18px 44px -12px rgba(0,0,0,.6);transition:opacity .22s ease-out,transform .32s cubic-bezier(.2,.8,.2,1)}
+#bv-av[hidden]{display:none}
+#bv-av.bv-fora{opacity:0;transform:translate(-50%,10px)}
+.bv-ico{flex:none;width:18px;height:18px;display:grid;place-items:center}
+.bv-ico svg.i{width:18px;height:18px}
+.bv-ico::before{content:none}
+#bv-av[data-st=on] .bv-ico::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#2DDD00;animation:bv-gira .8s linear infinite}
+#bv-av[data-st=ok] .bv-ico{color:#4ADE80}#bv-av[data-st=er] .bv-ico{color:#F87171}
+.bv-bts{display:flex;gap:8px;flex:none;margin:-3px -10px -3px 4px}
+.bv-bt{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.1);color:inherit;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;position:relative}
+.bv-bt::after{content:"";position:absolute;inset:-4px 0}
+.bv-bt:hover{background:rgba(255,255,255,.17)}
+html.lg #bv-av{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 60%),rgba(30,30,30,.62);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 44px -12px rgba(0,0,0,.6)}
+html.a11y-light #bv-av{background:#fff;border-color:rgba(20,20,20,.12);color:#141414;box-shadow:0 18px 44px -16px rgba(0,0,0,.3)}
+html.a11y-light.lg #bv-av{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.72));box-shadow:inset 0 1px 0 #fff,0 18px 44px -16px rgba(0,0,0,.3)}
+html.a11y-light #bv-av[data-st=on] .bv-ico::before{border-color:rgba(20,20,20,.16);border-top-color:#1A8A00}
+html.a11y-light #bv-av[data-st=ok] .bv-ico{color:#15803D}html.a11y-light #bv-av[data-st=er] .bv-ico{color:#C2261B}
+html.a11y-light .bv-bt{background:rgba(20,20,20,.07)}html.a11y-light .bv-bt:hover{background:rgba(20,20,20,.12)}
+@media(max-width:767px){
+ #bv-av{bottom:calc(var(--bv-pe,64px) + 12px)}
+ #bv-av[data-st=er]{flex-wrap:wrap;width:calc(100vw - 24px);padding:14px}
+ #bv-av[data-st=er] .bv-tx{flex:1 1 calc(100% - 28px)}
+ .bv-bts{flex:1 1 100%;margin:2px 0 0}.bv-bt{flex:1;min-height:44px}
+}
+/* movimento reduzido: a linha acende inteira e parada, em verde, e apaga sem esmaecer */
+#bv.bv-calma .bv-roda{animation:none;opacity:0}
+#bv.bv-calma[data-st=on] .bv-cor{opacity:.55}
+#bv.bv-calma,#bv.bv-calma *,#bv-av.bv-calma{transition:none!important;animation:none!important}
+#bv-av.bv-calma .bv-ico::before{animation:none!important}
+@media print{#bv,#bv-av{display:none!important}}

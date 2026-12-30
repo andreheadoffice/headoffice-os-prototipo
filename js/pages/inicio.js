@@ -1,4 +1,5 @@
-/* Início: saudação, meta e estágio, Precisa de você, vídeo de apresentação, times com o miolo do time, criação de IAgente e proposta da Iara */
+/* Início: saudação que muda com o dia da pessoa, a decisão mais urgente respondida ali, primeiros passos, meta e etapa, times com atalhos, criação de IAgente e proposta da Iara.
+   O vídeo de boas-vindas saiu (pedido do André, 29/12). Cópia guardada em ui-ux/reuniao-2026-12-28/3.28.2-video-guardado/ */
 {
 const css=document.createElement('style');css.textContent=`
 .hm-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;margin-bottom:36px}
@@ -56,87 +57,56 @@ section.tm{margin-bottom:20px;background:var(--s1);border:1px solid var(--line);
 `;document.head.appendChild(css);
 
 const STAGES=['Lançado','Primeiras conversas','Criando apps','Crescendo'];
-const NEXT=['Próximo passo: ter conversas reais com clientes.','Próximo passo: criar o primeiro app para o time.','Próximo passo: publicar um app que o time use toda semana.','Próximo passo: levar os IAgentes para outras unidades.'];
+const NEXT=['Falta ter conversas reais com clientes.','Falta criar o primeiro app para o time.','Falta publicar um app que o time use toda semana.','Agora é levar os IAgentes para outras unidades.'];
 const art=a=>a.pron==='ela'?'a':'o';
 
 function goalState(g){const [d,m,y]=(g.prazo||'').split('/').map(Number);if(!y)return 'ok';const due=new Date(y,m-1,d);return due<new Date()&&g.p<100?'late':'ok'}
-function needRow(n){
- const ags=n.ag.map(AG).filter(Boolean);
- const cls=n.kind==='parado'?'urg':n.kind==='falha'?'err':'';
- const tag=n.kind==='parado'?badge('precisa'):n.kind==='falha'?badge('erro'):`<span class="badge b-neu">${ic('users','s')}Mesma pergunta de ${ags.length}</span>`;
- const act=n.kind==='parado'?`<button class="btn p" data-act="hm-need" data-id="${n.id}">${ic('message-circle','s')}Responder agora</button>`:n.kind==='falha'?`<button class="btn s" data-act="hm-need" data-id="${n.id}">Ver o que fazer</button>`:`<button class="btn s" data-act="hm-need" data-id="${n.id}">Responder aos ${ags.length}</button>`;
- return `<div class="li nd ${cls}"><div class="avs">${ags.map(a=>face(a,40)).join('')}</div><div>${tag}<h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${n.warn?`<p class="warn">${ic('clock','s')}${esc(n.warn)}</p>`:''}</div><div class="acts">${act}</div></div>`
-}
-/* v3.12 Banner de boas-vindas: no primeiro acesso, a Iara apresenta e o caminho de 3 passos acende conforme o vídeo avança (direção B).
-   Depois do vídeo, recolhe para uma faixa fina com o próximo passo e o vídeo para rever (direção C). */
-const DUR=271;
-const CH=[{t:0,n:'Conhecer o seu time',nx:'conhecer o seu time',d:'Quem está em cada time e o que cada IAgente faz.'},
- {t:80,n:'Conversar com a Iara',nx:'conversar com a Iara',d:'Peça qualquer coisa com suas palavras.'},
- {t:170,n:'Publicar o primeiro IAgente',nx:'publicar o primeiro IAgente',d:'Revise o rascunho e coloque no ar.'}];
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
-const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
-function HB(){return st.hb||(st.hb={done:[0,0,0],hide:0,max:0,t:0,draft:''})}
 function hello(){const h=new Date().getHours();return (h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite')+', Heitor'}
 function draftAg(){return O().agents.find(a=>a.status==='rascunho')}
-/* 3.28.1.4 · publicar por qualquer caminho conta: o passo 3 fica feito quando o primeiro rascunho do escritório vai ao ar */
-function stepDone(i){const s=HB();if(i===2){if(!s.seed)s.seed={};const o=O();if(!(o.id in s.seed))s.seed[o.id]=(o.agents.find(a=>a.status==='rascunho')||{}).id||null;const id=s.draft||s.seed[o.id];const a=id&&AG(id);if(a&&a.status!=='rascunho')return true;if(o.agents.some(x=>x.pubAt&&x.status!=='rascunho'))return true}return !!s.done[i]}
-function doneN(){return [0,1,2].filter(stepDone).length}
-function nextStep(){return [0,1,2].find(i=>!stepDone(i))}
-function stepBtn(i){if(i===0)return 'Ver o time';if(i===1)return 'Conversar agora';const d=draftAg();return d?`Publicar ${d.pron==='ela'?'a':'o'} ${d.name}`:'Criar um IAgente'}
-function hero(){const iara=AG('iara')||IARA,s=HB(),v=window._hxv,t=v?v.currentTime:0,som=!!st.hmSom,dn=doneN();
- const go=t>5&&t<DUR-3?`Continuar de ${mmss(t)}`:'Assistir a Iara';
- return `<section class="hb" id="hb" aria-label="Boas-vindas da Iara">
- <div class="hb-g">
-  <div class="hb-txt">
-   <div class="hb-who"><span class="hb-av">${face(iara,40)}</span><span class="hb-wn"><b>Iara</b><span>Gerente do escritório · 4 min</span></span></div>
-   <h1 class="hb-h"><span class="hb-hi">${hello()}.</span> Vamos montar o seu escritório?</h1>
-   <p class="hb-d">Em 4 minutos a Iara mostra o seu time, onde chegam as conversas e como publicar o primeiro IAgente.</p>
-   <div class="hb-cta"><button class="btn p hb-go" data-act="hb-play">${ic('play','s')}<span id="hb-go-t">${go}</span></button><button class="hb-skip" data-act="hm-intro-off">Ir para o meu painel${ic('arrow-right','s')}</button></div>
-  </div>
-  <div class="hb-vid"><div class="hb-v" id="hx-slot">
-   <button class="hb-stage" data-act="hb-toggle" aria-label="Assistir a Iara"><span class="hb-big" aria-hidden="true"><span class="hb-bi">${ic('play','l')}</span><span class="hb-bl num">${t>5&&t<DUR-3?'Continuar · '+mmss(t):'4:31'}</span></span></button>
-   <button class="hb-ib hb-mute" data-act="hm-som" aria-label="${som?'Tirar o som':'Ligar o som'}" data-tip="${som?'Tirar o som':'Ligar o som'}">${ic(som?'volume-2':'volume-x','s')}</button>
-   <button class="hb-ib hb-min" data-act="hb-pause" aria-label="Pausar e voltar ao texto" data-tip="Pausar">${ic('minimize-2','s')}</button>
-   <div class="hb-ctl" aria-hidden="true"><span class="hb-bar"><i id="hx-bar"></i>${CH.slice(1).map(c=>`<b style="left:${c.t/DUR*100}%"></b>`).join('')}</span><span class="hb-time num" id="hx-time">${mmss(t)} / 4:31</span></div>
-  </div></div>
- </div>
- <div class="hb-path" id="hb-path">
-  <div class="hb-ph"><span class="hb-lb">Seus primeiros passos</span><span class="hb-cnt num" id="hb-cnt">${dn} de 3 feitos</span></div>
-  <ol class="hb-stops">${CH.map((c,i)=>`<li class="hb-s" data-i="${i}">${i<2?'<i class="hb-seg" aria-hidden="true"><i></i></i>':''}<button class="hb-sb" data-act="hb-seek" data-i="${i}" aria-label="${esc(c.n)}: ver no vídeo a partir de ${mmss(c.t)}"><span class="hb-c" aria-hidden="true"><span class="hb-cn">${i+1}</span>${ic('check','s')}</span><span class="hb-st"><b>${esc(c.n)}</b><span class="hb-sm">ver no vídeo · <span class="num">${mmss(c.t)}</span></span></span></button></li>`).join('')}</ol>
- </div></section>`}
-/* atualiza o banner sem repintar a página: tempo, barra, caminho, play e pausa */
-function hbSync(){const v=window._hxv,s=HB(),root=document.getElementById('hb');const t=v?v.currentTime:0;if(v&&t>s.max)s.max=t;
- const sf=document.querySelector('.hc-tm');if(sf&&v){const h=t>5&&t<DUR-3?'<span class="hc-cd">Continuar de </span>'+mmss(t):'4:31';if(sf.innerHTML!==h)sf.innerHTML=h}
- if(!root)return;const playing=v&&!v.paused&&!v.ended;
- root.classList.toggle('is-play',!!playing);root.classList.toggle('is-started',t>0.2||playing);
- const b=document.getElementById('hx-bar');if(b)b.style.transform=`scaleX(${Math.min(1,t/DUR)})`;
- const tt=document.getElementById('hx-time');if(tt)tt.textContent=mmss(t)+' / 4:31';
- const g=document.getElementById('hb-go-t');if(g)g.textContent=t>5&&t<DUR-3?`Continuar de ${mmss(t)}`:'Assistir a Iara';
- const stg=root.querySelector('.hb-stage');if(stg)stg.setAttribute('aria-label',playing?'Pausar o vídeo':(t>5?`Continuar de ${mmss(t)}`:'Assistir a Iara'));
- const big=root.querySelector('.hb-big');if(big){const want=playing?'pause':'play';if(big.dataset.i!==want){big.dataset.i=want;big.querySelector('.hb-bi').innerHTML=ic(want,'l')}const bl=big.querySelector('.hb-bl'),lt=playing?'Pausar':t>5&&t<DUR-3?'Continuar · '+mmss(t):'4:31';if(bl.textContent!==lt)bl.textContent=lt}
- const m=root.querySelector('.hb-mute');if(m&&v){const on=!v.muted;if(m.dataset.on!==String(on)){m.dataset.on=String(on);m.innerHTML=ic(on?'volume-2':'volume-x','s');m.setAttribute('aria-label',on?'Tirar o som':'Ligar o som');m.dataset.tip=on?'Tirar o som':'Ligar o som'}}
- const mx=s.max;let cur=-1;CH.forEach((c,i)=>{const end=i<2?CH[i+1].t:DUR;if(cur<0&&!stepDone(i)&&mx<end)cur=i});
- const playCh=playing?CH.reduce((k,c,i)=>t>=c.t?i:k,0):-1;
- root.querySelectorAll('.hb-s').forEach(li=>{const i=+li.dataset.i,end=i<2?CH[i+1].t:DUR,dn=stepDone(i),seen=mx>=end-1;
-  li.classList.toggle('done',dn);li.classList.toggle('seen',!dn&&seen);li.classList.toggle('cur',!dn&&!seen&&(playCh>=0?i===playCh:i===cur));li.classList.toggle('now',playCh===i);
-  const sm=li.querySelector('.hb-sm');if(sm){const want=dn?'feito':playCh===i?'tocando':'ver';if(sm.dataset.k!==want){sm.dataset.k=want;sm.innerHTML=want==='feito'?'Feito':want==='tocando'?'Tocando agora':`ver no vídeo · <span class="num">${mmss(CH[i].t)}</span>`}}
-  const sg=li.querySelector('.hb-seg');if(sg){const f=dn&&stepDone(i+1)?1:Math.max(0,Math.min(1,(mx-CH[i].t)/(CH[i+1].t-CH[i].t)));sg.style.setProperty('--f',f.toFixed(3))}});
- const cnt=document.getElementById('hb-cnt');if(cnt)cnt.textContent=doneN()+' de 3 feitos'}
-/* troca entre o banner grande e a faixa: a altura desliza do tamanho antigo para o novo, sem pulo */
-function hbSwap(on){const w=document.getElementById('hb-wrap'),h0=w?w.getBoundingClientRect().height:0;const v=window._hxv;if(!on&&v){v._playing=false;if(!v.paused)v.pause()}
- st.intro=on;render();const w2=document.getElementById('hb-wrap');if(!w2||!h0)return;
- if(RM()){w2.animate([{opacity:.4},{opacity:1}],{duration:120});return}
- const h1=w2.getBoundingClientRect().height;w2.style.overflow='clip';
- const a=w2.animate([{height:h0+'px'},{height:h1+'px'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});const end=()=>{w2.style.overflow=''};a.onfinish=end;a.oncancel=end;
- [...w2.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,delay:80+i*70,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}
-function strip(){const s=HB();if(s.hide)return '';const n=nextStep(),dn=doneN(),v=window._hxv,t=v?v.currentTime:0,all=n===undefined;
- return `<section class="hc ${all?'all':''}" aria-label="Seus primeiros passos">
- <button class="hc-th" data-act="hb-reopen" aria-label="Rever a apresentação da Iara">${'<img src="img/iara-video.jpg" alt="" width="160" height="90">'}<span class="hc-pl" aria-hidden="true">${ic('play','s')}</span><span class="hc-tm num">${t>5&&t<DUR-3?'<span class="hc-cd">Continuar de </span>'+mmss(t):'4:31'}</span></button>
- <div class="hc-tx"><span class="hc-hi">${hello()}</span>${all?`<b class="hc-nx"><span class="hc-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>Tudo pronto: você fez os 3 primeiros passos.</b>`:`<b class="hc-nx" ${st.hbFresh?'data-fresh="1"':''}>Próximo passo: <span>${CH[n].nx}</span></b>`}</div>
- <div class="hc-r"><span class="hc-cnt" role="img" aria-label="${dn} de 3 passos feitos"><span class="hc-tr">${[0,1,2].map(i=>`<i class="${stepDone(i)?'on':''} ${st.hbFresh===i+1?'new':''}"></i>`).join('')}</span><span class="num">${dn} de 3</span></span>
-  ${all?`<button class="btn s" data-act="hb-reopen">${ic('play','s')}Rever a apresentação</button>`:`<button class="btn s hc-go" data-act="hb-step" data-i="${n}">${stepBtn(n)}${ic('arrow-right','s')}</button>`}</div>
- <button class="iconbtn hc-x" data-act="hb-hide" aria-label="Esconder esta faixa" data-tip="Esconder">${ic('x','s')}</button>
- </section>`}
+
+/* ---------- primeiros passos: três ações, cada uma leva direto ao que faz. Escritório novo tem os passos de quem começa do zero ---------- */
+function STP(){const o=O();if(!o.stp)o.stp={set:o.seg!==undefined||!o.agents.length?'novo':'time',done:{},hide:0,dr:''};return o.stp}
+function steps(){const o=O(),s=STP(),ed=can('editar'),d=draftAg(),pub=(s.dr&&AG(s.dr))||o.agents.find(x=>x.pubAt&&x.status!=='rascunho'),nome=a=>`${art(a)} ${a.name}`;
+ if(s.set==='novo'){const a=o.agents[0];return [
+  {k:'criar',i:'sparkles',n:'Criar o primeiro IAgente',d:'Conte o que ele vai fazer e a Iara monta.',b:'Criar',on:!!a},
+  {k:'pub',i:'rocket',n:a?`Colocar ${nome(a)} no ar`:'Colocar no ar',d:a?'Revise o rascunho e publique.':'Libera depois do primeiro passo.',b:'Revisar',off:!a,on:o.agents.some(x=>x.status==='noar')},
+  {k:'gente',i:'user-plus',n:'Convidar a equipe',d:'Quem vai responder clientes com você.',b:'Convidar',on:o.members.length>1||!!s.done.gente}]}
+ return [{k:'time',i:'users',n:'Conhecer o seu time',d:'Quem está em cada time e o que cada IAgente faz.',b:'Ver o time',on:!!s.done.time},
+  {k:'iara',i:'message-circle',n:'Falar com a Iara',d:'Peça qualquer coisa com as suas palavras.',b:'Conversar',on:!!s.done.iara},
+  !ed?{k:'pv',i:'hand',n:'Responder o que espera você',d:'Tudo num lugar só, com um toque.',b:'Responder',on:!!s.done.pv}
+  :pub||d?{k:'pub',i:'rocket',n:`Publicar ${nome(pub||d)}`,d:'Revise o rascunho e coloque no ar.',b:'Revisar',on:!!(pub&&pub.status!=='rascunho')}
+  :{k:'mais',i:'plus',n:'Criar mais um IAgente',d:'Conte o que ele vai fazer e a Iara monta.',b:'Criar',on:!!s.done.mais}]}
+function stepsHtml(){const s=STP(),L=steps(),n=L.filter(x=>x.on).length,cur=L.findIndex(x=>!x.on&&!x.off);if(s.hide)return '';
+ return `<section class="in-st" id="in-st" aria-label="Primeiros passos"><div class="in-sh"><h2>Primeiros passos</h2><span class="num">${n} de 3</span><button class="iconbtn" data-act="in-sthide" aria-label="Esconder os primeiros passos" data-tip="Esconder">${ic('x','s')}</button></div>
+ <ol>${L.map((x,i)=>`<li class="${x.on?'on':''} ${i===cur?'cur':''} ${s.fresh===x.k?'new':''}"><button data-act="in-step" data-k="${x.k}" ${x.off?'aria-disabled="true"':''} aria-label="${esc(x.n)}${x.on?', feito':''}"><span class="in-c" aria-hidden="true">${x.on?`<svg viewBox="0 0 24 24"><path d="M5 12.5l4.4 4.4L19 7.3"/></svg>`:ic(x.i,'s')}</span><span class="in-t"><b>${esc(x.n)}</b><span>${x.on?'Feito':esc(x.d)}</span></span>${x.on||x.off?'':`<span class="in-go" aria-hidden="true">${esc(x.b)}${ic('arrow-right','s')}</span>`}</button></li>`).join('')}</ol></section>`}
+
+/* ---------- a frase do topo responde ao estado real: quem espera, o que falta publicar, ou tudo em dia ---------- */
+function line(){const o=O(),L=window.PV?PV.items():[],f=L[0],n=L.length,a=f&&f.ags[0],d=draftAg(),up=s=>s.charAt(0).toUpperCase()+s.slice(1);
+ if(f&&!f.wait){const h=f.kind==='parado'?`${up(art(a))} ${a.name} espera você${f.age.startsWith('há')?' '+f.age:''}.`:f.kind==='falha'?`${up(art(a))} ${a.name} parou e precisa de você.`:f.kind==='grupo'?`${f.ags.length} IAgentes têm a mesma pergunta.`:f.kind==='aprov'?'Um pedido espera a sua aprovação.':f.kind==='revisao'?'Um texto está pronto para você aprovar.':f.cli?`${f.who.split(' ')[0]} quer falar com uma pessoa.`:`${PV.nTx(n)} ${n===1?'espera':'esperam'} você.`;
+  return {h,n}}
+ if(!o.agents.length)return {h:'Vamos montar o seu escritório?',d:'São três passos curtos, e a Iara ajuda em cada um.',b:can('editar')?['in-step','criar','Criar o primeiro IAgente']:null,n};
+ if(d&&can('editar'))return {h:`Falta pouco para ${art(d)} ${d.name} começar.`,d:'O rascunho está pronto. Revise e coloque no ar.',b:['in-step','pub',`Revisar ${art(d)} ${d.name}`],n};
+ return {h:'Está tudo em dia.',d:'Quando um IAgente ou um cliente precisar de você, aparece aqui.',n}}
+function hiHtml(){const L=line();return `<h1 class="in-h" id="in-h"><span>${hello()}.</span> ${esc(L.h)}</h1>${L.d?`<p class="in-d">${esc(L.d)}</p>`:''}${L.b?`<button class="btn p in-cta" data-act="${L.b[0]}" data-k="${L.b[1]}">${esc(L.b[2])}${ic('arrow-right','s')}</button>`:''}`}
+const moreHtml=()=>{const n=window.PV?PV.count():0;return n>(matchMedia('(max-width:767px)').matches?1:3)?`<a class="in-more" href="#pra-voce">Ver as ${n} decisões${ic('arrow-right','s')}</a>`:''};
+
+/* ---------- meta e etapa: uma leitura, sem cartões ---------- */
+function goalHtml(){const o=O(),g=o.goal,ed=can('editar');if(!g)return `<section class="in-mt" aria-label="Meta"><div class="in-sh"><h2>Meta</h2></div><p class="in-gt">Sem meta ainda</p>${ed?`<button class="btn s sm" data-act="hm-goal">Definir uma meta</button>`:`<p class="lockline">${ic('lock','s')}Só donos e admins definem a meta.</p>`}</section>`;
+ const alvo=Math.min(100,+(/(\d+)\s*%/.exec(g.t)||[0,100])[1]),falta=alvo-g.p;
+ return `<section class="in-mt" aria-label="Meta"><div class="in-sh"><h2>Meta</h2>${ed?`<button class="in-lk" data-act="hm-goal">Editar</button>`:''}</div><p class="in-gt">${esc(g.t)}</p>
+ <div class="in-bar" role="img" aria-label="Hoje em ${g.p}%, meta de ${alvo}%"><i style="width:${g.p}%"></i>${alvo<100?`<b style="left:${alvo}%"></b>`:''}</div>
+ <p class="in-gs"><b class="num">${g.p}% hoje</b><span>${falta>0?`faltam ${falta} pontos`:'meta batida'} · ${g.prazo&&g.prazo!=='sem prazo'?`até ${esc(g.prazo)}`:'sem prazo'}${goalState(g)==='late'?' · <em>atrasada</em>':''}</span></p></section>`}
+function stageHtml(){const o=O();return `<section class="in-et" aria-label="Etapa do escritório"><div class="in-sh"><h2>Etapa</h2><a class="in-lk" href="#painel">Ver painel</a></div><p class="in-gt">${STAGES[o.stage]} <span class="num">${o.stage+1} de ${STAGES.length}</span></p><span class="in-seg" aria-hidden="true">${STAGES.map((x,i)=>`<i class="${i<=o.stage?'on':''}"></i>`).join('')}</span><p class="in-gs"><span>${NEXT[o.stage]}</span></p></section>`}
+
+function hero(){const o=O(),min=!!st.hmPanelMin,n=window.PV?PV.count():0,stp=stepsHtml();
+ const tg=`<button class="iconbtn in-min" data-act="hm-panel-min" aria-expanded="${!min}" aria-label="${min?'Mostrar':'Recolher'} o resumo do dia" data-tip="${min?'Mostrar':'Recolher'}">${ic(min?'chevron-down':'chevron-up')}</button>`;
+ if(min)return `<section class="in in-m" id="in" aria-label="Seu dia">${tg}<p><b>${hello()}.</b> ${n?`<a href="#pra-voce">${PV.nTx(n)} ${n===1?'espera':'esperam'} você</a>`:'Está tudo em dia.'}</p></section>`;
+ return `<section class="in" id="in" aria-label="Seu dia">${tg}<div class="in-l"><div id="in-hi">${hiHtml()}</div>${n?`<div class="pv-l in-pv" id="in-pv">${PV.list(matchMedia('(max-width:767px)').matches?1:3)}</div>`:''}<div id="in-more">${moreHtml()}</div></div>
+ <aside class="in-r">${stp}${goalHtml()}${stageHtml()}</aside></section>`}
+/* a resposta dada ali muda só o que mudou: frase, ligação e cartões dos IAgentes */
+window.hmPv=()=>{const h=document.getElementById('in-hi');if(!h)return;h.innerHTML=hiHtml();document.getElementById('in-more').innerHTML=moreHtml();cardsPatch()};
+function cardsPatch(){document.querySelectorAll('article.tc2[data-ac]').forEach(e=>{const a=AG(e.dataset.ac);if(!a)return;const t=document.createElement('div');t.innerHTML=card(a);const n=t.firstElementChild;if(n.dataset.sg!==e.dataset.sg){e.replaceWith(n);if(window.a11yFix)a11yFix(n)}})}
 
 /* v3.12 Apps do time: widgets com um dado vivo até 6 apps; acima disso, lista compacta. Dados fictícios. */
 const AC={coral:'#FB9B79',violeta:'#C4A5FB',ambar:'#ECA758',menta:'#4FD1AE',dourado:'#D4B54F'};
@@ -197,24 +167,10 @@ function appsCol(t,ed){const L=t.apps||[],n=L.length;
  const open=(st.hmAppsOpen||{})[t.id],SH=5,more=n-SH;
  return `<div class="tm-apps ta-col ta-lst">${head}<p class="ta-sg">${ic('sparkle','s')}Sugerido agora</p><ul class="ta-list">${L.slice(0,open?n:SH).map((x,i)=>appRow(t,x,i)).join('')}</ul>${more>0?`<button class="ta-more" data-act="hm-appsmore" data-id="${t.id}" aria-expanded="${open?'true':'false'}">${open?'Mostrar menos':`Ver mais ${more} ${more===1?'app':'apps'}`}${ic(open?'chevron-up':'chevron-down','s')}</button>`:''}${ed?`<button class="ta-addr" data-act="hm-newapp" data-id="${t.id}">${ic('plus','s')}Criar app</button>`:''}</div>`}
 const APP=id=>{const [tid,i]=String(id).split(':');const t=TEAM(tid);return t?{t,i:+i,n:(t.apps||[])[+i]}:{}};
-function panel(){const o=O(),g=o.goal,needs=o.needs,w=waiting();const n=needs.length+(w?1:0);
- const rows=[...needs.map((x,i)=>{const ags=x.ag.map(AG).filter(Boolean);const lbl=x.kind==='parado'?'Responder agora':x.kind==='falha'?'Ver o que fazer':`Responder aos ${ags.length}`;
-  return `<div class="hx-need"><span class="hx-dot ${x.kind==='parado'?'or':x.kind==='falha'?'rd':'gy'}"></span><span class="avs">${ags.slice(0,3).map(a=>face(a,30)).join('')}</span><div class="hx-nt"><b>${esc(x.title)}</b><span>${esc(x.text)}</span>${x.warn?`<span class="hx-warn">${ic('clock','s')}${esc(x.warn)}</span>`:''}</div><button class="btn ${i===0?'p':'s'}" data-act="hm-need" data-id="${x.id}">${lbl}</button></div>`}),
-  ...(w?[`<div class="hx-need"><span class="hx-dot gy"></span><span class="avs"><span class="ic-tile">${ic('messages-square','s')}</span></span><div class="hx-nt"><b><span class="num">${w}</span> ${w===1?'cliente espera':'clientes esperam'} resposta de uma pessoa</b><span>Os IAgentes passaram essas conversas para a equipe.</span></div><a class="btn s" href="#conversas">Abrir conversas</a></div>`]:[])];
- return `<section class="hx-panel" aria-label="Meta e o que precisa de você">
- <button class="iconbtn hx-col" data-act="hm-panel-min" aria-label="${st.hmPanelMin?'Mostrar':'Recolher'} o painel" data-tip="${st.hmPanelMin?'Mostrar':'Recolher'}">${ic(st.hmPanelMin?'chevron-down':'chevron-up')}</button>
- ${st.hmPanelMin?`<div class="hx-mini"><b>${g?esc(g.t):'Sem meta ainda'}</b><span>${n?`${n} ${n===1?'coisa precisa':'coisas precisam'} de você`:'Nada precisa de você agora'}</span></div>`:`
- <div class="hx-g2"><div><p class="hx-lb">Sua meta · de Negócio › Metas ${can('editar')?`<button class="hx-link" data-act="hm-goal">Editar meta</button>`:''}</p>
-  ${g?`<h2 class="hx-goal">${esc(g.t)}</h2><div class="hx-prog"><div class="progress"><i style="width:${g.p}%"></i></div><span class="num">${g.p}% de 100%</span></div><p class="small">Prazo ${esc(g.prazo)} · ${goalState(g)==='late'?'<span style="color:var(--warn-ink)">atrasada</span>':'no ritmo'}</p>`
-  :`<h2 class="hx-goal">Defina uma meta para guiar esta página</h2>${can('editar')?`<button class="btn s" data-act="hm-goal">Definir minha meta</button>`:`<p class="lockline">${ic('lock','s')}Só donos e admins definem a meta.</p>`}`}</div>
- <div><p class="hx-lb">Onde seu escritório está</p><div class="hx-stg">${STAGES.map((x,i)=>`<span class="${i<o.stage?'ok':i===o.stage?'cur':''}">${i<o.stage?ic('check','s'):''}${x}</span>`).join('')}</div><p class="small" style="margin-top:12px">${NEXT[o.stage]}</p></div></div>
- <p class="hx-lb" style="margin-top:26px">Precisa de você · ${n}</p>
- ${rows.length?`<div class="hx-needs">${rows.join('')}</div>`:`<div class="hx-need"><span class="hx-dot gn"></span><div class="hx-nt"><b>Tudo em dia</b><span>Quando um IAgente tiver uma pergunta, uma aprovação ou uma falha, ela aparece aqui.</span></div></div>`}
- <div class="hx-foot">${HB().hide?`<button class="btn s" data-act="hm-intro-on">${ic('play','s')}Rever a apresentação</button>`:'<span></span>'}<a class="hx-link" href="#painel">Abrir painéis completos</a></div>`}</section>`}
 function page(){
  const o=O();ensureApps(o);
  const teams=o.teams.length?o.teams.map(teamHtml).join(''):`<div class="empty"><div class="eic">${ic('users')}</div><h3>Crie o primeiro time</h3><p>Um time junta pessoas e IAgentes que cuidam da mesma área, como Atendimento ou Compras.</p>${can('editar')?`<button class="btn p" data-act="hm-newteam">${ic('plus','s')}Criar time</button>`:''}</div>`;
- return `<div class="hb-wrap" id="hb-wrap">${st.intro?hero():strip()+panel()}</div>
+ return `${hero()}
  <div class="hx-th"><h2>Time</h2>${o.teams.length?(can('editar')?`<button class="btn p" data-act="hm-newteam">Criar novo time</button>`:lockBtn('Criar novo time',LOCK_EDIT,'s')):''}</div>
  ${teams}`
 }
@@ -247,24 +203,26 @@ function teamHtml(t){
    <button data-act="pop" data-pop="hm-gest" data-id="${t.id}">${ic('user-round-check','s')}Gestores <b>${t.gest.length}</b></button>
    <button data-act="pop" data-pop="hm-users" data-id="${t.id}">${ic('users','s')}Pessoas <b>${t.users.length||'nenhuma'}</b></button>
    <button data-act="pop" data-pop="hm-reach" data-id="${t.id}">${ic('building-2','s')}Vê dados de <b>${t.reach==='rede'?'toda a rede':'só esta unidade'}</b></button>
-  </div><span style="margin-left:auto"></span><button class="iconbtn" data-act="pop" data-pop="hm-team" data-id="${t.id}" aria-label="Mais ações do time ${esc(t.name)}" data-tip="Mais ações">${ic('ellipsis')}</button></div>${body}</section>`
+  </div><span style="margin-left:auto"></span>${tmShort(t)}<button class="iconbtn" data-act="pop" data-pop="hm-team" data-id="${t.id}" aria-label="Mais ações do time ${esc(t.name)}" data-tip="Mais ações">${ic('ellipsis')}</button></div>${body}</section>`
 }
 /* 3.25a · cartões limpos (revisão de 28/12): parado, só a foto e o nome; selo só para erro e pedido pendente.
    Detalhes e as 3 ações sobem numa placa no hover (computador) e ficam numa fileira fora da foto no toque.
    Refs: Apple Leadership (foto limpa e nome), Pagedone no Dribbble (detalhe só no hover), Material 3 Badges (selo fixo no canto). */
+const PEND=a=>window.PV?PV.byAgent(a.id).find(x=>x.src==='need'):null;
 const TXC={estado:{noar:'No ar',rascunho:'Rascunho',pausado:'Suspenso',precisa:'Precisa de você',erro:'Com erro'},
  agora:{noar:n=>`${n} conversas hoje`,rascunho:()=>'Falta publicar',pausado:()=>'Fora do ar',precisa:n=>`${n} ${n>1?'pedidos':'pedido'} para você`,erro:()=>'Parou com um erro'},
  abrir:(a,e)=>`Abrir ${a.name}, ${a.role}, ${e}`,desde:d=>`desde ${d}`,
  /* 3.25.1: uma linha só por cartão. Com selo à vista, a linha diz o que é, sem repetir o estado. */
- motivo:{luna:'CRM desconectado',gui:'2 compras para você decidir'},
- linha:(a,n,d)=>({noar:`No ar · ${n} conversas hoje`,rascunho:'Rascunho, falta publicar',pausado:`Suspenso desde ${d}`,erro:a.motivo||TXC.motivo[a.id]||'Parou com um erro',precisa:a.motivo||TXC.motivo[a.id]||`${n} ${n>1?'pedidos esperam':'pedido espera'} sua resposta`})[a.status]||''};
+ motivo:{},
+ linha:(a,n,d)=>({noar:`No ar · ${(typeof agFresh==='function'&&agFresh(a))?'acabou de entrar':n+' conversas hoje'}`,rascunho:'Rascunho, falta publicar',pausado:`Suspenso desde ${d}`,erro:a.motivo||(PEND(a)||{}).s||'Parou com um erro',precisa:a.motivo||(n===1&&(PEND(a)||{}).s)||`${n} ${n>1?'pedidos esperam':'pedido espera'} sua resposta`})[a.status]||''};
+const np0=a=>window.PV?PV.byAgent(a.id).filter(x=>x.src==='need'&&!x.wait).length:0;
 function card(a){const u=a.unread||0,dn=a.pron==='ela'?'a':'o',dd=a.pron==='ela'?'da':'do';
- const h=[...a.id].reduce((x,c)=>x+c.charCodeAt(0),0),cv=4+h%19;
+ const h=[...a.id].reduce((x,c)=>x+c.charCodeAt(0),0),cv=HN.semana(a).hoje;
  const SC={noar:'#4ADE80',rascunho:'#A3A3A3',pausado:'#B0B0B0',precisa:'#FBBF24',erro:'#F87171'}[a.status]||'#A3A3A3';
- const est=TXC.estado[a.status]||'',n=a.status==='noar'?cv:(u||1),agora=(TXC.agora[a.status]||(()=>''))(n);
+ const est=TXC.estado[a.status]||'',n=a.status==='noar'?cv:(np0(a)||u||1),agora=(TXC.agora[a.status]||(()=>''))(n);
  const ico={noar:'message-circle',rascunho:'pencil',pausado:'pause',precisa:'hand',erro:'triangle-alert'}[a.status]||'circle';
- const alerta=a.status==='erro'||a.status==='precisa';
- const bd=alerta?`<span class="tc-bd tc-bd-${a.status}" aria-hidden="true">${ic(ico,'s')}<span>${a.status==='erro'?est:(u>1?`${u} pedidos`:'1 pedido')}</span></span>`:'';
+ const pend=window.PV?PV.byAgent(a.id).filter(x=>!x.wait):[],np=pend.length;const alerta=a.status==='erro'||a.status==='precisa';
+ const bd=alerta?`<span class="tc-bd tc-bd-${a.status}" aria-hidden="true">${ic(ico,'s')}<span>${a.status==='erro'?est:(np0(a)>1?`${np0(a)} pedidos`:'1 pedido')}</span></span>`:'';
  const pausado=a.status==='pausado'&&can('editar');
  const ax=pausado?`<div class="tc-ax tc-axs"><button class="tcx tcx-r" data-act="ag-resume" data-id="${a.id}" aria-label="Reativar ${dn} ${esc(a.name)}">${ic('play','s')}<span>Reativar</span></button><a class="tcx tcx-c" href="#agente-${a.id}" aria-label="Configurar ${dn} ${esc(a.name)}" data-tip="Configurar">${ic('settings','s')}</a></div>`:
  `<div class="tc-ax" role="group" aria-label="Ações rápidas ${dd} ${esc(a.name)}">
@@ -273,13 +231,14 @@ function card(a){const u=a.unread||0,dn=a.pron==='ela'?'a':'o',dd=a.pron==='ela'
     <a class="tcx tcx-c" href="#agente-${a.id}" aria-label="Configurar ${dn} ${esc(a.name)}" data-tip="Configurar">${ic('settings','s')}</a>
    </div>`;
  const sd=a.status==='pausado'?` <span class="tc-sd">${TXC.desde(fData(new Date(a.saved||Date.now()-864e5*2)).slice(0,5))}</span>`:'';
- return `<article data-vivo-area class="tc tc2 tc-${a.status}" style="--sc:${SC}">
+ const sc=agShort(a);
+ return `<article data-vivo-area class="tc tc2 tc-${a.status} ${sc?'has-sc':''}" data-ac="${a.id}" data-sg="${a.status}:${np}:${u}" style="--sc:${SC}">
   <div class="tc-fr">
    <a class="tc-ph" href="#agente-${a.id}" aria-label="${esc(TXC.abrir(a,est))}">${face(a,320,'0')}</a>
    <span class="tc-nm" aria-hidden="true">${esc(a.name)}</span>${bd}
    <button class="tc-mn" data-act="pop" data-pop="agent" data-id="${a.id}" aria-label="Mais ações ${dd} ${esc(a.name)}" data-tip="Mais ações">${ic('ellipsis')}</button>
   </div>
-  <div class="tc-in"><h4>${esc(a.name)} <span class="tc-rl">${esc(a.role)}</span></h4><span class="tc-now${alerta?' tc-al':''}">${alerta?ic(ico,'s'):'<i></i>'}<span class="tc-l">${TXC.linha(a,n,fData(new Date(a.saved||Date.now()-864e5*2)).slice(0,5))}</span></span>${ax}</div>
+  <div class="tc-in"><h4>${esc(a.name)} <span class="tc-rl">${esc(a.role)}</span></h4><span class="tc-now${alerta?' tc-al':''}">${alerta?ic(ico,'s'):'<i></i>'}<span class="tc-l">${TXC.linha(a,n,fData(new Date(a.saved||Date.now()-864e5*2)).slice(0,5))}</span></span>${ax}${sc}</div>
  </article>`
 }
 
@@ -325,19 +284,18 @@ Object.assign(CHANGES,{
 
 /* gavetas */
 DRAWERS['hm-need']=d=>{const n=O().needs.find(x=>x.id===d.id);if(!n)return null;const a=AG(n.ag[0]);
- if(n.kind==='parado')return {t:`Pergunta ${a.pron==='ela'?'da':'do'} ${a.name}`,icon:'message-circle',b:`<div class="row" style="gap:12px;margin-bottom:16px">${face(a,48)}<div><b>${esc(a.name)}</b><div class="small">${esc(a.role)} · perguntou há 5 dias</div></div></div><div class="consq">${esc(n.text)}</div>
-  <fieldset style="border:0;padding:0;margin:0 0 14px"><legend class="small" style="margin-bottom:8px">Sua resposta</legend>${n.opts.map((x,i)=>`<label class="choice" style="margin-bottom:8px"><input type="radio" name="hm-opt" value="${esc(x)}" ${i===0?'checked':''}><b>${esc(x)}</b></label>`).join('')}</fieldset>
-  <div class="field"><label for="hm-nt">Quer explicar algo? (opcional)</label><textarea class="inp" id="hm-nt" placeholder="Exemplo: priorize o prazo, a festa é dia 10"></textarea></div><p class="small">${ic('info','s')} Depois de responder, ${a.pron==='ela'?'ela':'ele'} volta ao trabalho e o aviso sai do Início.</p>`,
+ if(n.kind==='parado')return {t:`Pergunta ${a.pron==='ela'?'da':'do'} ${a.name}`,icon:'message-circle',b:`<div class="row" style="gap:12px;margin-bottom:16px">${face(a,48)}<div><b>${esc(a.name)}</b><div class="small">${esc(a.role)} · perguntou ${window.PV?PV.items().find(i=>i.id==='n:'+n.id)?.age||'hoje':'hoje'}</div></div></div><div class="consq">${esc(n.text)}</div>
+  <fieldset style="border:0;padding:0;margin:0 0 14px"><legend class="small" style="margin-bottom:8px">Sua resposta</legend>${n.opts.map((x,i)=>`<label class="choice" style="margin-bottom:8px"><input type="radio" name="hm-opt" value="${esc(x)}"><b>${esc(x)}</b></label>`).join('')}</fieldset>
+  <div class="field"><label for="hm-nt">Quer explicar algo? (opcional)</label><textarea class="inp" id="hm-nt" placeholder="Exemplo: priorize o prazo, a festa é dia 10"></textarea></div><p class="err" id="hm-er" role="alert" hidden></p><p class="small">${ic('info','s')} Depois de responder, ${a.pron==='ela'?'ela':'ele'} volta ao trabalho e o aviso sai do Início.</p>`,
   f:`<button class="btn g" data-act="closedrawer">Agora não</button><button class="btn p" data-act="hm-answer" data-id="${n.id}">Enviar resposta</button>`};
  if(n.kind==='falha')return {t:'Relatório de leads da Luna',icon:'triangle-alert',b:`<dl class="kv" style="margin-bottom:16px"><dt>O que aconteceu</dt><dd>A Luna tentou ler os leads da semana e o CRM recusou o acesso.</dd><dt>O impacto</dt><dd>O relatório de segunda não sai.</dd><dt>Como resolver</dt><dd>Dar à Luna acesso de leitura ao CRM, ou pausar esta rotina.</dd></dl><details><summary class="small" style="cursor:pointer">Ver registro técnico</summary><pre class="small" style="white-space:pre-wrap;background:var(--s2);padding:12px;border-radius:var(--r2);margin-top:8px">leitura do CRM negada · rotina relatório de leads · ${fData(new Date())} 06:00</pre></details>`,
   f:`<button class="btn g" data-act="hm-pauseroutine" data-id="${n.id}">Pausar rotina</button><button class="btn p" data-act="hm-access" data-id="${n.id}">Dar acesso ao CRM</button>`};
- return {t:'Roteiro de boas-vindas',icon:'users',b:`<div class="row" style="gap:6px;margin-bottom:14px">${n.ag.map(i=>face(i,40)).join('')}</div><p class="muted" style="margin-bottom:14px">${esc(n.text)}</p><fieldset style="border:0;padding:0;margin:0"><legend class="small" style="margin-bottom:8px">Escolha o arquivo na Biblioteca</legend>${['Roteiro de boas-vindas 2027','Roteiro de boas-vindas (antigo)','Manual da loja'].map((x,i)=>`<label class="choice" style="margin-bottom:8px"><input type="radio" name="hm-arq" ${i===0?'checked':''}>${ic('file-text','s')}<b>${x}</b></label>`).join('')}</fieldset>`,
+ return {t:'Roteiro de boas-vindas',icon:'users',b:`<div class="row" style="gap:6px;margin-bottom:14px">${n.ag.map(i=>face(i,40)).join('')}</div><p class="muted" style="margin-bottom:14px">${esc(n.text)}</p><fieldset style="border:0;padding:0;margin:0"><legend class="small" style="margin-bottom:8px">Escolha o arquivo na Biblioteca</legend>${['Roteiro de boas-vindas 2027','Roteiro de boas-vindas (antigo)','Manual da loja'].map((x,i)=>`<label class="choice" style="margin-bottom:8px"><input type="radio" name="hm-arq" value="${x}">${ic('file-text','s')}<b>${x}</b></label>`).join('')}</fieldset><p class="err" id="hm-er" role="alert" hidden></p>`,
   f:`<button class="btn g" data-act="closedrawer">Agora não</button><button class="btn p" data-act="hm-answer" data-id="${n.id}">Enviar aos ${n.ag.length}</button>`};
 };
 DRAWERS['hm-goal']=()=>{const g=O().goal||{t:'',p:0,prazo:''};return {t:'Meta do escritório',icon:'target',b:`<div class="field"><label for="gl-t">Meta</label><input class="inp" id="gl-t" value="${esc(g.t)}" placeholder="Exemplo: responder 90% dos clientes em até 5 minutos"></div><div class="field"><label for="gl-p">Prazo</label><input class="inp" id="gl-p" value="${esc(g.prazo)}" placeholder="dd/mm/aaaa"></div><p class="small">O progresso é calculado pelo sistema a partir das conversas. Se o prazo passar antes de 100%, a meta aparece como atrasada.</p>`,f:`<button class="btn g" data-act="closedrawer">Cancelar</button><button class="btn p" data-act="hm-savegoal">Salvar meta</button>`}};
 
 /* modais */
-MODALS['hm-video']=m=>({wide:1,t:'Bem-vindo ao seu HeadOffice',b:`<div class="vid"><img src="img/iara.jpg" alt="A Iara apresenta o HeadOffice"><span class="tag badge b-neu">${ic(m.som?'volume-2':'eye-off','s')}${m.som?'Com som':'Sem som'}</span><div class="pl"><span>${ic(m.play?'pause':'play','l')}</span></div></div><p class="small" style="margin-top:10px">A Iara mostra em 2 minutos como montar o time, falar com os IAgentes e ver o que precisa de você. O vídeo começa sem som.</p>`,f:`<button class="btn s" data-act="hm-som">${ic(m.som?'volume-2':'mic','s')}${m.som?'Tirar som':'Ativar som'}</button><button class="btn s" data-act="hm-play">${ic(m.play?'pause':'play','s')}${m.play?'Pausar':'Assistir'}</button><button class="btn p" data-act="closemodal">Ir para o meu painel</button>`});
 MODALS['hm-newteam']=m=>({t:'Novo time',b:`<div class="field"><label for="nt-n">Nome do time</label><input class="inp ${m.err?'bad':''}" id="nt-n" placeholder="Exemplo: Compras">${m.err?`<span class="err">${ic('circle-alert','s')}Dê um nome ao time.</span>`:''}</div><p class="small">Você entra como gestor. Depois coloque pessoas e IAgentes nele.</p>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="hm-createteam">Criar time</button>`});
 MODALS['hm-newagent']=m=>{const tm=TEAM(m.team);
  if(!m.manual)return {t:`Novo IAgente no time ${tm.name}`,b:`<p>Escolha como começar. Nada é criado antes de você revisar.</p>
@@ -366,7 +324,7 @@ TITLES['novo-iagente']='Proposta de IAgente';
 PAGES['novo-iagente']=()=>{const p=st.proposal;
  if(!p)return emptyState('sparkles','Nenhuma proposta aberta','Peça à Iara para montar um IAgente a partir de um time no Início.',`<a class="btn p" href="#inicio">Ir para o Início</a>`);
  const t=TEAM(p.team);
- const B=[['user','Quem é','Simpática, fala de um jeito leve e trata o cliente por você.'],['list-checks','O que faz','Anota encomendas de bolos e salgados, confirma dia e horário de retirada e avisa a loja.'],['book-open','O que sabe','Cardápio de 2027 e as perguntas frequentes que já estão na Biblioteca.'],['message-circle','Onde atende','WhatsApp da loja (precisa conectar) e chat do site.'],['clock','O que faz sozinho','Lista de encomendas do dia seguinte, toda tarde às 17h. Falta dizer para quem vai.'],['message-square','Você pediu',`“${esc(p.from)}”`]];
+ const B=[['user','Identidade','Simpática, fala de um jeito leve e trata o cliente por você.'],['list-checks','Instruções','Anota encomendas de bolos e salgados, confirma dia e horário de retirada e avisa a loja.'],['book-open','O que sabe','Cardápio de 2027 e as perguntas frequentes que já estão na Biblioteca.'],['message-circle','Onde atende','WhatsApp da loja (precisa conectar) e chat do site.'],['clock','O que faz sozinho','Lista de encomendas do dia seguinte, toda tarde às 17h. Falta dizer para quem vai.'],['message-square','Você pediu',`“${esc(p.from)}”`]];
  return `${pageHead('sparkles','Proposta de IAgente','A Iara montou isto a partir do que você escreveu. Nada foi criado ainda.','',[['inicio','Início'],['novo-iagente','Proposta']])}
  <div class="hm-steps" style="max-width:640px;margin-bottom:28px">${['Conversar','Revisar a proposta','Testar','Publicar'].map((s,i)=>`<span class="${i<1?'done':i===1?'cur':''}"><i></i>${s}</span>`).join('')}</div>
  <section class="card pad pp"><img src="${p.photo}" alt="">
@@ -383,17 +341,16 @@ window.hoNewAgent=newAgent;
 
 Object.assign(A,{
  'hm-need'(el){openDrawer({k:'hm-need',id:el.dataset.id})},
- 'hm-answer'(el){const o=O(),n=o.needs.find(x=>x.id===el.dataset.id),i=o.needs.indexOf(n);const prev=n.ag.map(id=>[id,AG(id).status]);
-  o.needs.splice(i,1);n.ag.forEach(id=>{const a=AG(id);if(a.status==='precisa')a.status='noar'});st.drawer=null;
-  toast(n.kind==='grupo'?`Arquivo enviado para ${n.ag.map(x=>AG(x).name).join(', ')}.`:`Resposta enviada. ${AG(n.ag[0]).name} voltou ao trabalho.`,()=>{o.needs.splice(i,0,n);prev.forEach(([id,s])=>AG(id).status=s);render()});render()},
- 'hm-access'(el){const o=O(),n=o.needs.find(x=>x.id===el.dataset.id),i=o.needs.indexOf(n),a=AG(n.ag[0]);o.needs.splice(i,1);a.status='noar';st.drawer=null;toast(`${a.name} agora lê o CRM. O relatório sai na segunda.`,()=>{o.needs.splice(i,0,n);a.status='erro';render()});render()},
- 'hm-pauseroutine'(el){const o=O(),n=o.needs.find(x=>x.id===el.dataset.id),i=o.needs.indexOf(n);o.needs.splice(i,1);st.drawer=null;toast('Rotina pausada. Ela não tenta de novo até você reativar.',()=>{o.needs.splice(i,0,n);render()});render()},
+ 'hm-answer'(el){const n=O().needs.find(x=>x.id===el.dataset.id);if(!n)return;const g=n.kind==='grupo',r=document.querySelector('.drawer input[name='+(g?'hm-arq':'hm-opt')+']:checked'),tx=(document.getElementById('hm-nt')||{}).value||'';
+  if(!r&&!tx.trim()){const e=document.getElementById('hm-er');if(e){e.hidden=false;e.textContent=g?'Escolha um arquivo.':'Escolha uma opção ou escreva a sua resposta.'}return}
+  st.drawer=null;render();PV.resolve('n:'+n.id,g?'arq':r?(/^Espere/.test(r.value)?'later':'opt'):'texto',r?r.value:tx.trim())},
+ 'hm-access'(el){st.drawer=null;render();PV.resolve('n:'+el.dataset.id,'acesso')},
+ 'hm-pauseroutine'(el){st.drawer=null;render();PV.resolve('n:'+el.dataset.id,'pausar')},
  'hm-goal'(){if(!can('editar')){toast(LOCK_EDIT);return}openDrawer({k:'hm-goal'});focusSoon('#gl-t')},
  'hm-savegoal'(){const o=O(),t=document.getElementById('gl-t').value.trim(),p=document.getElementById('gl-p').value.trim();if(!t){toast('Escreva a meta antes de salvar.');focusSoon('#gl-t');return}
-  if(p&&!/^\d{2}\/\d{2}\/\d{4}$/.test(p)){toast('Use a data no formato dd/mm/aaaa.');focusSoon('#gl-p');return}
+  if(p&&!(window.TKX?TKX.parseD(p):/^\d{2}\/\d{2}\/\d{4}$/.test(p))){const i=document.getElementById('gl-p');i.classList.add('bad');let e=document.getElementById('gl-er');if(!e){e=document.createElement('span');e.id='gl-er';e.className='err';e.setAttribute('role','alert');i.after(e)}e.textContent='Esta data não existe. Use dd/mm/aaaa, por exemplo '+fData(plusDays(30))+'.';i.focus();return}
   const old=o.goal;o.goal={t,p:old?old.p:0,prazo:p||'sem prazo'};st.drawer=null;toast('Meta salva',()=>{o.goal=old;render()});render()},
  'hm-panel-min'(){st.hmPanelMin=!st.hmPanelMin;render()},
- 'hm-play'(){st.modal.play=!st.modal.play;render()},
  'hm-rename'(el){st.pop=null;st.editing='team:'+el.dataset.id;tmPatch(el.dataset.id);setTimeout(()=>{const i=document.getElementById('tn-'+el.dataset.id);if(i){i.focus({preventScroll:true});const n=i.value.length;i.setSelectionRange(n,n)}},30)},
  'hm-cancel'(){const id=String(st.editing||'').replace(/^team:/,'');st.editing=null;tmPatch(id)},
  'hm-min'(el){const t=TEAM(el.dataset.id);t.min=!t.min;st.pop=null;render()},
@@ -457,33 +414,53 @@ Object.assign(A,{
  'hm-appiara'(el){const t=TEAM(el.dataset.id);st.modal=null;openIara(`Quero um app para o time ${t.name} que `)},
  'hm-apptpl'(el){if(!can('editar')){toast(LOCK_EDIT);return}const t=TEAM(el.dataset.id),n=el.dataset.n;if(t.apps.includes(n)){toast(`${n} já está no ${t.name}`);return}
   t.apps.push(n);st.modal=null;born(n);render();toast(`App ${n} criado`,()=>{const k=t.apps.indexOf(n);if(k>=0)t.apps.splice(k,1);render()})},
- /* banner */
- 'hb-play'(){const v=hxVid();v._playing=true;v.muted=false;st.hmSom=true;if(v.ended||v.currentTime>=DUR-1)v.currentTime=0;const p=v.play();p&&p.catch&&p.catch(()=>{v.muted=true;st.hmSom=false;v.play().catch(()=>{});hbSync()});hbSync()},
- 'hb-toggle'(){const v=hxVid();if(v.paused)A['hb-play']();else{v._playing=false;v.pause();hbSync()}},
- 'hb-pause'(){const v=hxVid();v._playing=false;v.pause();hbSync()},
- 'hb-seek'(el){const v=hxVid(),i=+el.dataset.i;v.currentTime=CH[i].t+.05;A['hb-play']()},
- 'hm-som'(){const v=hxVid();v.muted=!v.muted;st.hmSom=!v.muted;if(!v.muted&&v.paused){const p=v.play();p&&p.catch&&p.catch(()=>{})}hbSync();toast(v.muted?'Som desligado':'Som ligado')},
- 'hm-video'(){hbSwap(true)},
- 'hm-intro-on'(){const s=HB();s.hide=0;hbSwap(true)},
- 'hm-intro-off'(){HB();hbSwap(false);toast('Apresentação recolhida na faixa',()=>hbSwap(true))},
- 'hb-reopen'(){const s=HB();s.hide=0;hbSwap(true);setTimeout(()=>A['hb-play'](),60)},
- 'hb-hide'(){const s=HB();const w=document.querySelector('.hc');const h0=w?w.getBoundingClientRect().height:0;s.hide=1;
-  if(w&&!RM()){w.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px) scale(.99)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).onfinish=()=>{hbSwapH(h0)}}else render();
-  toast('Faixa escondida',()=>{s.hide=0;render()})},
- 'hb-step'(el){const i=+el.dataset.i,s=HB();
-  if(i===0){s.done[0]=1;st.hbFresh=1;render();const o=O();if(o.teams.length)jump('team-'+o.teams[0].id);toast(`Seu time: ${o.teams.length} ${o.teams.length===1?'time':'times'}, ${o.agents.length} IAgentes`,()=>{s.done[0]=0;render()})}
-  else if(i===1){s.done[1]=1;st.hbFresh=2;openIara('')}
-  else{const d=draftAg();if(d){s.draft=d.id;go('agente-'+d.id);toast(`Revise ${d.pron==='ela'?'a':'o'} ${d.name} e publique quando estiver pronto.`)}else if(can('editar')&&O().teams.length){s.done[2]=1;st.hbFresh=3;openModal({k:'hm-newagent',team:O().teams[0].id})}else{s.done[2]=1;st.hbFresh=3;render();toast('Passo marcado como visto',()=>{s.done[2]=0;render()})}}
-  setTimeout(()=>{st.hbFresh=0},1200);if(doneN()===3)setTimeout(()=>toast('Os 3 primeiros passos estão feitos. Bom começo!'),400)}
+ /* primeiros passos */
+ 'in-sthide'(){const s=STP();s.hide=1;const e=document.getElementById('in-st');const z=()=>render();if(e&&!RM()){const h=e.offsetHeight;e.style.overflow='clip';e.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:240,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}).onfinish=z}else z();
+  toast('Primeiros passos escondidos',()=>{s.hide=0;render()})},
+ 'in-step'(el){const k=el.dataset.k,o=O(),s=STP();if(el.getAttribute('aria-disabled')==='true'){toast('Crie o primeiro IAgente e este passo libera.');return}
+  if(k==='time'){s.done.time=1;s.fresh='time';render();s.fresh='';if(o.teams.length)jump('team-'+o.teams[0].id)}
+  else if(k==='iara'){s.done.iara=1;openIara('')}
+  else if(k==='pv'){s.done.pv=1;go('pra-voce')}
+  else if(k==='pub'){const a=(s.dr&&AG(s.dr))||draftAg()||o.agents[0];if(!a)return;s.dr=a.id;go('agente-'+a.id)}
+  else if(k==='gente'){A.invite(el)}
+  else if(!can('editar')){toast(LOCK_EDIT)}
+  else if(!o.teams.length){A['hm-newteam'](el)}
+  else{if(k==='mais')s.done.mais=1;openModal({k:'hm-newagent',team:o.teams[0].id})}}
 });
-/* esconder a faixa: a altura do bloco encolhe até o painel, sem pulo */
-function hbSwapH(h0){const fr=document.querySelector('.frame'),sc=fr&&getComputedStyle(fr).overflowY==='auto'?fr:document.scrollingElement,s0=sc?sc.scrollTop:0;render();const w2=document.getElementById('hb-wrap');if(!w2||!h0)return;const h1=w2.getBoundingClientRect().height;if(sc&&s0>0){sc.scrollTop=Math.max(0,s0-Math.max(0,h0-h1))}if(RM())return;w2.style.overflow='clip';const a=w2.animate([{height:(h1+h0+16)+'px'},{height:h1+'px'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});a.onfinish=a.oncancel=()=>{w2.style.overflow=''}}
 
-/* vídeo de boas-vindas da Iara: um único elemento que sobrevive às repinturas e não toca sozinho */
-function hxVid(){if(!window._hxv){const v=document.createElement('video');v.src='media/iara-boas-vindas.mp4';v.poster='img/iara-video.jpg';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='metadata';v.setAttribute('aria-label','Vídeo de boas-vindas da Iara');
- v.addEventListener('timeupdate',()=>{HB().t=v.currentTime;hbSync()});['play','pause','seeked','volumechange','loadedmetadata'].forEach(e=>v.addEventListener(e,hbSync));
- v.addEventListener('ended',()=>{v._playing=false;const s=HB();s.max=DUR;if(st.intro&&st.route==='inicio'){hbSwap(false);toast('Apresentação vista. Agora, 3 passos.',()=>hbSwap(true))}});window._hxv=v}return window._hxv}
-window.hxVid=hxVid;
+/* ---------- atalhos do que cada IAgente e cada time tem ligado (pedido 6 do Marco): CRM, Painel, App, sempre nesta ordem.
+   Só aparece o que existe. Abre na mesma gaveta dos apps, com troca rápida no alto. Quem não edita nem responde não vê o CRM. ---------- */
+const AGAPP={bento:['pedidos','agenda'],gui:['estoque'],rita:['precos'],otto:['pesquisa']},AGPN={luna:'geral',rita:'vendas'},TMPN={atend:'geral',com:'vendas',rec:'geral'};
+const crmOk=id=>!!(window.CRM_PIPE&&can('responder')&&CRM_PIPE.has(id));
+const apList=()=>{const k=O().id+':apps';if(!st.m[k]&&PAGES.apps)PAGES.apps();return (st.m[k]||{list:[]}).list};
+const pnBoard=id=>{const k=O().id+':painel';if(!st.m[k]&&PAGES.painel)PAGES.painel();return ((st.m[k]||{}).boards||[]).find(b=>b.id===id)};
+function scOf(id){const [t,r]=id.split(':'),out=[];
+ if(t==='a'){const a=AG(r);if(!a)return out;if(crmOk(r))out.push({k:'crm',i:'kanban',l:'CRM',n:CRM_PIPE.count(r)});if(AGPN[r]&&pnBoard(AGPN[r]))out.push({k:'pn',i:'gauge',l:'Painel'});
+  (AGAPP[r]||[]).map(x=>apList().find(z=>z.id===x)).filter(x=>x&&x.st!=='rasc').forEach(x=>out.push({k:'ap-'+x.id,i:x.i,l:'App',full:x.n}))}
+ else{const ags=O().agents.filter(a=>a.team===r&&crmOk(a.id));if(ags.length)out.push({k:'crm',i:'kanban',l:'CRM',n:ags.reduce((s,a)=>s+CRM_PIPE.count(a.id),0)});if(TMPN[r]&&pnBoard(TMPN[r]))out.push({k:'pn',i:'gauge',l:'Painel'})}
+ return out}
+function agShort(a){const L=scOf('a:'+a.id);if(!L.length)return '';const seen=new Set(),S=L.filter(x=>{const g=x.k.slice(0,2);if(seen.has(g))return false;seen.add(g);return true});
+ return `<div class="tc-sc" role="group" aria-label="O que ${art(a)} ${esc(a.name)} tem ligado">${S.map(x=>`<button data-act="at-open" data-id="a:${a.id}" data-k="${x.k}" aria-label="${x.full?`App ${esc(x.full)}`:x.l+(x.n!=null?`, ${x.n} ${x.n===1?'lead':'leads'}`:'')}, de ${esc(a.name)}"${x.full?` data-tip="${esc(x.full)}"`:''}>${ic(x.i,'s')}<span>${x.l}</span>${x.n!=null?`<b class="num">${x.n}</b>`:''}</button>`).join('')}</div>`}
+function tmShort(t){const L=scOf('t:'+t.id);return L.length?`<div class="tm-sc" role="group" aria-label="Atalhos do time ${esc(t.name)}">${L.map(x=>`<button data-act="at-open" data-id="t:${t.id}" data-k="${x.k}">${ic(x.i,'s')}${x.l}${x.n!=null?` <b class="num">${x.n}</b>`:''}</button>`).join('')}</div>`:''}
+const rs0=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
+/* os números vêm do próprio Painel: PNX.resumo(id) quando a tela oferecer; até lá, os três primeiros blocos com número da página dele */
+function pnRes(id){if(window.PNX&&PNX.resumo)return PNX.resumo(id);const b=pnBoard(id),S=st.m[O().id+':painel'];if(!b)return [];const cur=S.cur,d=document.createElement('div');try{d.innerHTML=PAGES['painel-'](id)}catch(e){}S.cur=cur;
+ return [...d.querySelectorAll('.pn-b')].map(e=>{const v=e.querySelector('.pn-kv b.num,.pn-kv b');return v?{n:(e.querySelector('h3')||{}).textContent.trim(),v:v.textContent.trim(),d:((e.querySelector('.pn-dl')||{}).textContent||'').trim()}:null}).filter(Boolean).slice(0,3)}
+DRAWERS['atalho']=d=>{const [t,r]=d.id.split(':'),L=scOf(d.id),cur=L.find(x=>x.k===d.tab)||L[0];if(!cur)return null;const own=t==='a'?AG(r):TEAM(r),de=t==='a'?`${own.pron==='ela'?'da':'do'} ${own.name}`:`do ${own.name}`;
+ const sw=L.length>1?`<div class="at-sw" role="tablist" aria-label="Atalhos ${esc(de)}">${L.map(x=>`<button role="tab" aria-selected="${x===cur}" data-act="at-tab" data-k="${x.k}">${ic(x.i,'s')}${esc(x.full||x.l)}</button>`).join('')}</div>`:'';
+ const bk=d.from?`<button class="in-lk at-bk" data-act="at-back">${ic('arrow-left','s')}Voltar ao time</button>`:'';
+ if(cur.k==='crm'){if(t==='a'){const c=DRAWERS['crm-side']({id:r});return {t:`CRM ${de}`,icon:'kanban',b:bk+sw+c.b,f:c.f}}
+  const ags=O().agents.filter(a=>a.team===r&&crmOk(a.id)),leads=(st.m[O().id+':crm']||{leads:[]}).leads,ab=l=>l.stage!=='fechado'&&l.stage!=='perdido',V=ags.map(a=>leads.filter(l=>l.ag===a.id)),tot=V.flat().filter(ab);
+  return {t:`CRM ${de}`,icon:'kanban',b:`${sw}<p class="at-big"><b class="num">${rs0(tot.reduce((s,l)=>s+l.v,0))}</b><span>em aberto, em ${tot.length} ${tot.length===1?'lead':'leads'}</span></p><ul class="at-ls">${ags.map((a,i)=>{const op=V[i].filter(ab);return `<li><button data-act="at-ag" data-id="${a.id}">${face(a,40)}<span><b>${esc(a.name)}</b><span>${esc(CRM_PIPE.name(a.id))}</span></span><span class="at-v"><b class="num">${rs0(op.reduce((s,l)=>s+l.v,0))}</b><span class="num">${op.length} em aberto</span></span>${ic('chevron-right','s')}</button></li>`}).join('')}</ul>`,
+   f:`<a class="btn p" href="#crm" data-act="closedrawer">Abrir o CRM${ic('arrow-right','s')}</a>`}}
+ if(cur.k==='pn'){const id=t==='a'?AGPN[r]:TMPN[r],b=pnBoard(id),R=pnRes(id);return {t:`Painel ${de}`,icon:'gauge',b:`${bk}${sw}<p class="small" style="margin-bottom:6px">${esc(b.n)}, últimos 7 dias</p><dl class="at-pn">${R.map(x=>`<div><dt>${esc(x.n)}</dt><dd class="num">${esc(x.v)}${x.d?`<span>${esc(x.d)}</span>`:''}</dd></div>`).join('')}</dl>`,f:`<a class="btn p" href="#painel-${b.id}" data-act="closedrawer">Abrir o painel${ic('arrow-right','s')}</a>`}}
+ const x=apList().find(z=>'ap-'+z.id===cur.k),mx=x.wk?Math.max(...x.wk):1;return {t:x.n,icon:x.i,b:`${bk}${sw}<p class="muted" style="margin-bottom:18px">${esc(x.d)}</p>${x.wk?`<p class="at-big"><b class="num">${x.wk[x.wk.length-1]}</b><span>usos hoje</span></p><div class="at-wk" role="img" aria-label="Usos nos últimos 7 dias: ${x.wk.join(', ')}">${x.wk.map((v,k)=>`<i class="${k===x.wk.length-1?'td':''}" style="--h:${(v/mx).toFixed(2)}"></i>`).join('')}</div>`:''}<p class="in-lb">Quem usa</p><div class="ta-dwho">${x.w.map(n=>`<span>${face({name:n},28)}${esc(n)}</span>`).join('')}</div>`,f:`<a class="btn p" href="#app-${x.id}" data-act="closedrawer">Abrir o app${ic('arrow-right','s')}</a>`}};
+Object.assign(A,{
+ 'at-open'(el){openDrawer({k:'atalho',id:el.dataset.id,tab:el.dataset.k})},
+ 'at-tab'(el){st.drawer.tab=el.dataset.k;render();document.querySelector(`.at-sw [data-k="${el.dataset.k}"]`)?.focus()},
+ 'at-ag'(el){const f=st.drawer.id;st.drawer={k:'atalho',id:'a:'+el.dataset.id,tab:'crm',from:f};render()},
+ 'at-back'(){st.drawer={k:'atalho',id:st.drawer.from,tab:'crm'};render()}
+});
 /* dado vivo: na entrada do Início, os números contam até o valor */
 let hmKey='';
 function countIn(){if(RM())return;document.querySelectorAll('#main .ta-n,#main .ta-rn').forEach(el=>{const txt=el.textContent,m=txt.match(/^(\d+)(,\d+)?(%?)$/);if(!m)return;const tgt=parseFloat(m[1]+(m[2]?'.'+m[2].slice(1):'')),dec=m[2]?1:0,t0=performance.now(),D=600;
@@ -491,7 +468,5 @@ function countIn(){if(RM())return;document.querySelectorAll('#main .ta-n,#main .
  let a0=0;const fim=()=>{if(document.contains(el))el.textContent=txt};const sv=setTimeout(fim,D+300);
  const step=t=>{if(!document.contains(el)){clearTimeout(sv);return}if(!a0){if(t-t0>140){clearTimeout(sv);fim();return}a0=t}const p=Math.max(0,Math.min(1,(t-a0)/D)),e=1-Math.pow(1-p,3);el.textContent=(tgt*e).toFixed(dec).replace('.',',')+m[3];if(p<1)requestAnimationFrame(step);else{clearTimeout(sv);fim()}};requestAnimationFrame(step)})}
 new MutationObserver(()=>{const k=st.route+'|'+st.office;
- const s=document.getElementById('hx-slot');if(s&&!s.contains(window._hxv||null)){const v=hxVid();s.prepend(v);if(v._playing&&v.paused){const pr=v.play();pr&&pr.catch&&pr.catch(()=>{})}}
- if(document.getElementById('hb'))hbSync();
  if(k!==hmKey){hmKey=k;if(st.route==='inicio')requestAnimationFrame(countIn)}}).observe(document.getElementById('root')||document.body,{childList:true});
 }

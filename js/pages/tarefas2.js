@@ -1,245 +1,182 @@
-/* v3.14 Tarefas: abas Projetos, Processos e Execuções (como no OS), com dados fictícios. */
-{
-const {S:TS,T,whoName,whoFace,late,colN,parseD}=window.TKX;
-const css=document.createElement('style');css.textContent=`
-.tk-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
-.tk-sum>button{all:unset;cursor:pointer;background:var(--s1);border:1px solid var(--line);border-radius:var(--r3);padding:14px 16px;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,transform .15s}
-.tk-sum>button:hover{border-color:var(--line2)}
-.tk-sum>button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.tk-sum>button[aria-pressed="true"]{border-color:var(--c,var(--brand));box-shadow:inset 0 0 0 1px var(--c,var(--brand))}
-.tk-sum .k{font-size:13px;color:var(--t2);display:flex;gap:7px;align-items:center}
-.tk-sum .k svg{color:var(--c,var(--t2))}
-.tk-sum b{font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.pj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.pj-card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--s1);border:1px solid var(--line);border-radius:var(--r4);padding:20px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;transition:border-color .15s,transform .2s cubic-bezier(.2,.8,.2,1)}
-.pj-card:hover{border-color:var(--line2);transform:translateY(-2px)}
-.pj-card:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.pj-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
-.pj-top{display:flex;align-items:flex-start;gap:12px}
-.pj-ic{width:40px;height:40px;border-radius:var(--r2);display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
-.pj-top b{display:block;font-size:16px;font-weight:600;line-height:1.3}
-.pj-top p{font-size:13.5px;color:var(--t2);margin-top:3px;line-height:1.45}
-.pj-prog{display:flex;flex-direction:column;gap:7px}
-.pj-prog .row{justify-content:space-between;font-size:13px;color:var(--t2)}
-.pj-prog .progress{height:8px;flex:none}
-.pj-prog .progress i{background:var(--c)}
-.pj-ft{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:13px;color:var(--t2);border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
-.pj-who{display:flex;align-items:center;gap:8px;min-width:0}
-.pj-who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pj-stack{display:flex}.pj-stack>*{margin-left:-6px;box-shadow:0 0 0 2px var(--s1);border-radius:50%}.pj-stack>*:first-child{margin-left:0}
-.pj-hl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap}
-.pj-hl::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.pj-hl.h-ok{color:var(--area-4)}.pj-hl.h-risk{color:var(--area-3)}.pj-hl.h-late{color:var(--risk,#F66D67)}
-.pj-new{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px dashed var(--line2);border-radius:var(--r4);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--t2);min-height:220px;text-align:center;transition:border-color .15s,color .15s}
-.pj-new:hover,.pj-new:focus-visible{border-color:var(--brand);color:var(--t1)}
-.pj-new .pj-ic{--c:var(--brand)}
-.pr-teach{display:flex;gap:16px;align-items:center;background:linear-gradient(120deg,color-mix(in srgb,var(--area-2) 14%,transparent),transparent 70%),var(--s1);border:1px solid var(--line);border-radius:var(--r4);padding:18px 20px;margin-bottom:18px}
-.pr-teach b{display:block;font-size:15px}.pr-teach p{font-size:13.5px;color:var(--t2);margin-top:2px}
-.pr-teach>div{flex:1;min-width:0}
-.pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
-.pr-card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r4);padding:20px;display:flex;flex-direction:column;gap:14px}
-.pr-card.off{opacity:.84}
-.pr-h{display:flex;gap:12px;align-items:flex-start}
-.pr-h b{display:block;font-size:16px;font-weight:600}
-.pr-trg{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--t2);background:var(--s2);border-radius:999px;padding:3px 10px 3px 8px;margin-top:6px}
-.pr-trg svg{width:14px;height:14px;color:var(--c)}
-.pr-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;position:relative}
-.pr-steps li{display:flex;gap:10px;align-items:center;font-size:13.5px;padding:6px 0;position:relative}
-.pr-steps li .n{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600;background:var(--s2);color:var(--t2);position:relative;z-index:1}
-.pr-steps li:not(:last-child)::after{content:"";position:absolute;left:10.5px;top:28px;bottom:-6px;width:1px;background:var(--line2)}
-.pr-steps li .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pr-steps li .wh{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:12.5px;flex:none;max-width:42%}
-.pr-steps li .wh span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pr-more{font-size:12.5px;color:var(--t3);padding-left:32px}
-.pr-ft{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:auto;font-size:13px;color:var(--t2)}
-.pr-ft .st{flex:1;min-width:0}
-.ex-st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:0 8px;height:24px;border-radius:var(--r1);white-space:nowrap}
-.ex-st svg{width:14px;height:14px}
-.ex-st.ok{background:var(--brand-soft);color:var(--brand-ink)}
-.ex-st.run{background:color-mix(in srgb,var(--area-2) 16%,transparent);color:var(--area-2)}
-.ex-st.need{background:var(--warn-soft);color:var(--warn-ink)}
-.ex-st.err{background:var(--danger-soft);color:var(--danger-ink)}
-.ex-st.run svg{animation:exSpin 1.4s linear infinite}
-@keyframes exSpin{to{transform:rotate(360deg)}}
-.ex-pg{display:flex;align-items:center;gap:10px;min-width:140px}
-.ex-pg .progress{height:6px;flex:1}
-.ex-pg .progress i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.ex-pg .progress.run i{background:var(--area-2)}.ex-pg .progress.need i{background:var(--warn)}.ex-pg .progress.err i{background:var(--danger,#F66D67)}
-.ex-row.fresh{animation:exIn .6s cubic-bezier(.2,.8,.2,1)}
-@keyframes exIn{from{background:color-mix(in srgb,var(--area-2) 14%,transparent)}}
-.ex-tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.ex-tl li{display:flex;gap:12px;padding:0 0 18px;position:relative}
-.ex-tl li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:1.5px;background:var(--line2)}
-.ex-tl .dot{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--t3)}
-.ex-tl .dot svg{width:15px;height:15px}
-.ex-tl .ok .dot{background:var(--brand-soft);color:var(--brand-ink)}
-.ex-tl .run .dot{background:color-mix(in srgb,var(--area-2) 18%,transparent);color:var(--area-2)}
-.ex-tl .run .dot svg{animation:exSpin 1.4s linear infinite}
-.ex-tl .need .dot{background:var(--warn-soft);color:var(--warn-ink)}
-.ex-tl .err .dot{background:var(--danger-soft);color:var(--danger-ink)}
-.ex-tl b{font-size:14px;font-weight:500;display:block}
-.ex-tl .m{font-size:12.5px;color:var(--t3);margin-top:2px;display:flex;align-items:center;gap:6px}
-.ex-tl .say{margin-top:8px;font-size:13.5px;background:var(--s2);border-radius:var(--r2);padding:10px 12px;line-height:1.45}
-.pj-list{display:flex;flex-direction:column;gap:8px}
-.pj-list a{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r2);text-decoration:none;color:inherit;background:var(--s2)}
-.pj-list a:hover{border-color:var(--line2)}
-.pj-list a .tx{flex:1;min-width:0}
-.pj-list a .tx b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pj-up{display:flex;gap:10px;align-items:flex-start;background:var(--s2);border-radius:var(--r3);padding:12px 14px;font-size:13.5px;line-height:1.5;margin-bottom:18px}
-.cl-dots{display:flex;gap:8px;flex-wrap:wrap}
-.cl-dots label{width:30px;height:30px;border-radius:50%;background:var(--c);cursor:pointer;display:grid;place-items:center;position:relative}
-.cl-dots input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.cl-dots label:has(input:checked){box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
-.cl-dots label:has(input:focus-visible){outline:2px solid var(--t1);outline-offset:4px}
-@media(max-height:820px) and (min-width:768px){.content:has(.tk-tabs) .pagehead>div>p{display:none}.content:has(.tk-tabs) .pagehead{margin-bottom:10px}}
-@media(max-width:1023px){.tk-sum{grid-template-columns:1fr 1fr}}
-@media(max-width:767px){.tbl.stack td.ex-d[data-d="—"]{display:none}.pj-grid,.pr-grid{grid-template-columns:1fr}.pr-teach{flex-direction:column;align-items:flex-start}.pr-steps li .wh{max-width:46%}.ex-pg{min-width:0}}
-html.lg :is(.tk-sum>button,.pj-card,.pr-card,.pr-teach){background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02) 55%),rgba(24,24,26,.5)!important;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border-color:rgba(255,255,255,.12)!important}
-html.lg .pj-new{background:rgba(255,255,255,.02)}
-html.lg :is(.pr-trg,.pj-list a,.pj-up,.ex-tl .say,.pr-steps li .n){background:rgba(255,255,255,.055)!important}
-html.lg .pj-stack>*{box-shadow:0 0 0 2px rgba(30,30,32,.9)}
-`;document.head.appendChild(css);
-
+/* Tarefas: abas Projetos, Processos e Execuções (como no OS), com dados fictícios. Estilos em css/dia-a-dia.css. */
+(()=>{
+const {S:TS,T,whoName,whoFace,late,parseD,gl}=window.TKX;
+const LEI='Leitores só veem. Peça a um admin para mudar seu papel.';
 /* ---------- abas ---------- */
-const TABS=[['tarefas','Tarefas','list-checks'],['tarefas-projetos','Projetos','folder-kanban'],['tarefas-processos','Processos','workflow'],['tarefas-execucoes','Execuções','activity']];
-window.tkTabs=cur=>{const x=X(),need=x.ex.filter(e=>e.st==='need').length;return `<nav class="tabs tk-tabs" aria-label="Seções de Tarefas">${TABS.map(([r,l])=>`<a href="#${r}" ${cur===r?'aria-current="page"':''}>${l}${r==='tarefas-execucoes'&&need?`<span class="cnt num">${need}</span>`:''}</a>`).join('')}</nav>`};
-const head=cur=>phx({k:'tarefas',tog:false,icon:'list-checks',title:'Tarefas',tabs:tkTabs(cur),desc:'O que a equipe e os IAgentes estão fazendo, e o que espera por você.',acts:cur==='tarefas-projetos'?`<button class="btn p" data-act="pj-new">${ic('plus','s')}Novo projeto</button>`:cur==='tarefas-processos'?`<button class="btn s" data-act="pr-iara">${ic('sparkles','s')}Montar com a Iara</button><button class="btn p" data-act="pr-new">${ic('plus','s')}Novo processo</button>`:''});
+const TABS=[['tarefas','Tarefas'],['tarefas-projetos','Projetos'],['tarefas-processos','Processos'],['tarefas-execucoes','Execuções']];
+const tabN=()=>X().ex.filter(e=>e.st==='need'||e.st==='err').length;
+window.tkTabs=cur=>{const n=tabN();return `<nav class="tabs tk-tabs" aria-label="Seções de Tarefas">${TABS.map(([r,l])=>`<a href="#${r}" ${cur===r?'aria-current="page"':''}>${l}${r==='tarefas-execucoes'?`<span class="cnt num" id="tk-exn" ${n?'':'hidden'}>${n}</span>`:''}</a>`).join('')}</nav>`};
+const DESC={'tarefas-projetos':'Tarefas de pessoas e IAgentes juntas num objetivo com prazo.','tarefas-processos':'O que se repete sempre do mesmo jeito. Ensine uma vez.','tarefas-execucoes':'Cada vez que um processo roda, o que ele fez fica aqui.'};
+const ed=()=>can('responder');
+const head=cur=>phx({k:'tarefas',tog:false,icon:'list-checks',title:'Tarefas',tabs:tkTabs(cur),desc:DESC[cur],acts:!ed()?'':cur==='tarefas-projetos'?`<button class="btn p" data-act="pj-new">${ic('plus','s')}Novo projeto</button>`:cur==='tarefas-processos'?`<button class="btn p" data-act="pr-new">${ic('plus','s')}Novo processo</button>`:''});
 
-/* ---------- dados ---------- */
+/* ---------- dados, um conjunto por escritório ---------- */
 const COLORS=[['var(--area-1)','Coral'],['var(--area-2)','Violeta'],['var(--area-3)','Âmbar'],['var(--area-4)','Menta'],['var(--area-5)','Dourado']];
 const ICONS_=['folder-kanban','store','sparkles','globe','package','users'];
-const who=(i)=>{const o=O(),ag=o.agents;return ag.length?{t:'a',id:ag[i%ag.length].id}:{t:'p',id:'Você'}};
-const pers=i=>{const m=O().members.filter(x=>!/^Você|Heitor Saraiva/.test(x.n));return m.length?{t:'p',id:m[i%m.length].n}:{t:'p',id:'Você'}};
-function seed(){const ts=TS();
- const pj=[
-  {id:'pj1',n:'Cardápio de festas 2027',d:'Fotos, preços e textos novos para encomendas de festa.',c:0,i:2,lead:pers(0),due:plusDays(12),xd:5,xt:7,up:'Faltam as fotos dos doces finos. O resto do cardápio está pronto para revisão.',tags:['Marketing','Site']},
-  {id:'pj2',n:'Encomendas de Natal',d:'Do pedido no WhatsApp até a retirada na loja.',c:3,i:4,lead:who(0),due:plusDays(2),xd:31,xt:36,up:'86 encomendas confirmadas. 3 esperam alguém aprovar desconto.',tags:['Vendas','Clientes']},
-  {id:'pj3',n:'Compras de janeiro',d:'Fornecedores, estoque e embalagens do primeiro mês.',c:2,i:4,lead:who(2),due:plusDays(9),xd:2,xt:6,up:'A escolha do fornecedor de embalagens está parada esperando você.',tags:['Compras']},
-  {id:'pj4',n:'Loja nova no Centro',d:'Reforma, equipe e abertura da segunda loja.',c:1,i:1,lead:pers(1),due:plusDays(48),xd:9,xt:24,up:'Reforma no prazo. Contratação de 2 atendentes começa em janeiro.',tags:['Equipe']}
- ];
- ts.list.forEach(t=>{if(t.pj===undefined){const p=pj.find(p=>t.tags.some(g=>p.tags.includes(g)));t.pj=p?p.id:''}});
- const pr=[
-  {id:'pr1',n:'Fechar o caixa do dia',trg:['clock','Todo dia às 18h'],c:3,on:1,runs:212,steps:[['Somar as vendas do dia no caixa e no app',who(1)],['Comparar com as maquininhas',who(1)],['Conferir a gaveta',pers(1)],['Mandar o resumo no grupo da equipe',who(1)]]},
-  {id:'pr2',n:'Encomenda grande',trg:['zap','Quando um pedido passa de R$ 1.000'],c:2,on:1,runs:37,steps:[['Conferir se a cozinha dá conta da data',who(0)],['Pedir 50% de sinal ao cliente',who(0)],['Aprovar o pedido',pers(0)],['Criar a tarefa para a cozinha',who(0)],['Lembrar o cliente na véspera',who(0)]]},
-  {id:'pr3',n:'Boas-vindas a cliente novo',trg:['user-plus','Quando um contato vira cliente'],c:1,on:1,runs:94,steps:[['Mandar a mensagem de boas-vindas',who(0)],['Oferecer o cupom da primeira compra',who(0)],['Perguntar como conheceu a loja',who(0)]]},
-  {id:'pr4',n:'Pedido de embalagens',trg:['hand','Quando alguém pede'],c:0,on:0,runs:8,steps:[['Comparar preços de 3 fornecedores',who(2)],['Aprovar se passar de R$ 2.000',pers(0)],['Fazer o pedido e avisar a data de entrega',who(2)]]}
- ];
- const m=(pid,minAgo,st,at,by,dur,note)=>({id:'E'+(1000+Math.floor(Math.random()*8999)),pid,t:Date.now()-minAgo*60000,st,at,by,dur,note,fresh:0});
- const ex=[
-  m('pr2',14,'need',2,'auto','—','Pedido de Hotel Serra Azul: 400 salgados para 30/12. A Iara pediu o sinal e espera sua aprovação.'),
-  m('pr1',60*20,'ok',4,'auto','6 min'),
-  m('pr3',35,'ok',3,'auto','1 min'),
-  m('pr4',60*3,'err',0,'p','2 min','O site do fornecedor Caixa Forte não respondeu. Nada foi pedido.'),
-  m('pr3',60*5,'ok',3,'auto','1 min'),
-  m('pr2',60*26,'ok',5,'auto','1 dia'),
-  m('pr1',60*44,'ok',4,'auto','5 min'),
-  m('pr3',60*30,'ok',3,'auto','2 min')
- ];
- return {pj,pr,ex,ef:'todas'}}
+const G=id=>({t:'a',id}),P=n=>({t:'p',id:n});
+/* minutos desde as h horas de n dias atrás */
+const ago=(n,h)=>{const d=plusDays(-n);d.setHours(h,0,0,0);return Math.round((Date.now()-d)/6e4)};
+const SEED2={
+ sabor:()=>({pj:[
+   {id:'pj1',n:'Cardápio de festas 2027',d:'Fotos, preços e textos novos para encomendas de festa.',c:0,i:2,lead:P('Paula Nunes'),due:+plusDays(12),xd:5,xt:7,up:'Faltam as fotos dos doces finos. O resto está pronto para revisão.',tags:['Marketing','Site']},
+   {id:'pj2',n:'Encomendas de janeiro',d:'Do pedido no WhatsApp até a retirada na loja.',c:3,i:4,lead:G('rita'),due:+plusDays(24),xd:11,xt:19,up:'As encomendas da primeira semana já têm data de retirada.',tags:['Vendas','Clientes']},
+   {id:'pj3',n:'Compras de janeiro',d:'Fornecedores, estoque e embalagens do primeiro mês.',c:2,i:4,lead:G('gui'),due:+plusDays(9),xd:2,xt:6,up:'O estoque de farinha foi conferido e dá para 6 dias.',tags:['Compras']},
+   {id:'pj4',n:'Loja nova no Centro',d:'Reforma, equipe e abertura da segunda loja.',c:1,i:1,lead:P('Carla Mendes'),due:+plusDays(48),xd:9,xt:24,up:'Reforma no prazo. A contratação de 2 atendentes começa em janeiro.',tags:['Equipe']}],
+  pr:[
+   {id:'pr1',n:'Fechar o caixa do dia',trg:['clock','Todo dia às 18h'],c:3,on:1,runs:212,steps:[['Somar as vendas do dia no caixa e no app',G('luna')],['Comparar com as maquininhas',G('luna')],['Conferir a gaveta',P('Tiago Reis')],['Mandar o resumo no grupo da equipe',G('luna')]]},
+   {id:'pr2',n:'Encomenda grande',trg:['zap','Quando um pedido passa de R$ 1.000'],c:2,on:1,runs:37,steps:[['Conferir se a cozinha dá conta da data',G('rita')],['Pedir 50% de sinal ao cliente',G('rita')],['Aprovar o pedido',P('Você')],['Criar a tarefa para a cozinha',G('rita')],['Lembrar o cliente na véspera',G('rita')]]},
+   {id:'pr3',n:'Boas-vindas a cliente novo',trg:['user-plus','Quando um contato vira cliente'],c:1,on:1,runs:94,steps:[['Mandar a mensagem de boas-vindas',G('rita')],['Oferecer o cupom da primeira compra',G('rita')],['Perguntar como conheceu a loja',G('rita')]]},
+   {id:'pr4',n:'Pedido de embalagens',trg:['hand','Quando alguém pede'],c:0,on:0,runs:8,steps:[['Comparar preços de 3 fornecedores',G('gui')],['Aprovar se passar de R$ 2.000',P('Você')],['Fazer o pedido e avisar a data de entrega',G('gui')]]}],
+  ex:[['pr2',14,'need',2,'auto','','',{sb:'Hotel Serra Azul, R$ 2.200',q:'Aprovar a encomenda do Hotel Serra Azul?',x:'400 salgados para daqui a 4 dias, R$ 2.200. O sinal de 50% (R$ 1.100) já foi pago.'}],['pr3',35,'ok',3,'auto','1 min'],['pr4',180,'err',0,'p','2 min','O site do fornecedor Caixa Forte não respondeu. Nada foi pedido.'],['pr3',300,'ok',3,'auto','1 min'],['pr1',ago(1,18),'ok',4,'auto','6 min'],['pr2',60*26,'ok',5,'auto','1 dia'],['pr3',60*30,'ok',3,'auto','2 min'],['pr1',ago(2,18),'ok',4,'auto','5 min']]}),
+ viva:()=>({pj:[{id:'pj1',n:'Agenda de janeiro',d:'Médicos, salas e horários do primeiro mês do ano.',c:3,i:4,lead:P('Marta Alves'),due:+plusDays(6),xd:8,xt:12,up:'Falta fechar a agenda da Dra. Lúcia.',tags:['Agenda']},{id:'pj2',n:'Ficha nova do paciente',d:'Trocar a ficha de papel pela digital.',c:1,i:0,lead:P('Rosa Lima'),due:+plusDays(20),xd:3,xt:9,up:'A equipe da recepção começa o treino na semana que vem.',tags:['Equipe','Recepção']}],
+  pr:[{id:'pr1',n:'Confirmar consultas da véspera',trg:['clock','Todo dia às 14h'],c:3,on:1,runs:168,steps:[['Separar as consultas do dia seguinte',G('clara')],['Pedir a confirmação por WhatsApp',G('clara')],['Oferecer outro horário a quem não vem',G('davi')],['Mandar a lista para a recepção',G('clara')]]},{id:'pr2',n:'Preparo de exame',trg:['zap','Quando um exame é marcado'],c:2,on:1,runs:61,steps:[['Mandar as orientações do preparo',G('clara')],['Lembrar na véspera',G('clara')]]}],
+  ex:[['pr2',40,'ok',2,'auto','1 min'],['pr1',ago(1,14),'ok',4,'auto','41 min']]}),
+ norte:()=>({pj:[{id:'pj1',n:'Marca Café Aurora',d:'Do briefing à entrega dos arquivos finais.',c:4,i:2,lead:P('Lívia Ramos'),due:+plusDays(18),xd:2,xt:8,up:'A embalagem já foi para o cliente. Falta fechar o briefing da fachada.',tags:['Marca']}],
+  pr:[{id:'pr1',n:'Aprovar arte com o cliente',trg:['hand','Quando alguém pede'],c:1,on:1,runs:5,steps:[['Juntar os arquivos da entrega',P('Lívia Ramos')],['Revisar antes de enviar',P('Você')],['Mandar para o cliente aprovar',P('Lívia Ramos')]]}],ex:[]})
+};
+/* do que trata cada rodada: quem aprova lê o quê, de quem e quanto. Uma rodada nova pega o próximo caso da lista */
+const CASES={
+ sabor:{pr2:[
+   {sb:'Escola Pequeno Saber, R$ 1.680',q:'Aprovar a encomenda da Escola Pequeno Saber?',x:'300 salgados e 2 bolos para daqui a 9 dias, R$ 1.680. O sinal de 50% (R$ 840) já foi pago.'},
+   {sb:'Restaurante Dona Lia, R$ 1.350',q:'Aprovar a encomenda do Restaurante Dona Lia?',x:'250 salgados para daqui a 6 dias, R$ 1.350. O sinal de 50% (R$ 675) já foi pago.'}],
+  pr4:[{sb:'Caixas para bolo, R$ 2.340',q:'Comprar 500 caixas para bolo da Caixa Forte por R$ 2.340?',x:'É a mais barata de 3: a Embalabem pediu R$ 2.545 e a PackNorte, R$ 2.610. Entrega em 10 dias. Passa de R$ 2.000, por isso precisa de você.'}]},
+ norte:{pr1:[{sb:'Embalagem do Café Aurora',q:'Revisar a embalagem do Café Aurora: já fez?',x:'A Lívia juntou 4 arquivos: caixa, rótulo, sacola e adesivo. O próximo passo manda para o cliente.'}]}};
+const nextCase=pid=>{const L=(CASES[O().id]||{})[pid];if(!L)return null;const x=X(),n=(x.cs=x.cs||{})[pid]||0;x.cs[pid]=n+1;return L[n%L.length]};
+function seed(o){const d=SEED2[o.id]?SEED2[o.id]():{pj:[],pr:[],ex:[]},ts=TS();let k=1040;
+ ts.list.forEach(t=>{if(t.pj===undefined){const p=d.pj.find(p=>t.tags.some(g=>p.tags.includes(g)));t.pj=p?p.id:''}});
+ d.ex=d.ex.map(([pid,ago,st,at,by,dur,note,m])=>({id:'E'+(k++),pid,t:Date.now()-ago*6e4,st,at,by,dur,note:note||'',...(m||{})}));return {...d,ef:'todas',k}}
 const X=()=>store('tk2',seed);
-const PJ=id=>X().pj.find(p=>p.id===id),PR=id=>X().pr.find(p=>p.id===id);
-const tasksOf=p=>TS().list.filter(t=>t.pj===p.id);
+const PJ=id=>X().pj.find(p=>p.id===id),PR=id=>X().pr.find(p=>p.id===id),EX=id=>X().ex.find(z=>z.id===id);
+const tasksOf=p=>TS().list.filter(t=>t.pj===p.id&&!t.demo);
 const prog=p=>{const L=tasksOf(p),d=L.filter(t=>t.c==='feita').length;return {d:d+p.xd,t:L.length+p.xt}};
-const health=p=>{const L=tasksOf(p);if(L.some(late))return ['late','Atrasado'];if(L.some(t=>t.c==='voce'))return ['risk','Em risco'];return ['ok','No prazo']};
+const HL={ok:['No prazo','circle-check'],risk:['Espera você','hand'],late:['Tem tarefa atrasada','clock']};
+/* o resumo do projeto muda com as tarefas dele: o que espera a pessoa, depois o que ela acabou de responder */
+const upTx=p=>{const L=tasksOf(p),q=L.find(t=>t.c==='voce'),r=L.find(TKX.needMe),k=L.find(t=>t.pick);if(q)return `“${q.t}” espera a sua resposta.`;if(r)return `“${r.t}” está pronta para você aprovar.`;
+ if(k){const a=k.who.t==='a'?AG(k.who.id):null;return `Você escolheu ${k.pick}. ${k.c==='feita'?`“${k.t}” foi concluída.`:`${a?(a.pron==='ela'?'A ':'O '):''}${whoName(k.who)} já voltou ao trabalho.`}`}return p.up};
+const health=p=>{const L=tasksOf(p);return L.some(TKX.needMe)?'risk':L.some(late)?'late':'ok'};
 const col=p=>COLORS[p.c][0];
-const isToday=d=>fData(d)===fData(new Date());
-const days=d=>{const n=Math.round((new Date(d.toDateString())-new Date(new Date().toDateString()))/864e5);return n===0?'hoje':n===1?'amanhã':n<0?`há ${-n} dias`:`em ${n} dias`};
+const d0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x},dd=(a,b)=>Math.round((d0(a)-d0(b))/864e5);
+const days=d=>{const n=dd(d,Date.now());return n===0?'hoje':n===1?'amanhã':n<0?`há ${-n} dias`:`em ${n} dias`};
+const NUM=['Nenhum','Um','Dois','Três','Quatro','Cinco','Seis','Sete','Oito','Nove','Dez'],nw=n=>NUM[n]||String(n);
 
-/* ---------- Projetos ---------- */
-PAGES['tarefas-projetos']=()=>{const x=X(),c={ok:0,risk:0,late:0};x.pj.forEach(p=>c[health(p)[0]]++);
- const sum=`<div class="tk-sum" role="group" aria-label="Resumo dos projetos">${[['todos','Projetos ativos',x.pj.length,'folder-kanban','var(--t2)'],['ok','No prazo',c.ok,'circle-check','var(--area-4)'],['risk','Em risco',c.risk,'hand','var(--area-3)'],['late','Atrasados',c.late,'clock','var(--risk,#F66D67)']].map(([k,l,n,i,cc])=>`<button data-act="pj-f" data-k="${k}" aria-pressed="${(x.pf||'todos')===k}" style="--c:${cc}"><span class="k">${ic(i,'s')}${l}</span><b>${n}</b></button>`).join('')}</div>`;
- const L=x.pj.filter(p=>!x.pf||x.pf==='todos'||health(p)[0]===x.pf);
- return head('tarefas-projetos')+sum+`<div class="pj-grid">${L.map(p=>{const g=prog(p),h=health(p),pct=g.t?Math.round(g.d/g.t*100):0,T_=tasksOf(p);const ppl=[p.lead,...T_.map(t=>t.who)].filter((v,i,a)=>a.findIndex(z=>z.t===v.t&&z.id===v.id)===i).slice(0,4);
-  return `<button class="pj-card" data-act="pj-open" data-id="${p.id}" style="--c:${col(p)}" aria-label="Abrir o projeto ${esc(p.n)}"><div class="pj-top"><span class="pj-ic">${ic(ICONS_[p.i])}</span><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><p>${esc(p.d)}</p></div></div>
-  <div class="pj-prog"><div class="row"><span class="num">${g.d} de ${g.t} tarefas · ${pct}%</span><span class="pj-hl h-${h[0]}">${h[1]}</span></div><div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso"><i style="width:${pct}%"></i></div></div>
-  <div class="pj-ft"><span class="pj-who">${whoFace(p.lead,22)}<span>${esc(whoName(p.lead))}</span></span><span class="pj-stack" aria-hidden="true">${ppl.slice(1).map(w=>whoFace(w,22)).join('')}</span><span class="num" style="white-space:nowrap">${ic('calendar','s')} ${fData(p.due).slice(0,5)}</span></div></button>`}).join('')}
-  <button class="pj-new" data-act="pj-new"><span class="pj-ic">${ic('plus')}</span><b style="color:var(--t1)">Novo projeto</b><span class="small">Junte tarefas de pessoas e IAgentes num objetivo só.</span></button></div>`};
-DRAWERS['pj']=d=>{const p=PJ(d.id);if(!p)return null;const g=prog(p),h=health(p),pct=g.t?Math.round(g.d/g.t*100):0,L=tasksOf(p);
- return {t:p.n,icon:ICONS_[p.i],b:`<div style="--c:${col(p)}"><div class="row" style="gap:12px;margin-bottom:14px"><span class="pj-hl h-${h[0]}">${h[1]}</span><span class="small">Prazo ${fData(p.due)} · ${days(p.due)}</span></div>
- <div class="pj-prog" style="margin-bottom:18px"><div class="row"><span class="num">${g.d} de ${g.t} tarefas concluídas</span><span class="num">${pct}%</span></div><div class="progress"><i style="width:${pct}%"></i></div></div>
- <div class="pj-up">${face(IARA,24)}<div><b style="font-size:13px">Resumo da Iara</b><div>${esc(p.up)}</div></div></div>
- <dl class="kv" style="margin-bottom:18px"><dt>Responsável</dt><dd><span class="row" style="gap:8px">${whoFace(p.lead,22)}${esc(whoName(p.lead))}</span></dd><dt>Áreas</dt><dd><div class="chips">${p.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></dd></dl>
- <h3 class="sec-title" style="margin-bottom:10px">Tarefas abertas e recentes</h3><div class="pj-list">${L.map(t=>`<a href="#tarefa-${t.id}" data-act="closedrawer">${whoFace(t.who,26)}<span class="tx"><b>${esc(t.t)}</b><span class="small">${colN(t.c)} · ${esc(whoName(t.who))}</span></span><span class="small num ${late(t)?'tk-late':''}">${t.due.slice(0,5)}</span></a>`).join('')||'<p class="small">Nenhuma tarefa aberta. Crie a primeira.</p>'}</div>
- ${p.xd?`<p class="small" style="margin-top:10px">E mais ${p.xd} tarefas concluídas antes.</p>`:''}</div>`,
- f:`<button class="btn g" data-act="pj-del" data-id="${p.id}">${ic('archive','s')}Arquivar</button><span style="flex:1"></span><button class="btn p" data-act="pj-task" data-id="${p.id}">${ic('plus','s')}Nova tarefa aqui</button>`}};
-MODALS['pj-new']=m=>{const o=O(),opts=[...o.members.filter(x=>!/^Você/.test(x.n)).map(x=>[`p:${x.n}`,x.n]),...o.agents.map(a=>[`a:${a.id}`,a.name+' (IAgente)'])];
- return {t:'Novo projeto',b:`<div class="field"><label for="pj-n">Nome do projeto</label><input class="inp ${m.err?'bad':''}" id="pj-n" placeholder="ex.: Páscoa 2027" value="${esc(m.n||'')}">${m.err?`<span class="err">${ic('circle-alert','s')}Dê um nome ao projeto.</span>`:''}</div>
- <div class="field"><label for="pj-d">Para que serve (opcional)</label><input class="inp" id="pj-d" placeholder="ex.: Ovos, kits e encomendas da Páscoa"></div>
- <div class="grid2"><div class="field"><label for="pj-l">Responsável</label><select class="inp" id="pj-l">${opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div><div class="field"><label for="pj-p">Prazo</label><input class="inp" id="pj-p" inputmode="numeric" value="${fData(plusDays(30))}"></div></div>
- <div class="field"><span class="lbl">Cor</span><div class="cl-dots" role="radiogroup" aria-label="Cor do projeto">${COLORS.map(([c,l],i)=>`<label style="--c:${c}" data-tip="${l}"><input type="radio" name="pj-c" value="${i}" ${i===4?'checked':''} aria-label="${l}"></label>`).join('')}</div></div>`,
+/* ---------- Projetos: uma lista só, cada um com a trilha do que falta ---------- */
+const pjTrack=(p,g)=>{const pct=g.t?g.d/g.t*100:0;return `<span class="pj-tr" role="img" aria-label="${g.d} de ${g.t} tarefas concluídas"><i style="width:${pct}%"></i></span>`};
+PAGES['tarefas-projetos']=()=>{const x=X(),L=x.pj;
+ if(!L.length)return head('tarefas-projetos')+`<div class="tk-0"><h2>Nenhum projeto ainda</h2><p>Junte tarefas de pessoas e IAgentes num objetivo com prazo, como abrir uma loja ou lançar um cardápio.</p>${ed()?`<div><button class="btn p" data-act="pj-new">${ic('plus','s')}Criar o primeiro projeto</button></div>`:''}</div>`;
+ const w=L.filter(p=>health(p)==='risk').length,l=L.filter(p=>health(p)==='late').length;
+ return head('tarefas-projetos')+`<p class="tk-line">${w?`<b>${w===1?'Um projeto espera você':nw(w)+' projetos esperam você'}</b>${l?`, e ${l===1?'um tem':nw(l).toLowerCase()+' têm'} tarefa atrasada.`:'. Os outros seguem no prazo.'}`:l?`<b>${l===1?'Um projeto tem':nw(l)+' projetos têm'} tarefa atrasada.</b>`:`<b>${L.length===1?'O projeto está':'Os '+L.length+' projetos estão'} no prazo.</b>`}</p>
+ <ul class="pj-l">${L.map(p=>{const g=prog(p),h=health(p),T_=tasksOf(p),op=T_.filter(t=>t.c!=='feita');const ppl=[p.lead,...op.map(t=>t.who)].filter((v,i,a)=>a.findIndex(z=>z.t===v.t&&z.id===v.id)===i),pr=op.find(TKX.needMe)||op.find(late);
+  return `<li><button class="pj-r" data-act="pj-open" data-id="${p.id}" style="--c:${col(p)}"><span class="pj-ic" aria-hidden="true">${ic(ICONS_[p.i])}</span><span class="pj-n"><b>${esc(p.n)}</b><span>${pr?esc(pr.t):esc(upTx(p))}</span></span><span class="pj-p"><span class="num"><b>${g.d}</b> de ${g.t}</span>${pjTrack(p,g)}</span><span class="pj-hl h-${h}">${ic(HL[h][1],'s')}${HL[h][0]}</span><span class="pj-w" aria-label="${esc(ppl.map(whoName).join(', '))}">${ppl.slice(0,3).map(w=>whoFace(w,26)).join('')}${ppl.length>3?`<em class="num">+${ppl.length-3}</em>`:''}</span><span class="pj-d num">${fData(new Date(p.due)).slice(0,5)}<span>${days(p.due)}</span></span></button></li>`}).join('')}</ul>`};
+DRAWERS['pj']=d=>{const p=PJ(d.id);if(!p)return null;const g=prog(p),h=health(p),L=tasksOf(p);
+ return {t:p.n,icon:ICONS_[p.i],b:`<div class="pj-dr" style="--c:${col(p)}"><p class="pj-dd">${esc(p.d)}</p><div class="pj-dp"><p><b class="num">${g.d} de ${g.t}</b> tarefas concluídas</p>${pjTrack(p,g)}<p class="pj-dm"><span class="pj-hl h-${h}">${ic(HL[h][1],'s')}${HL[h][0]}</span><span class="num">Prazo ${fData(new Date(p.due)).slice(0,5)}, ${days(p.due)}</span></p></div>
+ <div class="pj-up">${face(IARA,28)}<p><b>Iara</b>${esc(upTx(p))}</p></div>
+ <h3>Tarefas</h3>${L.length?`<ul class="pj-tl">${L.sort((a,b)=>(a.c==='feita')-(b.c==='feita')).map(t=>`<li><a href="#tarefa-${t.id}" data-act="closedrawer">${gl(t.c,1)}<span><b>${esc(t.t)}</b><span class="${late(t)?'tk-late':''}">${esc(whoName(t.who))} · ${TKX.dueW(t)}</span></span>${whoFace(t.who,24)}</a></li>`).join('')}</ul>`:'<p class="small">Nenhuma tarefa aberta. Crie a primeira.</p>'}
+ ${p.xd?`<p class="small" style="margin-top:10px">E mais ${p.xd} concluídas antes.</p>`:''}<p class="pj-ld">${whoFace(p.lead,22)}<span>${esc(whoName(p.lead))} cuida deste projeto</span></p></div>`,
+ f:ed()?`<button class="btn g" data-act="pj-del" data-id="${p.id}">${ic('archive','s')}Arquivar</button><span style="flex:1"></span><button class="btn p" data-act="pj-task" data-id="${p.id}">${ic('plus','s')}Nova tarefa aqui</button>`:''}};
+MODALS['pj-new']=m=>{const o=O(),opts=[...o.members.map(x=>[`p:${x.n}`,x.n]),...o.agents.map(a=>[`a:${a.id}`,a.name+' (IAgente)'])];
+ return {t:'Novo projeto',b:`<div class="field"><label for="pj-n">Nome do projeto</label><input class="inp ${m.err?'bad':''}" id="pj-n" placeholder="ex.: Páscoa 2027" value="${esc(m.n||'')}" autocomplete="off" maxlength="60" ${m.err?'aria-invalid="true"':''}>${m.err?`<span class="err">${ic('circle-alert','s')}Dê um nome ao projeto.</span>`:''}</div>
+ <div class="field"><label for="pj-d">Para que serve (opcional)</label><input class="inp" id="pj-d" value="${esc(m.d||'')}" placeholder="ex.: Ovos, kits e encomendas da Páscoa"></div>
+ <div class="grid2"><div class="field"><label for="pj-l">Responsável</label><select class="inp" id="pj-l">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===(m.l||'p:Você')?'selected':''}>${esc(l)}</option>`).join('')}</select></div><div class="field"><label for="pj-p">Prazo</label><input class="inp ${m.derr?'bad':''}" id="pj-p" inputmode="numeric" value="${esc(m.p||fData(plusDays(30)))}" ${m.derr?'aria-invalid="true"':''}>${m.derr?`<span class="err">${ic('circle-alert','s')}Essa data não existe. Use dia, mês e ano.</span>`:''}</div></div>
+ <div class="field"><span class="lbl">Cor</span><div class="cl-dots" role="radiogroup" aria-label="Cor do projeto">${COLORS.map(([c,l],i)=>`<label style="--c:${c}" data-tip="${l}"><input type="radio" name="pj-c" value="${i}" ${i===(m.c??3)?'checked':''} aria-label="${l}"></label>`).join('')}</div></div>`,
  f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="pj-make">Criar projeto</button>`}};
 
 /* ---------- Processos ---------- */
 PAGES['tarefas-processos']=()=>{const x=X();
- return head('tarefas-processos')+`<div class="pr-teach">${face(IARA,44)}<div><b>Ensine um processo uma vez, a equipe e os IAgentes repetem sempre igual</b><p>Conte em palavras como é feito. A Iara monta os passos e diz quem faz cada um.</p></div><button class="btn s" data-act="pr-iara">${ic('sparkles','s')}Montar com a Iara</button></div>
- <div class="pr-grid">${x.pr.map(p=>{const c=COLORS[p.c][0],sh=p.steps.slice(0,3);const last=x.ex.filter(e=>e.pid===p.id).sort((a,b)=>b.t-a.t)[0];
-  return `<article class="pr-card ${p.on?'':'off'}" style="--c:${c}" aria-label="${esc(p.n)}"><div class="pr-h"><span class="pj-ic">${ic('workflow')}</span><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="pr-trg">${ic(p.trg[0])}${esc(p.trg[1])}</span></div><label class="row small" style="gap:8px" data-tip="${p.on?'Ligado':'Desligado'}"><span class="switch"><input type="checkbox" data-act-change="pr-on" data-id="${p.id}" ${p.on?'checked':''} aria-label="Processo ligado"><span></span></span></label></div>
-  <ol class="pr-steps">${sh.map((s,i)=>`<li><span class="n">${i+1}</span><span class="tx">${esc(s[0])}</span><span class="wh">${whoFace(s[1],18)}<span>${esc(whoName(s[1]))}</span></span></li>`).join('')}</ol>${p.steps.length>3?`<span class="pr-more">e mais ${p.steps.length-3} ${p.steps.length-3===1?'passo':'passos'}</span>`:''}
-  <div class="pr-ft"><span class="st num">Rodou ${p.runs} vezes${last?` · última ${isToday(new Date(last.t))?'hoje às '+fHora(new Date(last.t)):'em '+fData(new Date(last.t)).slice(0,5)}`:''}</span><button class="btn g sm" data-act="pr-open" data-id="${p.id}">Ver passos</button><button class="btn s sm" data-act="pr-run" data-id="${p.id}" ${p.on?'':'disabled'}>${ic('play','s')}Rodar agora</button></div></article>`}).join('')}</div>`};
-DRAWERS['pr']=d=>{const p=PR(d.id);if(!p)return null;return {t:p.n,icon:'workflow',b:`<div style="--c:${COLORS[p.c][0]}"><span class="pr-trg" style="margin:0 0 18px">${ic(p.trg[0])}Começa: ${esc(p.trg[1])}</span>
- <ol class="pr-steps" style="margin-top:14px">${p.steps.map((s,i)=>`<li><span class="n">${i+1}</span><span class="tx" style="white-space:normal">${esc(s[0])}</span><span class="wh">${whoFace(s[1],20)}<span>${esc(whoName(s[1]))}</span></span></li>`).join('')}</ol>
- <form class="row" data-form="pr-step" data-id="${p.id}" style="margin-top:16px;gap:8px"><label class="sr" for="pr-s">Novo passo</label><input class="inp" id="pr-s" style="flex:1" placeholder="Adicionar um passo"><button class="btn s" type="submit">${ic('plus','s')}Adicionar</button></form>
- <p class="small" style="margin-top:14px">Passos com uma pessoa param e esperam ela. Passos com IAgente seguem sozinhos e ficam registrados em Execuções.</p></div>`,
- f:`<a class="btn g" href="#tarefas-execucoes" data-act="closedrawer">${ic('activity','s')}Ver execuções</a><span style="flex:1"></span><button class="btn p" data-act="pr-run" data-id="${p.id}" ${p.on?'':'disabled'}>${ic('play','s')}Rodar agora</button>`}};
-MODALS['pr-new']=m=>({t:'Novo processo',b:`<div class="field"><label for="prn-n">Nome</label><input class="inp ${m.err?'bad':''}" id="prn-n" placeholder="ex.: Abrir a loja de manhã">${m.err?`<span class="err">${ic('circle-alert','s')}Dê um nome e pelo menos um passo.</span>`:''}</div>
- <div class="field"><label for="prn-t">Quando começa</label><select class="inp" id="prn-t"><option value="hand">Quando alguém pede</option><option value="clock">Todo dia num horário</option><option value="zap">Quando acontece algo (pedido, novo cliente)</option></select></div>
- <div class="field"><label for="prn-s">Passos, um por linha</label><textarea class="inp" id="prn-s" rows="4" placeholder="Ligar as luzes e o forno&#10;Conferir a vitrine&#10;Abrir o caixa"></textarea></div>
- <p class="small">Depois de criar, você escolhe quem faz cada passo. Começa com a Iara em todos.</p>`,
+ return head('tarefas-processos')+`${ed()?`<button class="pr-teach" data-act="pr-iara">${face(IARA,44)}<span><b>Conte para a Iara como é feito</b><span>Ela monta os passos e diz quem faz cada um. Você só confere.</span></span>${ic('arrow-right')}</button>`:''}
+ ${x.pr.length?`<div class="pr-grid">${x.pr.map(p=>{const c=COLORS[p.c][0],sh=p.steps.slice(0,p.steps.length===4?4:3);
+  return `<article class="pr-card ${p.on?'':'off'}" style="--c:${c}" aria-label="${esc(p.n)}"><div class="pr-h"><div><h2>${esc(p.n)}</h2><span class="pr-trg">${ic(p.trg[0],'s')}${esc(p.trg[1])}</span></div><label class="pr-sw" data-tip="${p.on?'Ligado':'Desligado'}"><span class="switch"><input type="checkbox" data-act-change="pr-on" data-id="${p.id}" ${p.on?'checked':''} ${ed()?'':'disabled'} aria-label="${esc(p.n)}: ligado"><span></span></span></label></div>
+  <ol class="pr-steps">${sh.map((s,i)=>`<li><span class="n num">${i+1}</span><span class="tx">${esc(s[0])}</span><span class="wh" data-tip="${esc(whoName(s[1]))}">${whoFace(s[1],22)}<span class="sr">${esc(whoName(s[1]))}</span></span></li>`).join('')}</ol>${p.steps.length>sh.length?`<span class="pr-more">e mais ${p.steps.length-sh.length} ${p.steps.length-sh.length===1?'passo':'passos'}</span>`:''}
+  <div class="pr-ft"><span class="num">${p.runs?`Rodou ${p.runs} ${p.runs===1?'vez':'vezes'}`:'Ainda não rodou'}</span><button class="btn g sm" data-act="pr-open" data-id="${p.id}">Ver passos</button><button class="btn s sm" data-act="${p.on?'pr-run':'pr-off'}" data-id="${p.id}" ${p.on&&ed()?'':'aria-disabled="true"'}>${ic('play','s')}Rodar</button></div></article>`}).join('')}</div>`:`<div class="tk-0"><h2>Nenhum processo ainda</h2><p>Abrir a loja, fechar o caixa, dar boas-vindas: o que se repete todo dia pode rodar sozinho.</p>${ed()?`<div><button class="btn p" data-act="pr-new">${ic('plus','s')}Criar o primeiro processo</button></div>`:''}</div>`}`};
+DRAWERS['pr']=d=>{const p=PR(d.id);if(!p)return null;const o=O(),opt=s=>[...o.members.map(m=>[`p:${m.n}`,m.n]),['a:iara','Iara'],...o.agents.map(a=>[`a:${a.id}`,a.name])].map(([v,l])=>`<option value="${esc(v)}" ${v===s[1].t+':'+s[1].id?'selected':''}>${esc(l)}</option>`).join('');return {t:p.n,icon:'workflow',b:`<div style="--c:${COLORS[p.c][0]}"><span class="pr-trg">${ic(p.trg[0],'s')}${esc(p.trg[1])}</span>
+ <ol class="pr-ed">${p.steps.map((s,i)=>`<li><span class="n num">${i+1}</span><div><b>${esc(s[0])}</b>${ed()?`<label>${whoFace(s[1],20)}<span class="sr">Quem faz o passo ${i+1}</span><select data-act-change="pr-who" data-id="${p.id}" data-i="${i}">${opt(s)}</select>${ic('chevron-down','s')}</label>`:`<span class="small">${esc(whoName(s[1]))}</span>`}</div>${ed()&&p.steps.length>1?`<button class="iconbtn" data-act="pr-rm" data-id="${p.id}" data-i="${i}" aria-label="Tirar o passo ${i+1}" data-tip="Tirar">${ic('x','s')}</button>`:''}</li>`).join('')}</ol>
+ ${ed()?`<form class="tk-cf" data-form="pr-step" data-id="${p.id}"><label class="sr" for="pr-s">Novo passo</label><input class="inp" id="pr-s" placeholder="Adicionar um passo" autocomplete="off"><button class="btn s" type="submit">Adicionar</button></form>`:''}
+ <p class="small" style="margin-top:14px">Passo de pessoa para e espera por ela. Passo de IAgente segue sozinho.</p></div>`,
+ f:`<a class="btn g" href="#tarefas-execucoes" data-act="closedrawer">Ver execuções</a><span style="flex:1"></span><button class="btn p" data-act="${p.on?'pr-run':'pr-off'}" data-id="${p.id}" ${p.on&&ed()?'':'aria-disabled="true"'}>${ic('play','s')}Rodar agora</button>`}};
+MODALS['pr-new']=m=>({t:'Novo processo',b:`<div class="field"><label for="prn-n">Nome</label><input class="inp ${m.err?'bad':''}" id="prn-n" value="${esc(m.n||'')}" placeholder="ex.: Abrir a loja de manhã" autocomplete="off" maxlength="60">${m.err?`<span class="err">${ic('circle-alert','s')}Dê um nome e pelo menos um passo.</span>`:''}</div>
+ <div class="field"><label for="prn-t">Quando começa</label><select class="inp" id="prn-t"><option value="hand">Quando alguém pede</option><option value="clock" ${m.k==='clock'?'selected':''}>Todo dia num horário</option><option value="zap" ${m.k==='zap'?'selected':''}>Quando acontece algo (pedido, novo cliente)</option></select></div>
+ <div class="field"><label for="prn-s">Passos, um por linha</label><textarea class="inp" id="prn-s" rows="4" placeholder="Ligar as luzes e o forno&#10;Conferir a vitrine&#10;Abrir o caixa">${esc(m.s||'')}</textarea></div>
+ <p class="small">Depois de criar, escolha quem faz cada passo. Começa com a Iara em todos.</p>`,
  f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="pr-make">Criar processo</button>`});
 
-/* ---------- Execuções ---------- */
-const EST={ok:['ok','circle-check','Concluída'],run:['run','loader-circle','Rodando'],need:['need','hand','Precisa de você'],err:['err','circle-x','Parou com erro']};
-const exBadge=e=>{const s=EST[e.st];return `<span class="ex-st ${s[0]}">${ic(s[1])}${s[2]}</span>`};
-const exPg=e=>{const p=PR(e.pid),n=p.steps.length,pct=Math.round(e.at/n*100);return `<span class="ex-pg"><span class="progress ${e.st}"><i style="width:${pct}%"></i></span><span class="small num">${e.at}/${n}</span></span>`};
-const exBy=e=>e.by==='auto'?`<span class="row small" style="gap:6px">${ic('zap','s')}Automático</span>`:`<span class="row small" style="gap:6px"><span class="ini" style="width:20px;height:20px;font-size:9px">HS</span>Você</span>`;
-const exWhen=e=>{const d=new Date(e.t);return (isToday(d)?'Hoje ':fData(d).slice(0,5)+' ')+fHora(d)};
-PAGES['tarefas-execucoes']=()=>{const x=X(),f=x.ef,cnt=k=>k==='todas'?x.ex.length:x.ex.filter(e=>e.st===k).length;
- const L=x.ex.filter(e=>f==='todas'||e.st===f).sort((a,b)=>b.t-a.t);
- return head('tarefas-execucoes')+`<div class="tk-sum" role="group" aria-label="Filtrar execuções">${[['todas','Todas','activity','var(--t2)'],['run','Rodando','loader-circle','var(--area-2)'],['need','Precisam de você','hand','var(--area-3)'],['err','Pararam com erro','circle-x','var(--risk,#F66D67)']].map(([k,l,i,c])=>`<button data-act="ex-f" data-k="${k}" aria-pressed="${f===k}" style="--c:${c}"><span class="k">${ic(i,'s')}${l}</span><b id="exc-${k}">${cnt(k)}</b></button>`).join('')}</div>
- ${L.length?`<div class="tblwrap"><table class="tbl stack"><thead><tr><th>Processo</th><th>Começou</th><th>Quem começou</th><th>Situação</th><th>Passos</th><th>Duração</th></tr></thead><tbody>${L.map(e=>{const p=PR(e.pid);return `<tr class="click ex-row ${e.fresh?'fresh':''}" id="ex-${e.id}" data-act="ex-open" data-id="${e.id}" tabindex="0"><td><b style="font-weight:500">${esc(p.n)}</b><div class="small num">${e.id}</div></td><td class="num" data-l="Começou">${exWhen(e)}</td><td data-l="Quem começou">${exBy(e)}</td><td class="ex-b">${exBadge(e)}</td><td class="ex-p">${exPg(e)}</td><td class="num ex-d" data-d="${e.dur}" data-l="Duração">${e.dur}</td></tr>`}).join('')}</tbody></table></div>`:emptyState('activity','Nada com esse filtro','Escolha outro filtro ou rode um processo agora.',`<a class="btn s" href="#tarefas-processos">Ver processos</a>`)}
- <p class="small" style="margin-top:10px">${ic('info','s')} Toda vez que um processo roda, fica aqui o que cada passo fez. Horário de Brasília.</p>`};
-DRAWERS['ex']=d=>{const x=X(),e=x.ex.find(z=>z.id===d.id);if(!e)return null;const p=PR(e.pid);
- const sOf=i=>i<e.at?'ok':i===e.at?(e.st==='ok'?'ok':e.st):'wait';
- return {t:p.n,icon:'activity',b:`<div class="row" style="gap:10px;margin-bottom:18px">${exBadge(e)}<span class="small num">${e.id} · ${exWhen(e)}</span></div>
- <ol class="ex-tl">${p.steps.map((s,i)=>{const k=sOf(i),ico={ok:'check',run:'loader-circle',need:'hand',err:'circle-x',wait:'circle-dashed'}[k];return `<li class="${k}"><span class="dot">${ic(ico)}</span><div style="flex:1;min-width:0"><b>${esc(s[0])}</b><span class="m">${whoFace(s[1],16)}${esc(whoName(s[1]))}${k==='ok'?' · feito':k==='wait'?' · ainda não começou':k==='run'?' · fazendo agora':''}</span>${(k==='need'||k==='err')&&e.note?`<div class="say">${esc(e.note)}</div>`:''}${k==='need'?`<div class="row" style="gap:8px;margin-top:10px"><button class="btn p sm" data-act="ex-ok" data-id="${e.id}">${ic('check','s')}Aprovar e seguir</button><button class="btn g sm" data-act="ex-stop" data-id="${e.id}">Parar aqui</button></div>`:''}${k==='err'?`<div class="row" style="margin-top:10px"><button class="btn s sm" data-act="ex-retry" data-id="${e.id}">${ic('rotate-ccw','s')}Tentar de novo</button></div>`:''}</div></li>`}).join('')}</ol>`}};
+/* ---------- Execuções: primeiro o que precisa de alguém, depois o diário ---------- */
+const EST={ok:['circle-check','Concluída'],run:['loader-circle','Rodando'],need:['hand','Espera você'],wait:['clock','Espera'],err:['circle-x','Parou']};
+const exTx=e=>{const p=PR(e.pid);if(e.st==='wait')return `Espera ${esc(whoName(p.steps[e.at][1]).split(' ')[0])}`;return EST[e.st][1]};
+const exSg=e=>{const n=PR(e.pid).steps.length;return `<span class="tk-sg" role="img" aria-label="${e.at} de ${n} passos">${[...Array(n)].map((_,i)=>`<i class="${i<e.at?'ok':i===e.at&&e.st!=='ok'?e.st:'todo'}"></i>`).join('')}</span>`};
+const exRow=e=>{const p=PR(e.pid);return `<button class="ex-r s-${e.st}" data-act="ex-open" data-id="${e.id}" data-ex="${e.id}"><span class="ex-i" aria-hidden="true">${ic(EST[e.st][0],'s')}</span><span class="ex-n"><b>${esc(p.n)}</b><span>${e.by==='auto'?'Começou sozinho':'Você rodou'} às ${fHora(new Date(e.t))}${e.dur?`, levou ${e.dur}`:''}</span>${e.sb?`<span class="ex-sb">${esc(e.sb)}</span>`:''}</span><span class="ex-s">${exTx(e)}</span>${exSg(e)}</button>`};
+const errRow=e=>{const p=PR(e.pid);return `<article class="pv-i ex-er" data-er="${e.id}" aria-label="${esc(p.n)}: parou"><span class="pv-f ex-ei" aria-hidden="true">${ic('circle-x')}</span><div class="pv-b"><p class="pv-m"><b>${esc(p.n)}</b><span>Passo ${e.at+1} de ${p.steps.length}</span><span class="pv-ag num">${rel(e.t)}</span></p><h3 class="pv-q">Parou em “${esc((p.steps[e.at]||p.steps[p.steps.length-1])[0])}”</h3><p class="pv-x">${esc(e.note||'O processo parou neste passo.')}${p.on?'':' Este processo está desligado.'}</p>${ed()?`<div class="pv-a"><button class="pv-bt p" data-act="ex-retry" data-id="${e.id}">${ic(p.on?'rotate-ccw':'play','s')}<span>${p.on?'Tentar de novo':'Ligar e tentar de novo'}</span></button><button class="pv-bt" data-act="ex-hide" data-id="${e.id}"><span>Deixar parado</span></button></div>`:''}</div></article>`};
+const FL=[['todas','Todas'],['run','Rodando'],['ok','Concluídas'],['err','Pararam']];
+const attHtml=()=>{const x=X(),it=window.PV?PV.items().filter(i=>i.src==='run'):[],er=x.ex.filter(e=>e.st==='err'&&!e.hid);return it.map(i=>PV.row(i)).join('')+er.map(errRow).join('')};
+const lineHtml=()=>{const x=X(),n=x.ex.filter(e=>e.st==='need').length,r=x.ex.filter(e=>e.st==='run').length,er=x.ex.filter(e=>e.st==='err'&&!e.hid).length;return n||er?`<b>${n?`${n===1?'Um processo espera':nw(n)+' processos esperam'} você`:''}${n&&er?' e ':''}${er?`${n?(er===1?'um':nw(er).toLowerCase()):nw(er)} ${er===1?'parou':'pararam'} no caminho`:''}.</b> Os outros terminaram sozinhos.`:r?`<b>${r===1?'Um processo está':nw(r)+' processos estão'} rodando.</b>`:'<b>Tudo rodou sozinho.</b> Nada precisa de você.'};
+function feed(){const x=X(),f=x.ef,L=x.ex.filter(e=>f==='todas'||e.st===f||(f==='run'&&e.st==='wait')).sort((a,b)=>b.t-a.t);if(!L.length)return `<p class="ex-0">${f==='run'?'Nada rodando agora.':f==='err'?'Nenhum processo parou.':'Nenhuma execução ainda. Rode um processo e ele aparece aqui.'}</p>`;
+ const g=new Map();L.forEach(e=>{const n=dd(e.t,Date.now()),k=n===0?'Hoje':n===-1?'Ontem':fData(new Date(e.t)).slice(0,5);if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
+ return [...g].map(([k,l])=>`<section aria-label="${k}"><h3>${k}</h3>${l.map(exRow).join('')}</section>`).join('')}
+PAGES['tarefas-execucoes']=()=>{const x=X();wake();
+ return head('tarefas-execucoes')+(x.pr.length?`<p class="tk-line" id="ex-ln">${lineHtml()}</p><div class="pv-l ex-at" id="ex-at">${attHtml()}</div>
+ <div class="ex-hd"><h2>Diário</h2><div class="chips" role="group" aria-label="Filtrar o diário">${FL.map(([k,l])=>`<button class="chip" data-act="ex-f" data-k="${k}" aria-pressed="${x.ef===k}">${l}</button>`).join('')}</div></div><div class="ex-l" id="ex-l">${feed()}</div>`:`<div class="tk-0"><h2>Nenhuma execução ainda</h2><p>Quando um processo rodar, cada passo dele aparece aqui.</p><div><a class="btn s" href="#tarefas-processos">Ver processos</a></div></div>`)};
+DRAWERS['ex']=d=>{const e=EX(d.id);if(!e)return null;const p=PR(e.pid),sOf=i=>i<e.at||e.st==='ok'?'ok':i===e.at?e.st:'todo',IK={ok:'check',run:'loader-circle',need:'hand',wait:'clock',err:'circle-x',todo:''};
+ return {t:p.n,icon:'activity',b:`<p class="ex-dh s-${e.st}"><span class="ex-i">${ic(EST[e.st][0],'s')}</span><b>${exTx(e)}</b><span class="num">${fData(new Date(e.t)).slice(0,5)} às ${fHora(new Date(e.t))}</span></p>${e.sb?`<p class="ex-dsb">${esc(e.sb)}</p>`:''}
+ <div class="tk-ia ex-st"><ol>${p.steps.map((s,i)=>{const k=sOf(i);return `<li class="${k}"><span class="d" aria-hidden="true">${IK[k]?ic(IK[k],'s'):''}</span><div><b>${esc(s[0])}</b><p>${esc(whoName(s[1]))}${k==='ok'?', feito':k==='run'?', fazendo agora':k==='todo'?'':k==='wait'?', ainda não fez':''}</p>${k==='err'&&e.note?`<p class="say">${esc(e.note)}</p>`:''}${k==='need'?`<p class="say"><b>${esc(e.q||s[0])}</b>${esc(e.x||e.note||'Este passo espera você.')}</p>`:''}${!ed()?'':k==='need'?`<div class="pv-a"><button class="pv-bt p" data-act="ex-ok" data-id="${e.id}">${ic('check','s')}<span>${/aprovar/i.test(s[0])?'Aprovar':'Já fiz, seguir'}</span></button><button class="pv-bt" data-act="ex-stop" data-id="${e.id}"><span>Parar aqui</span></button></div>`:k==='wait'?`<div class="pv-a"><button class="pv-bt" data-act="ex-ok" data-id="${e.id}"><span>Já foi feito, seguir</span></button></div>`:k==='err'?`${p.on?'':'<p class="say">Este processo está desligado.</p>'}<div class="pv-a"><button class="pv-bt p" data-act="ex-retry" data-id="${e.id}">${ic(p.on?'rotate-ccw':'play','s')}<span>${p.on?'Tentar de novo':'Ligar e tentar de novo'}</span></button></div>`:''}</div></li>`}).join('')}</ol></div><p class="small num" style="margin-top:14px">Código ${e.id}</p>`}};
 
-/* rodar: avança passo a passo e atualiza só a linha, sem redesenhar a página */
-const live=e=>{const r=document.getElementById('ex-'+e.id);if(r){r.querySelector('.ex-b').innerHTML=exBadge(e);r.querySelector('.ex-p').innerHTML=exPg(e);r.querySelector('.ex-d').textContent=e.dur;r.querySelector('.ex-d').dataset.d=e.dur}
- const x=X();['todas','run','need','err'].forEach(k=>{const b=document.getElementById('exc-'+k);if(b)b.textContent=k==='todas'?x.ex.length:x.ex.filter(z=>z.st===k).length});
- if(st.drawer&&st.drawer.k==='ex'&&st.drawer.id===e.id)render()};
-function step(e){const p=PR(e.pid),t0=Date.now();e.st='run';const tick=()=>{if(e.st!=='run')return;const s=p.steps[e.at];
-  if(s&&s[1].t==='p'){e.st='need';e.note=`${whoName(s[1])} precisa fazer este passo. O processo espera aqui.`;e.dur='—';live(e);toast(`"${p.n}" parou no passo ${e.at+1} e espera ${whoName(s[1])}`);return}
-  e.at++;if(e.at>=p.steps.length){e.st='ok';e.dur=Math.max(1,Math.round((Date.now()-t0)/1000))+' s';p.runs++;live(e);toast(`"${p.n}" terminou`);return}
-  live(e);setTimeout(tick,1100)};
- setTimeout(tick,900)}
+/* rodar: anda passo a passo e muda só o que mudou na tela */
+const TM=new Map(),key=e=>O().id+':'+e.id;
+const halt=e=>{clearTimeout(TM.get(key(e)));TM.delete(key(e))};
+function live(e){const n=tabN(),b=document.getElementById('tk-exn');if(b){b.textContent=n;b.hidden=!n}
+ if(st.route==='tarefas-execucoes'){const l=document.getElementById('ex-ln');if(l)l.innerHTML=lineHtml();const r=document.querySelector(`#ex-l [data-ex="${e.id}"]`),f=X().ef;if(r&&f==='todas'){const t=document.createElement('div');t.innerHTML=exRow(e);const nn=t.firstElementChild;if(nn.innerHTML!==r.innerHTML){r.className=nn.className;r.innerHTML=nn.innerHTML;if(window.a11yFix)a11yFix(r)}}else{const w=document.getElementById('ex-l');if(w){w.innerHTML=feed();if(window.a11yFix)a11yFix(w)}}att()}
+ if(st.drawer&&st.drawer.k==='ex'&&st.drawer.id===e.id){const b=document.querySelector('.drawer-b'),t=DRAWERS.ex(st.drawer);if(b){b.innerHTML=t.b;if(window.a11yFix)a11yFix(b)}}
+ if(window.PV)PV.badge()}
+/* em cima: entra o que passou a precisar de alguém, sai o que se resolveu; a linha com Desfazer fica */
+const att=()=>setTimeout(attNow,0);
+function attNow(){const w=document.getElementById('ex-at');if(!w)return;const t=document.createElement('div');t.innerHTML=attHtml();const K=e=>e.dataset.pv||e.dataset.er,nw_=new Map([...t.children].map(e=>[K(e),e]));[...w.children].forEach(e=>{const k=e.dataset.pvd||K(e);if(e.dataset.pvd)return;if(!nw_.has(k))e.remove();else nw_.delete(k)});nw_.forEach(e=>{const d=w.querySelector(`[data-pvd="${CSS.escape(e.dataset.pv||'')}"]`);d?d.replaceWith(e):w.appendChild(e);if(window.a11yFix)a11yFix(e)})}
+/* a pergunta do passo: com o caso da rodada, ou com o que veio antes quando o processo é novo */
+function ask(e,p,s){const ap=/^aprovar/i.test(s[0]),pv=p.steps[e.at-1],me=s[1].id==='Você';if(!e.case&&me){const c=nextCase(p.id);if(c){e.case=c;e.sb=c.sb}}
+ if(e.case&&me){e.q=e.case.q;e.x=e.case.x;return}
+ const w=pv?(pv[1].id==='Você'?'Você fez':`${whoName(pv[1])} fez`)+` “${pv[0]}”.`:'';
+ e.q=ap?(pv?`Aprovar o que ${pv[1].id==='Você'?'você':whoName(pv[1])} fez em “${pv[0]}”?`:`${s[0]} em “${p.n}”?`):`${s[0]}: já fez?`;e.x=`${ap&&pv?'':w+' '}Processo “${p.n}”, que ${e.by==='auto'?'começou sozinho':'você rodou'} às ${fHora(new Date(e.t))}.`.trim()}
+function step(e,first){halt(e);const of=O().id,k=key(e),t0=e.t0||Date.now(),p=PR(e.pid);e.t0=t0;
+ const wait=()=>{const s=p.steps[e.at];if(s&&s[1].t==='p'){e.st=s[1].id==='Você'?'need':'wait';ask(e,p,s);e.dur='';return 1}if(!s){e.st='ok';e.dur=Math.max(1,Math.round((Date.now()-t0)/1000))+' s';p.runs++;return 1}return 0};
+ const tick=()=>{TM.delete(k);e.at++;const s=wait();if(!s){e.st='run';TM.set(k,setTimeout(tick,1300))}if(st.office===of){live(e);if(s)toast(e.st==='ok'?`“${p.n}” terminou`:e.st==='need'?`“${p.n}” espera você`:`“${p.n}” espera ${whoName(p.steps[e.at][1])}`)}};
+ e.st='run';if(wait()){live(e);return}TM.set(k,setTimeout(tick,first||1300));live(e)}
+/* a pessoa fez a parte dela: o processo segue */
+const goOn=e=>{e.note='';e.q=e.x='';e.t0=Date.now();const p=PR(e.pid);e.at++;if(e.at>=p.steps.length){e.st='ok';e.dur='agora';p.runs++;live(e)}else step(e)};
+const wake=()=>X().ex.forEach(e=>{if(e.st==='run'&&!TM.has(key(e)))step(e)});
+const clone_=x=>structuredClone(x),back=(o,s)=>{Object.keys(o).forEach(k=>{if(!(k in s))delete o[k]});Object.assign(o,s)},soft=f=>(f.soft=1,f);
+window.TKX2={X,PR,PJ,up:upTx,go:goOn,halt,live,step};
 
+const V=id=>document.getElementById(id);
 Object.assign(A,{
- 'pj-f'(el){X().pf=el.dataset.k;render()},
  'pj-open'(el){openDrawer({k:'pj',id:el.dataset.id})},
  'pj-new'(){openModal({k:'pj-new'});focusSoon('#pj-n')},
- 'pj-make'(){const n=(document.getElementById('pj-n').value||'').trim();if(!n){st.modal.err=1;render();focusSoon('#pj-n');return}
-  const x=X(),[lt,lid]=document.getElementById('pj-l').value.split(/:(.+)/),due=parseD(document.getElementById('pj-p').value)||plusDays(30),c=+(document.querySelector('input[name=pj-c]:checked')||{value:4}).value;
-  const p={id:'pj'+Date.now().toString(36),n,d:document.getElementById('pj-d').value.trim()||'Projeto novo.',c,i:0,lead:{t:lt,id:lid},due,xd:0,xt:0,up:'Projeto criado agora. Adicione as primeiras tarefas e eu acompanho o andamento.',tags:[]};
-  x.pj.push(p);st.modal=null;render();toast(`Projeto "${n}" criado`,()=>{x.pj=x.pj.filter(z=>z!==p);render()})},
- 'pj-del'(el){const x=X(),p=PJ(el.dataset.id),i=x.pj.indexOf(p);x.pj.splice(i,1);st.drawer=null;render();toast(`"${p.n}" foi para os arquivados`,()=>{x.pj.splice(i,0,p);render()})},
- 'pj-task'(el){const p=PJ(el.dataset.id);st.drawer=null;window.__pjNew=p.id;openDrawer({k:'tk-new',t:''});focusSoon('#tn-t');toast(`A tarefa nova entra em "${p.n}"`)},
+ 'pj-make'(){const m=st.modal;Object.assign(m,{n:V('pj-n').value.trim(),d:V('pj-d').value.trim(),l:V('pj-l').value,p:V('pj-p').value,c:+(document.querySelector('input[name=pj-c]:checked')||{value:3}).value});const due=parseD(m.p);m.err=!m.n;m.derr=!due;if(m.err||m.derr){render();focusSoon(m.err?'#pj-n':'#pj-p');return}
+  const x=X(),[k,i]=m.l.split(/:(.+)/),p={id:'pj'+Date.now().toString(36),n:m.n,d:m.d||'Projeto novo.',c:m.c,i:0,lead:{t:k,id:i},due:+due,xd:0,xt:0,up:'Projeto criado agora. Adicione as primeiras tarefas.',tags:[]};
+  x.pj.push(p);st.modal=null;openDrawer({k:'pj',id:p.id});toast(`Projeto “${p.n}” criado`,()=>{x.pj=x.pj.filter(z=>z!==p);st.drawer=null;render()})},
+ 'pj-del'(el){const x=X(),p=PJ(el.dataset.id),i=x.pj.indexOf(p);x.pj.splice(i,1);st.drawer=null;render();toast(`“${p.n}” foi para os arquivados`,()=>{x.pj.splice(i,0,p);render()})},
+ 'pj-task'(el){const p=PJ(el.dataset.id);st.drawer=null;openDrawer({k:'tk-new',pj:p.id});focusSoon('#tn-t')},
  'pr-open'(el){openDrawer({k:'pr',id:el.dataset.id})},
  'pr-iara'(){openIara('Quero montar um processo para ',{page:'Processos'})},
+ 'pr-off'(el){toast(ed()?`Ligue “${PR(el.dataset.id).n}” para poder rodar.`:LEI)},
  'pr-new'(){openModal({k:'pr-new'});focusSoon('#prn-n')},
- 'pr-make'(){const n=document.getElementById('prn-n').value.trim(),S_=document.getElementById('prn-s').value.split('\n').map(z=>z.trim()).filter(Boolean);if(!n||!S_.length){st.modal.err=1;render();return}
-  const k=document.getElementById('prn-t').value,x=X(),p={id:'pr'+Date.now().toString(36),n,trg:[k,{hand:'Quando alguém pede',clock:'Todo dia às 8h',zap:'Quando chega um pedido novo'}[k]],c:4,on:1,runs:0,steps:S_.map(z=>[z,{t:'a',id:'iara'}])};
-  x.pr.unshift(p);st.modal=null;render();toast(`Processo "${n}" criado com ${S_.length} ${S_.length===1?'passo':'passos'}`,()=>{x.pr=x.pr.filter(z=>z!==p);render()})},
- 'pr-run'(el){const x=X(),p=PR(el.dataset.id);if(!p.on)return;const e={id:'E'+(1000+Math.floor(Math.random()*8999)),pid:p.id,t:Date.now(),st:'run',at:0,by:'p',dur:'—',note:'',fresh:1};x.ex.unshift(e);x.ef='todas';st.drawer=null;go('tarefas-execucoes');toast(`"${p.n}" começou a rodar`);step(e)},
- 'ex-f'(el){X().ef=el.dataset.k;render()},
+ 'pr-make'(){const m=st.modal;Object.assign(m,{n:V('prn-n').value.trim(),k:V('prn-t').value,s:V('prn-s').value});const S_=m.s.split('\n').map(z=>z.trim()).filter(Boolean);m.err=!m.n||!S_.length;if(m.err){render();focusSoon(m.n?'#prn-s':'#prn-n');return}
+  const x=X(),p={id:'pr'+Date.now().toString(36),n:m.n,trg:[m.k,{hand:'Quando alguém pede',clock:'Todo dia às 8h',zap:'Quando chega um pedido novo'}[m.k]],c:x.pr.length%5,on:1,runs:0,steps:S_.map(z=>[z,G('iara')])};
+  x.pr.unshift(p);st.modal=null;openDrawer({k:'pr',id:p.id});toast(`Processo “${p.n}” criado`,()=>{x.pr=x.pr.filter(z=>z!==p);st.drawer=null;render()})},
+ 'pr-rm'(el){const p=PR(el.dataset.id),i=+el.dataset.i,[s]=p.steps.splice(i,1);render();toast('Passo tirado',()=>{p.steps.splice(i,0,s);render()})},
+ 'pr-run'(el){const x=X(),p=PR(el.dataset.id);if(!p.on)return;if(!ed()){toast(LEI);return}const e={id:'E'+(x.k=(x.k||1100)+1),pid:p.id,t:Date.now(),st:'run',at:0,by:'p',dur:'',note:''};x.ex.unshift(e);x.ef='todas';st.drawer=null;step(e);if(st.route==='tarefas-execucoes')render();else go('tarefas-execucoes')},
+ 'ex-f'(el){X().ef=el.dataset.k;el.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===el)));const w=V('ex-l');w.innerHTML=feed();if(window.a11yFix)a11yFix(w)},
  'ex-open'(el){openDrawer({k:'ex',id:el.dataset.id})},
- 'ex-ok'(el){const x=X(),e=x.ex.find(z=>z.id===el.dataset.id);e.at++;e.note='';const p=PR(e.pid);if(e.at>=p.steps.length){e.st='ok';e.dur='agora';render();toast('Aprovado. Processo concluído.');return}render();toast('Aprovado. O processo seguiu.');step(e)},
- 'ex-stop'(el){const x=X(),e=x.ex.find(z=>z.id===el.dataset.id),old=[e.st,e.note];e.st='err';e.note='Você parou o processo aqui.';render();toast('Processo parado',()=>{[e.st,e.note]=old;render()})},
- 'ex-retry'(el){const x=X(),e=x.ex.find(z=>z.id===el.dataset.id);e.note='';e.at=0;e.t=Date.now();render();toast('Rodando de novo');step(e)}
+ 'ex-ok'(el){const e=EX(el.dataset.id);if(e.st==='need'&&window.PV&&PV.resolve('e:'+e.id,'ok'))return;const s=clone_(e);goOn(e);toast('O processo seguiu',soft(()=>{halt(e);back(e,s);live(e)}))},
+ 'ex-stop'(el){const e=EX(el.dataset.id),s=clone_(e);halt(e);e.st='err';e.hid=1;e.note='Você parou o processo aqui.';live(e);toast('Processo parado',soft(()=>{back(e,s);live(e)}))},
+ 'ex-hide'(el){const e=EX(el.dataset.id);e.hid=1;live(e);toast('Fica parado no diário',soft(()=>{e.hid=0;live(e)}))},
+ 'ex-retry'(el){const e=EX(el.dataset.id),p=PR(e.pid),s=clone_(e),on=p.on,go_=()=>{e.note='';e.hid=0;e.t=Date.now();e.t0=0;e.dur='';step(e,1600);const w=V('ex-l');if(w){/* rodada de agora vai para o alto do dia */w.innerHTML=feed();if(window.a11yFix)a11yFix(w)}};if(on){go_();return}
+  p.on=1;go_();toast(`“${p.n}” ligado e rodando`,soft(()=>{halt(e);back(e,s);p.on=0;live(e)}))}
 });
-Object.assign(CHANGES,{'pr-on'(el){const p=PR(el.dataset.id);p.on=el.checked?1:0;render();toast(p.on?`"${p.n}" ligado`:`"${p.n}" desligado. Não roda mais sozinho.`,()=>{p.on=p.on?0:1;render()})}});
-Object.assign(FORMS,{'pr-step'(f){const p=PR(f.dataset.id),v=document.getElementById('pr-s').value.trim();if(!v){focusSoon('#pr-s');return}p.steps.push([v,{t:'a',id:'iara'}]);render();focusSoon('#pr-s');toast('Passo adicionado',()=>{p.steps.pop();render()})}});
+Object.assign(CHANGES,{
+ 'pr-on'(el){const p=PR(el.dataset.id);p.on=el.checked?1:0;render();toast(p.on?`“${p.n}” ligado`:`“${p.n}” desligado. Não roda mais sozinho.`,()=>{p.on=p.on?0:1;render()})},
+ 'pr-who'(el){const p=PR(el.dataset.id),s=p.steps[+el.dataset.i],o=s[1],[k,i]=el.value.split(/:(.+)/);s[1]={t:k,id:i};render();toast(`Passo ${+el.dataset.i+1} agora é com ${whoName(s[1])}`,()=>{s[1]=o;render()})}
+});
+Object.assign(FORMS,{'pr-step'(f){const p=PR(f.dataset.id),v=V('pr-s').value.trim();if(!v){focusSoon('#pr-s');return}p.steps.push([v,G('iara')]);render();focusSoon('#pr-s');toast('Passo adicionado',()=>{p.steps.pop();render()})}});
 /* tarefa criada a partir do projeto entra nele */
-const FC=FORMS['tk-create'];FORMS['tk-create']=f=>{const ts=TS(),n=ts.list.length;FC(f);if(window.__pjNew&&ts.list.length>n){ts.list[ts.list.length-1].pj=window.__pjNew;window.__pjNew=null}};
+const FC=FORMS['tk-create'];FORMS['tk-create']=f=>{const pj=st.drawer&&st.drawer.pj,n=FC(f);if(n)n.pj=pj||'';if(n&&pj&&st.route==='tarefas-projetos')render()};
+/* a tela de Projetos fica em js/pages/projetos.js e usa estas peças */
+window.PJX={X,PJ};
 Object.assign(TITLES,{'tarefas-projetos':'Projetos','tarefas-processos':'Processos','tarefas-execucoes':'Execuções'});
 SEARCH.push(()=>[...X().pj.map(p=>['tarefas-projetos',p.n,'folder-kanban','Projetos']),...X().pr.map(p=>['tarefas-processos',p.n,'workflow','Processos'])]);
-}
+})();
