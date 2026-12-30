@@ -1,13 +1,13 @@
 /* Conversas, Fila, Bases, Projetos e Configurações. Só tokens: claro e escuro saem das mesmas cores. */
 /* ---------- trocar de aba muda só o miolo ---------- */
-.content.msw.enter>:is(.phx,.at-sub,.cf-w,.db2){animation:none!important}
+.content.miolo.enter>:is(.phx,.at-sub,.cf-w,.db2){animation:none!important}
 @media(prefers-reduced-motion:no-preference){
  .cf-pane>*{animation:none!important}
- .content.enter:not(.msw) .cf-pane>*,.content.msw.enter .cf-pane>*,.content.msw.enter .db2-main>*{animation:cbcIn .22s ease-out backwards!important}
- .content.msw.enter>*:not(.phx,.at-sub,.cf-w,.db2){animation:cbcIn .22s ease-out backwards!important}
+ .content.enter:not(.miolo) .cf-pane>*,.content.miolo.enter .cf-pane>*,.content.miolo.enter .db2-main>*{animation:cbcIn .22s ease-out backwards!important}
+ .content.miolo.enter>*:not(.phx,.at-sub,.cf-w,.db2){animation:cbcIn .22s ease-out backwards!important}
  @keyframes cbcIn{from{opacity:0;transform:translateY(6px)}}
 }
-.content.msw .db2-main>.db2-wrap,.content.msw .db2-main .db2-pg{animation-delay:0s!important}
+.content.miolo .db2-main>.db2-wrap,.content.miolo .db2-main .db2-pg{animation-delay:0s!important}
 /* ---------- segundo menu de Clientes: linha fina, sem disputar com o de cima ---------- */
 .at-sub{margin:-2px 0 14px!important;border-bottom:1px solid var(--line);gap:4px!important;flex-wrap:nowrap}
 .at-sub nav{gap:0!important}

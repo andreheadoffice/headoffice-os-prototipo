@@ -470,7 +470,7 @@ PAGES['crm']=()=>{
   <div class="seg" role="group" aria-label="Jeito de ver">${vb('quadro','kanban','Quadro','Cartões por etapa')}${vb('panorama','grid-2x2','Panorama','Cada cliente é um ponto. Bom para centenas')}${vb('lista','list','Lista','Tabela para ordenar')}</div>
   <label class="search"><span class="sr">Buscar leads</span>${ic('search','s')}<input class="inp" id="crm-q" type="search" aria-label="Buscar lead por nome, empresa ou telefone" placeholder="Buscar" value="${esc(u.q)}" data-act-input="crm-q" autocomplete="off"></label>
   <button class="btn s" data-act="pop" data-pop="crm-filtros" aria-haspopup="dialog" aria-expanded="${st.pop?.k==='crm-filtros'}">${ic('sliders-horizontal','s')}Filtros${nf?`<span class="crm-fc num">${nf}</span>`:''}</button>
- </div>${appliedHtml()}<div id="crm-body" class="v-${v}${v==='quadro'?'':' miolo'}" data-k="crm|${PIPE()}|${esc(u.vw)}|${v}">${bodyHtml()}</div><div id="crm-lote">${loteHtml()}</div>`;
+ </div>${appliedHtml()}<div id="crm-body" class="v-${v}${v==='quadro'?'':' pnl-rola'}" data-k="crm|${PIPE()}|${esc(u.vw)}|${v}">${bodyHtml()}</div><div id="crm-lote">${loteHtml()}</div>`;
 };
 
 /* ---------- detalhe do lead (#lead-L103) ---------- */

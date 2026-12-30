@@ -53,10 +53,10 @@ const CHS=[['wa','whatsapp','WhatsApp'],['ig','instagram','Instagram'],['site','
 const AGID=['wa','site','mail','tel'];/* estes também aparecem na página de cada IAgente */
 const slug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function seed(o){const s=slug(o.name);
- const conn={wa:{on:1,id:'(31) 90000-1003',wk:148},ig:{on:1,id:'@'+s,wk:63},site:{on:1,id:s+'.com.br',wk:91},mail:{on:1,id:'contato@'+s+'.com.br',wk:27},tel:{on:0,id:'Precisa de um número',wk:0}};
+ const conn={wa:{on:1,id:'(31) 90000-1003',wk:148},ig:{on:1,id:'@'+s,wk:63},site:{on:1,id:s+'.com.br',wk:91},mail:{on:1,id:'contato@'+s+'.com.br',wk:27},tel:(t=>t?{on:1,id:t.num,wk:12}:{on:0,id:'Precisa de um número',wk:0})(window.CNX&&CNX.S().tel[0])};
  const ig={};o.agents.forEach((a,i)=>{ig[a.id]=i===0||a.id==='rita'});return {conn,ig}}
 const X=()=>store('chn',seed);
-const has=(a,k)=>{if(k==='ig')return X().ig[a.id]?{ok:true}:null;return a.b.onde.canais.find(c=>c.id===k)||null};
+const has=(a,k)=>{if(k==='tel'&&window.CNX&&CNX.S().tel[0])return CNX.S().tel.some(t=>t.recebe===a.id)?{ok:true}:null;if(k==='ig')return X().ig[a.id]?{ok:true}:null;return a.b.onde.canais.find(c=>c.id===k)||null};
 const stateOf=(a,k)=>{const c=has(a,k),x=X();if(!c)return 'off';if(!x.conn[k].on||!c.ok)return 'wait';return 'on'};
 const live=a=>a.status==='noar'||a.status==='precisa';
 const who=k=>O().agents.filter(a=>stateOf(a,k)==='on'&&live(a));
@@ -78,6 +78,7 @@ PAGES['conversas-canais']=()=>{const o=O(),x=X();
 Object.assign(A,{
  'chn-cell'(el){if(el.getAttribute('aria-disabled')==='true'){const n=CHS.find(c=>c[0]===el.dataset.k)[2];toast(`Conecte o ${n} primeiro, no cartão lá em cima.`);return}
   const a=AG(el.dataset.id),k=el.dataset.k,x=X(),n=CHS.find(c=>c[0]===k)[2],s=stateOf(a,k);
+  if(k==='tel'&&window.CNX&&CNX.S().tel[0]){if(s==='on')toast(`${a.name} atende o telefone. Escolha outro IAgente para trocar.`);else A['cnx-tag']({dataset:{t:CNX.S().tel[0].id,ag:a.id}});return}
   const snap=k==='ig'?x.ig[a.id]:JSON.stringify(a.b.onde.canais);
   const undo=()=>{if(k==='ig')x.ig[a.id]=snap;else a.b.onde.canais=JSON.parse(snap);render()};
   if(k==='ig'){x.ig[a.id]=!x.ig[a.id]}
