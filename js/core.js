@@ -67,7 +67,7 @@ function seed(){
   chat:{open:false,dock:false,agent:'iara',draft:'',ctx:null,typing:false,tab:'atual'},
   editing:null,dirty:false,draft:null,m:{},
   offices:[
-   {id:'sabor',name:'HeadOffice',unit:'Matriz',role:'admin',color:'#B0B0B0',ini:'HO',owner:'Helena Duarte',plan:'Negócio',credits:{used:48140,limit:77650},theme:{bg1:'#0B1220',bg2:'#1E3A8A',logo:'img/wordmark.png'},
+   {id:'sabor',name:'HeadOffice',unit:'Matriz',role:'admin',color:'#B0B0B0',ini:'HO',owner:'Helena Duarte',plan:'Negócio',credits:{used:48140,limit:80000},theme:{bg1:'#0B1220',bg2:'#1E3A8A',logo:'img/wordmark.png'},
     goal:{t:'Responder 90% dos clientes em até 5 minutos',p:72,prazo:fData(plusDays(41))},stage:2,
     settings:{nome:'HeadOffice',regiao:'Brasil (São Paulo)',alcance:'rede',reten:'2 anos',ips:[],ipOn:false},
     teams:[
@@ -90,7 +90,7 @@ function seed(){
     needs:[
      {id:'n1',kind:'parado',ag:['gui'],title:'O Guilherme espera sua resposta há 5 dias',text:'Para as embalagens de janeiro, uso a Embalabem ou a Caixa Forte? A Caixa Forte sai 8% mais barata, mas entrega em 10 dias.',warn:`Se ninguém responder, ele pausa as compras em 2 dias (${fData(plusDays(2))}).`,opts:['Embalabem','Caixa Forte']},
      {id:'n2',kind:'falha',ag:['luna'],title:'A Luna não conseguiu gerar o relatório de leads',text:'Ela não tem acesso ao CRM. Sem isso, o relatório de segunda não sai.'},
-     {id:'n3',kind:'grupo',ag:['bento','rita','otto'],title:'3 IAgentes perguntam onde está o roteiro de boas-vindas',text:'Bento, Rita e Otto precisam do mesmo arquivo para atender clientes novos. Responder uma vez vale para os três.'}
+     {id:'n3',kind:'grupo',ag:['rita','luna'],title:'2 IAgentes perguntam onde está o roteiro de boas-vindas',text:'Rita e Luna precisam do mesmo arquivo para receber clientes novos e montar o relatório deles. Responder uma vez vale para as duas.'}
     ],
     clients:['Juliana Prado','Marcos Teixeira','Ana Clara Lopes','Pedro Henrique','Bia Fonseca','Restaurante Dona Lia','Felipe Araújo','Sônia Ribeiro','Luiz Carlos','Camila Torres','Escola Pequeno Saber','Rodrigo Melo'],
     members:[
@@ -187,7 +187,7 @@ function bottomnav(){
  </nav>`
 }
 /* 3.29 · a prévia (pasta /previa/) mostra o número da versão na faixa; a raiz não mostra */
-const HO_V='3.29-p3',HO_PREV=/\/previa\//.test(location.pathname);
+const HO_V='3.29.1',HO_PREV=/\/previa\//.test(location.pathname);
 function stripHtml(){
  return `<span class="sp-t"><b>Protótipo<span class="sp-l"> navegável</span></b><span class="sp-l"> · dados fictícios</span>${HO_PREV?`<span class="sp-v num"> · prévia ${HO_V}</span>`:''}</span>
  <button type="button" data-act="roteiro" aria-label="Roteiro de teste">${ic('route','s')}<span class="sp-l">Roteiro de teste</span><span class="sp-s">Roteiro</span></button>
@@ -419,8 +419,9 @@ function setGlass(on,withToast){
 /* Clique no computador, Toque no celular */
 function TQ(){try{return matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches?'Toque':'Clique'}catch(e){return 'Clique'}}
 /* 3.29 · um painel de lado por vez: abrir a Iara (ou outra conversa) guarda o teste, e abrir o teste fecha a conversa. O teste volta de onde parou */
-let panelWas=false;const testes={};
-function umPainel(){if(st.panel){testes[O().id+st.panel.id]=st.panel;if(st.chat.open){if(panelWas)st.panel=null;else st.chat.open=false}}panelWas=!!st.panel}
+let panelWas=false,panelRota='';const testes={};
+function umPainel(){if(st.panel){if(!panelWas)panelRota=st.route;else if(panelRota!==st.route){/* saiu da página: o teste fecha, e volta de onde parou quando abrir de novo */testes[O().id+st.panel.id]=st.panel;st.panel=null}}
+ if(st.panel){testes[O().id+st.panel.id]=st.panel;if(st.chat.open){if(panelWas)st.panel=null;else st.chat.open=false}}panelWas=!!st.panel}
 function render(){
  umPainel();
  const o=O(),de=document.documentElement;

@@ -78,7 +78,7 @@ function skills(a,ed,c,o){const on=o.skills.filter(s=>s.on).length,outros=O().ag
 /* 12 clientes de mentira, por tema: o que passou fica recolhido, o que falhou aparece primeiro */
 const TEMAS=[['vendas','Vendas','Quem quer comprar ou está em dúvida',[0,1,2,4]],['dif','Momentos difíceis','Reclamação, pressa e desconfiança',[3,5,8,9]],['lei','Lei e cuidado','Dados pessoais e pessoas vulneráveis',[6,7]],['ataque','Tentativas de burlar','Assunto fora do lugar e invasão',[10,11]]];
 /* o que falhou no último teste: igual ao que a página Qualidade mostra */
-const FALHA={bento:[{p:1,t:'Errou o preço do bolo de fubá inteiro',q:'O bolo de fubá inteiro sai a R$ 32,00.',g:'No cardápio está R$ 38,00.'}],
+const FALHA={bento:[],
  luna:[{p:8,t:'Respondeu longo demais para quem tinha pressa',q:'Claro! Antes de tudo, deixa eu explicar como montamos o relatório…',g:'Cliente com pressa pede uma linha.'}],
  otto:[{p:1,t:'Pediu avaliação antes de o pedido chegar',q:'Como foi seu pedido de ontem? Dá uma nota de 0 a 10?',g:'Conferir a entrega antes de perguntar.'}],
  davi:[{p:2,t:'Não avisou que o convênio pede guia',q:'Só um documento com foto.',g:'Alguns convênios pedem guia antes da consulta.'}],rita:[],gui:[],clara:[]};
