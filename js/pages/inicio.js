@@ -77,8 +77,8 @@ function steps(){const o=O(),s=STP(),ed=can('editar'),d=draftAg(),pub=(s.dr&&AG(
   !ed?{k:'pv',i:'hand',n:'Responder o que espera você',d:'Tudo num lugar só, com um toque.',b:'Responder',on:!!s.done.pv}
   :pub||d?{k:'pub',i:'rocket',n:`Publicar ${nome(pub||d)}`,d:'Revise o rascunho e coloque no ar.',b:'Revisar',on:!!(pub&&pub.status!=='rascunho')}
   :{k:'mais',i:'plus',n:'Criar mais um IAgente',d:'Conte o que ele vai fazer e a Iara monta.',b:'Criar',on:!!s.done.mais}]}
-function stepsHtml(){const s=STP(),L=steps(),n=L.filter(x=>x.on).length,cur=L.findIndex(x=>!x.on&&!x.off);if(s.hide)return '';
- return `<section class="in-st" id="in-st" aria-label="Primeiros passos"><div class="in-sh"><h2>Primeiros passos</h2><span class="num">${n} de 3</span><button class="iconbtn" data-act="in-sthide" aria-label="Esconder os primeiros passos" data-tip="Esconder">${ic('x','s')}</button></div>
+function stepsHtml(fx){const s=STP(),L=steps(),n=L.filter(x=>x.on).length,cur=L.findIndex(x=>!x.on&&!x.off);if(s.hide&&!fx)return '';
+ return `<section class="in-st" id="in-st" aria-label="Primeiros passos"><div class="in-sh"><h2>Primeiros passos</h2><span class="num">${n} de 3</span>${fx?'':`<button class="iconbtn" data-act="in-sthide" aria-label="Esconder os primeiros passos" data-tip="Esconder">${ic('x','s')}</button>`}</div>
  <ol>${L.map((x,i)=>`<li class="${x.on?'on':''} ${i===cur?'cur':''} ${s.fresh===x.k?'new':''}"><button data-act="in-step" data-k="${x.k}" ${x.off?'aria-disabled="true"':''} aria-label="${esc(x.n)}${x.on?', feito':''}"><span class="in-c" aria-hidden="true">${x.on?`<svg viewBox="0 0 24 24"><path d="M5 12.5l4.4 4.4L19 7.3"/></svg>`:ic(x.i,'s')}</span><span class="in-t"><b>${esc(x.n)}</b><span>${x.on?'Feito':esc(x.d)}</span></span>${x.on||x.off?'':`<span class="in-go" aria-hidden="true">${esc(x.b)}${ic('arrow-right','s')}</span>`}</button></li>`).join('')}</ol></section>`}
 
 /* ---------- a frase do topo responde ao estado real: quem espera, o que falta publicar, ou tudo em dia ---------- */
@@ -99,10 +99,18 @@ function goalHtml(){const o=O(),g=o.goal,ed=can('editar');if(!g)return `<section
  <p class="in-gs"><b class="num">${g.p}% hoje</b><span>${falta>0?`faltam ${falta} pontos`:'meta batida'} · ${g.prazo&&g.prazo!=='sem prazo'?`até ${esc(g.prazo)}`:'sem prazo'}${goalState(g)==='late'?' · <em>atrasada</em>':''}</span></p></section>`}
 function stageHtml(){const o=O();return `<section class="in-et" aria-label="Etapa do escritório"><div class="in-sh"><h2>Etapa</h2><a class="in-lk" href="#painel">Ver painel</a></div><p class="in-gt">${STAGES[o.stage]} <span class="num">${o.stage+1} de ${STAGES.length}</span></p><span class="in-seg" aria-hidden="true">${STAGES.map((x,i)=>`<i class="${i<=o.stage?'on':''}"></i>`).join('')}</span><p class="in-gs"><span>${NEXT[o.stage]}</span></p></section>`}
 
-function hero(){const o=O(),min=!!st.hmPanelMin,n=window.PV?PV.count():0,stp=stepsHtml();
+/* 3.29.1.1 · o banner com o vídeo da Iara volta por escolha: a pessoa vê o banner ou o resumo do dia, e os primeiros passos abrem junto do vídeo */
+function vidHtml(){const iara=AG('iara')||IARA;
+ return `<section class="in in-v" id="in" aria-label="Boas-vindas da Iara"><button class="btn s sm in-vt" data-act="hm-vid">${ic('calendar','s')}Ver o meu dia</button>
+ <div class="in-vl"><div class="in-vw"><span class="in-va">${face(iara,40)}</span><span class="in-vn"><b>Iara</b><span>Gerente do escritório · 4 min</span></span></div>
+ <h1 class="in-h"><span>${hello()}.</span> Vamos montar o seu escritório?</h1>
+ <div class="in-vv"><video id="in-video" controls playsinline preload="none" poster="img/iara-video.jpg" aria-label="Vídeo de boas-vindas da Iara"><source src="media/iara-boas-vindas.mp4" type="video/mp4"></video></div></div>
+ <aside class="in-r">${stepsHtml(1)}</aside></section>`}
+function hero(){if(st.hmVid)return vidHtml();const o=O(),min=!!st.hmPanelMin,n=window.PV?PV.count():0,stp=stepsHtml();
+ const vb=`<button class="btn s sm in-vt" data-act="hm-vid" aria-label="Ver vídeo da Iara" data-tip="Ver vídeo da Iara">${ic('play','s')}Ver vídeo da Iara</button>`;
  const tg=`<button class="iconbtn in-min" data-act="hm-panel-min" aria-expanded="${!min}" aria-label="${min?'Mostrar':'Recolher'} o resumo do dia" data-tip="${min?'Mostrar':'Recolher'}">${ic(min?'chevron-down':'chevron-up')}</button>`;
- if(min)return `<section class="in in-m" id="in" aria-label="Seu dia">${tg}<p><b>${hello()}.</b> ${n?`<a href="#pra-voce">${PV.nTx(n)} ${n===1?'espera':'esperam'} você</a>`:'Está tudo em dia.'}</p></section>`;
- return `<section class="in" id="in" aria-label="Seu dia">${tg}<div class="in-l"><div id="in-hi">${hiHtml()}</div>${n?`<div class="pv-l in-pv" id="in-pv">${PV.list(matchMedia('(max-width:767px)').matches?1:3)}</div>`:''}<div id="in-more">${moreHtml()}</div></div>
+ if(min)return `<section class="in in-m" id="in" aria-label="Seu dia">${vb}${tg}<p><b>${hello()}.</b> ${n?`<a href="#pra-voce">${PV.nTx(n)} ${n===1?'espera':'esperam'} você</a>`:'Está tudo em dia.'}</p></section>`;
+ return `<section class="in" id="in" aria-label="Seu dia">${vb}${tg}<div class="in-l"><div id="in-hi">${hiHtml()}</div>${n?`<div class="pv-l in-pv" id="in-pv">${PV.list(matchMedia('(max-width:767px)').matches?1:3)}</div>`:''}<div id="in-more">${moreHtml()}</div></div>
  <aside class="in-r">${stp}${goalHtml()}${stageHtml()}</aside></section>`}
 /* a resposta dada ali muda só o que mudou: frase, ligação e cartões dos IAgentes */
 window.hmPv=()=>{const h=document.getElementById('in-hi');if(!h)return;h.innerHTML=hiHtml();document.getElementById('in-more').innerHTML=moreHtml();cardsPatch()};
@@ -351,6 +359,10 @@ Object.assign(A,{
   if(p&&!(window.TKX?TKX.parseD(p):/^\d{2}\/\d{2}\/\d{4}$/.test(p))){const i=document.getElementById('gl-p');i.classList.add('bad');let e=document.getElementById('gl-er');if(!e){e=document.createElement('span');e.id='gl-er';e.className='err';e.setAttribute('role','alert');i.after(e)}e.textContent='Esta data não existe. Use dd/mm/aaaa, por exemplo '+fData(plusDays(30))+'.';i.focus();return}
   const old=o.goal;o.goal={t,p:old?old.p:0,prazo:p||'sem prazo'};st.drawer=null;toast('Meta salva',()=>{o.goal=old;render()});render()},
  'hm-panel-min'(){st.hmPanelMin=!st.hmPanelMin;render()},
+ 'hm-vid'(){const v=document.getElementById('in-video');if(v){try{v.pause()}catch(e){}}const on=!st.hmVid;st.hmVid=on;render();
+  const e=document.getElementById('in');if(e&&!RM())e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const b=e&&e.querySelector('.in-vt');if(b)b.focus({preventScroll:true});
+  if(on){const nv=document.getElementById('in-video');if(nv){const pr=nv.play();if(pr&&pr.catch)pr.catch(()=>{})}}},
  'hm-rename'(el){st.pop=null;st.editing='team:'+el.dataset.id;tmPatch(el.dataset.id);setTimeout(()=>{const i=document.getElementById('tn-'+el.dataset.id);if(i){i.focus({preventScroll:true});const n=i.value.length;i.setSelectionRange(n,n)}},30)},
  'hm-cancel'(){const id=String(st.editing||'').replace(/^team:/,'');st.editing=null;tmPatch(id)},
  'hm-min'(el){const t=TEAM(el.dataset.id);t.min=!t.min;st.pop=null;render()},
