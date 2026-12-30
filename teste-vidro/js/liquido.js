@@ -4,7 +4,8 @@
 const H=document.documentElement,root=document.getElementById('root');if(!root)return;
 const lig=()=>H.classList.contains('lg');
 const T=window.LQ_TESTE||'';
-const chromium=T!=='safari'&&/Chrome\/\d/.test(navigator.userAgent)&&!/CriOS|iPhone|iPad/.test(navigator.userAgent);
+/* a lente por filtro SVG (url) no backdrop-filter às vezes não desenha nada no Chrome, nem o desfoque, e o navegador não avisa. Fica só para teste (LQ_TESTE='cheio'); o vidro usa o desfoque do CSS em todo navegador */
+const chromium=T==='cheio'&&/Chrome\/\d/.test(navigator.userAgent);
 const menos=q=>{try{return matchMedia(q).matches}catch(e){return false}};
 const parado=()=>menos('(prefers-reduced-motion: reduce)')||H.classList.contains('a11y-rm');
 const opaco=()=>menos('(prefers-reduced-transparency: reduce)');
@@ -34,7 +35,7 @@ function filtro(w,h,r,o){
  svg.appendChild(g);cache.set(id,g);
  if(cache.size>14){const v=cache.keys().next().value;cache.get(v).remove();cache.delete(v)}
  return id}
-const SUP=[['.bnav',{n:'n',bz:16,s:52,b:7,bb:.6,cor:1},'nav'],['.top',{n:'t',bz:14,s:44,b:7,bb:.6,cor:1,cel:1},'nav'],['.pop',{n:'p',cr:.5,bz:26,s:74,b:13,bb:.7}],['.palette',{n:'l',bz:32,s:96,b:14,bb:.8}],['.modal',{n:'m',bz:32,s:96,b:14,bb:.8}],['.drawer',{n:'g',bz:32,s:96,b:15,bb:.8}]];
+const SUP=[['.bnav',{n:'n',bz:16,s:52,b:9,bb:.6,cor:1},'nav'],['.pop',{n:'p',cr:.5,bz:26,s:74,b:13,bb:.7}],['.palette',{n:'l',bz:32,s:96,b:14,bb:.8}],['.modal',{n:'m',bz:32,s:96,b:14,bb:.8}],['.drawer',{n:'g',bz:32,s:96,b:15,bb:.8}]];
 /* aparelho que não aguenta: se os quadros passam de 26 ms com a lente ligada, ela sai e fica o vidro com desfoque simples até fechar a aba */
 let nivel=1;try{if(T!=='cheio'&&sessionStorage.getItem('lq-simples')==='1')nivel=0}catch(e){}
 let vendo=0;
@@ -48,7 +49,7 @@ function acende(e){if(e.__esp)return;e.__esp=1;setTimeout(()=>{const f=()=>{e.__
 function refrata(){
  if(!chromium){descansa(lig()&&!!root.querySelector('.cbp,.drawer,.modal,.palette,.pop'));return}const on=lig()&&!opaco()&&!!nivel;let n=0,painel=false;
  for(const [q,o,tipo] of SUP){const e=root.querySelector(q);if(!e)continue;
-  const w=e.offsetWidth,h=e.offsetHeight;if(!on||(o.cel&&innerWidth>767)||(tipo==='nav'&&root.querySelector('.cbp,.drawer,.modal,.palette'))||!w||!h||n>=3||(tipo!=='nav'&&w>=innerWidth-2)){if(e.dataset.lq){delete e.dataset.lq;['backdrop-filter','--lq-f'].forEach(p=>e.style.removeProperty(p))}continue}
+  const w=e.offsetWidth,h=e.offsetHeight;if(!on||(tipo==='nav'&&root.querySelector('.cbp,.drawer,.modal,.palette'))||!w||!h||n>=3||(tipo!=='nav'&&w>=innerWidth-2)){if(e.dataset.lq){delete e.dataset.lq;['backdrop-filter','--lq-f'].forEach(p=>e.style.removeProperty(p))}continue}
   n++;if(tipo!=='nav'){painel=true;if(!e.dataset.lq&&!e.__ok){acende(e);continue}}const r=Math.round(parseFloat(getComputedStyle(e).borderTopLeftRadius)||0),id=filtro(w,h,r,o);if(e.dataset.lq===id)continue;e.dataset.lq=id;if(tipo!=='nav')vigia(350);
   if(tipo==='nav')e.style.setProperty('--lq-f',`url(#${id})`);else e.style.setProperty('backdrop-filter',`url(#${id}) saturate(${o.cr||1.6})`,'important')}
  descansa(painel||(lig()&&!!root.querySelector('.cbp,.drawer,.modal,.palette,.pop')))}
@@ -64,7 +65,9 @@ function gota(){const n=root.querySelector('.bnav'),a=n&&n.offsetWidth&&n.queryS
 const ALTO='.pop,.palette,.modal,.drawer,.cbp,.cb-col,.toast',VIDRO=ALTO+',.top,.bnav,.card,.tblwrap,.list,.tk-card,.crm-col,.db2-side,.tc2 .tc-fr,.tc-new,.pv-l,.pr-card,.cx:not(.open),.chn,.chm-wrap,.cvp-hero,.pm-map,.k-caminho,.ap-new,.ap-tc,.ap-card,.cf-me,.cf-nav,.cf-card:not(.cf-see),.cf-sec,.lj-ft,.lj-top,.lj-c,.lg-vit,.lg-need,.nt-card,.cn-card,.ta-w,.btn.s,.phx-k';
 const L=document.createElement('div');L.id='lq-luz';L.setAttribute('aria-hidden','true');L.innerHTML='<i></i><b><i></i></b>';document.body.appendChild(L);const [g1,bb]=L.children,g2=bb.firstChild;
 let alvo=null,ex=0,ey=0,raf=0,ret=null,solta=0;
-function apaga(){alvo=null;ret=null;L.classList.remove('on')}
+/* a moldura de luz acompanha o tamanho da peça: se o cartão cresce ou encolhe com o ponteiro parado, mede de novo na hora */
+const ro=window.ResizeObserver?new ResizeObserver(()=>{if(alvo&&ret){ret=null;mede();if(ret)pede()}}):null,olha=()=>{if(!ro)return;ro.disconnect();if(alvo){ro.observe(alvo);const c=root.querySelector('.content');if(c&&c!==alvo)ro.observe(c)}};
+function apaga(){alvo=null;ret=null;olha();L.classList.remove('on')}
 function mede(){const r=alvo.getBoundingClientRect();if(r.width<4||r.height<4){apaga();return}
  let t=0,b=innerHeight,l=0,d=innerWidth,p=alvo.parentElement;while(p&&p!==root){const c=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(c.overflowY+c.overflowX)){const q=p.getBoundingClientRect();t=Math.max(t,q.top);b=Math.min(b,q.bottom);l=Math.max(l,q.left);d=Math.min(d,q.right)}p=p.parentElement}
  if(!alvo.matches(ALTO+',.top,.bnav')){const f=document.querySelector('.top');if(f)t=Math.max(t,f.getBoundingClientRect().bottom);const n=document.querySelector('.bnav');if(n&&n.offsetWidth)b=Math.min(b,n.getBoundingClientRect().top)}
@@ -73,8 +76,8 @@ function mede(){const r=alvo.getBoundingClientRect();if(r.width<4||r.height<4){a
 function passo(){raf=0;if(!alvo||!alvo.isConnected||!lig()){apaga();return}if(!ret)mede();if(!ret)return;const t=`translate(${ex-ret.left}px,${ey-ret.top}px)`;g1.style.transform=g2.style.transform=t;L.classList.add('on')}
 const pede=()=>{if(!raf)raf=requestAnimationFrame(passo)};
 function acha(e){const x=e.target&&e.target.closest?e.target.closest(VIDRO):null;return x&&!x.closest('.strip')?x:null}
-addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!lig())return;ex=e.clientX;ey=e.clientY;const a=acha(e);if(a!==alvo){if(!a){apaga();return}alvo=a;ret=null;L.classList.toggle('alto',a.matches(ALTO))}if(alvo)pede()},{passive:true});
-addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!lig())return;const a=acha(e);if(!a)return;clearTimeout(solta);alvo=a;ret=null;ex=e.clientX;ey=e.clientY;L.classList.toggle('alto',a.matches(ALTO));L.classList.remove('toque');void L.offsetWidth;L.classList.add('toque');pede();solta=setTimeout(apaga,620)},{passive:true});
+addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!lig())return;ex=e.clientX;ey=e.clientY;const a=acha(e);if(a!==alvo){if(!a){apaga();return}alvo=a;ret=null;olha();L.classList.toggle('alto',a.matches(ALTO))}if(alvo)pede()},{passive:true});
+addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!lig())return;const a=acha(e);if(!a)return;clearTimeout(solta);alvo=a;ret=null;olha();ex=e.clientX;ey=e.clientY;L.classList.toggle('alto',a.matches(ALTO));L.classList.remove('toque');void L.offsetWidth;L.classList.add('toque');pede();solta=setTimeout(apaga,620)},{passive:true});
 document.addEventListener('mouseleave',apaga);
 let rol=0;addEventListener('scroll',()=>{if(alvo)apaga();if(chromium&&rol<3&&nivel&&!vendo&&root.querySelector('.bnav[data-lq]')){rol++;vigia(60)}},{passive:true,capture:true});
 

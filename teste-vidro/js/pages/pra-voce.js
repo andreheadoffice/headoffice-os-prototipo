@@ -27,7 +27,7 @@ function fromNeeds(o){return (o.needs||[]).map(n=>{/* quem ainda é rascunho ou 
   urg:n.warn?0:n.kind==='falha'?1:3,b,free:n.kind==='parado',wait:n.wait}})}
 function fromTasks(o){const K=window.TKX;if(!K)return [];const S=K.S(),open=new Set((o.needs||[]).map(n=>n.id));
  return S.list.filter(t=>!t.demo&&((t.c==='voce'&&!(t.needId&&open.has(t.needId)))||(t.c==='revisao'&&t.who.t==='a'))).map(t=>{const a=t.who.t==='a'?AG(t.who.id)||IARA:null,rev=t.c==='revisao';
-  return {id:'t:'+t.id,src:'task',ref:t.id,ags:a?[a]:[],a:a||(t.who.id==='Você'?{name:euNome(),nophoto:1}:{name:t.who.id}),who:a?a.name:t.who.id,role:a?a.role:'Da equipe',age:t.asked?rel(t.asked):K.late(t)?'':`até ${t.due.slice(0,5)}`,q:rev?(t.rvq||`Pronto para você aprovar: ${t.t}`):t.t,x:rev?(t.rvx||'Leia e diga se pode seguir.'):(t.need||'Está em Precisa de você e só anda com a sua resposta.'),s:t.t,w:K.late(t)?`Atrasada: era para ${t.due.slice(0,5)}`:'',kind:rev?'revisao':'tarefa',
+  return {id:'t:'+t.id,src:'task',ref:t.id,ags:a?[a]:[],a:a||(t.who.id==='Você'?{name:euNome(),nophoto:1}:{name:t.who.id}),who:a?a.name:t.who.id,role:a?a.role:'Da equipe',age:t.asked?rel(t.asked):K.late(t)?'':`até ${t.due.slice(0,5)}`,q:rev?(t.rvq||`Pronto para você aprovar: ${t.t}`):t.t,x:rev&&t.resp?t.resp:rev?(t.rvx||'Leia e diga se pode seguir.'):(t.need||'Está em Precisa de você e só anda com a sua resposta.'),s:t.t,w:K.late(t)?`Atrasada: era para ${t.due.slice(0,5)}`:'',kind:rev?'revisao':'tarefa',
    urg:K.late(t)?1:2,b:rev?[{k:'aprovar',l:'Aprovar',p:1,i:'check'},{k:'ver',l:t.rv?'Ler o texto':'Ver a tarefa'}]:[a?{k:'seguir',l:'Pode seguir',p:1,i:'check'}:{k:'resolvi',l:'Já resolvi',p:1,i:'check'},{k:'ver',l:'Abrir a tarefa'}],free:rev||!!a,...(rev?{freeL:'Pedir mudança',freeP:'O que precisa mudar?'}:{})}})}
 function fromRuns(){const X=window.TKX2;if(!X)return [];return X.X().ex.filter(e=>e.st==='need').map(e=>{const p=X.PR(e.pid),S_=X.SP(e),s=S_[e.at]||['Seguir'],ag=(S_.slice(0,e.at).reverse().find(z=>z[1].t==='a')||[])[1],a=(ag&&AG(ag.id))||IARA;
   return {id:'e:'+e.id,src:'run',ref:e.id,ags:[a],a,who:a.name,role:`Processo ${p.n}`,age:rel(e.t),q:e.q||`${s[0]}?`,x:e.x||e.note||'O processo parou aqui e espera você.',s:e.q||s[0],w:e.w||'',kind:'aprov',urg:1,b:/^aprovar/i.test(s[0])?[{k:'ok',l:'Aprovar',p:1,i:'check'},{k:'nao',l:'Recusar'}]:[{k:'ok',l:'Já fiz, seguir',p:1,i:'check'},{k:'nao',l:'Parar aqui'}]}})}
@@ -66,7 +66,10 @@ function answer(id,k,v){const [s,...r]=id.split(':'),ref=r.join(':');
   if(k==='seguir'){K.advance(t,'Você disse que pode seguir.');return {m:`${K.whoName(t.who)} voltou ao trabalho.`,u(){desfez(t,ts,'Você desfez o “pode seguir”.','');return 'Desfeito. A tarefa espera você de novo.'}}}
   if(k==='texto'&&t.c==='voce'){K.pensa(t,v,'Nada foi feito ainda.');return {m:`${K.whoName(t.who)}: “Entendi, volto com isso.” Nada foi feito ainda.`,u(){desfez(t,ts,'Você retirou a resposta.','');return 'Resposta retirada. A pergunta voltou.'}}}
   if(k==='resolvi'){t.c='feita';t.need='';K.log(t,'Você marcou como resolvida.');return {m:'Resolvido. A tarefa foi para Concluída.',u(){desfez(t,ts,'Você reabriu a tarefa.','');return 'Tarefa reaberta.'}}}
-  if(k==='texto'){t.c='fazendo';K.log(t,`Você pediu uma mudança: “${v}”`);K.redo(t,v);return {m:`${K.whoName(t.who)} está mudando e avisa quando terminar.`,u(){desfez(t,ts,'Você retirou o pedido de mudança.',(t.v||1)>(ts.v||1)?'Vale a versão de antes.':'');return 'Pedido de mudança retirado.'}}}}
+  if(k==='texto'){const R=K.entende(t,v),nm=K.whoName(t.who);
+   /* segurar, comentar ou não dar para entender: quem escreveu responde, nada muda no texto e a tarefa continua esperando */
+   if(R.r){t.resp=R.r;K.log(t,`Você escreveu: “${v}”`);K.log(t,`${nm} respondeu: “${R.r}”`);return {m:`${nm}: “${R.r}”`,tm:'Recado guardado. Nada foi enviado.',keep:1,u(){desfez(t,ts,'Você apagou o recado.','')}}}
+   t.c='fazendo';K.log(t,`Você pediu uma mudança: “${v}”`);K.redo(t,v,R);return {m:`${K.whoName(t.who)} está mudando e avisa quando terminar.`,u(){desfez(t,ts,'Você retirou o pedido de mudança.',(t.v||1)>(ts.v||1)?'Vale a versão de antes.':'');return 'Pedido de mudança retirado.'}}}}
  if(s==='e'){const X=window.TKX2,e=X.X().ex.find(z=>z.id===ref);if(!e)return null;const es=snapO(e),p=X.PR(e.pid);
   if(k==='ok'){X.go(e);return {m:`Aprovado. “${p.n}” seguiu para o próximo passo.`,u(){X.halt(e);back(e,es);X.live(e);return `Aprovação desfeita. “${p.n}” parou e espera você.`}}}
   if(k==='nao'){e.st='err';e.hid=1;e.note='Você recusou. O processo parou aqui e nada foi enviado ao cliente.';X.live(e);return {m:`Recusado. “${p.n}” parou aqui.`,u(){back(e,es);X.live(e);return 'Recusa desfeita. A pergunta voltou.'}}}}
@@ -121,17 +124,20 @@ function abaixo(el){const o=[];for(let e=el,k=0;e&&k<4&&e.id!=='main';e=e.parent
 function patchHead(){const L=items(),n=L.length,h=document.getElementById('pv-ht');if(h){const [a,b]=headTx(n,L);h.textContent=a;document.getElementById('pv-hs').textContent=b;const e=document.getElementById('pv-e');if(e)e.innerHTML=n?'':empty()}
  badge();if(window.hmPv)hmPv()}
 const CX=()=>st.route.startsWith('tarefa-')?'tarefa':'',sync=()=>{if(window.TKX&&/^tarefas?(-|$)/.test(st.route))TKX.paint(1)};
+/* ninguém fica com o foco quando o pedaço da tela é trocado: ele vai para a pergunta (lida em voz alta), nunca para um botão que decide */
+const solto=()=>!document.activeElement||document.activeElement===document.body;
+const focaQ=n=>{const q=n&&n.querySelector('.pv-q');if(q){q.tabIndex=-1;q.style.outline=window.__kbd?'':'none';q.focus({preventScroll:true})}};
 let guard=0;/* depois de responder, a linha de baixo sobe: um toque repetido sem querer não responde a próxima */
 function settle(id,res,el){const it=el&&el.__it;if(!res)return;const S=res.s;
- if(res.keep){if(el)swap(el,row(items().find(x=>x.id===id),CX()));toast(res.m,()=>{res.u();render()});patchHead();return}
+ if(res.keep){if(el){const nw=swap(el,row(items().find(x=>x.id===id),CX()));if(solto())focaQ(nw)}toast(el&&res.tm||res.m,()=>{res.u();render();setTimeout(()=>{if(solto())focaQ(document.querySelector(`#main [data-pv="${CSS.escape(id)}"]`))},60)});patchHead();sync();return}
  const L=LOG().l,i=L.findIndex(x=>x.id===id);if(i>=0)L.splice(i,1);const d={id,m:res.m,s:S,go:res.go||null,t:now_()};L.unshift(d);undoOf.set(id,res.u);if(L.length>30)L.pop();
- if(el){const nw=swap(el,doneRow(d,1));const u=nw.querySelector('.pv-un');if(window.__kbd&&u)u.focus()}
+ if(el){const nw=swap(el,doneRow(d,1));const u=nw.querySelector('.pv-un');if(u&&(window.__kbd||solto()))u.focus({preventScroll:true})}
  const lv=document.getElementById('pv-live');if(lv)lv.textContent=res.m;patchHead();sync();return d}
 /* responde de qualquer tela; opt.toast mostra o aviso com Desfazer quando a lista não está à vista */
 function resolve(id,k,v){const it=items().find(x=>x.id===id);if(!it)return false;const res=answer(id,k,v);if(!res)return false;res.s=it.s;const el=document.querySelector(`#main [data-pv="${CSS.escape(id)}"]`);const u=res.u;
  if(el)settle(id,res,el);else{settle(id,res,null);if(!res.keep)toast(res.m,()=>undo(id))}return true}
 function undo(id){const f=undoOf.get(id);if(!f)return;undoOf.delete(id);const dz=f();if(typeof dz==='string')setTimeout(()=>toast(dz),0);const l=LOG();l.l=l.l.filter(x=>x.id!==id);const el=document.querySelector(`#main [data-pvd="${CSS.escape(id)}"]`),it=items().find(x=>x.id===id);
- if(el&&it&&!el.closest('.pv-log')){const n=swap(el,row(it,CX()));patchHead();sync();if(window.__kbd)n.querySelector('.pv-bt')?.focus();const lv=document.getElementById('pv-live');if(lv)lv.textContent='Desfeito. '+it.s+' voltou para a fila.'}else{if(seq&&it&&!seq.includes(id))seq.unshift(id);render()}}
+ if(el&&it&&!el.closest('.pv-log')){const n=swap(el,row(it,CX()));patchHead();sync();if(window.__kbd||solto())focaQ(n);const lv=document.getElementById('pv-live');if(lv)lv.textContent='Desfeito. '+it.s+' voltou para a fila.'}else{if(seq&&it&&!seq.includes(id))seq.unshift(id);render()}}
 Object.assign(A,{
  'pv-do'(el){if(performance.now()<guard)return;const id=el.dataset.id,k=el.dataset.k,it=items().find(x=>x.id===id);if(!it)return;if(k==='ver'||k==='abrir'){openSrc(it);return}
   guard=performance.now()+420;resolve(id,k,el.dataset.v)},
@@ -142,7 +148,7 @@ Object.assign(A,{
 FORMS['pv-send']=f=>{const i=f.querySelector('textarea'),v=i.value.trim();if(!v){i.classList.add('bad');i.setAttribute('aria-invalid','true');i.placeholder='Escreva algo antes de enviar';i.focus();return}st.pvTx=null;resolve(f.dataset.id,'texto',v)};
 /* a pergunta voltou por outro caminho: a resposta de antes sai da lista das respondidas */
 const esquece=L=>{const l=LOG();l.l=l.l.filter(x=>!L.includes(x.id));L.forEach(id=>undoOf.delete(id))};
-window.PV={esquece,forTask,items,count,byAgent,resolve,undo,answerNeed,row,list,nTx,badge,openSrc};
+window.PV={focaQ,esquece,forTask,items,count,byAgent,resolve,undo,answerNeed,row,list,nTx,badge,openSrc};
 })();
 /* menu da setinha no celular: o esmaecer do fim some quando a pessoa chega na última linha */
 document.addEventListener('scroll',e=>{const p=e.target;if(p.id==='pop'&&p.classList.contains('pop-profile'))p.classList.toggle('fim',p.scrollTop+p.clientHeight>=p.scrollHeight-6)},true);

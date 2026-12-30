@@ -101,19 +101,50 @@ function pensa(t,v,nada,nd){stop(t);const L=steps(t),i=L.findIndex(x=>x.st==='wa
 function despensa(t){const z=t.pz,o=O(),L=steps(t),i=L.findIndex(x=>x.pz),p=L[i-1];if(!z)return;L.splice(i,1);if(p&&z.st){p.st=z.st;p.s=z.s}t.need=z.need;t.c='voce';delete t.pz;if(z.nd&&!o.needs.some(n=>n.id===z.nd.id))o.needs.unshift(z.nd);log(t,'Você quis decidir agora. A pergunta voltou.')}
 /* ---------- pedir mudança: o texto muda de verdade, com o que mudou marcado ---------- */
 const limpo=s=>s.replace(/\[\[(.*?)\|(.*?)\]\]/g,(_,o,n)=>n).replace(/ {2,}/g,' ').trim();
-/* compara palavra por palavra e marca [[antes|depois]] */
-function marca(a,b){const A_=a?a.split(' '):[],B_=b?b.split(' '):[],n=A_.length,m=B_.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=A_[i]===B_[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+/* compara frase por frase; a que mudou pouco é marcada por palavra, a que mudou muito aparece inteira: antes e depois */
+function marca(a,b){const F=x=>(x.match(/[^.!?]+[.!?]*\s*/g)||(x?[x]:[])).map(z=>z.trim()).filter(Boolean),X=F(a),Y=F(b),o=[];let x=[],y=[];const n=X.length,m=Y.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=X[i]===Y[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+ const f=()=>{const p=x.join(' '),q=y.join(' ');if(p||q){const w=marcaP(p,q),c=w.replace(/\[\[.*?\]\]/g,' ').split(/\s+/).filter(Boolean).length;o.push(p&&q&&c>=.6*Math.max(p.split(' ').length,q.split(' ').length)?w:`[[${p}|${q}]]`)}x=[];y=[]};let i=0,j=0;
+ while(i<n||j<m){if(i<n&&j<m&&X[i]===Y[j]){f();o.push(X[i]);i++;j++}else if(j<m&&(i>=n||D[i][j+1]>D[i+1][j]))y.push(Y[j++]);else x.push(X[i++])}f();return o.join(' ')}
+/* palavra por palavra, marcado como [[antes|depois]] */
+function marcaP(a,b){const A_=a?a.split(' '):[],B_=b?b.split(' '):[],n=A_.length,m=B_.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=A_[i]===B_[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
  const o=[];let i=0,j=0,x=[],y=[];const f=()=>{if(x.length||y.length)o.push(`[[${x.join(' ')}|${y.join(' ')}]]`);x=[];y=[]};while(i<n||j<m){if(i<n&&j<m&&A_[i]===B_[j]){f();o.push(A_[i]);i++;j++}else if(j<m&&(i>=n||D[i][j+1]>D[i+1][j])){y.push(B_[j++])}else x.push(A_[i++])}f();return o.join(' ')}
-function reescreve(t,v){const f=norm(v),old=t.rv.map(limpo).filter(Boolean);let L=old.slice(),B=t.rvb?t.rvb.map(x=>x.slice(0,2)):null,k='';const fim=x=>{L.push(x)};
- if(/curt|resum|menor|enxut|enxug|objetiv/.test(f)){if(t.rv2)L=t.rv2.map(limpo);else if(L.length>1){/* sai o parágrafo mais longo, nunca a abertura */const i=L.reduce((m,x,k)=>k&&x.length>(m?L[m].length:0)?k:m,0);L[i]=''}k='Ficou mais curto.'}
- if(B&&/instagram|insta\b|rede social|redes/.test(f)&&!B.some(x=>x[0]==='Instagram')){const s=B.find(x=>x[0]==='Site'),n=s?Math.max(1,Math.round(s[1]*.3)):3;if(s)s[1]-=n;B.push(['Instagram',n,1]);fim(`Do Instagram vieram ${n} contatos. Antes, eles estavam somados com os do site.`);k='Os contatos do Instagram agora aparecem separados.'}
- if(B&&/anterior|novembro|compar|mes passado/.test(f)){const n=B.reduce((s,x)=>s+x[1],0);fim(`No mês anterior foram ${n-8} contatos. Este mês teve 8 a mais.`);k=k||'Entrou a comparação com o mês anterior.'}
- if(!B&&/preco|valor|quanto|custa/.test(f)){fim('No atacado, o cento da coxinha sai por R$ 98.');k=k||'Entrou o preço.'}
- if(!B&&/prazo|data|dia\b|entrega/.test(f)){fim('A gente precisa de 5 dias para preparar.');k=k||'Entrou o prazo.'}
- if(/formal|seri|profission/.test(f)&&!/inform|menos formal/.test(f)){L=L.map(x=>x.replace(/^Oi!/,'Olá!').replace(/\bpra\b/g,'para').replace('Me diga','Informe').replace(/\bvocês\b/g,'a sua equipe'));k=k||'Ficou mais formal.'}
- if(L.join('|')===old.join('|')&&!(B&&B.some(x=>x[2]))){fim(`${B?'Observação':'Obs.'}: ${v.charAt(0).toLowerCase()+v.slice(1).replace(/[.\s]+$/,'')}.`);k='O seu pedido entrou no fim, para você conferir.'}
- const N=Math.max(old.length,L.length);t.rv=[...Array(N)].map((_,i)=>marca(old[i]||'',L[i]||''));if(B)t.rvb=B;t.rv2=null;t.dif=1;return k}
-function redo(t,v){t.end='revisao';t.steps=steps(t).filter(x=>!x.rd);t.steps.forEach(x=>x.st='ok');t.steps.push({t:'Mudar o que você pediu',s:`“${v}”`,st:'run',rd:1},{t:'Mandar de novo para você aprovar',s:'',st:'todo',rd:1});t.v=(t.v||1)+1;t.ask=v;const k=t.rv?reescreve(t,v):'';t.rvx=t.rv?`Versão ${t.v}. ${k} O que mudou está marcado.`:`Versão ${t.v}, com a mudança que você pediu.`;run(t,2600)}
+/* o que a pessoa escreve em Pedir mudança é um recado para o IAgente, nunca texto do cliente. Daqui só sai uma mudança
+   com frase nossa, ou uma resposta curta. Nenhuma palavra do recado entra na mensagem. */
+const JEITO=[['o orçamento',/orcament/,['Mande a data e o número de pessoas. O orçamento volta no mesmo dia.','Quer um orçamento? É só dizer a data e quantas pessoas vão.']],['o prazo',/antecedenc|cozinh|agenda/,['Peça com 5 dias de antecedência para garantir o seu dia.','Com 5 dias de antecedência, o seu dia está garantido.']],['a reserva',/reserv/,['Posso guardar um dia para vocês?','Qual dia eu guardo para vocês?']],['os produtos',/salgad|doces|gelad|verao|event/,['Os salgados e doces gelados já podem entrar no próximo evento da sua empresa.','Vai ter evento neste verão? A gente leva salgados e doces gelados.']]];
+const VERBO='tira tire tirar remove remova remover retira retire corta corte cortar apaga apague exclui troca troque trocar muda mude mudar mudanca refaz refaca reescreve reescreva substitui corrige corrija arruma arrume ajusta ajuste encurta encurte resume resuma simplifica coloca coloque colocar inclui inclua acrescenta adiciona separe separa segura segure espera espere aguarda manda mande deixa deixe curto claro simples direto formal preco prazo'.split(' ');
+/* um erro de dedo (letra trocada, faltando ou sobrando) não pode mudar o sentido do pedido */
+const dedo=(a,b,sub)=>{if(a===b)return true;const n=a.length,m=b.length;if(Math.abs(n-m)>1)return false;let i=0;while(i<n&&i<m&&a[i]===b[i])i++;const r=(x,y)=>a.slice(i+x)===b.slice(i+y);return r(1,0)||r(0,1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&r(2,2))||(!!sub&&r(1,1))};
+const FORA=/^(mud|troc|trech|part|fras|text|favor|deix|coloc|sobre|paragraf|quer|ficar|precis|fique|melhor|clar|simpl|diret|curt|menor|menos|resum|enxut|formal|tire|tira|retir|remov|cort|apag|pouco|muito|assim|agora|comec|final|dizer|diga|falar|fale|escrev|reescrev|separ|mensag|inform|profiss|pedido|empres|cliente|mais|gost|ainda|depois|primeir|manda|segur|esper)/;
+const SEGURA=/\b(segur[ae]\w*|esper[ae]\w*|aguard\w+|paus[ae]\w*|pera|calma|depois (eu )?(vejo|te|falo|digo|olho|decido)|vou (falar|ver|pensar|confirmar|checar|perguntar|conversar|olhar)|deixa (quieto|para depois|pra depois|parado)|(nao|nunca) (\w+ )?(manda|mande|mandar|envia|envie|enviar|publica|publique|solta|solte|dispara|dispare|aprovo)|ainda nao|nao ainda)\b/;
+const TIRA=/\b(tir[aeo]\w*|remov\w+|retir\w+|cort[ae]\w*|apag\w+|exclu\w+)\b/,MUDA=/\b(troc\w+|troqu\w+|mud\w+|refaz\w*|refac\w+|reescrev\w+|substitu\w+|corrig\w+|corrij\w+|arrum\w+|ajust\w+|encurt\w+|resum\w+|simplific\w+)\b/;
+const QUAL=/\b(mais|menos|muito|bem) (curt|long|clar|simpl|diret|formal|inform|lev|alegr|anima|energi|profission|seri|objetiv|enxut|resumi)|\b(curto|enxuto|objetivo)\b/,POE=/\b(coloc\w+|coloqu\w+|inclu\w+|acrescent\w+|adicion\w+|bota|bote|poe|ponha|fala|fale|diz|diga|falta|faltou|separ[ae])\b/;
+const RUIM=/\b(nao (gostei|curti|ficou bom|ta bom|esta bom)|ruim|horrivel|feio|pessimo|fraco|estranho|droga|merda|porcaria|bosta|lixo|odiei|detestei|credo|porra|caralho|idiota|burr[oa]|inutil)\b/,BOM=/\b(gostei|amei|adorei|lindo|otimo|perfeito|legal|top|show|excelente|maravilhoso|boa|bom|parabens|mandou bem)\b/;
+/* acha a frase de que o recado fala */
+function acheTrecho(L,W){const P=L.map(x=>x.match(/[^.!?]+[.!?]*\s*/g)||[x]);let b=null;W.forEach(w=>P.forEach((S,i)=>S.forEach((s,j)=>norm(s).split(/[^a-z0-9]+/).forEach(z=>{if(z.length<5)return;const k=w.length>5?Math.min(7,w.length-1):w.length;if((z.startsWith(w.slice(0,k))||dedo(w,z,w.length>7))&&(!b||w.length>b.n))b={i,j,n:w.length,z}}))));return b?{...b,P}:null}
+/* entende o recado: {L,B,k} quando dá para mudar de verdade; {r} quando é para segurar, conversar ou perguntar de volta */
+function entende(t,v){let f=' '+norm(v).replace(/[^a-z0-9]+/g,' ').trim()+' ';f=f.split(' ').map(w=>w.length>3&&!VERBO.includes(w)&&!/^(certa|corte|cortes|perto|muita|medo)$/.test(w)?VERBO.find(z=>z.length>3&&z.length>=w.length-(w.length>4)&&(w.length>4||z.length===4)&&dedo(w,z,0)&&z[0]===w[0])||w:w).join(' ');
+ const old=(t.rv||[]).map(limpo).filter(Boolean),seg=SEGURA.test(f),sem=/\bsem (a|o|as|os|falar|essa|esse|parte)\b/.test(f),tira=TIRA.test(f)||sem,mexe=/\bnao (\w+ )?(tir|remov|cort|mud|troc|mex)\w*/.test(f),pede=!mexe&&(tira||MUDA.test(f)||QUAL.test(f)||POE.test(f)),ruim=RUIM.test(f);
+ const W=f.split(' ').filter(w=>w.length>4&&!FORA.test(w)&&!VERBO.includes(w)),fim=seg?' Não mando nada antes do seu ok.':'';let L=old.slice(),B=t.rvb?t.rvb.map(x=>x.slice(0,2)):null,k='',vi=null;
+ if(pede||(ruim&&!seg&&W.length)){if(!t.rv)return pede?{k:'',L:null,B:null}:{r:'Entendi que não ficou bom. O que eu mudo primeiro?'};
+  if(B&&/\b(instagram|insta|redes?)\b/.test(f)&&!tira&&!B.some(x=>x[0]==='Instagram')){const s=B.find(x=>x[0]==='Site'),n=s?Math.max(1,Math.round(s[1]*.3)):3;if(s)s[1]-=n;B.push(['Instagram',n,1]);L.push(`Do Instagram vieram ${n} contatos. Antes, eles estavam somados com os do site.`);k='Os contatos do Instagram agora aparecem separados.'}
+  if(B&&!k&&!tira&&/\b(anterior|novembro|compar\w+|mes passado)\b/.test(f)){const n=B.reduce((s,x)=>s+x[1],0);L.push(`No mês anterior foram ${n-8} contatos. Este mês teve 8 a mais.`);k='Entrou a comparação com o mês anterior.'}
+  if(!k&&(vi=acheTrecho(L,W))){const S=vi.P[vi.i],s=S[vi.j].trim(),J=JEITO.find(x=>x[1].test(norm(s))&&x[1].test(vi.z)),nm=J?J[0]:'esse assunto';let n=null;
+   if(tira)n='';else if(J){const o=J[2].filter(x=>norm(x)!==norm(s));n=/\bcurt|encurt|resum|enxut/.test(f)?o.sort((x,y)=>x.length-y.length)[0]:o[0]}
+   if(n!==null){S[vi.j]=n?n+' ':'';L[vi.i]=S.join('').replace(/\s+/g,' ').trim();k=n?`Mudou o trecho sobre ${nm}.`:`Saiu o trecho sobre ${nm}.`}}
+  if(!k&&!vi&&/\b(curt|encurt|resum|menor|enxut|objetiv)/.test(f)){if(t.rv2)L=t.rv2.map(limpo);else if(L.filter(Boolean).length>1){/* sai o parágrafo mais longo, nunca a abertura */const i=L.reduce((m,x,q)=>q&&x.length>(m?L[m].length:0)?q:m,0);L[i]=''}k='Ficou mais curto.'}
+  if(!k&&!tira&&!B&&(POE.test(f)||/\b(com|quero|falta) (o )?(preco|prazo)/.test(f))){if(/\b(preco|valor|quanto custa|custa)\b/.test(f)&&!old.some(x=>/R\$/.test(x))){L.push('No atacado, o cento da coxinha sai por R$ 98.');k='Entrou o preço.'}else if(/\b(prazo|entrega)\b/.test(f)&&!old.some(x=>/A gente precisa/.test(x))){L.push('A gente precisa de 5 dias para preparar.');k='Entrou o prazo.'}}
+  if(!k&&/\b(formal|serio|seria|profissional)\b/.test(f)&&!/menos formal/.test(f)){L=L.map(x=>x.replace(/^Oi!/,'Olá!').replace(/\bpra\b/g,'para').replace('Me diga','Informe').replace(/\bvocês\b/g,'a sua equipe'));k='Ficou mais formal.'}
+  if(k&&(L.join('|')!==old.join('|')||(B&&B.some(x=>x[2]))))return {k:k+fim,L,B,old}}
+ if(seg)return {r:'Combinado, não mando nada. O texto fica como está até você voltar.'};
+ if(mexe)return {r:'Certo, não mexo em nada. O texto espera o seu ok.'};
+ if(/^ (nao|nops|nem pensar|negativo|nunca)( nao)* $/.test(f))return {r:'Certo, não mando. Qual trecho você quer mudar?'};
+ if(ruim)return {r:'Entendi que não ficou bom. Qual trecho eu mudo primeiro?'};
+ if(vi)return {r:'Achei esse trecho. Você quer mais curto, mais direto ou sem ele?'};
+ if(pede)return {r:POE.test(f)&&!tira&&!MUDA.test(f)?'Não achei onde colocar. Em qual frase isso entra?':'Não achei isso no texto. Qual frase eu mudo?'};
+ if(BOM.test(f)&&!/\bnao\b/.test(f))return {r:'Que bom! Quando quiser, é só aprovar.'};
+ return {r:'Não entendi o que mudar. Me diga qual trecho e como você quer.'}}
+function reescreve(t,R){const N=Math.max(R.old.length,R.L.length);t.rv=[...Array(N)].map((_,i)=>marca(R.old[i]||'',R.L[i]||''));if(R.B)t.rvb=R.B;t.rv2=null;t.dif=1;return R.k}
+function redo(t,v,R){R=R||entende(t,v);if(R.r)return;delete t.resp;t.end='revisao';t.steps=steps(t).filter(x=>!x.rd);t.steps.forEach(x=>x.st='ok');t.steps.push({t:'Mudar o que você pediu',s:`“${v}”`,st:'run',rd:1},{t:'Mandar de novo para você aprovar',s:'',st:'todo',rd:1});t.v=(t.v||1)+1;t.ask=v;const k=t.rv?reescreve(t,R):'';t.rvx=t.rv?`Versão ${t.v}. ${k} O que mudou está marcado.`:`Versão ${t.v}, com a mudança que você pediu.`;run(t,2600)}
 /* conversa que ficou no meio (recarregou a página): continua de onde parou */
 const wake=()=>S().list.forEach(t=>{if(t.live&&!TM.has(kOf(t)))run(t)});
 
@@ -223,7 +254,7 @@ const hdHtml=t=>{const ed=can('responder');return `<div class="tk-hl"><h1 ${ed?`
 /* o texto que espera aprovação, com o que mudou marcado */
 const txHtml=t=>{if(!t.rv||!['revisao','feita'].includes(t.c))return '';const mk=t.rv.some(p=>p.includes('[[')),on=mk&&t.dif!==0&&t.c==='revisao',a=AG(t.who.id)||IARA;
  const p=s=>esc(s).replace(/\[\[(.*?)\|(.*?)\]\]/g,(_,o,n)=>on?`${o?`<del>${o}</del>`:''}${o&&n?' ':''}${n?`<ins>${n}</ins>`:''}`:n);
- return `<section class="tk-doc" aria-label="Texto para aprovar"><header>${face(a,24)}<b>${t.v>1?`Versão ${t.v}`:`O que ${art(a)} ${esc(a.name)} escreveu`}</b>${mk&&t.c==='revisao'?`<button class="tk-lk" data-act="tk-dif" data-id="${t.id}" aria-pressed="${on}" data-fk="df">${on?'Ver como vai ficar':'Ver o que mudou'}</button>`:''}</header>${t.ask&&t.c==='revisao'?`<p class="tk-askd">Você pediu: “${esc(t.ask)}”</p>`:''}${t.rvb?`<ul class="tk-br" aria-label="Contatos por origem">${t.rvb.map(([l,n,nv])=>`<li${nv&&on?' class="nv"':''}><span>${esc(l)}</span><i style="--n:${n/Math.max(...t.rvb.map(z=>z[1]))*100}%"></i><b class="num">${n}</b></li>`).join('')}</ul>`:''}${t.rv.map(p).filter(x=>x.trim()).map(x=>`<p>${x}</p>`).join('')}</section>`};
+ return `<section class="tk-doc" aria-label="Texto para aprovar"><header>${face(a,24)}<b>${t.v>1?`Versão ${t.v}`:`O que ${art(a)} ${esc(a.name)} escreveu`}</b>${mk&&t.c==='revisao'?`<button class="tk-lk" data-act="tk-dif" data-id="${t.id}" aria-pressed="${on}" data-fk="df">${on?'Ver como vai ficar':'Ver o que mudou'}</button>`:''}</header>${t.rvb?`<ul class="tk-br" aria-label="Contatos por origem">${t.rvb.map(([l,n,nv])=>`<li${nv&&on?' class="nv"':''}><span>${esc(l)}</span><i style="--n:${n/Math.max(...t.rvb.map(z=>z[1]))*100}%"></i><b class="num">${n}</b></li>`).join('')}</ul>`:''}${t.rv.map(p).filter(x=>x.trim()).map(x=>`<p>${x}</p>`).join('')}</section>`};
 const SI={ok:'check',run:'loader-circle',wait:'hand',err:'circle-x',todo:''};
 const iaHtml=t=>{if(!isA(t))return '';const a=AG(t.who.id)||IARA,L=steps(t),n=nOk(t);const off=['rascunho','pausado'].includes(a.status)&&t.c!=='feita';
  return `<section class="tk-ia" aria-label="Passos ${a.pron==='ela'?'da':'do'} ${esc(a.name)}"><header>${face(a,36)}<div><h2>${t.c==='afazer'?`O que ${art(a)} ${esc(a.name)} vai fazer`:t.live?`${cap(art(a))} ${esc(a.name)} está trabalhando`:`O que ${art(a)} ${esc(a.name)} fez`}</h2><p class="num">${n} de ${L.length} passos</p></div></header>${off?`<p class="tk-off">${ic('pause','s')}${a.status==='rascunho'?`${cap(art(a))} ${esc(a.name)} ainda é rascunho.`:`${cap(art(a))} ${esc(a.name)} está fora do ar.`} <a href="#agente-${a.id}">Colocar no ar</a></p>`:''}
@@ -298,7 +329,7 @@ Object.assign(A,{
  'tk-next'(el){move(el.dataset.id,el.dataset.k)},
  'tk-ed'(el){st.tkEd=el.dataset.k;paint();const i=V(st.tkEd==='t'?'tk-ti':'tk-di');if(i){i.focus();grow(i);const n=i.value.length;i.setSelectionRange(n,n)}},
  'tk-edx'(){const k=st.tkEd;st.tkEd=null;paint();document.querySelector(`[data-fk="${k==='t'?'tt':'ds'}"]`)?.focus()},
- 'tk-pz'(el){const t=T(el.dataset.id);if(!t||!t.pz)return;const nid=t.needId;despensa(t);if(window.PV){PV.esquece(['n:'+nid,'t:'+t.id]);PV.badge()}paint(1);const b=document.querySelector('#tk-ask .pv-bt');if(b)b.focus({preventScroll:true})},
+ 'tk-pz'(el){const t=T(el.dataset.id);if(!t||!t.pz)return;const nid=t.needId;despensa(t);if(window.PV){PV.esquece(['n:'+nid,'t:'+t.id]);PV.badge()}paint(1);/* o foco vai para a pergunta, nunca para uma opção: um Enter a mais não pode comprar */window.PV&&PV.focaQ(document.querySelector('#tk-ask [data-pv]'))},
  'tk-dif'(el){const t=T(el.dataset.id);t.dif=t.dif===0?1:0;paint()},
  'tk-new'(){openDrawer({k:'tk-new'});focusSoon('#tn-t')},
  'tn-dq'(el){const i=V('tn-d');i.value=el.dataset.v;i.classList.remove('bad');i.removeAttribute('aria-invalid');V('tn-de')?.remove();el.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===el)))},
@@ -362,7 +393,7 @@ document.addEventListener('pointermove',e=>{if(!pl)return;if(!pl.b.isConnected){
 const plEnd=ok=>{if(!pl)return;const p=pl;pl=null;p.tp.remove();p.b.classList.remove('pull');if(ok&&p.n)setDue(p.t,p.to);else p.b.style.width=p.w+'px'};
 document.addEventListener('pointerup',()=>plEnd(1));document.addEventListener('pointercancel',()=>plEnd(0));
 
-window.TKX={pensa,despensa,S,T,needMe,whoName,whoFace,late,colN,parseD,advance,log,stop,redo,run,paint,steps,gl,dueW,move,calHtml,SEEDS};
+window.TKX={entende,pensa,despensa,S,T,needMe,whoName,whoFace,late,colN,parseD,advance,log,stop,redo,run,paint,steps,gl,dueW,move,calHtml,SEEDS};
 /* ---------- Pedir à Iara: a frase da pessoa vira tarefa de verdade, com responsável e prazo ---------- */
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();/* mesmo tamanho da frase, para cortar pelos índices */
 const FD=s=>[...s].map(c=>fold(c)[0]||c).join('');

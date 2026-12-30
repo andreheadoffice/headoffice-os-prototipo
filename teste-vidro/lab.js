@@ -1,14 +1,15 @@
 /* Página de teste do vidro. Abre o protótipo em molduras de largura fixa e só aceita opções de uma lista curta (nada do endereço é executado).
    ?r=rota &t=claro|escuro &w=393 &h=852 &v=antes,a,b (antes = /previa/, a = bordas, b = bordas e vidro claro) &y=0,300 &g=0|1 (vidro) &sem=1 (sem refração, como no Safari)
-   &m=respiro|texto|quadros (mede e escreve o resultado) &p=1/4 (parte das rotas) */
+   &ab=busca|menu|janela|gaveta|iara (abre uma peça depois de carregar) &m=respiro|texto|quadros (mede e escreve o resultado) &p=1/4 (parte das rotas) */
 (()=>{const Q=new URLSearchParams(location.search),q=(k,d)=>Q.get(k)??d,num=(k,d,a,b)=>Math.min(b,Math.max(a,parseInt(q(k,d))||d));
-const R=(q('r','inicio').match(/^[\w@.-]{1,40}$/)||['inicio'])[0],T=q('t','claro')==='escuro'?'escuro':'claro',W=num('w',393,320,1600),H=num('h',852,300,1000),G=q('g','1')==='0'?'0':'1',Ys=q('y','0').split(',').map(x=>Math.max(0,parseInt(x)||0)).slice(0,8),V=q('v','antes,b').split(',').filter(x=>['antes','a','b'].includes(x)).slice(0,8),M=q('m',''),S=document.getElementById('s'),B=document.getElementById('q');
-const URLS={antes:'../previa/index.html',a:'index.html',b:'index.html?claro=1'},sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const R=(q('r','inicio').match(/^[\w@.-]{1,40}$/)||['inicio'])[0],T=q('t','claro')==='escuro'?'escuro':'claro',W=num('w',393,320,1600),H=num('h',852,300,1000),G=q('g','1')==='0'?'0':'1',Ys=q('y','0').split(',').map(x=>Math.max(0,parseInt(x)||0)).slice(0,8),V=q('v','antes,b').split(',').filter(x=>['raiz','antes','a','b'].includes(x)).slice(0,8),M=q('m',''),S=document.getElementById('s'),B=document.getElementById('q');
+const ABRE={busca:"st.palette=true;render()",menu:"document.querySelector('.top .avbtn').click()",janela:"st.modal={k:'newoffice'};render()",gaveta:"openDrawer({k:'tk-new'})",iara:"document.querySelector('.cb-fab,.bnav button').click()"}[q('ab','')]||'';
+const URLS={raiz:'../index.html',antes:'../previa/index.html',a:'index.html',b:'index.html?claro=1'},sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const guarda=['ho-glass','ho-a11y'].map(k=>[k,localStorage.getItem(k)]);
 function poe(){localStorage.setItem('ho-glass',G);let o={};try{o=JSON.parse(localStorage.getItem('ho-a11y')||'{}')}catch(e){}localStorage.setItem('ho-a11y',JSON.stringify({...o,tema:T}))}
 const volta=()=>guarda.forEach(([k,v])=>v==null?localStorage.removeItem(k):localStorage.setItem(k,v));
 if(q('sem','')==='1')sessionStorage.setItem('lq-simples','1');else sessionStorage.removeItem('lq-simples');sessionStorage.removeItem('x');
-async function abre(v,rot){const f=document.createElement('figure'),c=document.createElement('figcaption'),i=document.createElement('iframe');c.textContent=rot;i.width=W;i.height=H;i.src=URLS[v]+'#'+R;f.append(c,i);B.append(f);await new Promise(r=>{i.onload=r});return i}
+async function abre(v,rot){const f=document.createElement('figure'),c=document.createElement('figcaption'),i=document.createElement('iframe');c.textContent=rot;f.setAttribute('aria-hidden','true');i.width=W;i.height=H;i.src=URLS[v]+'#'+R;f.append(c,i);B.append(f);await new Promise(r=>{i.onload=r});return i}
 const FR=w=>w.document.querySelector('.frame');
 const rola=(w,y)=>{const f=FR(w);if(!f)return;f.style.scrollBehavior='auto';f.scrollTop=y};
 async function vai(w,r){w.eval('st.pop=null;st.modal=null;st.drawer=null');w.location.hash=r;await sleep(420)}
@@ -30,7 +31,7 @@ function texto(w){const d=w.document,cs=e=>w.getComputedStyle(e),P=c=>{const m=c
 async function quadros(w){const f=FR(w),D=[];f.style.scrollBehavior='auto';let a=0,y=0,dir=1;const max=Math.min(1500,f.scrollHeight-f.clientHeight);await new Promise(fim=>{const p=t=>{if(a)D.push(t-a);a=t;y+=dir*14;if(y>=max||y<=0)dir*=-1;f.scrollTop=y;D.length<220?w.requestAnimationFrame(p):fim()};w.requestAnimationFrame(p)});D.sort((x,y)=>x-y);
  const A=[];for(let i=0;i<8;i++){const b=w.document.querySelector('.top .avbtn'),t=performance.now();b.click();await new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));A.push(performance.now()-t);await sleep(260);w.document.body.click();w.eval('st.pop=null;render()');await sleep(160)}A.sort((x,y)=>x-y);
  return `rolar: meio ${D[110].toFixed(1)} ms, pior 5% ${D[209].toFixed(1)} ms · abrir o menu: meio ${A[4].toFixed(0)} ms`}
-(async()=>{poe();const pares=Ys.length>1&&V.length===1?Ys.map(y=>[V[0],y]):V.map((v,i)=>[v,Ys[i]??Ys[0]]);S.textContent='carregando';const F=[];for(const [v,y] of pares)F.push([v,y,await abre(v,({antes:'Antes',a:'Só bordas',b:'Vidro novo'})[v]+(y?' · rolado '+y:''))]);await sleep(1300);for(const [v,y,i] of F)rola(i.contentWindow,y);await sleep(500);volta();
+(async()=>{poe();const pares=Ys.length>1&&V.length===1?Ys.map(y=>[V[0],y]):V.map((v,i)=>[v,Ys[i]??Ys[0]]);S.textContent='carregando';const F=[];for(const [v,y] of pares)F.push([v,y,await abre(v,({raiz:'Raiz',antes:'Antes',a:'Só bordas',b:'Vidro novo'})[v]+(y?' · rolado '+y:''))]);await sleep(1300);for(const [v,y,i] of F)rola(i.contentWindow,y);await sleep(500);if(ABRE){for(const [,,i] of F)i.contentWindow.eval(ABRE);await sleep(1600)}volta();
  if(!M){S.textContent='pronto';return}
  if(M==='texto'){S.textContent=F.map(([v,y,i])=>v+'\n'+texto(i.contentWindow).join('\n')).join('\n\n')+'\nfim';return}
  if(M==='quadros'){let o='';for(let k=0;k<3;k++)for(const [v,y,i] of F){o+=v+' '+(k+1)+': '+await quadros(i.contentWindow)+'\n';S.textContent=o}S.textContent=o+'fim';return}
