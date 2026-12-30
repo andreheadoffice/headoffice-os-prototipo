@@ -252,7 +252,7 @@ new MutationObserver(re).observe(D.getElementById('root'),{childList:true});
 /* trocar de página ou de escritório não derruba a ligação: ela encolhe */
 addEventListener('hashchange',()=>{if(!S)return;if(S.st==='fim'||S.st==='nao')fecha();else minimiza(1)});
 {const r0=render;window.render=render=function(){const o=r0.apply(this,arguments);if(S&&O().id!==S.of)fecha();return o}}
-A['ag-call']=b=>{st.pop=null;if(D.querySelector('#root .pop'))render();liga(b.dataset.id)};A['chat-call']=()=>liga(st.chat.agent);
+A['ag-call']=b=>{st.pop=null;if(D.querySelector('#root .pop'))render();liga(b.dataset.id)};A['chat-call']=()=>{/* 3.29.2 · ligação pelo balão: o balão fecha antes, para a ligação abrir inteira, como pelo cartão */const id=st.chat.agent;if(st.chat.open){const f=document.querySelector('.frame'),y=f?f.scrollTop:0,wy=scrollY;st.chat.open=false;st.pop=null;render();if(f)f.scrollTop=y;if(scrollY!==wy)scrollTo(0,wy);liga(id);[60,320,640].forEach(t=>setTimeout(lugar,t));return}liga(id)};
 MODALS.call=m=>{const id=m.id;queueMicrotask(()=>{if(st.modal&&st.modal.k==='call'){st.modal=null;render()}liga(id)});return null};
 delete A.callgo;
 window.LIG={liga,abre,minimiza,encerra,fecha,impede,get s(){return S}};

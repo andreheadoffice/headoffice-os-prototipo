@@ -173,3 +173,6 @@ html.lg.a11y-light .pop{background:linear-gradient(155deg,rgba(255,255,255,.75),
 }
 /* avisos no celular: 16 px acima da barra solta */
 @media(max-width:767px){html.lg:not(.lig-mini):not(.lig-aberta) .toasts{bottom:calc(var(--lq-barra,72px) + 16px)}}
+/* 3.29.2 · menus suspensos com vidro: fundo quase opaco, para os botões da página não aparecerem por trás */
+html.lg:not(.a11y-light) .pop{background:radial-gradient(260px 200px at 0 0,rgba(255,255,255,.07),transparent),rgba(28,28,28,.96)!important}
+html.lg.a11y-light .pop{background:rgba(250,250,250,.96)!important}
