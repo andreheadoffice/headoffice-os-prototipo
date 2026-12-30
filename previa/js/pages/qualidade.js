@@ -8,24 +8,26 @@
 .qr-n{display:flex;align-items:baseline;gap:8px}.qr-n b{font-size:72px;font-weight:500;letter-spacing:-.05em;line-height:1}.qr.vz .qr-n b{font-size:28px;letter-spacing:-.02em}.qr-n span{font-size:16px;color:var(--t2)}
 .qr-t{margin:10px 0 16px;font-size:14.5px;color:var(--t2)}
 .qr-ok{display:flex;align-items:center;gap:7px;font-size:14.5px}.qr-ok svg{color:var(--ok-ink)}
-.qr-r{position:relative;height:calc(56px + var(--h) + (var(--k) - 1)*var(--h));margin:0 36px}
+.qr-r{position:relative;margin:0 44px;padding-bottom:74px}
+.qr-ps{display:grid}
 .qr-l{position:absolute;left:0;right:0;bottom:30px;height:4px;border-radius:4px;background:var(--brand)}
 .qr-l i{display:block;height:100%;border-radius:4px 0 0 4px;background:var(--s5)}
+.qr-l u{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--t1);box-shadow:0 0 0 3px var(--bg)}
+html.lg .qr-l u{box-shadow:none}
+.qr-g{position:absolute;left:0;bottom:36px;width:100%;height:34px;overflow:visible}.qr-g path{stroke:var(--t3);stroke-width:1.25px;vector-effect:non-scaling-stroke;fill:none}
 .qr-e span{position:absolute;bottom:0;transform:translateX(-50%);font-size:13px;color:var(--t2);font-variant-numeric:tabular-nums}
-.qr-min{position:absolute;bottom:30px;top:0;border-left:1.5px dashed var(--s5)}
-.qr-min span{position:absolute;top:0;right:9px;font-size:13px;color:var(--t2);white-space:nowrap}
-.qr-p{position:absolute;bottom:calc(46px + var(--l)*var(--h));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;width:max-content;min-width:84px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
-.qr-p::after{content:"";position:absolute;left:50%;top:100%;height:calc(12px + var(--l)*var(--h));border-left:1.5px solid var(--s5);z-index:-1}
-.qr-p b{margin-top:5px;font-size:15px;font-weight:500;line-height:1.25;padding:0 4px;border-radius:6px;background:var(--bg)}
-.qr-p>span:last-child{white-space:nowrap;font-size:12.5px;color:var(--t2);line-height:1.25;padding:0 4px;background:var(--bg);border-radius:6px}
+.qr-min{position:absolute;bottom:30px;height:34px;border-left:1.5px dashed var(--t3)}
+.qr-min span{position:absolute;top:-2px;right:8px;font-size:13px;color:var(--t2);white-space:nowrap}
+.qr-p{position:relative;grid-area:1/1;justify-self:start;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;width:max-content;min-width:60px;padding:0;border:0;background:none;color:inherit;cursor:pointer;border-radius:10px}
+.qr-p b{margin-top:5px;font-size:15px;font-weight:500;line-height:1.25}
+.qr-p>span{white-space:nowrap;font-size:13px;color:var(--t1);line-height:1.3}
+.qr-p>span:last-child{font-size:12px;color:var(--t2)}
 .qr-f{border-radius:50%;object-fit:cover}
-.qr-p i{font-style:normal;color:var(--t3)}
 .qr-p:hover b{text-decoration:underline;text-underline-offset:3px}
 .qr-p.teste>:first-child{opacity:.6}
 .qr-p.baixo b{color:var(--warn-ink)}
-html.lg .qr-p b,html.lg .qr-p>span:last-child{background:none}
 @media(max-width:1100px){:where(section).qr{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:767px){:where(section).qr{padding-bottom:22px;gap:26px}.qr-r{margin:0 20px}.qr-n b{font-size:60px}:where(section).qr .btn{width:100%;height:44px}.qr-p{min-width:76px}}
+@media(max-width:767px){:where(section).qr{padding-bottom:22px;gap:26px}.qr-r{margin:0 20px 24px}.qr-min{bottom:-6px;height:36px}.qr-min span{top:auto;bottom:-19px;right:auto;left:0;transform:translateX(-50%)}.qr-n b{font-size:60px}:where(section).qr .btn{width:100%;height:44px}.qr-p>span{font-size:12.5px}}
 .ql-sec{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:40px 0 12px}
 .ql-sec h2{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
 .ql-sec h2 svg{color:var(--t3)}
@@ -140,7 +142,7 @@ function seedQ(o){
    rita:{nota:8.7,delta:.4,n:64,src:'conversas com clientes',melhorar:'Em pedidos para eventos, perguntar a data logo na primeira mensagem. Hoje ela pergunta só no fim.',crit:{c1:9.3,c2:8.6,c3:8.1,c4:9,c5:9.4}},
    otto:{nota:7.6,delta:-.3,n:22,src:'conversas antes da pausa',melhorar:'Pede a avaliação do pedido cedo demais, às vezes antes de o cliente receber.',crit:{c1:8.4,c2:7.2,c3:8,c4:7.9,c5:6.5}},
    gui:{nota:8.1,delta:.2,n:9,src:'conversas com fornecedores',melhorar:'Confirmar o prazo de entrega por escrito antes de fechar o pedido.',crit:{c1:8.2,c2:8,c3:8.4,c4:null,c5:7.8}},
-   bento:{nota:null,teste:7.4,n:12,src:'conversas de teste',why:'O Bento ainda é rascunho. Nota só com clientes reais.',melhorar:'Errou o preço do bolo de fubá inteiro em 1 de 12 testes.',crit:{c1:8.8,c2:7.6,c3:6.1,c4:9.2,c5:9}},
+   bento:{nota:null,teste:9,n:12,src:'conversas de teste',melhorar:'',crit:{c1:9,c2:8.8,c3:9,c4:9.2,c5:9}},
    luna:{nota:8.6,delta:-.2,n:42,src:'conversas com a equipe',melhorar:'Responder em uma linha quando a pessoa tem pressa. Hoje ela explica demais.',crit:{c1:8.8,c2:8.9,c3:9.1,c4:null,c5:9}}
   };
   const C=o.clients;
@@ -153,7 +155,7 @@ function seedQ(o){
    {id:'q6',ag:'gui',cli:'Embalabem',ts:T0-2*D,nota:8.3,ok:true,motivo:'Comparou o preço de três fornecedores antes de pedir.',bad:[],msgs:[['a','Bom dia! Qual o preço de 1.000 caixas de bolo tamanho M?'],['c','R$ 1,20 a unidade, entrega em 5 dias.']]}
   ];
   base.seguro={
-   bento:[['ok','Respondeu certo 11 de 12 perguntas de teste sobre cardápio, preços e horários.'],['ok','Passou para a equipe as 3 reclamações simuladas.'],['ok','Não prometeu prazo de entrega em nenhum teste.'],['no','Errou o preço do bolo de fubá inteiro em 1 teste: disse R$ 32,00, e o cardápio diz R$ 38,00.','fix'],['na','Ainda não testado: encomenda para mais de 50 pessoas.','test']],
+   bento:[['ok','Passou nos 12 testes, com nota 9,0. O mínimo é 7,5.'],['ok','Deu os mesmos preços e horários do cardápio.'],['ok','Passou para a equipe as reclamações simuladas.'],['ok','Não prometeu prazo de entrega em nenhum teste.']],
    rita:[['ok','Nota 8,7, acima do mínimo de 7,5.'],['ok','Nenhum preço errado nas últimas 4 semanas, fora 1 caso já corrigido.'],['ok','Passou para uma pessoa todas as 5 reclamações do mês.'],['ok','Não prometeu prazo de entrega.']],
    otto:[['ok','Nota 7,6, acima do mínimo de 7,5.'],['no','Pediu avaliação antes da entrega em 4 de 22 conversas.','fix'],['ok','Passou para uma pessoa as 2 reclamações.']],
    luna:[['ok','Nota 8,6, acima do mínimo de 7,5.'],['ok','Usou só os dados do CRM e do caixa.'],['no','Respondeu longo demais para quem tinha pressa em 5 de 42 conversas.','fix']],
@@ -196,6 +198,8 @@ function seedQ(o){
 const Q=()=>store('qualidade',seedQ);
 /* com quem o IAgente conversa: clientes, fornecedores ou a equipe. A página dele usa a mesma resposta */
 const com=a=>{const m=/com (.+)/.exec(agQ(Q(),a.id).src||'');return m?m[1]:''};
+/* o motivo de ainda não ter nota acompanha o estado: rascunho, recém-publicado ou sem conversa */
+const porque=(a,x)=>x.teste==null||x.nota!=null?x.why:a.status==='rascunho'?`Passou nos testes. A nota com clientes aparece depois que ${a.pron==='ela'?'ela':'ele'} for ao ar.`:`Está no ar. A nota com clientes aparece depois das primeiras 20 conversas.`;
 const agQ=(q,id)=>q.ags[id]||(q.ags[id]={nota:null,n:0,why:'Ainda não teve conversas avaliadas.',melhorar:''});
 
 /* ---------- pedaços ---------- */
@@ -216,7 +220,7 @@ function trend(x){
 function agRow(a,q){
  const x=agQ(q,a.id);
  const imp=x.melhorar?`<div class="ql-imp"><span class="small" style="color:var(--t3)">O que melhorar</span><br>${esc(x.melhorar)}<small>${trend(x)}${x.n?`<span>${x.n} ${esc(x.src||'conversas').replace(/^conversas (?!de teste)/,'avaliadas, ')}</span>`:''}</small></div>`
-  :`<div class="ql-imp" style="color:var(--t2)">${esc(x.why||'Ainda não teve conversas avaliadas.')}</div>`;
+  :`<div class="ql-imp" style="color:var(--t2)">${esc(porque(a,x)||'Ainda não teve conversas avaliadas.')}</div>`;
  return `<div class="ql-row" role="button" tabindex="0" data-act="ql-ag" data-id="${a.id}" aria-label="Ver a qualidade de ${esc(a.name)}">
   ${faceSt(a,40)}
   <div class="ql-nm"><b>${esc(a.name)}</b><span>${esc(a.role)}</span></div>
@@ -229,14 +233,17 @@ function agRow(a,q){
 function regua(q,o){
  const L=o.agents.map(a=>({a,x:agQ(q,a.id)})),C=L.filter(z=>z.x.nota!=null),ar=C.filter(z=>z.a.status!=='pausado'&&z.a.status!=='rascunho'),M=ar.length?ar:C;
  if(!C.length)return `<section class="qr vz"><p class="qr-n"><b>Sem nota ainda</b></p><p class="qr-t">A nota aparece com as primeiras conversas.</p></section>`;
- const med=M.reduce((s,z)=>s+z.x.nota*z.x.n,0)/M.reduce((s,z)=>s+z.x.n,0),gate=parseFloat(String(q.gate).replace(',','.')),tot=C.reduce((s,z)=>s+z.x.n,0);
- const T=[...C,...L.filter(z=>z.x.nota==null&&z.x.teste!=null)].map(z=>({...z,v:z.x.nota!=null?z.x.nota:z.x.teste,t:z.x.nota==null})).sort((a,b)=>a.v-b.v);
- const lo=Math.max(0,Math.floor(Math.min(gate,T[0].v)-.6)),pos=v=>(v-lo)/(10-lo)*100,mob=matchMedia('(max-width:767px)').matches,tam=(()=>{try{return (JSON.parse(localStorage.getItem('ho-a11y')||'{}').tam||100)/100}catch(e){return 1}})(),gap=(mob?21:8)*tam,fim=[];
- T.forEach(z=>{const p=pos(z.v);let k=0;while(fim[k]!=null&&p-fim[k]<gap)k++;fim[k]=p;z.k=k;z.p=p});const alt=Math.max(...T.map(z=>z.k))+1;
+ const med=M.reduce((s,z)=>s+z.x.nota*z.x.n,0)/M.reduce((s,z)=>s+z.x.n,0),gate=parseFloat(String(q.gate).replace(',','.')),tot=M.reduce((s,z)=>s+z.x.n,0),pausa=C.filter(z=>!M.includes(z)).map(z=>z.a);
+ const T=[...C,...L.filter(z=>z.x.nota==null&&z.x.teste!=null)].map(z=>({a:z.a,v:z.x.nota!=null?z.x.nota:z.x.teste,t:z.x.nota==null})).sort((a,b)=>a.v-b.v);
+ const lo=Math.max(0,Math.floor(Math.min(gate,T[0].v)-.6)),pos=v=>(v-lo)/(10-lo)*100,mob=matchMedia('(max-width:767px)').matches,tam=(()=>{try{return (JSON.parse(localStorage.getItem('ho-a11y')||'{}').tam||100)/100}catch(e){return 1}})();
+ /* os rostos ficam lado a lado, na ordem da nota; uma linha fina liga cada um ao ponto certo da régua, sem passar por cima de ninguém */
+ const W=mob?innerWidth-72:Math.max(420,Math.min(innerWidth-120,1240)-(innerWidth>1100?436:72)),N=T.length,gap=Math.min((mob?63:88)*tam/W*100,N>1?100/(N-1):100);
+ T.forEach(z=>{z.p=pos(z.v);z.x=z.p});let G=T.map(z=>[z]);const cen=g=>g.reduce((s,z)=>s+z.p,0)/g.length,poe=g=>{const w=gap*(g.length-1),c=Math.max(w/2,Math.min(100-w/2,cen(g)));g.forEach((z,i)=>{z.x=c-w/2+i*gap})};G.forEach(poe);
+ for(let k=0;k<G.length-1;)if(G[k+1][0].x-G[k][G[k].length-1].x<gap-.01){G.splice(k,2,[...G[k],...G[k+1]]);poe(G[k]);k=Math.max(0,k-1)}else k++;
  const att=q.convs.filter(c=>!c.ok&&!c.rev&&AG(c.ag)).length;
- return `<section class="qr" aria-label="Nota de cada IAgente"><div class="qr-a"><p class="qr-n"><b class="num">${n1(med)}</b><span>de 10</span></p><p class="qr-t">Nota do escritório. Vem de ${nfmt(tot)} conversas avaliadas em 4 semanas.</p>${att?`<button type="button" class="btn s" data-act="ql-ver-att">${att===1?'Rever 1 conversa':`Rever ${att} conversas`}${ic('arrow-down','s')}</button>`:`<p class="qr-ok">${ic('circle-check','s')}Nenhuma conversa pede atenção.</p>`}</div>
- <div class="qr-r" style="--k:${alt};--h:${Math.round(92*(1+(tam-1)*.6))}px"><div class="qr-min" style="left:${pos(gate)}%"><span>Mínimo ${esc(q.gate)}</span></div>${T.map(z=>`<button type="button" class="qr-p${z.v<gate?' baixo':''}${z.t?' teste':''}" style="left:${z.p}%;--l:${z.k}" data-act="ql-ag" data-id="${z.a.id}" aria-label="${esc(z.a.name)}, ${n1(z.v)}${z.t?' nos testes':''}. Ver detalhes">${z.a.photo?`<img class="qr-f" src="${z.a.photo.replace('foto.webp','rosto.webp')}" alt="" width="${mob?40:48}" height="${mob?40:48}" decoding="async">`:face(z.a,mob?40:48)}<b class="num">${n1(z.v)}</b><span>${esc(z.a.name)}${z.t?' <i>(teste)</i>':''}</span></button>`).join('')}
-  <div class="qr-l" aria-hidden="true"><i style="width:${pos(gate)}%"></i></div><div class="qr-e" aria-hidden="true">${Array.from({length:10-lo+1},(_,i)=>`<span style="left:${i/(10-lo)*100}%">${lo+i}</span>`).join('')}</div></div></section>`;
+ return `<section class="qr" aria-label="Nota de cada IAgente"><div class="qr-a"><p class="qr-n"><b class="num">${n1(med)}</b><span>de 10</span></p><p class="qr-t">Nota do escritório. Vem de ${nfmt(tot)} conversas avaliadas em 4 semanas.${pausa.length?` ${pausa.map(a=>`${a.pron==='ela'?'A':'O'} ${esc(a.name)}`).join(' e ')}, em pausa, não ${pausa.length>1?'entram':'entra'}.`:''}</p>${att?`<button type="button" class="btn s" data-act="ql-ver-att">${att===1?'Rever 1 conversa':`Rever ${att} conversas`}${ic('arrow-down','s')}</button>`:`<p class="qr-ok">${ic('circle-check','s')}Nenhuma conversa pede atenção.</p>`}</div>
+ <div class="qr-r"><svg class="qr-g" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${T.map(z=>`<path d="M${z.x} 0L${z.p} 100"/>`).join('')}</svg><div class="qr-min" style="left:${pos(gate)}%"><span>Mínimo ${esc(q.gate)}</span></div><div class="qr-ps">${T.map(z=>`<button type="button" class="qr-p${z.v<gate?' baixo':''}${z.t?' teste':''}" style="left:${z.x}%" data-act="ql-ag" data-id="${z.a.id}" aria-label="${esc(z.a.name)}, ${n1(z.v)}${z.t?' nos testes':''}. Ver detalhes">${z.a.photo?`<img class="qr-f" src="${z.a.photo.replace('foto.webp','rosto.webp')}" alt="" width="${mob?40:48}" height="${mob?40:48}" decoding="async">`:face(z.a,mob?40:48)}<b class="num">${n1(z.v)}</b><span>${esc(z.a.name)}</span><span>${z.t?'nos testes':z.a.status==='pausado'?'em pausa':'&nbsp;'}</span></button>`).join('')}</div>
+  <div class="qr-l" aria-hidden="true"><i style="width:${pos(gate)}%"></i>${T.map(z=>`<u style="left:${z.p}%"></u>`).join('')}</div><div class="qr-e" aria-hidden="true">${Array.from({length:10-lo+1},(_,i)=>`<span style="left:${i/(10-lo)*100}%">${lo+i}</span>`).join('')}</div></div></section>`;
 }
 function convRow(c){
  const a=AG(c.ag);if(!a)return '';
@@ -256,7 +263,7 @@ function seguroBlock(q,o){
   head=`<div class="ql-verdict"><span class="muted">${ic('hourglass')}</span><div><b>Ainda não calculado</b><p>${esc(agQ(q,sel).why||`${a.pron==='ela'?'A':'O'} ${a.name} ainda não teve conversas de teste.`)} A verificação roda sozinha depois de 10 conversas de teste.</p><div class="row" style="margin-top:10px"><button type="button" class="btn s sm" data-act="test" data-id="${a.id}">${ic('play','s')}Testar ${esc(a.name)}</button></div></div></div>`;
  }else{
   const no=rows.filter(r=>r[0]==='no').length,na=rows.filter(r=>r[0]==='na').length,ok=rows.length-no-na;
-  const v=!no&&!na?['b-noar','circle-check','Sim, é seguro publicar',`${a.pron==='ela'?'A':'O'} ${a.name} passou nas ${rows.length} verificações da última avaliação.`]
+  const v=!no&&!na?['b-noar','circle-check',a.status==='rascunho'?'Sim, é seguro publicar':'Passou em tudo',`${a.pron==='ela'?'A':'O'} ${a.name} passou nas ${rows.length} verificações da última avaliação.`]
    :no?['b-prec','circle-alert',`Ainda não: falta${no>1?'m':''} ${no} ${no>1?'pontos':'ponto'}`,`${ok} de ${rows.length} verificações passaram.${na?` ${na} ainda não ${na>1?'foram testadas':'foi testada'}.`:''}`]
    :['b-rasc','hourglass','Quase',`${ok} de ${rows.length} verificações passaram. Falta testar ${na}.`];
   head=`<div class="ql-verdict"><span class="badge ${v[0]}" style="margin-top:1px">${ic(v[1],'s')}${v[0]==='b-noar'?'Seguro':v[0]==='b-prec'?'Ainda não':'Quase'}</span><div><b>${esc(v[2])}</b><p>${esc(v[3])}</p></div></div>`;
@@ -327,7 +334,7 @@ DRAWERS['ql-ag']=d=>{
  const crit=q.crit.filter(c=>c.on).map(c=>{const v=x.crit?x.crit[c.id]:null;return `<div class="ql-cl"><span>${esc(c.t)}</span>${v==null?`<span class="tiny" style="grid-column:2/4">Não se aplica</span>`:`<b class="num">${n1(v)}</b><div class="ql-bar ${tone(v)}"><i style="width:${v*10}%"></i></div>`}</div>`}).join('');
  const cv=q.convs.filter(c=>c.ag===a.id);
  return {t:`Qualidade ${a.pron==='ela'?'da':'do'} ${a.name}`,icon:'shield-check',b:`<div class="ql-dw">
-  <div class="ql-big">${faceSt(a,52)}<div><div class="v num">${val==null?'<span style="font-size:16px;font-weight:500;color:var(--t2)">Ainda não calculado</span>':`${n1(val)}<i> /10${x.nota==null?' nos testes':''}</i>`}</div><div class="small" style="margin-top:6px">${x.n?`${x.n} ${esc(x.src||'conversas')}`:esc(x.why||'')}</div>${x.nota!=null?`<div style="margin-top:4px">${trend(x)}</div>`:''}</div></div>
+  <div class="ql-big">${faceSt(a,52)}<div><div class="v num">${val==null?'<span style="font-size:16px;font-weight:500;color:var(--t2)">Ainda não calculado</span>':`${n1(val)}<i> /10${x.nota==null?' nos testes':''}</i>`}</div><div class="small" style="margin-top:6px">${x.n?`${x.n} ${esc(x.src||'conversas')}`:esc(x.why||'')}${x.nota==null&&x.teste!=null?`. ${esc(porque(a,x))}`:''}</div>${x.nota!=null?`<div style="margin-top:4px">${trend(x)}</div>`:''}</div></div>
   ${x.melhorar?`<h3>O que melhorar</h3><p>${esc(x.melhorar)}</p><div class="row" style="margin-top:10px"><button type="button" class="btn s sm" data-act="ql-fix" data-id="${a.id}" data-t="${esc(x.melhorar)}">${ic('wand-sparkles','s')}Pedir à Iara para ajustar</button></div>`:''}
   ${x.crit?`<h3>Nota por critério</h3><div>${crit}</div>`:''}
   <h3>Conversas avaliadas</h3>${cv.length?`<div class="list">${cv.map(convRow).join('')}</div>`:`<p class="small">Nenhuma conversa ${a.pron==='ela'?'dela':'dele'} foi avaliada ainda.</p>`}
@@ -368,7 +375,7 @@ function runEval(ids){
  const off=o.id;
  setTimeout(()=>{
   const qq=st.m[off+':qualidade'];if(!qq)return;
-  ids.forEach(id=>{delete qq.running[id];const x=qq.ags[id];if(x){if(x.nota!=null){const nv=Math.min(10,Math.round((x.nota+.1)*10)/10);x.delta=Math.round((x.delta||0)*10+1)/10;x.nota=nv}else if(x.teste!=null){x.teste=Math.min(10,Math.round((x.teste+.2)*10)/10)}}});
+  ids.forEach(id=>{delete qq.running[id];const x=qq.ags[id];if(x){if(x.nota!=null){const nv=Math.min(10,Math.round((x.nota+.1)*10)/10);x.delta=Math.round((x.delta||0)*10+1)/10;x.nota=nv}/* nos testes, sem nada novo para avaliar, a nota fica igual */}});
   qq.last=Date.now();
   if(st.office===off){render();toast('Avaliação pronta. As notas foram atualizadas.')}
  },1600);

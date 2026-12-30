@@ -297,7 +297,13 @@ html.a11y-light .cx-sl{box-shadow:0 14px 36px rgba(0,0,0,.16)}
 /* a barra de salvar no claro: fundo claro, texto escuro */
 html.a11y-light .cf-dock{background:rgba(255,255,255,.96)!important;border-color:rgba(20,20,20,.16)!important;box-shadow:0 12px 32px rgba(0,0,0,.16)!important}
 html.a11y-light .cf-dock>span{color:#171717!important}html.a11y-light .cf-dock>span svg{color:var(--warn-ink)}html.a11y-light .cf-dock .btn.g{color:#171717!important}
+/* COMUM · pergunta aberta por cima de uma gaveta: a gaveta escurece junto e a pergunta fica ao lado dela, sem cobrir as opções */
+.drawer~.backdrop{z-index:102}html.lg .drawer~.backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(min-width:1180px){.drawer~.modal:not(.wide){left:calc((100vw - 540px)/2)}}
+.cell.so{cursor:default}.cell.so:not(.on):not(.wait){border-color:transparent;background:none}.chm-h .chm-lk{display:flex;gap:6px;align-items:flex-start;text-align:left}.chm-lk .i{flex:none;margin-top:2px}@media(max-width:767px){.chm-h:has(.chm-lk){flex-direction:column;align-items:flex-start;gap:6px}}
 .cv-bq{font-size:16px;font-weight:500;margin:28px 0 10px}
 .cvp-top .cl-seg{margin:0}
 .modal:has(#cf-ok) .consq{background:none;border:0;padding:0;margin:0 0 16px;font-size:15px;color:var(--t2);line-height:1.5}
 @media(max-width:767px){.cvp-top .cl-seg{flex:1 1 100%}.cx-sl{max-height:220px}}
+
+/* 3.29-p4 · motivo da espera com reticências quando não cabe (o texto solto num inline-flex não cortava com "…") */.cv-r .cv-why{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv-r .cv-why>svg{display:inline-block;vertical-align:-3px;margin-right:6px}

@@ -144,7 +144,7 @@ button.pm-i:hover{background:var(--s2);text-decoration-color:currentColor}
 .pm-gh .pm-tg .n{color:var(--t2);font-size:13px}
 .pm-gh .pm-tg img{border-radius:50%}
 .pm-gh>.s{margin-left:auto;font-size:13px;color:var(--t2);padding-right:112px}
-.pm-r{position:relative;display:grid;grid-template-columns:26px minmax(150px,1.35fr) minmax(104px,.55fr) minmax(140px,1.4fr) 104px 96px 52px 36px;align-items:center;gap:12px;min-height:46px;padding:0 4px 0 0;border-top:1px solid var(--line);font-size:14px;transition:background .12s}
+.pm-r{position:relative;display:grid;grid-template-columns:26px minmax(150px,1.35fr) minmax(164px,.55fr) minmax(140px,1.4fr) 104px 96px 52px 36px;align-items:center;gap:12px;min-height:46px;padding:0 4px 0 0;border-top:1px solid var(--line);font-size:14px;transition:background .12s}
 .pm-r:hover,.pm-r.sel{background:var(--s1)}
 .pm-r .q{display:flex;align-items:baseline;gap:8px;min-width:0;color:inherit;text-decoration:none;white-space:nowrap}
 .pm-r .q::after{content:"";position:absolute;inset:0}
@@ -153,6 +153,7 @@ button.pm-i:hover{background:var(--s2);text-decoration-color:currentColor}
 .pm-r .q b{font-weight:500;flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis}
 .pm-r .q span{color:var(--t3);font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .pm-r .et,.crm-tb .et{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--t2);white-space:nowrap}
+.pm-r .et{min-width:0}.pm-r .et>span:last-child{overflow:hidden;text-overflow:ellipsis}
 .pm-r .nx{color:var(--t2);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pm-r .pm-qd{font-size:13px;text-align:right}
 .pm-r .v{text-align:right;font-weight:500}
@@ -259,6 +260,7 @@ html.a11y-light.lg .pm-r:hover,html.a11y-light.lg .pm-r.sel{background:rgba(20,2
  .pm-h{display:grid;grid-template-columns:auto 1fr;justify-items:start;gap:0 8px;padding:6px 8px;min-height:44px}
  .pm-h b{grid-column:2;grid-row:1}.pm-h>:first-child{grid-column:1;grid-row:1}
  .pm-h .n{grid-column:2;grid-row:2}.pm-h .s{display:none}
+ html .pm-h b{white-space:normal;line-height:1.25;overflow-wrap:break-word}.pm-s>.pm-h{align-self:start}.pm-h>:first-child{align-self:start;margin-top:5px}
  .pm-d{padding:8px 6px 4px 0}
  .pm-d i{width:11px;height:11px;padding:1.5px;pointer-events:none}
  .pm-d i.x{box-shadow:inset 0 0 0 2px var(--pmb,var(--s1)),inset 0 0 0 3.2px var(--t4)}
@@ -553,7 +555,7 @@ html.a11y-up .phx-ki .ki{display:none}
 html.a11y-up .phx-ki .kd{white-space:normal;line-height:1.25}
 html.a11y-up .pm-r .q{flex-wrap:wrap;white-space:normal;gap:0 8px}
 html.a11y-up .pnl-hr .nm,html.a11y-up .pm-r .nx,html.a11y-up .pnl-li .tx,html.a11y-up .pnl-eq small{white-space:normal}
-html.a11y-up .pm-h .s{display:none}@media(max-width:767px){html.a11y-up .pm-s{grid-template-columns:150px 1fr}}html.a11y-up .pm-h b{white-space:nowrap}
+html.a11y-up .pm-h .s{display:none}@media(max-width:767px){html.a11y-up .pm-s{grid-template-columns:150px 1fr}}@media(min-width:768px){html.a11y-up .pm-h b{white-space:nowrap}}
 html.a11y-up .pnl-bar .seg button{white-space:nowrap}
 html.lg:not(.a11y-light) .phx-tools .crm-vt.on{background:rgba(255,255,255,.11)}
 /* com o pacote de Conversas: o menu único não entra de novo a cada aba, e a barra do painel tem três partes */

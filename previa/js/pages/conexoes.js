@@ -38,7 +38,7 @@ const dom=o=>String(o.name).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,
 function seed(o){
  const d=dom(o),L=(app,n,c,uso,ok=true,ext)=>({id:app+'-'+(++seq),app,n,c,uso,todos:false,ok,quem:o.owner,d:-20-seq*3,...ext});
  if(o.id==='sabor')return {contas:[
-   L('crm','CRM do escritório','Dados da HeadOffice',['luna'],false,{d:-62}),
+   L('crm','CRM do escritório','Dados da HeadOffice',['bento','rita'],true,{d:-62,pede:['luna']}),
    L('googlecalendar','Agenda da loja','agenda@'+d,['bento','rita']),
    L('gmail','E-mail de compras','compras@'+d,['gui']),
    L('gmail','E-mail de eventos','eventos@'+d,['rita']),
@@ -63,7 +63,13 @@ const app=c=>APPS[c.app]||APPS.sistema;
 const logo=(c,s)=>{const p=app(c);return p.b?brand(p.b,s):`<span class="cnx-lg" style="--s:${s}px" aria-hidden="true">${ic(p.i)}</span>`};
 const live=a=>a.status!=='rascunho'&&a.status!=='pausado';
 /* objetos que a página do IAgente já lê (integ e mcp): os mesmos da central, para o conserto valer nos dois lugares */
-function integ(a){return S().contas.filter(c=>!app(c).tec&&usa(c,a.id)).map(vista)}
+function integ(a){return S().contas.filter(c=>!app(c).tec&&(usa(c,a.id)||pede(c,a.id))).map(c=>pede(c,a.id)?vistaP(c,a):vista(c))}
+/* a conta funciona, mas este IAgente ainda não tem acesso: ele pede, e quem edita libera aqui, no Início, em Pra você ou na conversa */
+const pede=(c,id)=>(c.pede||[]).includes(id)&&!usa(c,id);
+function vistaP(c,a){return {id:c.id,app:c.app,pede:1,get n(){return c.n},get c(){return c.c},get u(){return c.c},get i(){return app(c).i},get ok(){return c.ok&&usa(c,a.id)},set ok(x){c.uso=c.uso.filter(z=>z!==a.id);c.pede=(c.pede||[]).filter(z=>z!==a.id);(x?c.uso:c.pede).push(a.id)}}}
+const pedidos=()=>S().contas.flatMap(c=>(c.pede||[]).map(AG).filter(a=>a&&pede(c,a.id)).map(a=>({c,a})));
+function libera(c,a,foco){const it=window.PV&&can('responder')&&PV.items().find(x=>x.kind==='falha'&&x.ags.some(z=>z.id===a.id));if(it&&PV.resolve(it.id,'acesso')){keep(null,foco);return}
+ const v=vistaP(c,a),old=a.status;v.ok=true;if(a.status==='erro')a.status='noar';keep(null,foco);toast(`${OA(a)} ${a.name} agora usa ${c.n}`,undo(()=>{v.ok=false;a.status=old}))}
 function mcp(a){return S().contas.filter(c=>app(c).tec&&usa(c,a.id)).map(vista)}
 const VW=new WeakMap();
 function vista(c){let v=VW.get(c);if(!v){v={id:c.id,app:c.app,get n(){return c.n},get c(){return c.c},get u(){return c.c},get i(){return app(c).i},get ok(){return c.ok},set ok(x){c.ok=x}};VW.set(c,v)}return v}
@@ -89,7 +95,7 @@ function page(sec){
  if(!SECS.includes(sec))sec='contas';const ed=can('editar'),s=S();
  const act=sec==='contas'?(s.contas.length?(ed?`<button type="button" class="btn ${s.contas.some(c=>!c.ok)?'s':'p'}" data-act="cnx-novo">${ic('plus','s')}${TX.conectar}</button>`:lockBtn(TX.conectar,LOCK_EDIT,'s')):'')
   :sec==='telefone'?(s.tel.length?(ed?`<button type="button" class="btn s" data-act="cnx-num">${ic('plus','s')}${TX.novoNum}</button>`:lockBtn(TX.novoNum,LOCK_EDIT,'s')):''):'';
- const bad=s.contas.filter(c=>!c.ok).length;
+ const bad=s.contas.filter(c=>!c.ok).length+pedidos().length;
  requestAnimationFrame(()=>{const n=document.querySelector('.cnx-tabs'),c=n&&n.querySelector('[aria-current=page]');if(c&&n.scrollWidth>n.clientWidth+1){const r=n.getBoundingClientRect(),k=c.getBoundingClientRect();if(k.right>r.right||k.left<r.left)n.scrollLeft+=k.right>r.right?k.right-r.right+2:k.left-r.left-2};const d=document.querySelector('.cnx-de'),e=d&&d.querySelector('[aria-checked=true],[aria-pressed=true],[aria-current]');if(e&&d.scrollWidth>d.clientWidth+1){const r=d.getBoundingClientRect(),k=e.getBoundingClientRect();if(k.right>r.right-16||k.left<r.left)d.scrollLeft+=k.left-r.left-16}});
  const tabs=`<nav class="cnx-tabs" aria-label="${TX.titulo}">${SECS.map(k=>`<a href="#conexoes${k==='contas'?'':'-'+k}" ${k===sec?'aria-current="page"':''}>${TX.abas[k]}${k==='contas'&&bad?`<span class="cnx-n" aria-label="${bad} para resolver">${bad}</span>`:''}</a>`).join('')}</nav>`;
  return `<div class="cnx" data-sec="${sec}"><header class="cnx-top"><div class="cnx-h"><div><h1>${TX.titulo}</h1><p>${TX.sub}</p></div><div class="acts">${act}</div></div>${tabs}</header>${{contas:pContas,telefone:pTel,levar:pLevar}[sec](ed)}</div>`}
@@ -99,11 +105,11 @@ let pop=null,nasceu=null;/* a célula que acabou de mudar ganha a animação uma
 function pContas(ed){
  const s=S(),A0=ags(),bad=s.contas.filter(c=>!c.ok);
  if(!s.contas.length)return vazio(ed);
- const aviso=bad.length?`<div class="cnx-av" role="status">${ic('triangle-alert')}<div><b>${esc(bad[0].n)} caiu</b><span>${app(bad[0]).para}. ${quem(bad[0]).length?`Quem usa: ${esc(nomes(quem(bad[0])))}.`:''}</span></div>${ed?`<button type="button" class="btn p" data-act="cnx-fix" data-id="${bad[0].id}">${ic('refresh-cw','s')}Reconectar</button>`:lockBtn('Reconectar',LOCK_EDIT,'s')}</div>`:'';
+ const aviso=bad.length?`<div class="cnx-av" role="status">${ic('triangle-alert')}<div><b>${esc(bad[0].n)} caiu</b><span>${app(bad[0]).para}. ${quem(bad[0]).length?`Quem usa: ${esc(nomes(quem(bad[0])))}.`:''}</span></div>${ed?`<button type="button" class="btn p" data-act="cnx-fix" data-id="${bad[0].id}">${ic('refresh-cw','s')}Reconectar</button>`:lockBtn('Reconectar',LOCK_EDIT,'s')}</div>`:pedidos().slice(0,1).map(({c,a})=>`<div class="cnx-av pd" role="status">${ic('key-round')}<div><b>${OA(a)} ${esc(a.name)} pede acesso ao ${esc(c.n)}</b><span>${quem(c).length?`${esc(nomes(quem(c)))} já ${quem(c).length>1?'usam':'usa'}. `:''}Com o acesso, ${ele(a)} termina o relatório de leads.</span></div>${ed?`<button type="button" class="btn p" data-act="cnx-liga" data-id="${c.id}" data-ag="${a.id}">Dar acesso</button>`:lockBtn('Dar acesso',LOCK_EDIT,'s')}</div>`).join('');
  const L=[...bad,...s.contas.filter(c=>c.ok)];
  const row=c=>{const on=A0.map(a=>usa(c,a.id)),last=on.lastIndexOf(true),q=quem(c);
-  const cells=A0.map((a,i)=>{const v=on[i],nw=pop===c.id+':'+a.id;const lab=`${a.name} ${v?'usa':'não usa'} ${c.n}`;
-   return `<td class="cnx-c${i<=last?' w':''}${i===last?' fim':''}"><button type="button" class="cnx-pt${v?' on':''}${v&&!c.ok?' bad':''}${nw?' nw':''}" role="switch" aria-checked="${v}" aria-label="${esc(lab)}" data-act="${ed?'cnx-liga':'locked'}" ${ed?`data-id="${c.id}" data-ag="${a.id}"`:`data-why="${LOCK_EDIT}"`} data-tip="${esc(ed?(v?`Tirar ${doa(a)} ${a.name}`:`Deixar ${oa(a)} ${a.name} usar`):LOCK_EDIT)}">${ic(v?(c.ok?'check':'triangle-alert'):'plus','s')}</button></td>`}).join('');
+  const cells=A0.map((a,i)=>{const v=on[i],nw=pop===c.id+':'+a.id,pd=pede(c,a.id);const lab=`${a.name} ${v?'usa':'não usa'} ${c.n}${pd?' e pede acesso':''}`;
+   return `<td class="cnx-c${i<=last?' w':''}${i===last?' fim':''}"><button type="button" class="cnx-pt${v?' on':''}${v&&!c.ok?' bad':''}${pd?' pd':''}${nw?' nw':''}" role="switch" aria-checked="${v}" aria-label="${esc(lab)}" data-act="${ed?'cnx-liga':'locked'}" ${ed?`data-id="${c.id}" data-ag="${a.id}"`:`data-why="${LOCK_EDIT}"`} data-tip="${esc(ed?(v?`Tirar ${doa(a)} ${a.name}`:pd?`Dar acesso ${a.pron==='ela'?'à':'ao'} ${a.name}`:`Deixar ${oa(a)} ${a.name} usar`):LOCK_EDIT)}">${ic(v?(c.ok?'check':'triangle-alert'):'plus','s')}</button></td>`}).join('');
   return `<tr class="${c.ok?'':'off'}${nasceu===c.id?' novo':''}"><th scope="row"><button type="button" class="cnx-ct" data-act="cnx-conta" data-id="${c.id}">${logo(c,40)}<span class="tx"><b>${esc(c.n)}</b><span>${c.ok?esc(c.c):`<em>${ic('triangle-alert','s')}Desconectada</em>`}</span></span></button></th>${cells}
    <td class="cnx-m"><button type="button" class="cnx-qm" data-act="cnx-conta" data-id="${c.id}" aria-label="${q.length?`Usada por ${esc(nomes(q))}`:'Ninguém usa ainda'}. Abrir ${esc(c.n)}">${q.length?`<span class="cnx-fs">${q.slice(0,4).map(a=>face(a,30)).join('')}</span>${q.length>4?`<span class="mais">+${q.length-4}</span>`:''}`:'<span class="nin">Ninguém usa</span>'}${ic('chevron-right','s')}</button></td></tr>`};
  return `${aviso}<div class="cnx-bw" tabindex="0" role="region" aria-label="Quem usa cada conta"><table class="cnx-b" style="--n:${A0.length}"><caption class="sr">Contas nas linhas, IAgentes nas colunas. O botão no cruzamento liga ou desliga.</caption>
@@ -116,7 +122,7 @@ DRAWERS['cnx-conta']=d=>{const c=conta(d.id);if(!c)return null;const p=app(c),ed
  return {t:c.n,b:`<div class="cnx-dw">
   <div class="cnx-dh">${logo(c,56)}<div><b>${esc(p.n)}</b><span>${esc(c.c)}</span></div>${c.ok?`<span class="badge b-noar">${ic('check','s')}Conectada</span>`:`<span class="badge b-err">${ic('triangle-alert','s')}Desconectada</span>`}</div>
   ${c.ok?'':`<div class="cnx-av in">${ic('triangle-alert')}<div><b>Precisa entrar de novo</b><span>${p.para}.</span></div>${ed?`<button type="button" class="btn p" data-act="cnx-fix" data-id="${c.id}">${ic('refresh-cw','s')}Reconectar</button>`:''}</div>`}
-  <section><h3>Quem usa</h3><div class="cnx-us">${ags().map(a=>`<label class="cnx-u">${face(a,36)}<span class="tx"><b>${esc(a.name)}</b><span>${esc(a.role)}</span></span><span class="switch"><input type="checkbox" ${usa(c,a.id)?'checked':''} ${ed&&!c.todos?'':'disabled'} data-act-change="cnx-dliga" data-id="${c.id}" data-ag="${a.id}" aria-label="${esc(a.name)} usa ${esc(c.n)}"><span></span></span></label>`).join('')||`<p class="small">${TX.semAg}</p>`}
+  <section><h3>Quem usa</h3><div class="cnx-us">${ags().map(a=>`<label class="cnx-u">${face(a,36)}<span class="tx"><b>${esc(a.name)}</b><span>${pede(c,a.id)?'Pede acesso':esc(a.role)}</span></span><span class="switch"><input type="checkbox" ${usa(c,a.id)?'checked':''} ${ed&&!c.todos?'':'disabled'} data-act-change="cnx-dliga" data-id="${c.id}" data-ag="${a.id}" aria-label="${esc(a.name)} usa ${esc(c.n)}"><span></span></span></label>`).join('')||`<p class="small">${TX.semAg}</p>`}
    ${ags().length?`<label class="cnx-u todos"><span class="cnx-lg" style="--s:36px">${ic('users')}</span><span class="tx"><b>Todos, e os próximos também</b><span>IAgente novo já entra usando esta conta.</span></span><span class="switch"><input type="checkbox" ${c.todos?'checked':''} ${ed?'':'disabled'} data-act-change="cnx-todos" data-id="${c.id}" aria-label="Todos os IAgentes usam ${esc(c.n)}"><span></span></span></label>`:''}</div></section>
   <section><h3>O que ela deixa fazer</h3>${perms(p)}</section>
   <section><h3>Nome desta conta</h3><form class="cnx-rn" data-form="cnx-nome" data-id="${c.id}"><label class="sr" for="cnx-nm">Nome</label><input class="inp" id="cnx-nm" value="${esc(c.n)}" maxlength="40" autocomplete="off" ${ed?'':'disabled'}><button class="btn s" type="submit" ${ed?'':'disabled'}>Salvar</button></form><p class="small">Ajuda a separar duas contas do mesmo app.</p></section></div>`,
@@ -265,14 +271,14 @@ Object.assign(A,{
  /* da página do IAgente: passar o número para ele ou deixar que ligue */
  'cnx-tag'(el){const t=S().tel.find(x=>x.id===el.dataset.t),a=AG(el.dataset.ag);recebe(t,a.id)}
 });
-function muda(c,a,v,foco){const old=c.uso.slice(),tod=c.todos;if(c.todos){c.uso=ags().map(x=>x.id);c.todos=false}if(v){if(!c.uso.includes(a.id))c.uso.push(a.id)}else c.uso=c.uso.filter(x=>x!==a.id);
+function muda(c,a,v,foco){if(v&&pede(c,a.id)){pop=c.id+':'+a.id;libera(c,a,foco);pop=null;return}const old=c.uso.slice(),tod=c.todos;if(c.todos){c.uso=ags().map(x=>x.id);c.todos=false}if(v){if(!c.uso.includes(a.id))c.uso.push(a.id)}else c.uso=c.uso.filter(x=>x!==a.id);
  pop=c.id+':'+a.id;keep(null,foco);pop=null;toast(v?`${a.name} agora usa ${c.n}`:`${a.name} não usa mais ${c.n}`,undo(()=>{c.uso=old;c.todos=tod}))}
 function recebe(t,id){if(!t||t.recebe===id)return;const old=[t.recebe,t.ligam.slice()],a=AG(id),b=AG(t.recebe);t.recebe=id;if(!t.ligam.includes(id))t.ligam.push(id);pop='r:'+id;keep(null,`[data-act="cnx-recebe"][data-ag="${id}"]`);pop=null;
  toast(`${a.name} atende o ${t.num}${b?`. ${b.name} ${old[1].includes(b.id)?'ainda pode ligar':'não atende mais'}`:''}`,undo(()=>{t.recebe=old[0];t.ligam=old[1]}))}
 function ligam(t,a,v,old){t.ligam=v?[...t.ligam,a.id]:t.ligam.filter(x=>x!==a.id);pop='l:'+a.id;keep(null,`[data-act="cnx-ligam"][data-ag="${a.id}"]`);pop=null;toast(v?`${a.name} pode ligar pelo ${t.num}`:`${a.name} não liga mais pelo ${t.num}`,undo(()=>{t.ligam=old}))}
 Object.assign(CHANGES,{
  'cnx-dliga'(el){const c=conta(el.dataset.id),a=AG(el.dataset.ag);muda(c,a,el.checked,`[data-act-change="cnx-dliga"][data-ag="${a.id}"]`)},
- 'cnx-todos'(el){const c=conta(el.dataset.id),v=el.checked;keep(()=>{c.todos=v},'[data-act-change="cnx-todos"]');toast(v?`Todos usam ${c.n}, inclusive os próximos`:`${c.n} volta a valer só para quem você escolher`,undo(()=>{c.todos=!v}))},
+ 'cnx-todos'(el){const c=conta(el.dataset.id),v=el.checked;if(v)pedidos().filter(x=>x.c===c).forEach(x=>libera(c,x.a));keep(()=>{c.todos=v},'[data-act-change="cnx-todos"]');toast(v?`Todos usam ${c.n}, inclusive os próximos`:`${c.n} volta a valer só para quem você escolher`,undo(()=>{c.todos=!v}))},
  'cnx-hora'(el){const t=S().tel[ui().num],k=el.dataset.k,o=t[k];t[k]=el.value||o;toast('Horário salvo',undo(()=>{t[k]=o}))},
  'cnx-pega'(el){const u=ui(),k=el.dataset.k;keep(()=>{if(el.checked)u.sel[k]=1;else delete u.sel[k]},`[data-act-change="cnx-pega"][data-k="${CSS.escape(k)}"]`)},
  'cnx-tzs'(el){const m=st.modal,k=el.dataset.k;m.sel=el.checked?[...m.sel,k]:m.sel.filter(x=>x!==k);keep(null,`[data-act-change="cnx-tzs"][data-k="${CSS.escape(k)}"]`)},
@@ -298,5 +304,5 @@ function resumo(){const s=S(),ed=can('editar'),bad=s.contas.filter(c=>!c.ok),L=[
   <ul>${L.map(c=>{const q=quem(c);return `<li>${logo(c,40)}<span class="tx"><b>${esc(c.n)}</b><span>${c.ok?esc(c.c):`<em>${ic('triangle-alert','s')}Desconectada</em>`}</span></span>${q.length?`<span class="cnx-fs" title="${esc(nomes(q))}">${q.slice(0,4).map(a=>face(a,30)).join('')}</span>`:'<span class="nin">Ninguém usa</span>'}${!c.ok&&ed?`<button type="button" class="btn p" data-act="cnx-fix" data-id="${c.id}">${ic('refresh-cw','s')}Reconectar</button>`:`<button type="button" class="iconbtn" data-act="cnx-conta" data-id="${c.id}" aria-label="Abrir ${esc(c.n)}">${ic('chevron-right','s')}</button>`}</li>`}).join('')}
   ${s.tel.map(t=>`<li><span class="cnx-lg" style="--s:40px">${ic('phone')}</span><span class="tx"><b>${esc(t.num)}</b><span>${AG(t.recebe)?`${OA(AG(t.recebe))} ${esc(AG(t.recebe).name)} atende`:'Ninguém atende'}</span></span><span class="cnx-fs">${t.ligam.map(AG).filter(Boolean).slice(0,4).map(a=>face(a,30)).join('')}</span><a class="iconbtn" href="#conexoes-telefone" aria-label="Abrir o telefone ${esc(t.num)}">${ic('chevron-right','s')}</a></li>`).join('')}</ul>
   ${ed?`<button type="button" class="btn s" data-act="cnx-novo">${ic('plus','s')}Conectar conta</button>`:lockBtn('Conectar conta',LOCK_EDIT,'s')}</div>`}
-window.CNX={S,TX,APPS,app,logo,usa,quem,nomes,integ,mcp,bind,bindOs,telDe,telTx,resumo,keep,conta,oferta,sugere,oa,OA,ele,doa,paraA,undo};
+window.CNX={S,TX,APPS,app,logo,usa,quem,nomes,pede,libera,integ,mcp,bind,bindOs,telDe,telTx,resumo,keep,conta,oferta,sugere,oa,OA,ele,doa,paraA,undo};
 }

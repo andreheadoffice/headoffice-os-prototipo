@@ -8,6 +8,9 @@
 .sq-t:focus{outline:none}.sq-t:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .sq-t .os-ni{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);transition:background .2s,color .2s}.sq-t .os-ni svg{width:15px;height:15px}
 .sq-t.on .os-ni{background:var(--c);color:var(--bg-deep)}
+/* no claro as cores são pastel: ícone escuro em cima delas, e branco só na Visão geral (preta) e na Zona de risco (vermelha) */
+html.a11y-light .sq-t.on:not(#sqt-geral,#sqt-risco) .os-ni{color:#141414}
+html.a11y-light #sqt-risco.on .os-ni{color:#fff}
 .sq-t h2{flex:1;min-width:0;font-size:14px;font-weight:500;color:var(--t1);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sq-st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--warn-ink);padding:3px 9px;border-radius:999px;background:var(--warn-soft)}.sq-st svg{width:13px;height:13px}
 /* grupos como divisórias */

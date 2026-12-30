@@ -7,8 +7,8 @@
 const TX={
  /* pergunta curta, contexto e o que acontece se ninguém responder; quem não tem texto próprio usa o do pedido */
  n1:{q:'Embalabem ou Caixa Forte para as embalagens de janeiro?',x:'A Caixa Forte sai 8% mais barata, mas entrega em 10 dias.',s:'Escolher o fornecedor de embalagens'},
- n2:{q:'Posso ler o CRM para montar o relatório de leads?',x:'Só leitura: a Luna não muda nada lá. Sem isso, o relatório de segunda não sai.',s:'Liberar a leitura do CRM'},
- n3:{q:'Qual roteiro de boas-vindas a gente usa com clientes novos?',x:'Você responde uma vez e vale para os três.',s:'Escolher o roteiro de boas-vindas'},
+ n2:{q:'Posso ler o CRM para montar o relatório de leads?',x:'Só leitura: a Luna não muda nada lá. Sem isso, o relatório de dezembro não sai.',s:'Liberar a leitura do CRM'},
+ n3:{q:'Qual roteiro de boas-vindas a gente usa com clientes novos?',x:'Você responde uma vez e vale para todo IAgente que atende cliente novo.',s:'Escolher o roteiro de boas-vindas'},
  v1:{q:'Posso remarcar as consultas de sábado?',x:'A Dra. Lúcia não atende neste sábado. São 6 pacientes para avisar.',s:'Remarcar as consultas de sábado'}
 };
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -20,20 +20,20 @@ const undoOf=new Map();/* funções não vão para o estado salvo */
 
 /* há quanto tempo pergunta: a mesma data que aparece em "O que aconteceu" da tarefa */
 const askAge=(n)=>{const K=window.TKX,t=K&&K.S().list.find(z=>z.needId===n.id);if(t&&t.asked){const z=x=>{const d=new Date(x);d.setHours(0,0,0,0);return +d},k=Math.round((z(Date.now())-z(t.asked))/864e5);return k<1?rel(t.asked):k===1?'desde ontem':`há ${k} dias`}return n.kind==='parado'?'hoje':n.kind==='falha'?'desde ontem':'há 2 dias'};
-function fromNeeds(o){return (o.needs||[]).map(n=>{const ags=n.ag.map(AG).filter(Boolean),a=ags[0]||IARA,t=TX[n.id]||{};
+function fromNeeds(o){return (o.needs||[]).map(n=>{/* quem ainda é rascunho ou está pausado não atende: não aparece como quem pergunta */const all=n.ag.map(AG).filter(Boolean),on=all.filter(z=>!['rascunho','pausado'].includes(z.status)),ags=on.length?on:all,a=ags[0]||IARA,t=TX[n.id]||{};
  const b=n.kind==='parado'?n.opts.map((x,i)=>({k:'opt',v:x,l:x,later:/^Espere/.test(x)})):n.kind==='falha'?[{k:'acesso',l:'Dar acesso ao CRM',p:1,i:'key-round'},{k:'pausar',l:'Pausar a rotina'}]:[{k:'arq',v:'Roteiro de boas-vindas 2027',l:'Usar o de 2027',p:1,i:'file-text'},{k:'abrir',l:'Escolher outro'}];
  return {id:'n:'+n.id,src:'need',ref:n.id,ags,a,who:ags.length>1?ags.map(x=>x.name).join(', ').replace(/, ([^,]*)$/,' e $1'):a.name,role:ags.length>1?`Mesma pergunta de ${ags.length}`:a.role,
   age:askAge(n),q:t.q||n.title,x:t.x||n.text,s:t.s||n.title,w:n.warn?n.warn.replace(/^Se ninguém responder, /,'Sem resposta, ').replace(/(\d\d\/\d\d)\/\d{4}/g,'$1'):'',kind:n.kind,
   urg:n.warn?0:n.kind==='falha'?1:3,b,free:n.kind==='parado',wait:n.wait}})}
 function fromTasks(o){const K=window.TKX;if(!K)return [];const S=K.S(),open=new Set((o.needs||[]).map(n=>n.id));
  return S.list.filter(t=>!t.demo&&((t.c==='voce'&&!(t.needId&&open.has(t.needId)))||(t.c==='revisao'&&t.who.t==='a'))).map(t=>{const a=t.who.t==='a'?AG(t.who.id)||IARA:null,rev=t.c==='revisao';
-  return {id:'t:'+t.id,src:'task',ref:t.id,ags:a?[a]:[],a:a||(t.who.id==='Você'?{name:'Heitor Saraiva',nophoto:1}:{name:t.who.id}),who:a?a.name:t.who.id,role:a?a.role:'Da equipe',age:'T-'+t.id,q:rev?(t.rvq||`Pronto para você aprovar: ${t.t}`):t.t,x:rev?(t.rvx||'Leia e diga se pode seguir.'):(t.need||'Está em Precisa de você e só anda com a sua resposta.'),s:t.t,w:K.late(t)?`Atrasada: era para ${t.due.slice(0,5)}`:'',kind:rev?'revisao':'tarefa',
+  return {id:'t:'+t.id,src:'task',ref:t.id,ags:a?[a]:[],a:a||(t.who.id==='Você'?{name:'Heitor Saraiva',nophoto:1}:{name:t.who.id}),who:a?a.name:t.who.id,role:a?a.role:'Da equipe',age:t.asked?rel(t.asked):K.late(t)?'':`até ${t.due.slice(0,5)}`,q:rev?(t.rvq||`Pronto para você aprovar: ${t.t}`):t.t,x:rev?(t.rvx||'Leia e diga se pode seguir.'):(t.need||'Está em Precisa de você e só anda com a sua resposta.'),s:t.t,w:K.late(t)?`Atrasada: era para ${t.due.slice(0,5)}`:'',kind:rev?'revisao':'tarefa',
    urg:K.late(t)?1:2,b:rev?[{k:'aprovar',l:'Aprovar',p:1,i:'check'},{k:'ver',l:t.rv?'Ler o texto':'Ver a tarefa'}]:[a?{k:'seguir',l:'Pode seguir',p:1,i:'check'}:{k:'resolvi',l:'Já resolvi',p:1,i:'check'},{k:'ver',l:'Abrir a tarefa'}],free:rev||!!a,...(rev?{freeL:'Pedir mudança',freeP:'O que precisa mudar?'}:{})}})}
-function fromRuns(){const X=window.TKX2;if(!X)return [];return X.X().ex.filter(e=>e.st==='need').map(e=>{const p=X.PR(e.pid),s=p.steps[e.at]||['Seguir'],ag=(p.steps.slice(0,e.at).reverse().find(z=>z[1].t==='a')||[])[1],a=(ag&&AG(ag.id))||IARA;
+function fromRuns(){const X=window.TKX2;if(!X)return [];return X.X().ex.filter(e=>e.st==='need').map(e=>{const p=X.PR(e.pid),S_=X.SP(e),s=S_[e.at]||['Seguir'],ag=(S_.slice(0,e.at).reverse().find(z=>z[1].t==='a')||[])[1],a=(ag&&AG(ag.id))||IARA;
   return {id:'e:'+e.id,src:'run',ref:e.id,ags:[a],a,who:a.name,role:`Processo ${p.n}`,age:rel(e.t),q:e.q||`${s[0]}?`,x:e.x||e.note||'O processo parou aqui e espera você.',s:e.q||s[0],w:e.w||'',kind:'aprov',urg:1,b:/^aprovar/i.test(s[0])?[{k:'ok',l:'Aprovar',p:1,i:'check'},{k:'nao',l:'Recusar'}]:[{k:'ok',l:'Já fiz, seguir',p:1,i:'check'},{k:'nao',l:'Parar aqui'}]}})}
 function fromClients(){const C=window.CVX;if(!C)return [];const o=O();
- return C.S().list.filter(c=>c.state==='espera'&&o.clients.includes(c.n)&&/pessoa/i.test(c.why||'')).map(c=>{const a=AG(c.ag)||IARA,m=c.msgs.filter(x=>x.w==='c')[0];
-  return {id:'c:'+c.id,src:'cli',ref:c.id,ags:[],a:{name:c.n},who:c.n,role:`${(C.CH[c.ch]||['Canal'])[0]}, com ${art(a)} ${a.name}`,age:rel(c.t),q:'Pediu para falar com uma pessoa',x:m?`“${m.x}”`:'',s:c.n+' pediu uma pessoa',w:'',kind:'cliente',cli:1,urg:2,b:[{k:'atendo',l:'Eu atendo',p:1,i:'message-circle'},{k:'ver',l:'Ver a conversa'}]}})}
+ return C.S().list.filter(c=>c.state==='espera'&&o.clients.includes(c.n)&&/pessoa/i.test(c.why||'')).sort((a,b)=>(a.wait||a.t)-(b.wait||b.t)).map(c=>{const a=AG(c.ag)||IARA,m=c.msgs.filter(x=>x.w==='c')[0];
+  return {id:'c:'+c.id,src:'cli',ref:c.id,ags:[],a:{name:c.n},who:c.n,role:(C.CH[c.ch]||['Canal'])[0]+(['rascunho','pausado'].includes(a.status)?'':`, com ${art(a)} ${a.name}`),age:rel(c.t),q:'Pediu para falar com uma pessoa',x:m?`“${m.x}”`:'',s:c.n+' pediu uma pessoa',w:'',kind:'cliente',cli:1,urg:2,b:[{k:'atendo',l:'Eu atendo',p:1,i:'message-circle'},{k:'ver',l:'Ver a conversa'}]}})}
 function items(){const o=O();const L=[...fromNeeds(o),...fromTasks(o),...fromRuns(),...fromClients()];return L.map((x,i)=>[x,i]).sort((a,b)=>(a[0].wait?9:a[0].urg)-(b[0].wait?9:b[0].urg)||a[1]-b[1]).map(x=>x[0])}
 const count=()=>{try{return items().length}catch(e){return (O().needs||[]).length}};
 const byAgent=id=>items().filter(x=>x.ags.some(a=>a.id===id));
@@ -44,12 +44,12 @@ function answerNeed(id,k,v){const o=O(),n=o.needs.find(x=>x.id===id);if(!n)retur
  const K=window.TKX,t=K&&K.S().list.find(z=>z.needId===id&&z.c==='voce'),ts=t&&snapO(t);
  if(k==='later'){n.wait=1;return {m:`${cap(art(a))} ${a.name} espera. Continua aqui na fila.`,keep:1,u(){n.wait=0}}}
  o.needs.splice(i,1);n.ag.forEach(x=>{const g=AG(x);if(!g)return;if(g.status==='precisa'||(g.status==='erro'&&k==='acesso'))g.status='noar';if(g.unread)g.unread=Math.max(0,g.unread-1)});
- let m='';
- if(k==='opt'||k==='texto'){m=k==='opt'?`${v}. ${cap(art(a))} ${a.name} voltou ao trabalho.`:`Resposta enviada. ${cap(art(a))} ${a.name} voltou ao trabalho.`;if(t)K.advance(t,k==='opt'?`Você escolheu: ${v}.`:`Você respondeu: “${v}”`,{pick:k==='opt'?v:''})}
- else if(k==='acesso'){m=`${cap(art(a))} ${a.name} agora lê o CRM e voltou ao relatório.`;if(t)K.advance(t,`Você deu acesso de leitura ao CRM.`)}
+ let m='',volta=null;
+ if(k==='opt'||k==='texto'){m=k==='opt'?`${v}. ${cap(art(a))} ${a.name} já segue com essa resposta.`:`Resposta enviada. ${cap(art(a))} ${a.name} já segue com ela.`;if(t)K.advance(t,k==='opt'?`Você escolheu: ${v}.`:`Você respondeu: “${v}”`,{pick:k==='opt'?v:''})}
+ else if(k==='acesso'){/* o acesso vale também em Conexões e na página do IAgente */const c=window.CNX&&CNX.integ(a).find(z=>z.app==='crm'&&!z.ok);if(c){c.ok=true;volta=()=>{c.ok=false}}m=`${cap(art(a))} ${a.name} agora lê o CRM e voltou ao relatório.`;if(t)K.advance(t,`Você deu acesso de leitura ao CRM.`)}
  else if(k==='pausar'){m='Rotina pausada. O relatório não sai até você reativar.';if(t){t.c='afazer';t.need='';K.log(t,'Você pausou a rotina do relatório.')}}
  else if(k==='arq'){m=`Arquivo enviado para ${n.ag.map(x=>(AG(x)||{}).name).join(', ').replace(/, ([^,]*)$/,' e $1')}.`}
- return {m,u(){o.needs.splice(Math.min(i,o.needs.length),0,n);prev.forEach(([g,s,un])=>{g.status=s;g.unread=un});if(t){K.stop(t);back(t,ts)}}}}
+ return {m,u(){if(volta)volta();o.needs.splice(Math.min(i,o.needs.length),0,n);prev.forEach(([g,s,un])=>{g.status=s;g.unread=un});if(t){K.stop(t);back(t,ts)}}}}
 function answer(id,k,v){const [s,...r]=id.split(':'),ref=r.join(':');
  if(s==='n')return answerNeed(ref,k,v);
  if(s==='t'){const K=window.TKX,t=K.T(ref);if(!t)return null;const ts=snapO(t);
@@ -69,7 +69,7 @@ function openSrc(it){if(it.src==='need'){openDrawer({k:'hm-need',id:it.ref});ret
 const faces=it=>it.ags.length>1?`<span class="pv-fs" aria-hidden="true">${it.ags.slice(0,3).map(a=>face(a,30)).join('')}</span>`:`<span class="pv-f" aria-hidden="true">${face(it.a,44)}</span>`;
 function row(it,cx){const ok=can('responder'),cur=st.pvTx===it.id,d=ok?'':`aria-disabled="true"`;
  return `<article class="pv-i ${it.wait?'pv-wt':''}" id="pv-${esc(it.id)}" data-pv="${esc(it.id)}" aria-label="${esc(it.who)}: ${esc(it.q)}">${faces(it)}<div class="pv-b">
-  <p class="pv-m"><b>${esc(it.who)}</b><span>${esc(it.role)}</span>${cx==='tarefa'&&it.src==='task'?'':`<span class="pv-ag num">${esc(it.age)}</span>`}</p>
+  <p class="pv-m"><b>${esc(it.who)}</b><span>${esc(it.role)}</span>${cx==='tarefa'&&it.src==='task'?'':`${it.age?`<span class="pv-ag num">${esc(it.age)}</span>`:''}`}</p>
   <h3 class="pv-q">${esc(it.q)}</h3>${it.x?`<p class="pv-x">${esc(it.x)}</p>`:''}${it.wait?`<p class="pv-w wt">${ic('clock','s')}<span>Você pediu para esperar.</span></p>`:it.w?`<p class="pv-w">${ic('clock','s')}<span>${esc(it.w)}</span></p>`:''}
   <div class="pv-a">${it.b.filter(b=>!(it.wait&&b.later)&&!(cx==='tarefa'&&b.k==='ver')).map(b=>`<button type="button" class="pv-bt ${b.p?'p':''}" data-act="${ok||b.k==='ver'?'pv-do':'locked'}" ${ok?'':`data-why="Leitores só veem. Peça a um admin para mudar seu papel."`} data-id="${esc(it.id)}" data-k="${b.later?'later':b.k}" data-v="${esc(b.v||'')}" ${d}>${b.i?ic(b.i,'s'):''}<span>${esc(b.l)}</span></button>`).join('')}${it.free&&ok&&!cur?`<button type="button" class="pv-tx" data-act="pv-tx" data-id="${esc(it.id)}">${esc(it.freeL||'Escrever resposta')}</button>`:''}</div>
   ${cur&&ok?`<form class="pv-fm" data-form="pv-send" data-id="${esc(it.id)}"><label class="sr" for="pv-in">${esc(it.freeP||'Sua resposta para '+it.who)}</label><textarea class="inp" id="pv-in" rows="2" placeholder="${esc(it.freeP||'Sua resposta para '+it.who)}"></textarea><div class="pv-fa"><button type="button" class="btn g sm" data-act="pv-txx">Cancelar</button><button type="submit" class="btn p sm">${ic('send','s')}Enviar</button></div></form>`:''}
@@ -132,3 +132,12 @@ window.PV={forTask,items,count,byAgent,resolve,undo,answerNeed,row,list,nTx,badg
 /* menu da setinha no celular: o esmaecer do fim some quando a pessoa chega na última linha */
 document.addEventListener('scroll',e=>{const p=e.target;if(p.id==='pop'&&p.classList.contains('pop-profile'))p.classList.toggle('fim',p.scrollTop+p.clientHeight>=p.scrollHeight-6)},true);
 new MutationObserver(()=>{const p=document.getElementById('pop');if(p&&p.classList.contains('pop-profile'))requestAnimationFrame(()=>p.classList.toggle('fim',p.scrollTop+p.clientHeight>=p.scrollHeight-6))}).observe(document.getElementById('root'),{childList:true});
+/* no celular, o aviso com Desfazer sobe para cima do que estiver preso embaixo: caixa de escrever, rodapé de gaveta, barra de salvar */
+(()=>{let q=0;const mob=()=>innerWidth<768;
+const bar=e=>{for(;e&&e!==document.body;e=e.parentElement){if(e.matches('.toasts,.bnav,.frame,#main,#root,.drawer,.modal,.backdrop'))return null;if(e.matches('.drawer-f,.modal-f,.cx-lock,.cx-pede,.cv-comp')||(e.tagName==='FORM'&&e.querySelector('textarea')))return e;const p=getComputedStyle(e).position;if((p==='fixed'||p==='sticky')&&e.offsetHeight<innerHeight*.45)return e}return null};
+const place=()=>{q=0;const t=document.querySelector('.toasts');if(!t)return;if(!mob()||!t.children.length){t.style.bottom='';return}
+ t.style.bottom='';const h=t.offsetHeight,r=t.getBoundingClientRect(),X=[.03,.25,.5,.75,.97].map(k=>r.left+r.width*k),ds=t.style.pointerEvents;let y=r.bottom;t.style.pointerEvents='none';[...t.children].forEach(c=>c.style.pointerEvents='none');
+ for(let n=0;n<4;n++){let top=y;X.forEach(x=>[y+6,y-1,y-h/2,y-h].forEach(v=>{if(v<0||v>=innerHeight)return;const b=bar(document.elementFromPoint(x,v));if(b)top=Math.min(top,b.getBoundingClientRect().top-10)}));if(top>=y)break;y=top}
+ t.style.pointerEvents=ds;[...t.children].forEach(c=>c.style.pointerEvents='');if(y<r.bottom)t.style.bottom=Math.min(innerHeight-h-8,innerHeight-y)+'px'};
+const ask=()=>{if(!q)q=requestAnimationFrame(place)};
+new MutationObserver(ask).observe(document.getElementById('root'),{childList:true});let d=0;document.addEventListener('scroll',()=>{clearTimeout(d);d=setTimeout(ask,140)},true);addEventListener('resize',ask)})();

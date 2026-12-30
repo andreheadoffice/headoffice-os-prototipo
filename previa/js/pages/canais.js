@@ -60,23 +60,25 @@ const has=(a,k)=>{if(k==='tel'&&window.CNX&&CNX.S().tel[0])return CNX.S().tel.so
 const stateOf=(a,k)=>{const c=has(a,k),x=X();if(!c)return 'off';if(!x.conn[k].on||!c.ok)return 'wait';return 'on'};
 const live=a=>a.status==='noar'||a.status==='precisa';
 const who=k=>O().agents.filter(a=>stateOf(a,k)==='on'&&live(a));
+/* quem não muda configurações vê tudo, com o motivo escrito */
+const trava=()=>`Só donos e admins mudam os canais. Fale com ${O().owner}.`;
 const nChan=a=>CHS.filter(([k])=>stateOf(a,k)==='on').length;
 
 PAGES['conversas-canais']=()=>{const o=O(),x=X();
  const cards=CHS.map(([k,b,n])=>{const c=x.conn[k],W=who(k);return `<section class="chn" aria-label="${n}"><div class="chn-t">${brand(b,36)}<div><b>${n}</b><span class="small">${esc(c.id)}</span></div></div>
   ${c.on?`<div class="chn-n"><b>${window.HN?HN.conversas({dias:7}).porCanal[b]||0:c.wk}</b><span>conversas em 7 dias</span></div>`:`<div class="chn-n"><b>—</b><span>ainda não conectado</span></div>`}
   ${c.on&&!W.length?`<div class="chn-none">${ic('triangle-alert','s')}<span>Nenhum IAgente responde aqui. As mensagens vão direto para a Fila.</span></div>`:''}
-  <div class="chn-ft">${c.on?`<span class="chn-st on">Conectado</span><span class="pj-stack" data-tip="${W.map(a=>a.name).join(', ')||'Ninguém'}">${W.slice(0,3).map(a=>face(a,24)).join('')}${W.length>3?`<span class="ini" style="width:24px;height:24px;font-size:10px">+${W.length-3}</span>`:''}</span>`:`<span class="chn-st">Desconectado</span><button class="btn s sm" data-act="chn-conn" data-k="${k}">${ic('plug','s')}Conectar</button>`}</div></section>`}).join('');
+  <div class="chn-ft">${c.on?`<span class="chn-st on">Conectado</span><span class="pj-stack" data-tip="${W.map(a=>a.name).join(', ')||'Ninguém'}">${W.slice(0,3).map(a=>face(a,24)).join('')}${W.length>3?`<span class="ini" style="width:24px;height:24px;font-size:10px">+${W.length-3}</span>`:''}</span>`:`<span class="chn-st">Desconectado</span>${can('editar')?`<button class="btn s sm" data-act="chn-conn" data-k="${k}">${ic('plug','s')}Conectar</button>`:lockBtn('Conectar',trava(),'s sm')}`}</div></section>`}).join('');
  const rows=o.agents.map(a=>`<tr class="${live(a)?'':'dim'}"><td><a class="chm-ag" href="#agente-${a.id}">${face(a,34)}<span><b>${esc(a.name)}${live(a)?'':`<span class="chm-st">${STAT[a.status][1]}</span>`}</b><span class="small">${esc(a.role)}</span></span></a></td>${CHS.map(([k,,n])=>{const s=stateOf(a,k),dis=!x.conn[k].on;
   const lab={on:['check','Responde'],wait:['plug','Falta conectar'],off:['plus','']}[s];
-  return `<td><button class="cell ${s==='off'?'':s}" data-act="chn-cell" data-id="${a.id}" data-k="${k}" data-ch="${n}" ${dis?'aria-disabled="true"':''} aria-label="${esc(a.name)} no ${n}: ${s==='on'?'responde':s==='wait'?'falta conectar':'não responde'}" data-tip="${dis?`Conecte o ${n} primeiro`:s==='on'?'Clique para tirar':s==='wait'?'Clique para conectar':'Clique para responder aqui'}">${ic(lab[0])}${lab[1]?`<span class="lb">${lab[1]}</span>`:''}</button></td>`}).join('')}</tr>`).join('');
+  if(!can('editar'))return `<td><span class="cell so ${s==='off'?'':s}">${s==='off'?`<span class="sr">Não responde</span>`:ic(lab[0])+`<span class="lb">${lab[1]}</span>`}</span></td>`;return `<td><button class="cell ${s==='off'?'':s}" data-act="chn-cell" data-id="${a.id}" data-k="${k}" data-ch="${n}" ${dis?'aria-disabled="true"':''} aria-label="${esc(a.name)} no ${n}: ${s==='on'?'responde':s==='wait'?'falta conectar':'não responde'}" data-tip="${dis?`Conecte o ${n} primeiro`:s==='on'?'Clique para tirar':s==='wait'?'Clique para conectar':'Clique para responder aqui'}">${ic(lab[0])}${lab[1]?`<span class="lb">${lab[1]}</span>`:''}</button></td>`}).join('')}</tr>`).join('');
  return head('conversas-canais')+`<div class="chn-grid">${cards}</div>
- <div class="chm-wrap"><div class="chm-h"><b>Quem responde onde</b><span class="small">Clique para ligar ou tirar um IAgente de um canal.</span></div>
+ <div class="chm-wrap"><div class="chm-h"><b>Quem responde onde</b>${can('editar')?'<span class="small">Clique para ligar ou tirar um IAgente de um canal.</span>':`<span class="small chm-lk">${ic('lock','s')}<span>${esc(trava())}</span></span>`}</div>
  <div style="overflow-x:auto"><table class="chm"><thead><tr><th>IAgente</th>${CHS.map(([,b,n])=>`<th>${brand(b,22)}${n}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
  <div class="chm-lg"><span><i style="background:var(--brand)"></i>Responde</span><span><i style="background:var(--warn)"></i>Escolhido, falta conectar</span><span><i style="border:1px dashed var(--t3)"></i>Não responde</span><span>${ic('info','s')}Quem está pausado, em rascunho ou com erro fica marcado ao lado do nome e só responde quando voltar ao ar.</span></div></div>`};
 
 Object.assign(A,{
- 'chn-cell'(el){if(el.getAttribute('aria-disabled')==='true'){const n=CHS.find(c=>c[0]===el.dataset.k)[2];toast(`Conecte o ${n} primeiro, no cartão lá em cima.`);return}
+ 'chn-cell'(el){if(!can('editar')){toast(trava());return}if(el.getAttribute('aria-disabled')==='true'){const n=CHS.find(c=>c[0]===el.dataset.k)[2];toast(`Conecte o ${n} primeiro, no cartão lá em cima.`);return}
   const a=AG(el.dataset.id),k=el.dataset.k,x=X(),n=CHS.find(c=>c[0]===k)[2],s=stateOf(a,k);
   if(k==='tel'&&window.CNX&&CNX.S().tel[0]){if(s==='on')toast(`${a.name} atende o telefone. Escolha outro IAgente para trocar.`);else A['cnx-tag']({dataset:{t:CNX.S().tel[0].id,ag:a.id}});return}
   const snap=k==='ig'?x.ig[a.id]:JSON.stringify(a.b.onde.canais);
@@ -88,7 +90,7 @@ Object.assign(A,{
   const ns=stateOf(a,k);render();const b=document.querySelector(`.cell[data-id="${a.id}"][data-k="${k}"]`);if(b)b.classList.add('pulse');
   const left=who(k).length;
   toast(ns==='on'?`${a.name} agora responde no ${n}${live(a)?'':' quando voltar ao ar'}`:`${a.name} saiu do ${n}${left?'':'. Ninguém responde mais lá: vai para a Fila'}`,undo)},
- 'chn-conn'(el){const k=el.dataset.k,x=X(),n=CHS.find(c=>c[0]===k)[2];confirmBox({t:`Conectar o ${n}?`,body:k==='tel'?'No OS, aqui você escolhe um número novo ou traz o seu. No protótipo, simulamos um número de teste.':`No OS, aqui abre a conexão com o ${n}. No protótipo, simulamos a conexão.`,ok:'Conectar'},()=>{const c=x.conn[k];c.on=1;if(k==='tel')c.id='(31) 90000-1005 · teste';render();toast(`${n} conectado. Agora escolha quem responde nele.`,()=>{c.on=0;if(k==='tel')c.id='Precisa de um número';render()})})}
+ 'chn-conn'(el){if(!can('editar')){toast(trava());return}const k=el.dataset.k,x=X(),n=CHS.find(c=>c[0]===k)[2];confirmBox({t:`Conectar o ${n}?`,body:k==='tel'?'No OS, aqui você escolhe um número novo ou traz o seu. No protótipo, simulamos um número de teste.':`No OS, aqui abre a conexão com o ${n}. No protótipo, simulamos a conexão.`,ok:'Conectar'},()=>{const c=x.conn[k];c.on=1;if(k==='tel')c.id='(31) 90000-1005 · teste';render();toast(`${n} conectado. Agora escolha quem responde nele.`,()=>{c.on=0;if(k==='tel')c.id='Precisa de um número';render()})})}
 });
 Object.assign(TITLES,{'conversas-canais':'Canais'});
 SEARCH.push(()=>[['conversas-canais','Canais: quem responde onde','plug','Conversas']]);

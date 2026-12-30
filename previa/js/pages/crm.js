@@ -22,6 +22,8 @@ function due(ts){if(!ts)return {t:'Sem data',late:false};const n=dayDiff(ts);
  if(n<0)return {t:`há ${-n} dias`,late:true};if(n<7)return {t:`em ${n} dias`,late:false};return {t:fDia(new Date(ts)),late:false}}
 const sdot=k=>`<span class="crm-sd" style="background:${SC(k)}" aria-hidden="true"></span>`;
 const art=a=>a?(a.pron==='ela'?'a':'o'):'';
+const EU=s=>`<span class="ini" style="flex:none;background:var(--s4);width:${s}px;height:${s}px;font-size:${Math.max(8,Math.round(s*.4))}px" aria-hidden="true">HS</span>`;
+const volB=(l,a)=>`<button class="btn s sm" data-act="crm-volta" data-id="${l.id}">${ic('bot','s')}Devolver para ${esc(a.name)}</button>`;
 
 /* ---------- dados fictícios por escritório ---------- */
 function seedCrm(o){
@@ -371,7 +373,7 @@ function cardHtml(l){
  const a=AG(l.ag),todos=PIPE()==='all';
  return `<article class="crm-card ${window._crmDrop===l.id?'dropped':''}" draggable="${can('responder')}" data-id="${l.id}">
   <div class="l1"><a class="t" href="#lead-${l.id}" draggable="false">${esc(l.n)}</a><span class="v num">${rs(l.v)}</span></div>
-  <div class="l2"><span class="e">${esc(l.emp)}</span><span class="m"><span data-tip="Veio por ${SRC[l.src][1]}">${srcIc(l.src,16)}</span>${a&&todos?`<span data-tip="Com ${esc(a.name)}">${rosto(a,18)}</span>`:''}</span></div>
+  <div class="l2"><span class="e">${esc(l.emp)}</span><span class="m"><span data-tip="Veio por ${SRC[l.src][1]}">${srcIc(l.src,16)}</span>${l.eu?`<span data-tip="Com você">${EU(18)}</span>`:a&&todos?`<span data-tip="Com ${esc(a.name)}">${rosto(a,18)}</span>`:''}</span></div>
   <div class="l3">${l.stage==='perdido'?motivo(l):`<span class="nx">${esc(l.next||'Sem próxima ação')}</span>${quando(l)}`}</div>
   <button class="iconbtn crm-cm" data-act="pop" data-pop="crm-lead" data-id="${l.id}" aria-label="Ações de ${esc(l.n)}">${ic('ellipsis','s')}</button>
  </article>`;
@@ -409,7 +411,7 @@ function grupos(list){const u=S().ui,g=u.grp||'acao';
 const sel=()=>st.crmSel||(st.crmSel=[]);
 const chk=(l)=>can('responder')?`<label class="crm-ck"><input type="checkbox" data-ck="1" data-id="${l.id}" ${sel().includes(l.id)?'checked':''} aria-label="Selecionar ${esc(l.n)}"><i aria-hidden="true">${ic('check','s')}</i></label>`:'<span></span>';
 function linha(l){const a=AG(l.ag);
- return `<div class="pm-r${sel().includes(l.id)?' sel':''}" data-id="${l.id}">${chk(l)}<a class="q" href="#lead-${l.id}"><b>${esc(l.n)}</b><span>${esc(l.emp)}</span></a><span class="et">${sdot(l.stage)}${esc(PIPE()==='all'?SN(l.stage):SNa(l.stage,l.ag))}</span><span class="nx">${l.stage==='perdido'?motivo(l):esc(l.next||'Sem próxima ação')}</span><span class="pm-qd">${isOpen(l)?quando(l):`<span class="crm-due">${rel(MV(l))}</span>`}</span><span class="v num">${rs(l.v)}</span><span class="sr2"><span data-tip="Veio por ${SRC[l.src][1]}">${srcIc(l.src,16)}</span>${a&&PIPE()==='all'?`<span data-tip="Com ${esc(a.name)}">${rosto(a,20)}</span>`:''}</span><button class="iconbtn" data-act="pop" data-pop="crm-lead" data-id="${l.id}" aria-label="Ações de ${esc(l.n)}">${ic('ellipsis','s')}</button></div>`}
+ return `<div class="pm-r${sel().includes(l.id)?' sel':''}" data-id="${l.id}">${chk(l)}<a class="q" href="#lead-${l.id}"><b>${esc(l.n)}</b><span>${esc(l.emp)}</span></a><span class="et">${sdot(l.stage)}<span>${esc(PIPE()==='all'?SN(l.stage):SNa(l.stage,l.ag))}</span></span><span class="nx">${l.stage==='perdido'?motivo(l):esc(l.next||'Sem próxima ação')}</span><span class="pm-qd">${isOpen(l)?quando(l):`<span class="crm-due">${rel(MV(l))}</span>`}</span><span class="v num">${rs(l.v)}</span><span class="sr2"><span data-tip="Veio por ${SRC[l.src][1]}">${srcIc(l.src,16)}</span>${l.eu?`<span data-tip="Com você">${EU(20)}</span>`:a&&PIPE()==='all'?`<span data-tip="Com ${esc(a.name)}">${rosto(a,20)}</span>`:''}</span><button class="iconbtn" data-act="pop" data-pop="crm-lead" data-id="${l.id}" aria-label="Ações de ${esc(l.n)}">${ic('ellipsis','s')}</button></div>`}
 const P1=8,P2=25;
 function panoramaHtml(list){const u=S().ui,base=(()=>{const x={...snapOf(u),stg:''},cv=curView(),p=(VWA.find(v=>v[0]===(cv.b?cv.id:cv.base))||[])[3];return S().leads.filter(l=>viewMatch(l,x,p,PIPE()))})();
  const G=grupos(list).filter(g=>g[2].length);let ab=0;const g0=u.grp||'acao';
@@ -436,7 +438,7 @@ function listHtml(list){
   <td class="x"><span class="nxl"><span class="nx">${l.stage==='perdido'?motivo(l):esc(l.next||'Sem próxima ação')}</span>${isOpen(l)?quando(l):''}</span></td>
   <td class="num r v">${rs(l.v)}</td>
   <td class="o"><span class="crm-src">${srcIc(l.src,16)}${SRC[l.src][1]}</span></td>
-  ${PIPE()==='all'?`<td class="g">${a?`<span class="crm-ag">${rosto(a,20)}${esc(a.name)}</span>`:'<span class="muted">Ninguém</span>'}</td>`:''}
+  ${PIPE()==='all'?`<td class="g">${l.eu?`<span class="crm-ag">${EU(20)}Com você</span>`:a?`<span class="crm-ag">${rosto(a,20)}${esc(a.name)}</span>`:'<span class="muted">Ninguém</span>'}</td>`:''}
  </tr>`}).join('')}</tbody></table>${rest>0?`<button class="crm-mais" data-act="crm-lim" data-k="lista">Mostrar mais ${Math.min(rest,PL)}<span class="num">de ${rest}</span></button>`:''}`;
 }
 function vazioHtml(){const u=S().ui,tot=S().leads.filter(l=>PIPE()==='all'||l.ag===PIPE()).length,filt=u.q||nFilters()||u.stg;
@@ -484,7 +486,7 @@ PAGES['lead-']=id=>{
   <div class="row"><button class="btn p" data-act="crm-conv" data-id="${l.id}">${ic('message-circle','s')}Conversar</button>${window.emLeadBtn?emLeadBtn(l):''}<button class="btn s" data-act="crm-edit" data-id="${l.id}">${ic('pencil','s')}Editar</button><button class="iconbtn" data-act="pop" data-pop="crm-lead" data-id="${l.id}" aria-label="Mais ações" data-tip="Mais ações">${ic('ellipsis')}</button></div></div>
  ${steps}
  <div class="crm-lead"><div>
-  ${l.stage==='perdido'?`<div class="crm-next">${ic('circle-x')}<div class="tx"><div class="tiny">Não fechou</div><b>${esc(MOT[l.lk]||(l.lost?'Outro motivo':'Motivo ainda não anotado'))}</b>${l.lost?`<div class="small">${esc(l.lost)}</div>`:''}</div>${canR?`<button class="btn ${l.lk||l.lost?'g':'s'} sm" data-act="crm-lost" data-id="${l.id}">${ic('pencil','s')}${l.lk||l.lost?'Mudar':'Anotar motivo'}</button>`:''}</div>`:`<div class="crm-next">${ic(open&&d.late?'clock':'calendar-check')}<div class="tx"><div class="tiny">Próxima ação</div><b>${esc(l.next||'Nada marcado')}</b><div class="small ${open&&d.late?'crm-late':''}">${l.nd?(open&&d.late?'Atrasada, era '+d.t:'Para '+d.t)+' · '+fData(new Date(l.nd)):'Sem data'}${a?` · ${esc(a.name)} cuida disso`:''}</div></div><button class="btn g sm" data-act="crm-edit" data-id="${l.id}" data-f="next">${ic('pencil','s')}Mudar</button></div>`}
+  ${l.stage==='perdido'?`<div class="crm-next">${ic('circle-x')}<div class="tx"><div class="tiny">Não fechou</div><b>${esc(MOT[l.lk]||(l.lost?'Outro motivo':'Motivo ainda não anotado'))}</b>${l.lost?`<div class="small">${esc(l.lost)}</div>`:''}</div>${canR?`<button class="btn ${l.lk||l.lost?'g':'s'} sm" data-act="crm-lost" data-id="${l.id}">${ic('pencil','s')}${l.lk||l.lost?'Mudar':'Anotar motivo'}</button>`:''}</div>`:`<div class="crm-next">${ic(open&&d.late?'clock':'calendar-check')}<div class="tx"><div class="tiny">Próxima ação</div><b>${esc(l.next||'Nada marcado')}</b><div class="small ${open&&d.late?'crm-late':''}">${l.nd?(open&&d.late?'Atrasada, era '+d.t:'Para '+d.t)+' · '+fData(new Date(l.nd)):'Sem data'}${a?` · ${l.eu?'Com você':esc(a.name)+' cuida disso'}`:''}</div></div><button class="btn g sm" data-act="crm-edit" data-id="${l.id}" data-f="next">${ic('pencil','s')}Mudar</button></div>`}
   <h2 class="crm-h3">${ic('history','s')}Linha do tempo</h2>
   <ol class="crm-tl">${l.tl.map(e=>`<li>${tlIcon(e)}<div><div class="tx">${esc(e.t)}</div>${window.emTl?emTl(e,l):''}<div class="tm">${rel(e.ts)} · ${fData(new Date(e.ts))} às ${fHora(new Date(e.ts))}</div></div></li>`).join('')}</ol>
   <h2 class="crm-h3">${ic('notebook-pen','s')}Anotações <span class="tiny" style="font-weight:400">Só a equipe vê. ${a?esc(a.name)+' lê antes de responder.':''}</span></h2>
@@ -499,7 +501,7 @@ PAGES['lead-']=id=>{
    <dt>Origem</dt><dd><span class="crm-src">${srcIc(l.src)}${SRC[l.src][1]}${l.ind?' de '+esc(l.ind):''}</span></dd>
    <dt>Entrou em</dt><dd class="num">${fData(new Date(l.created))}</dd>
   </dl></div>
-  <div class="blk"><h2 class="crm-h3">${ic('bot','s')}Quem atende</h2>${a?`<a class="row" href="#agente-${a.id}" style="text-decoration:none;gap:10px">${faceSt(a,36)}<span><b style="font-weight:600">${esc(a.name)}</b><span class="small" style="display:block">${esc(a.role)}</span></span></a>`:'<p class="small">Nenhum IAgente. Só a equipe cuida deste lead.</p>'}</div>
+  <div class="blk"><h2 class="crm-h3">${ic('bot','s')}Quem atende</h2>${a&&l.eu?`<div class="row" style="gap:10px;margin-bottom:12px;flex-wrap:nowrap">${EU(36)}<span><b style="font-weight:600">Com você</b><span class="small" style="display:block">${esc(a.name)} não responde enquanto estiver com você</span></span></div>${can('responder')?volB(l,a):''}`:a?`<a class="row" href="#agente-${a.id}" style="text-decoration:none;gap:10px">${faceSt(a,36)}<span><b style="font-weight:600">${esc(a.name)}</b><span class="small" style="display:block">${esc(a.role)}</span></span></a>`:'<p class="small">Nenhum IAgente. Só a equipe cuida deste lead.</p>'}</div>
   <div><h2 class="crm-h3">${ic('dollar-sign','s')}Valor</h2><div style="font-size:22px;font-weight:600" class="num">${rs(l.v)}</div><div class="small">Estimado pel${art(a)||'a'} ${a?esc(a.name):'equipe'} pelo pedido</div></div>
  </aside></div>`;
 };
@@ -524,7 +526,7 @@ function convOf(l){
  l.conv=c;return c;
 }
 DRAWERS['crm-conv']=d=>{const l=LEAD(d.id);if(!l)return null;const a=AG(l.ag),c=convOf(l),canR=can('responder');
- return {t:`Conversa com ${l.n}`,icon:SRC[l.src][0],b:`<p class="small" style="margin-bottom:16px">${SRC[l.src][1]==='Site'?'Chat do site':SRC[l.src][1]==='Indicação'?'WhatsApp':SRC[l.src][1]} · ${a?`${esc(a.name)} atende. Se você responder, ${a.pron} para e deixa com você.`:'Ninguém atende sozinho este lead.'}</p>
+ return {t:`Conversa com ${l.n}`,icon:SRC[l.src][0],b:`<p class="small" style="margin-bottom:16px">${SRC[l.src][1]==='Site'?'Chat do site':SRC[l.src][1]==='Indicação'?'WhatsApp':SRC[l.src][1]} · ${a?l.eu?`Com você. ${esc(a.name)} não responde até você devolver.`:`${esc(a.name)} atende. Se você responder, ${a.pron} para e deixa com você.`:'Ninguém atende sozinho este lead.'}</p>${a&&l.eu&&canR?`<div style="margin:-6px 0 16px">${volB(l,a)}</div>`:''}
  <div class="crm-cv">${c.map(m=>`<div class="msg ${m.who==='lead'?'lead':m.who==='me'?'me2':'ag ag2'}">${esc(m.t)}<span class="tm">${m.who==='lead'?esc(l.n):m.who==='me'?'Você':esc(a?a.name:'Equipe')} · ${fDia(new Date(m.ts))} ${fHora(new Date(m.ts))}</span></div>`).join('')}</div>`,
  f:canR?`<form data-form="crm-reply" data-id="${l.id}" style="width:100%"><label class="sr" for="crm-rp">Responder como você</label><textarea class="inp" id="crm-rp" rows="2" placeholder="Responder como você. Vai para ${esc(l.n)}."></textarea><span class="err hide" id="crm-rp-err">${ic('circle-alert','s')}Escreva a mensagem antes de enviar.</span><div class="spread" style="margin-top:8px"><a class="btn g sm" href="#conversas">${ic('messages-square','s')}Abrir em Conversas</a><button class="btn p sm" type="submit">${ic('send','s')}Enviar para ${esc(l.n.split(' ')[0])}</button></div></form>`:lockBtn('Responder',LOCK_EDIT,'s')};
 };
@@ -627,7 +629,7 @@ Object.assign(A,{
  'crm-lx'(){solta();render()},
  'crm-lmover'(el){const v=el.dataset.v,ids=sel().slice(),n=ids.length;if(v==='perdido'){const L=S().leads.filter(l=>ids.includes(l.id)&&l.stage!=='perdido');L.forEach(l=>LEAD(l.id));st.crmPrev=L.map(l=>clone(l));L.forEach(l=>poe(l,v));solta();st.pop=null;if(!L.length){render();return}openModal({k:'crm-lost',ids:L.map(l=>l.id),novo:1});focusSoon('.crm-lk button');return}
   uso(ids,l=>{if(l.stage!==v){LEAD(l.id);poe(l,v)}},`${n} ${n===1?'lead foi':'leads foram'} para ${(pipeStages(PIPE()).find(x=>x[0]===v)||[,SN(v)])[1]}`)},
- 'crm-lpassar'(el){const v=el.dataset.v,n=sel().length;uso(sel().slice(),l=>{if(l.ag!==v){LEAD(l.id);andou(l,{who:'me',t:`Você passou de ${AGN(l.ag)} para ${AGN(v)}`});l.ag=v}},`${n} ${n===1?'lead agora é':'leads agora são'} ${art(AG(v))==='a'?'da':'do'} ${AGN(v)}`)},
+ 'crm-lpassar'(el){const v=el.dataset.v,n=sel().length;uso(sel().slice(),l=>{if(l.ag!==v){LEAD(l.id);andou(l,{who:'me',t:`Você passou de ${AGN(l.ag)} para ${AGN(v)}`});l.ag=v;l.eu=0}},`${n} ${n===1?'lead agora é':'leads agora são'} ${art(AG(v))==='a'?'da':'do'} ${AGN(v)}`)},
  'crm-lhoje'(){const n=sel().length;uso(sel().slice(),l=>{if(isOpen(l)){l.nd=sod(Date.now())+17*36e5;if(!l.next)l.next='Falar com o cliente'}},`${n} ${n===1?'lead ficou':'leads ficaram'} para hoje`)},
  'crm-side'(el){st.pop=null;openDrawer({k:'crm-side',id:el.dataset.id})},
  'crm-open'(el){st.drawer=null;st.pop=null;vaiFunil(el.dataset.id);go('crm')},
@@ -659,6 +661,7 @@ Object.assign(A,{
   toast(`${l.n} entrou no funil${a&&v.hello?`. ${a.name} manda a apresentação`:''}`,()=>{s.leads=s.leads.filter(x=>x.id!==id);if(st.route==='lead-'+id)go('crm');else render();toast('Lead tirado do funil. Nenhuma mensagem foi enviada.')});
  },
  'crm-stage'(el){moveStage(el.dataset.id,el.dataset.s)},
+ 'crm-volta'(el){const l=LEAD(el.dataset.id),a=l&&AG(l.ag);if(!a)return;l.eu=0;andou(l,{who:'me',t:`Você devolveu a conversa para ${a.name}`});const e=l.tl[0];render();toast(`${a.name} voltou a atender ${l.n}`,()=>{l.eu=1;const i=l.tl.indexOf(e);if(i>=0)l.tl.splice(i,1);render()})},
  'crm-conv'(el){openDrawer({k:'crm-conv',id:el.dataset.id});focusSoon('#crm-rp')},
  'crm-edit'(el){openDrawer({k:'crm-edit',id:el.dataset.id});focusSoon(el.dataset.f==='next'?'#ce-x':'#ce-n')},
  'crm-save'(el){
@@ -667,7 +670,7 @@ Object.assign(A,{
   const prev=clone(l);
   Object.assign(l,{n:v.n.trim(),emp:v.emp.trim(),want:v.want.trim(),v:num(v.v),ag:v.ag,next:v.next.trim(),nd:v.nd?new Date(v.nd+'T11:00').getTime():null});
   const ch=[];if(prev.v!==l.v)ch.push(`valor de ${rs(prev.v)} para ${rs(l.v)}`);if(prev.ag!==l.ag)ch.push(`IAgente de ${AGN(prev.ag)} para ${AGN(l.ag)}`);if(prev.next!==l.next)ch.push('próxima ação');
-  if(ch.length)andou(l,{who:'me',t:'Você mudou '+ch.join(', ')});
+  if(ch.length)andou(l,{who:'me',t:'Você mudou '+ch.join(', ')});if(prev.ag!==l.ag)l.eu=0;
   st.drawer=null;render();
   toast('Lead salvo',()=>{const i=S().leads.findIndex(x=>x.id===l.id);if(i>=0)S().leads[i]=prev;render();toast('Alteração desfeita')});
  },
@@ -696,8 +699,8 @@ Object.assign(FORMS,{
   l.notes.unshift({t,by:'Você',ts:Date.now()});andou(l,{who:'me',t:'Você escreveu uma anotação'});render();toast('Anotação salva')},
  'crm-reply'(f){const l=LEAD(f.dataset.id),ta=f.querySelector('textarea'),t=ta.value.trim();
   if(!t){ta.classList.add('bad');document.getElementById('crm-rp-err').classList.remove('hide');ta.focus();return}
-  convOf(l).push({who:'me',t,ts:Date.now()});andou(l,{who:'me',t:`Você respondeu ${l.n.split(' ')[0]} pela conversa`});render();focusSoon('#crm-rp');
-  toast(`Mensagem enviada para ${l.n} (simulado)`)}
+  convOf(l).push({who:'me',t,ts:Date.now()});andou(l,{who:'me',t:`Você respondeu ${l.n.split(' ')[0]} pela conversa`});const a=AG(l.ag),novo=a&&!l.eu;if(a)l.eu=1;render();focusSoon('#crm-rp');
+  toast(novo?`Mensagem enviada para ${l.n} (simulado). Agora a conversa está com você`:`Mensagem enviada para ${l.n} (simulado)`)}
 });
 
 /* arrastar entre etapas (computador) */

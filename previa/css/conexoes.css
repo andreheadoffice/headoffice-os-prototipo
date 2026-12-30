@@ -20,6 +20,7 @@
 .cnx-av div>span{font-size:14px;color:var(--t15)}
 .cnx-av .btn{min-width:132px}
 .cnx-av.in{margin:0;flex-wrap:wrap}
+.cnx-av.pd{background:var(--warn-soft)}.cnx-av.pd>svg{color:var(--warn-ink)}
 .cnx-bz svg{animation:cnxGira .8s linear infinite}
 @keyframes cnxGira{to{transform:rotate(360deg)}}
 
@@ -55,6 +56,7 @@ tr.off .cnx-c.w::before{background:repeating-linear-gradient(90deg,var(--danger-
 .cnx-pt.on.bad{color:var(--danger-ink)}
 .cnx-pt.on.bad::before{background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--danger-ink)}
 .cnx-pt.on.bad svg{stroke-width:1.8}
+.cnx-pt.pd{color:var(--warn-ink)}.cnx-pt.pd svg{opacity:1}.cnx-pt.pd::before{box-shadow:inset 0 0 0 1.5px var(--warn-ink)}
 .cnx-pt:focus-visible{outline:none}
 .cnx-pt:focus-visible::before{outline:2px solid var(--brand);outline-offset:3px}
 .cnx-pt.nw::before{animation:cnxPop .32s cubic-bezier(.2,.9,.3,1.3)}

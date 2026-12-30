@@ -6,8 +6,9 @@
 const ic=(n,c)=>`<svg class="i${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS['circle-dot']}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TZ='America/Sao_Paulo';
-const fData=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric'}).format(d);
-const fDia=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'}).format(d);
+/* dia no fuso do aparelho, o mesmo das contas (plusDays, getDate) e das datas digitadas: assim nenhuma data volta um dia */
+const fData=d=>new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d);
+const fDia=d=>new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit'}).format(d);
 const fHora=d=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(d);
 const plusDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
 const now=()=>fHora(new Date());
@@ -67,7 +68,7 @@ function seed(){
   chat:{open:false,dock:false,agent:'iara',draft:'',ctx:null,typing:false,tab:'atual'},
   editing:null,dirty:false,draft:null,m:{},
   offices:[
-   {id:'sabor',name:'HeadOffice',unit:'Matriz',role:'admin',color:'#B0B0B0',ini:'HO',owner:'Helena Duarte',plan:'Negócio',credits:{used:48140,limit:77650},theme:{bg1:'#0B1220',bg2:'#1E3A8A',logo:'img/wordmark.png'},
+   {id:'sabor',name:'HeadOffice',unit:'Matriz',role:'admin',color:'#B0B0B0',ini:'HO',owner:'Helena Duarte',plan:'Negócio',credits:{used:48140,limit:80000},theme:{bg1:'#0B1220',bg2:'#1E3A8A',logo:'img/wordmark.png'},
     goal:{t:'Responder 90% dos clientes em até 5 minutos',p:72,prazo:fData(plusDays(41))},stage:2,
     settings:{nome:'HeadOffice',regiao:'Brasil (São Paulo)',alcance:'rede',reten:'2 anos',ips:[],ipOn:false},
     teams:[
@@ -103,8 +104,8 @@ function seed(){
     settings:{nome:'Clínica Viva',regiao:'Brasil (São Paulo)',alcance:'unidade',reten:'5 anos',ips:[],ipOn:false},
     teams:[{id:'rec',name:'Recepção',gest:['Marta Alves'],users:['Você','Rosa Lima'],reach:'unidade',min:false,apps:[]}],
     agents:[
-     {id:'clara',team:'rec',name:'Clara',role:'Recepcionista virtual',pron:'ela',status:'noar',saved:t0-86400000*2,photo:'img/iagentes/clara/foto.webp',unread:0,b:agentBlocks()},
-     {id:'davi',team:'rec',name:'Davi',role:'Confirma consultas',pron:'ele',status:'precisa',saved:t0-86400000*5,photo:'img/iagentes/davi/foto.webp',unread:1,b:agentBlocks()}],
+     {id:'clara',team:'rec',name:'Clara',role:'Recepcionista virtual',pron:'ela',status:'noar',saved:t0-86400000*2,photo:'img/iagentes/clara/foto.webp',unread:0,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1003'},{id:'site',n:'Chat do site',ok:true},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Como posso ajudar?'}})},
+     {id:'davi',team:'rec',name:'Davi',role:'Confirma consultas',pron:'ele',status:'precisa',saved:t0-86400000*5,photo:'img/iagentes/davi/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1003'}],boas:'Oi! Aqui é o Davi. Posso confirmar a sua consulta?'}})}],
     needs:[{id:'v1',kind:'parado',ag:['davi'],title:'O Davi quer saber se pode remarcar as consultas de sábado',text:'A Dra. Lúcia avisou que não atende neste sábado. São 6 pacientes.',warn:'Ele espera sua resposta para avisar os pacientes hoje.',opts:['Pode remarcar','Espere, vou ver']}],
     clients:['Roberta Dias','Carlos Eduardo','Neide Martins','Família Souza'],
     members:[{id:'v1',n:'Dr. Paulo Vieira',c:'Diretor clínico',r:'dono'},{id:'v2',n:'Marta Alves',c:'Coordenadora',r:'admin'},{id:'v3',n:'Você',c:'Recepção',r:'membro'},{id:'v4',n:'Rosa Lima',c:'Recepção',r:'membro'}],seats:5
@@ -187,7 +188,7 @@ function bottomnav(){
  </nav>`
 }
 /* 3.29 · a prévia (pasta /previa/) mostra o número da versão na faixa; a raiz não mostra */
-const HO_V='3.29-p3',HO_PREV=/\/previa\//.test(location.pathname);
+const HO_V='3.29-p4',HO_PREV=/\/previa\//.test(location.pathname);
 function stripHtml(){
  return `<span class="sp-t"><b>Protótipo<span class="sp-l"> navegável</span></b><span class="sp-l"> · dados fictícios</span>${HO_PREV?`<span class="sp-v num"> · prévia ${HO_V}</span>`:''}</span>
  <button type="button" data-act="roteiro" aria-label="Roteiro de teste">${ic('route','s')}<span class="sp-l">Roteiro de teste</span><span class="sp-s">Roteiro</span></button>
@@ -267,7 +268,8 @@ function cmHtml(m,a,i,list){
  if(m.who==='me'){const lastMe=!list.slice(i+1).some(x=>x.who==='me');
   return `<div class="cm2 me${first?' f':''}${last?' l':''}${anim}${rx?' has-rx':''}">${bar}<div class="bub">${quote}${esc(m.t)}${m.edited?'<span class="ed">editada</span>':''}</div>${rx?`<div class="rxs">${rx}</div>`:''}${lastMe?`<div class="rcpt ${m.st||'read'}">${m.st==='sent'?`${ic('check','s')}Enviada`:`${ic('check-check','s')}Lida ${m.rtm||m.tm}`}</div>`:''}</div>`}
  let extra='';
- if(m.change){const c=m.change;extra=`<div class="cb-card"><div class="cc-h">${ic('git-compare','s')}Mudei uma coisa</div><div class="ln"><span>Onde</span>${esc(c.where)}</div><div class="ln"><span>Antes</span><s>${esc(c.before)}</s></div><div class="ln"><span>Agora</span>${esc(c.after)}</div><div class="row">${c.undone?`<span class="small">${ic('undo-2','s')} Desfeito</span>`:`<button class="btn s sm" data-act="seechange" data-id="${c.agent}" data-k="${c.k}">${ic('eye','s')}Ver na tela</button><button class="btn g sm" data-act="undochange" data-c="${m.id}">${ic('undo-2','s')}Desfazer</button>`}</div></div>`}
+ if(m.change&&m.change.ln){const c=m.change;/* a Iara criou algo: diz o que é, com Ver e Desfazer */extra=`<div class="cb-card"><div class="cc-h">${ic(c.i||'check','s')}${esc(c.h)}</div>${c.ln.map(([l,v])=>`<div class="ln"><span>${esc(l)}</span>${esc(v)}</div>`).join('')}<div class="row">${c.undone?`<span class="small">${ic('undo-2','s')} Desfeito</span>`:`<a class="btn s sm" href="#${c.go}">${ic('eye','s')}${esc(c.goL)}</a><button class="btn g sm" data-act="undochange" data-c="${m.id}">${ic('undo-2','s')}Desfazer</button>`}</div></div>`}
+ else if(m.change){const c=m.change;extra=`<div class="cb-card"><div class="cc-h">${ic('git-compare','s')}Mudei uma coisa</div><div class="ln"><span>Onde</span>${esc(c.where)}</div><div class="ln"><span>Antes</span><s>${esc(c.before)}</s></div><div class="ln"><span>Agora</span>${esc(c.after)}</div><div class="row">${c.undone?`<span class="small">${ic('undo-2','s')} Desfeito</span>`:`<button class="btn s sm" data-act="seechange" data-id="${c.agent}" data-k="${c.k}">${ic('eye','s')}Ver na tela</button><button class="btn g sm" data-act="undochange" data-c="${m.id}">${ic('undo-2','s')}Desfazer</button>`}</div></div>`}
  if(m.proposal)extra=`<div class="cb-card"><div class="row">${face(m.proposal,40)}<div><b>${esc(m.proposal.name)}</b><div class="small">${esc(m.proposal.role)}</div></div></div><div class="row"><button class="btn p sm" data-act="see-prop">Revisar proposta</button></div></div>`;
  if(m.team)extra+=`<div class="cb-card cb-team">${O().agents.map(x=>`<a class="cbt" href="#agente-${x.id}">${face(x,32)}<span class="cbt-t"><b>${esc(x.name)}</b><span>${esc(x.role)}</span></span><span class="cbt-s ${x.status}"><i></i>${STAT[x.status][1]}</span></a>`).join('')}</div>`;
  if(m.link)extra+=`<div class="cb-chips"><a class="chip" href="#${m.link[0]}">${esc(m.link[1])}${ic('arrow-right','s')}</a></div>`;
@@ -419,8 +421,9 @@ function setGlass(on,withToast){
 /* Clique no computador, Toque no celular */
 function TQ(){try{return matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches?'Toque':'Clique'}catch(e){return 'Clique'}}
 /* 3.29 · um painel de lado por vez: abrir a Iara (ou outra conversa) guarda o teste, e abrir o teste fecha a conversa. O teste volta de onde parou */
-let panelWas=false;const testes={};
-function umPainel(){if(st.panel){testes[O().id+st.panel.id]=st.panel;if(st.chat.open){if(panelWas)st.panel=null;else st.chat.open=false}}panelWas=!!st.panel}
+let panelWas=false,panelRota='';const testes={};
+function umPainel(){if(st.panel){if(!panelWas)panelRota=st.route;else if(panelRota!==st.route){/* saiu da página: o teste fecha, e volta de onde parou quando abrir de novo */testes[O().id+st.panel.id]=st.panel;st.panel=null}}
+ if(st.panel){testes[O().id+st.panel.id]=st.panel;if(st.chat.open){if(panelWas)st.panel=null;else st.chat.open=false}}panelWas=!!st.panel}
 function render(){
  umPainel();
  const o=O(),de=document.documentElement;
@@ -664,8 +667,10 @@ function onRoute(force){
 addEventListener('hashchange',()=>onRoute());
 setInterval(()=>{const s=document.getElementById('savedind');if(s&&s.dataset.ts)s.lastChild.textContent=' Salvo '+rel(+s.dataset.ts)},30000);
 /* 3.24.1: o estado guardado entre aberturas envelhecia com o relógio ("Salvo há 9 dias"). Ao reabrir, todas as datas andam junto com o tempo que passou, e o protótipo parece sempre de hoje */
-function shiftTimes(o,d,seen){if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k of Object.keys(o)){const v=o[k];if(typeof v==='number'&&v>1.6e12&&v<2.2e12)o[k]=v+d;else if(v instanceof Date)o[k]=new Date(v.getTime()+d);else if(v&&typeof v==='object')shiftTimes(v,d,seen)}}
-function boot(data){if(data&&data.st&&data.st.v===st.v){st=data.st;st.toasts=[];const now=Date.now(),base=st.t0||st.bootAt;if(base&&now-base>3600000){const d=now-base;shiftTimes(st,d,new Set());st.t0=now}else if(!st.t0)st.t0=now}const r=location.hash.slice(1);st.route=r&&!/^b-/.test(r)?r:(st.route||'inicio');render()}
+/* prazo é dia, não hora: due e ini andam em dias inteiros do calendário, guardados como número ou como dd/mm/aaaa */
+const andaDia=(v,n)=>{const m=typeof v==='string'&&/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v),x=m?new Date(+m[3],m[2]-1,+m[1],12):new Date(v);x.setDate(x.getDate()+n);return m?fData(x):+x};
+function shiftTimes(o,d,seen,n){if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k of Object.keys(o)){const v=o[k];if((k==='due'||k==='ini')&&(typeof v==='number'&&v>1.6e12&&v<2.2e12||typeof v==='string'&&/^\d{2}\/\d{2}\/\d{4}$/.test(v)))o[k]=andaDia(v,n);else if(typeof v==='number'&&v>1.6e12&&v<2.2e12)o[k]=v+d;else if(v instanceof Date)o[k]=new Date(v.getTime()+d);else if(v&&typeof v==='object')shiftTimes(v,d,seen,n)}}
+function boot(data){if(data&&data.st&&data.st.v===st.v){st=data.st;st.toasts=[];const now=Date.now(),base=st.t0||st.bootAt;if(base&&now-base>3600000){const d=now-base,z=x=>new Date(new Date(x).toDateString());shiftTimes(st,d,new Set(),Math.round((z(now)-z(base))/864e5));st.t0=now}else if(!st.t0)st.t0=now}const r=location.hash.slice(1);st.route=r&&!/^b-/.test(r)?r:(st.route||'inicio');render()}
 /* v3.11 celular: segurar a mensagem abre a fileira de reações (como no WhatsApp) */
 (()=>{let t=null,on=null;const sel='.cm2 .col,.msg,.cv-bw';const close=()=>{if(on){on.classList.remove('rx-open');on=null}};
 document.addEventListener('touchstart',e=>{const m=e.target.closest&&e.target.closest(sel);if(e.target.closest&&e.target.closest('.cb-hov,.rx-hov'))return;close();if(!m)return;t=setTimeout(()=>{on=m;m.classList.add('rx-open');if(navigator.vibrate)navigator.vibrate(8)},420)},{passive:true});
