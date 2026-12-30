@@ -1,0 +1,215 @@
+/* 3.25b · Entrada de Canais: botões grandes com a imagem do canal final (revisão de 28/12/2026).
+   As miniaturas imitam o que o cliente vê e são iguais nos dois temas; o cartão em volta segue o tema.
+   Folha com data-a11y: o tema claro não remapeia nada daqui, por isso as regras do claro estão escritas abaixo. */
+
+.cnh{display:flex;flex-direction:column;gap:26px}
+.cnh-h h2{font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--t1)}
+.cnh-h p{margin-top:4px;font-size:14px;color:var(--t2)}
+.cnh-g h3{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-bottom:12px}
+.cnh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.cnh-one .cnh-grid{grid-template-columns:minmax(0,1fr)}
+.cnh-card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;cursor:pointer;border-radius:16px;overflow:hidden;background:#1C1C1C;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .25s cubic-bezier(.2,.9,.3,1),box-shadow .25s;min-width:0}
+.cnh-card:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 16px 36px rgba(0,0,0,.35)}
+.cnh-card:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.cnh-card:active{transform:translateY(-1px) scale(.995)}
+.cnh-tx{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.cnh-t{display:flex;align-items:center;gap:9px}
+.cnh-t b{font-size:16px;font-weight:500;color:#F5F5F5}
+.cnh-ic{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:#2C2C2C;color:#F5F5F5}.cnh-ic svg{width:13px;height:13px}
+.cnh-f{font-size:13px;line-height:1.45;color:#B8B8B8}
+.cnh-st{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:12px;font-weight:500;color:#D4D4D4}
+.cnh-st .d{width:7px;height:7px;border-radius:50%;background:#6E6E6E}.cnh-st .d.on{background:#4ADE80}
+.cnh-go{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:#7BEA5C}.cnh-go svg{width:13px;height:13px}
+.cnh-card:not(.on) .cna{filter:saturate(.55)}
+.cnh-loja{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;text-decoration:none;background:#1C1C1C;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cnh-loja:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.cnh-loja .fc{display:flex}.cnh-loja .fc>*{margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px #1C1C1C}.cnh-loja .fc>*:first-child{margin-left:0}
+.cnh-loja .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.cnh-loja .tx b{font-size:14px;font-weight:500;color:#F5F5F5}.cnh-loja .tx span{font-size:13px;color:#B8B8B8}
+/* botão Canais (voltar) na fileira de canais */
+.cn-chans .cn-back{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.cn-chans .cn-sep{width:1px;align-self:stretch;margin:6px 2px;background:var(--line2);flex:none}
+
+/* ---------- miniaturas: o canal como o cliente vê ---------- */
+.cna{position:relative;height:150px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#121212;font-family:inherit}
+.cna .b{display:block;font-style:normal;max-width:78%;padding:5px 8px;border-radius:10px;font-size:10px;line-height:1.3;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cna .b.in{align-self:flex-start;background:#2A2A2A;color:#EDEDED;border-bottom-left-radius:3px}
+.cna .b.out{align-self:flex-end;background:#2DDD00;color:#0B1A05;border-bottom-right-radius:3px}
+.cna .cn-av{border-radius:50%;object-fit:cover;flex:none}
+/* Portal: celular com a página de conversa */
+.cna.k-portal{background:radial-gradient(80% 90% at 50% 100%,#232323,#141414)}
+.cna-ph{width:116px;height:176px;margin-top:40px;border-radius:18px;background:#0E0E0E;box-shadow:0 0 0 3px #2E2E2E,0 18px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;padding:8px 7px;gap:1px}
+.cna-pt{display:flex;justify-content:center;margin-bottom:4px}.cna-pt .u{font-size:7px;color:#9A9A9A;background:#1E1E1E;border-radius:6px;padding:2px 6px}
+.cna-hd{display:flex;align-items:center;gap:5px;margin-bottom:4px}.cna-hd b{font-size:10px;font-weight:600;color:#F5F5F5}
+.cna-ph .b{font-size:8.5px;max-width:86%}
+.cna-in{margin-top:auto;font-size:8px;color:#7A7A7A;background:#1C1C1C;border-radius:8px;padding:4px 6px}
+/* Bolha no site */
+.cna.k-bolha{background:#EDEDED;align-items:stretch;justify-content:stretch}
+.cna-site{position:relative;flex:1;margin:14px 14px 0;border-radius:10px 10px 0 0;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.18);overflow:hidden}
+.cna-site .bar{display:flex;align-items:center;gap:4px;height:18px;padding:0 8px;background:#F2F2F2}.cna-site .bar i{width:6px;height:6px;border-radius:50%;background:#CFCFCF}.cna-site .bar span{font-size:8px;color:#7A7A7A;margin-left:6px}
+.cna-site .pg{padding:12px;display:flex;flex-direction:column;gap:6px}.cna-site .pg i{height:6px;border-radius:3px;background:#E4E4E4}.cna-site .pg i.bt{width:56px;height:14px;border-radius:7px;background:#1F1F1F;margin-top:4px}
+.cna-site .cna-pp{position:absolute;right:46px;bottom:30px;max-width:calc(100% - 58px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px;color:#1F1F1F;background:#fff;border-radius:10px 10px 2px 10px;padding:5px 8px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+.cna-site .cna-dt{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 6px 14px rgba(0,0,0,.25);overflow:hidden}
+/* WhatsApp: conversa como no aplicativo, balões verdes */
+.cna-wa{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 12px 10px;background:#EFEFEF}
+.cna-wa .hd{display:flex;align-items:center;gap:6px;margin:0 -12px 8px;padding:8px 12px;background:#F7F7F7;box-shadow:0 1px 0 #E2E2E2}.cna-wa .hd b{font-size:10px;font-weight:600;color:#111}.cna-wa .hd span{font-size:8px;color:#5E665E}
+.cna-wa .b.in{background:#fff;color:#111}.cna-wa .b.out{background:#D9FDD3;color:#111}
+/* E-mail: caixa de entrada com a resposta */
+.cna-mail{position:absolute;inset:12px 12px 0;border-radius:10px 10px 0 0;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);overflow:hidden}
+.cna-mail .r{text-align:left;align-items:flex-start;display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-bottom:1px solid #EFEFEF}.cna-mail .r b{font-size:9.5px;font-weight:600;color:#1F1F1F}.cna-mail .r span{font-size:8.5px;color:#6B6B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cna-mail .r.on{background:#E9F9E3;box-shadow:inset 3px 0 0 #2E8B12}
+/* Telefone: ligação em andamento */
+.cna-tel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:radial-gradient(70% 80% at 50% 30%,#2A2A2A,#101010)}
+.cna-tel .av{border-radius:50%;box-shadow:0 0 0 4px rgba(74,222,128,.25)}.cna-tel b{font-size:12px;font-weight:600;color:#F5F5F5;margin-top:4px}.cna-tel .t{font-size:9px;color:#A3A3A3}
+.cna-tel .w{display:flex;align-items:center;gap:2px;height:20px}.cna-tel .w i{width:3px;border-radius:2px;background:#4ADE80}
+.cna-tel .end{position:absolute;right:14px;bottom:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#E5484D;color:#fff}.cna-tel .end svg{width:13px;height:13px;transform:rotate(135deg)}
+/* Slack: canal da equipe com a resposta */
+.cna-sl{position:absolute;inset:0;display:flex;background:#fff}
+.cna-sl .sb{width:22px;background:#3F0E40;display:flex;flex-direction:column;gap:5px;padding:8px 5px}.cna-sl .sb i{height:12px;border-radius:3px;background:rgba(255,255,255,.25)}
+.cna-sl .mn{flex:1;padding:8px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}.cna-sl .mn>b{font-size:10px;font-weight:700;color:#1D1C1D}
+.cna-sl .m{display:flex;gap:6px;align-items:flex-start;font-size:9px;color:#1D1C1D;line-height:1.35;min-width:0}.cna-sl .m span:last-child{min-width:0}
+.cna-sl .m .a{width:18px;height:18px;border-radius:4px;display:grid;place-items:center;background:#E8912D;color:#fff;font-size:9px;font-weight:700;flex:none}.cna-sl .m .cn-av{border-radius:4px}
+.cna-sl .m em{font-style:normal;font-size:7px;font-weight:600;color:#616061;background:#EBEBEB;border-radius:3px;padding:0 3px;margin-left:2px}
+/* Telegram */
+.cna-tg{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 12px 10px;background:#EEEEEE}
+.cna-tg .hd{display:flex;align-items:center;gap:6px;margin:0 -12px 10px;padding:8px 12px;background:#fff;box-shadow:0 1px 0 #E2E2E2}.cna-tg .hd b{font-size:10px;font-weight:600;color:#111}
+.cna-tg .b.in{background:#fff;color:#111}.cna-tg .b.out{background:#E3F6D6;color:#111}
+/* Reuniões: chamada com o IAgente anotando */
+.cna-meet{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:10px;background:#0F0F0F}
+.cna-meet .t{position:relative;border-radius:8px;background:#262626;display:grid;place-items:center}
+.cna-meet .t i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;color:#fff;background:#4A4A4A}
+.cna-meet .t.me{box-shadow:inset 0 0 0 2px #4ADE80}.cna-meet .t.me em{position:absolute;left:6px;bottom:5px;font-style:normal;font-size:8px;color:#fff;background:rgba(0,0,0,.55);border-radius:4px;padding:1px 4px}
+/* Apps e MCP: a conversa em que ela usa um app, com os logos */
+.cna-apps{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:12px max(16px,calc(50% - 220px));background:radial-gradient(60% 90% at 50% 100%,#222,#121212)}
+.cna-apps .b{font-size:11px;max-width:70%}
+.cna-apps .b.in{white-space:normal}
+.cna-apps .ap{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:1px 6px 1px 3px;border-radius:999px;background:#3A3A3A;font-size:9px;font-weight:600;vertical-align:1px}
+.cna-apps .lg{display:flex;gap:8px;margin-top:10px;justify-content:center}
+.cnh-one .cna{height:170px}
+.cna *{text-align:left}
+
+/* ---------- tema claro: o cartão em volta segue o tema ---------- */
+html.a11y-light .cnh-card,html.a11y-light .cnh-loja{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,20,.1),0 1px 2px rgba(28,28,28,.05)}
+html.a11y-light .cnh-card:hover{box-shadow:inset 0 0 0 1px rgba(20,20,20,.18),0 14px 30px rgba(28,28,28,.12)}
+html.a11y-light .cnh-t b,html.a11y-light .cnh-loja .tx b{color:#141414}
+html.a11y-light .cnh-f,html.a11y-light .cnh-loja .tx span{color:#4A4A4A}
+html.a11y-light .cnh-st{color:#3D3D3D}
+html.a11y-light .cnh-go{color:#1E7A00}
+html.a11y-light .cnh-ic{background:#EDEDED;color:#141414}
+html.a11y-light .cnh-loja .fc>*{box-shadow:0 0 0 2px #fff}
+html.a11y-light.lg .cnh-card,html.a11y-light.lg .cnh-loja{background:rgba(255,255,255,.82)}
+html.lg:not(.a11y-light) .cnh-card,html.lg:not(.a11y-light) .cnh-loja{background:rgba(28,28,30,.62);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08)}
+
+@media(max-width:767px){
+ .cnh{gap:20px}.cnh-h h2{font-size:19px}
+ .cnh-grid{grid-template-columns:1fr;gap:10px}
+ .cnh-card{flex-direction:row;align-items:stretch;min-height:112px}
+ .cnh-card .cna{width:118px;height:auto;flex:none}
+ .cnh-one .cnh-card{flex-direction:column}.cnh-one .cnh-card .cna{width:auto;height:150px}
+ .cnh-tx{padding:12px 14px;justify-content:center}
+ .cnh-f{font-size:12.5px}
+ .cna-ph{transform:scale(.8);margin-top:34px}
+ .cna .b{font-size:8.5px}
+}
+@media (prefers-reduced-motion:reduce){.cnh-card{transition:none}.cnh-card:hover{transform:none}}
+/* 3.25.2: "Canais" para voltar fica fora da fileira que rola, sempre à vista (celular e computador) */
+.cn-chw{display:flex;align-items:center;gap:8px;min-width:0}
+.cn-chw .cn-chans{flex:1;min-width:0}
+.cn-back{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 12px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,.14);background:#232323;color:#F5F5F5;font:500 13.5px/1 var(--font);white-space:nowrap;flex:none;cursor:pointer}
+.cn-back:hover{background:#2C2C2C}
+html.lg:not(.a11y-light) .cn-back{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+html.a11y-light .cn-back{background:#FFFFFF;color:#141414;border-color:rgba(0,0,0,.14)}
+html.a11y-light .cn-back:hover{background:#F2F2F2}
+@media(pointer:coarse){.cn-chans button,.cn-back{height:44px}}
+
+/* 3.25.2 · Apps e MCP visual */
+.cap-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 16px}
+.cap-sum>div{padding:12px 14px;border-radius:var(--r3);background:#161616;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cap-sum b{display:block;font-size:24px;font-weight:500;line-height:1.1;color:#F5F5F5}
+.cap-sum span{font-size:12.5px;color:#B0B0B0}
+.cap-sum .bad b{color:#F87171}
+.cap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cap{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r3);background:#1C1C1C;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:box-shadow .2s,transform .2s}
+.cap:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);transform:translateY(-2px)}
+.cap.off{box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.7);background:linear-gradient(180deg,rgba(239,68,68,.08),rgba(239,68,68,0) 60%),#1C1C1C}
+.cap-h{display:flex;align-items:center;gap:12px;min-width:0}
+.cap-h .brd{--s:44px!important;border-radius:12px}
+.cap-lg{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:#2C2C2C;color:#D4D4D4}
+.cap-lg svg{width:22px;height:22px}
+.cap-t{flex:1;min-width:0}
+.cap-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;font-size:15px;line-height:1.25;color:#F5F5F5}
+.cap-st{display:inline-flex;align-items:center;gap:4px;margin-top:4px;height:22px;font-size:12px;font-weight:500;flex:none}
+.cap-st svg{width:13px;height:13px}
+.cap-st.ok{color:#4ADE80}.cap-st.bad{color:#FCA5A5}
+.cap-faz{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cap-faz li{display:flex;align-items:center;gap:8px;font-size:13px;color:#D4D4D4}
+.cap-faz svg{width:13px;height:13px;color:#6E6E6E;flex:none}
+.cap-f{margin-top:auto;display:flex;align-items:center;gap:10px;min-height:32px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.cap-sp{display:flex;align-items:flex-end;gap:3px;height:24px}
+.cap-sp i{width:4px;border-radius:2px;background:#4FD1AE;opacity:.85}
+.cap-u{font-size:12.5px;color:#B0B0B0}.cap-u b{color:#F5F5F5;font-weight:500}
+.cap-why{flex:1;font-size:12.5px;color:#FCA5A5;line-height:1.35}
+.cap-f .btn{margin-left:auto}
+.cap.add{align-items:flex-start;background:none;box-shadow:none;outline:1px dashed rgba(255,255,255,.18);outline-offset:-1px}
+.cap.add b{font-weight:500;color:#F5F5F5}.cap.add>span{font-size:12.5px;color:#B0B0B0;margin-top:-6px}
+.cap-logos{display:flex}.cap-logos .brd{--s:30px!important;border-radius:9px;box-shadow:0 0 0 2px #1C1C1C;margin-right:-6px}
+.cap-add-a{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.cap-exp{margin-top:16px}
+@media(prefers-reduced-motion:reduce){.cap,.cap:hover{transform:none;transition:none}}
+@media(max-width:767px){.cap-sum{gap:6px}.cap-sum>div{padding:10px}.cap-sum b{font-size:20px}.cap-grid{grid-template-columns:1fr}}
+@media(pointer:coarse){.cap-f .btn,.cap-add-a .btn{min-height:44px}}
+html.lg:not(.a11y-light) .cap,html.lg:not(.a11y-light) .cap-sum>div{background:rgba(255,255,255,.04);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.lg:not(.a11y-light) .cap.off{background:linear-gradient(180deg,rgba(239,68,68,.12),rgba(239,68,68,.02) 70%)}
+html.lg:not(.a11y-light) .cap-logos .brd{box-shadow:0 0 0 2px rgba(20,20,20,.9)}
+html.a11y-light .cap-sum>div{background:#F4F4F4;box-shadow:inset 0 0 0 1px rgba(20,20,20,.08)}
+html.a11y-light .cap-sum b{color:#141414}html.a11y-light .cap-sum span{color:#4A4A4A}html.a11y-light .cap-sum .bad b{color:#B42318}
+html.a11y-light .cap{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,20,.1)}
+html.a11y-light .cap:hover{box-shadow:inset 0 0 0 1px rgba(20,20,20,.2),0 10px 24px rgba(28,28,28,.08)}
+html.a11y-light .cap.off{background:linear-gradient(180deg,rgba(217,45,32,.07),rgba(217,45,32,0) 60%),#FFFFFF;box-shadow:inset 0 0 0 1.5px #D92D20}
+html.a11y-light .cap-lg{background:#ECECEC;color:#3D3D3D}
+html.a11y-light .cap-t b,html.a11y-light .cap.add b,html.a11y-light .cap-u b{color:#141414}
+html.a11y-light .cap-faz li{color:#2B2B2B}html.a11y-light .cap-faz svg{color:#8A8A8A}
+html.a11y-light .cap-u,html.a11y-light .cap.add>span{color:#4A4A4A}
+html.a11y-light .cap-st.ok{color:#15803D}html.a11y-light .cap-st.bad{color:#B42318}
+html.a11y-light .cap-why{color:#B42318}
+html.a11y-light .cap-f{border-top-color:rgba(20,20,20,.08)}
+html.a11y-light .cap-sp i{background:#0F8A6A}
+html.a11y-light .cap.add{outline-color:rgba(20,20,20,.22);background:none}
+html.a11y-light .cap-logos .brd{box-shadow:0 0 0 2px #FFFFFF}
+html.a11y-light.lg .cap,html.a11y-light.lg .cap-sum>div{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.cnh-st .d.bad{background:#F87171}html.a11y-light .cnh-st .d.bad{background:#D92D20}
+@media(max-width:767px){.cna-site .cna-pp{right:auto;left:8px;bottom:36px;max-width:none}}
+
+/* 3.25.2 · conferência do coordenador: três por fileira no computador, imagem maior e texto da miniatura legível */
+@media(min-width:900px){
+ .cnh-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .cnh-one .cnh-grid{grid-template-columns:minmax(0,1fr)}
+ .cnh-card .cna{height:200px}
+ .cnh-card .cna>*{zoom:1.22}
+ .cnh-one .cna{height:210px}
+}
+/* canal desligado: a mesma miniatura, grande, ao lado do que o canal faz e do botão Conectar */
+.cn-offv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center;margin-top:18px}
+.cn-offart .cna{height:300px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cn-offart .cna>*{zoom:1.55}
+.cn-offt{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.cn-offt>b{font-size:15px;font-weight:500;color:#F5F5F5}
+.cn-offt .cn-what{margin:0}
+.cn-offt .btn{margin-top:6px}
+html.a11y-light .cn-offt>b{color:#141414}
+html.a11y-light .cn-offart .cna{box-shadow:inset 0 0 0 1px rgba(20,20,20,.1)}
+@media(max-width:767px){.cn-offv{grid-template-columns:1fr;gap:16px}.cn-offart .cna{height:220px}.cn-offart .cna>*{zoom:1.25}.cn-offt .btn{width:100%;justify-content:center;min-height:44px}}
+/* telefone em miniatura estreita: o botão de desligar fica embaixo da onda, sem cobrir o tempo nem a onda */
+@media(max-width:767px){.cnh-card .cna-tel{gap:2px;justify-content:flex-start;padding-top:14px}.cnh-card .cna-tel .end{position:static;margin-top:6px;width:22px;height:22px}.cnh-card .cna-tel .w{height:16px}.cnh-card .cna-tel .t{font-size:8.5px}}
+/* nenhum texto cortado nas miniaturas: os balões quebram linha */
+.cna .b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+@media(max-width:767px){.cnh-card .cna .b{max-width:94%;padding:4px 6px;margin:2px 0;line-height:1.22}.cn-offt .btn{order:-1;margin-top:0}}
+.cnh-card .cna-mail .r:nth-child(4),.cnh-card .cna-ph .cna-in{display:none}
+@media(max-width:767px){.cnh-card .cna-wa .b:nth-of-type(3),.cnh-card .cna-mail .r:nth-child(3){display:none}}
+.cna-mail .r span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+/* 3.25.2: o fundo da caixa é o mesmo da miniatura, para não vazar um risco escuro nos cantos arredondados */
+.cna:has(.cna-wa){background:#EFEFEF}.cna:has(.cna-sl){background:#fff}.cna:has(.cna-tg){background:#EEEEEE}
+.cna:has(.cna-meet){background:#0F0F0F}.cna:has(.cna-tel){background:#101010}
+.cn-offart .cna{box-shadow:none;isolation:isolate}
+.cn-offart .cna::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);pointer-events:none;z-index:2}
+html.a11y-light .cn-offart .cna::after{box-shadow:inset 0 0 0 1px rgba(20,20,20,.1)}

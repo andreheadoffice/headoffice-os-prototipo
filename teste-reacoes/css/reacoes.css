@@ -1,0 +1,94 @@
+/* 3.30 · Reações, visto e menu do toque longo (js/reacoes.js). Cinzas neutros, sem anel em volta: a reação tem corpo próprio e fica legível com e sem vidro. */
+/* ---------- a reação ---------- */
+.rv-rx{--rf:#404040;--rh:rgba(255,255,255,.1);display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--rf);box-shadow:inset 0 0 0 1px var(--rh),0 3px 10px rgba(0,0,0,.32);font:inherit;font-size:16px;line-height:1;color:var(--t1);white-space:nowrap}
+.rv-rx>span{display:grid;place-items:center;line-height:1}
+/* a do IAgente pousa no canto de cima do balão, do lado de quem escreveu para ele; os dois pinguinhos dizem de onde veio */
+.rv-rx.ag{position:absolute;left:-16px;top:-17px;z-index:2;transform-origin:85% 85%}
+.rv-rx.ag::before,.rv-rx.ag::after{content:"";position:absolute;border-radius:50%;background:var(--rf);box-shadow:inset 0 0 0 1px var(--rh)}
+.rv-rx.ag::before{width:8px;height:8px;left:-1px;bottom:-1px}.rv-rx.ag::after{width:4px;height:4px;left:-5px;bottom:-5px}
+.cj .ix-u>.cj-bub,.cj .ix-u>.cj-ats{position:relative}
+.cj .ix-u{gap:0;margin-top:8px}
+/* a da pessoa toma o lugar do botão Reagir, sem empurrar nada */
+.cj.ix .ix-acts>button.rv-rx.me{width:30px;height:30px;margin:0 2px 0 1px;border-radius:50%;background:var(--rf);color:var(--t1);cursor:pointer;opacity:1!important;transform-origin:20% 90%}
+.cj.ix .ix-acts>button.rv-rx.me:hover{background:color-mix(in srgb,var(--rf) 84%,#fff)}
+
+/* ---------- embaixo da mensagem da pessoa: sempre a mesma altura ---------- */
+.rv-pe{display:flex;align-items:center;justify-content:flex-end;gap:6px;height:28px;padding:0 4px;font-size:12px;line-height:1;color:var(--t3)}
+.cj.ix .rv-pe>.ix-acts{margin:0;height:28px;gap:0}.cj.ix .rv-pe>.ix-acts button{width:30px;height:28px}
+.cj.ix .rv-pe .ix-tm{margin:0 4px 0 0}
+.rv-ln{display:inline-flex;align-items:center;height:20px;white-space:nowrap}
+.rv-t{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--t3)}
+.rv-t svg{width:14px;height:14px}.rv-t b{font-weight:400}
+.rv-t.pen{gap:3px;color:var(--t2)}.rv-t.pen i:first-of-type{margin-left:2px}
+.rv-t.pen i,.rv-pts i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.35;animation:rvPt 1.2s ease-in-out infinite}
+.rv-t.pen i:nth-of-type(2),.rv-pts i:nth-of-type(2){animation-delay:.16s}.rv-t.pen i:nth-of-type(3),.rv-pts i:nth-of-type(3){animation-delay:.32s}
+@keyframes rvPt{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-1.5px)}}
+.rv-pts{display:inline-flex;align-items:center;gap:5px;height:24px;color:var(--t2)}.rv-pts i{width:6px;height:6px}
+.rv-tel{display:flex;flex-wrap:wrap;gap:8px}.rv-tel .btn{min-height:44px;padding:0 16px;border-radius:12px;text-decoration:none}
+
+/* ---------- ações: no computador, ao passar o mouse; no toque, só na última resposta ---------- */
+.rv-sr{display:none}
+@media(hover:hover) and (pointer:fine){
+ .cj.ix .rv-pe>.ix-acts{opacity:0!important;transition:opacity .16s}
+ .cj.ix .ix-u:hover>.rv-pe>.ix-acts,.cj.ix .ix-u:focus-within>.rv-pe>.ix-acts{opacity:1!important}
+ .cj.ix .ix-thread>:not(:last-child)>.ix-ab>.ix-acts{opacity:1!important}
+ .cj.ix .ix-thread>:not(:last-child)>.ix-ab>.ix-acts>:not(.rv-rx){opacity:0;transition:opacity .16s}
+ .cj.ix .ix-thread>.ix-a:hover>.ix-ab>.ix-acts>:not(.rv-rx),.cj.ix .ix-thread>.ix-a:focus-within>.ix-ab>.ix-acts>:not(.rv-rx){opacity:1}
+}
+@media(hover:none),(pointer:coarse){
+ .rv-pe{height:20px;padding:0 6px}.cj.ix .rv-pe>.ix-acts{display:none}
+ .cj.ix .ix-ab>.ix-acts.rv-ult{height:40px;margin:-6px 0 0 -11px;gap:0}.cj.ix .ix-ab>.ix-acts.rv-ult>button{opacity:.82}
+ .cj.ix .ix-ab>.ix-acts.rv-ult>button.rv-rx.me{margin:0 5px;width:30px;height:30px}
+ .cj.ix .ix-ab>.ix-acts:not(.rv-ult){position:relative;height:12px;margin:0}
+ .cj.ix .ix-ab>.ix-acts:not(.rv-ult)>:not(.rv-rx){display:none}
+ .cj.ix .ix-ab>.ix-acts:not(.rv-ult)>button.rv-rx.me{position:absolute;left:-4px;top:-8px;margin:0;width:26px;height:26px;font-size:14px}
+ .cj .ix-u>.cj-bub,.cj .ix-ab>p{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+ /* quem usa leitor de tela ou teclado chega ao menu por um botão */
+ .rv-sr{display:block;position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0;white-space:nowrap}
+ .cj .ix-u,.cj .ix-ab{position:relative}
+ .rv-sr:focus-visible{width:auto;height:32px;clip:auto;right:0;bottom:-6px;z-index:5;padding:0 12px;border-radius:999px;background:#333;color:#fff;font:inherit;font-size:13px}
+}
+/* sugestão tocada muda de cor, nunca de tamanho: no iPhone o encolhido ficava preso e ela parecia menor que as outras */
+html .cj .chip:active:not(:disabled),html.lg .cj .chip:active:not(:disabled){transform:none!important;scale:1!important;background:rgba(255,255,255,.18)!important}
+html.a11y-light .cj .chip:active:not(:disabled){background:rgba(20,20,20,.12)!important}
+
+/* ---------- balão e Testar conversa ---------- */
+.cm2 .bub{position:relative}.cm2.has-rx{margin-top:16px}
+/* a da pessoa pousa no outro canto do balão do IAgente */
+.cm2.ag .bub>.rv-rx.me,.panel .msg:not(.me)>.rv-rx.me{position:absolute;right:-15px;top:-16px;z-index:2;cursor:pointer;transform-origin:15% 85%}
+.cm2.ag .bub>.rv-rx.me::before,.panel .msg:not(.me)>.rv-rx.me::before{content:"";position:absolute;width:8px;height:8px;right:-1px;bottom:-1px;border-radius:50%;background:var(--rf);box-shadow:inset 0 0 0 1px var(--rh)}
+.cm2.me>.rv-ln,.rv-pt{align-self:flex-end;margin:3px 4px 0}.rv-pt{margin-top:-6px;display:flex}
+.panel .msg.me>.rv-rx.ag{left:-16px;top:-17px}.panel .msg:has(>.rv-rx){margin-top:12px}
+.panel .rv-rx>span .fe,.rv-rx>span .fe{display:block}
+.cbp .rv-tel{margin-top:8px}.cbp .rv-tel .btn{min-height:40px;padding:0 14px}
+@media(hover:none){.cbp .bub,.panel .msg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+
+/* ---------- menu do toque longo ---------- */
+.rv-mn{position:fixed;z-index:400;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;color:#F2F2F2;--mf:#303030;--mh:rgba(255,255,255,.1);font-family:var(--font)}
+.rv-mn.d{align-items:flex-end}.rv-mn>*{pointer-events:auto}
+.rv-pal{display:flex;padding:4px;border-radius:999px;background:var(--mf);box-shadow:inset 0 0 0 1px var(--mh),0 14px 36px rgba(0,0,0,.42);transform-origin:18px 100%;animation:rvPal .3s cubic-bezier(.25,1.35,.45,1) backwards}
+.rv-mn.d .rv-pal{transform-origin:calc(100% - 18px) 100%}
+.rv-pal button{width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:inherit;font:inherit;font-size:23px;line-height:1;cursor:pointer;transition:background .15s,transform .2s cubic-bezier(.3,1.5,.5,1);animation:rvEm .32s cubic-bezier(.25,1.5,.45,1) backwards;animation-delay:calc(40ms + var(--i)*22ms)}
+.rv-pal button[aria-pressed=true]{background:rgba(255,255,255,.2)}
+@media(hover:hover){.rv-pal button:hover{background:rgba(255,255,255,.1);transform:translateY(-3px) scale(1.12)}}
+.rv-pal .rv-mais{color:#C9C9C9}
+.rv-ac{min-width:226px;padding:5px;border-radius:18px;background:var(--mf);box-shadow:inset 0 0 0 1px var(--mh),0 14px 36px rgba(0,0,0,.42);animation:rvAc .24s cubic-bezier(.2,.9,.3,1) backwards}
+.rv-ac button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:13px;background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.rv-ac button svg{color:#B8B8B8}.rv-ac button:active,.rv-ac button:hover{background:rgba(255,255,255,.09)}
+.rv-mn button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+@keyframes rvPal{from{opacity:0;transform:scale(.5) translateY(10px)}}@keyframes rvEm{from{opacity:0;transform:translateY(10px) scale(.4)}}@keyframes rvAc{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+
+/* ---------- claro ---------- */
+html.a11y-light .rv-rx{--rf:#fff;--rh:rgba(20,20,20,.13);box-shadow:inset 0 0 0 1px var(--rh),0 3px 9px rgba(20,20,20,.14)}
+html.a11y-light .cj.ix .ix-acts>button.rv-rx.me:hover{background:#EDEDED}
+html.a11y-light .rv-mn{--mf:#fff;--mh:rgba(20,20,20,.1);color:#171717}
+html.a11y-light :is(.rv-pal,.rv-ac){box-shadow:inset 0 0 0 1px var(--mh),0 14px 34px rgba(20,20,20,.2)}
+html.a11y-light .rv-pal button[aria-pressed=true]{background:rgba(20,20,20,.12)}
+html.a11y-light :is(.rv-pal .rv-mais,.rv-ac button svg){color:#4D4D4D}
+html.a11y-light .rv-ac button:is(:hover,:active){background:rgba(20,20,20,.06)}
+@media(hover:hover){html.a11y-light .rv-pal button:hover{background:rgba(20,20,20,.07)}}
+
+/* letra grande e movimento reduzido */
+:is(html.a11y-up,html.a11y-big) .rv-pe{height:auto;min-height:24px}:is(html.a11y-up,html.a11y-big) .rv-ln{height:auto}
+@media(prefers-reduced-motion:reduce){.rv-pal,.rv-pal button,.rv-ac,.rv-t i,.rv-pts i{animation:none!important;transition:none!important}.rv-t.pen i,.rv-pts i{opacity:.7}}
+html.a11y-rm :is(.rv-pal,.rv-pal button,.rv-ac,.rv-t i,.rv-pts i){animation:none!important;transition:none!important}html.a11y-rm :is(.rv-t.pen i,.rv-pts i){opacity:.7}

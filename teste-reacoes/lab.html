@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf8"><meta name="robots" content="noindex"><title>Conferência das reações</title>
+<style>body{margin:0;background:#000;color:#fff;font:14px system-ui;overflow:hidden}#g{display:flex}.c{position:relative;overflow:hidden;flex:none}iframe{border:0;transform-origin:0 0;display:block}#n{position:fixed;right:4px;bottom:2px;font-size:11px;background:#000}#n button{font-size:16px;padding:6px 14px}</style>
+<div id="g"></div><div id="n"><span id="s"></span> <button id="b">Próximo</button></div>
+<script>
+/* ?cena=boa|obrigado|pedido|reclama|... &t=0,50,100,… (um instante por coluna; Próximo anda para as seguintes) &tema=claro &vidro=1 &z=1.16 &w=393 &h=852 &col=4 &emoji=fluent &rota=iara */
+const P=new URLSearchParams(location.search),W=+P.get('w')||393,H=+P.get('h')||852,Z=+P.get('z')||1.16,C=+P.get('col')||4;
+const TXT={boa:'Estou frlizzz',obrigado:'vlw',pedido:'O que precisa de mim?',reclama:'deu erro de novo',cuidado:'n quero mais viver'};
+const ts=(P.get('t')||'0,400,900,1500').split(',').map(Number),txt=P.get('txt')||TXT[P.get('cena')]||'',antes=(P.get('antes')||'').split('|').filter(Boolean);let bloco=+P.get('bloco')||0;const F=[];
+/* só ações com nome, escritas aqui: nada que venha do endereço é executado */
+const AC={
+ 'menu-resposta':`(()=>{const b=[...document.querySelectorAll('.ix-a [data-act="rv-menu"]')].pop();A['rv-menu'](b)})()`,
+ 'menu-minha':`(()=>{const b=[...document.querySelectorAll('.ix-u [data-act="rv-menu"]')].pop();A['rv-menu'](b)})()`,
+ 'reagir':`(()=>{const i=[...document.querySelectorAll('.ix-a [data-act="rv-menu"]')].pop().dataset.i;A['chat-react']({dataset:{i:'ix:'+i,e:'❤️'}})})()`,
+ 'reagir-antiga':`A['chat-react']({dataset:{i:'ix:0',e:'👍'}})`,
+ 'balao':`openChat('iara')`,'balao-gui':`openChat('gui')`,'testar':`A.test({dataset:{id:location.hash.split('-')[1]||'bento'}})`,
+ 'balao-envia':`(()=>{st.chat.draft='Estou frlizzz';chatSend()})()`,'balao-vlw':`(()=>{st.chat.draft='vlw';chatSend()})()`,'balao-reagir':`A['chat-react']({dataset:{i:'0',e:'❤️'}})`,
+ 'testar-envia':`(()=>{st.panel.draft='Adorei o bolo, obrigada!';testSend()})()`,'testar-atraso':`(()=>{st.panel.draft='Meu pedido atrasou';testSend()})()`};
+const g=document.getElementById('g'),s=document.getElementById('s'),w=ms=>new Promise(r=>setTimeout(r,ms));
+for(let i=0;i<C;i++){const c=document.createElement('div');c.className='c';c.style.width=Math.round(W*Z)+'px';c.style.height=Math.round(H*Z)+'px';const f=document.createElement('iframe');f.width=W;f.height=H;f.style.transform=`scale(${Z})`;f.src=`lab-app.html?relogio=1${P.get('tema')==='claro'?'&tema=claro':''}${W<768?'&toque=1':''}&emoji=${P.get('emoji')||'fluent'}#${P.get('rota')||'iara'}`;c.append(f);g.append(c);F.push(f)}
+const ev=(f,x)=>f.contentWindow.eval(x);
+async function prepara(){await Promise.all(F.map(f=>new Promise(r=>{f.onload=r;setTimeout(r,15000)})));await w(2500);
+ for(const f of F){ev(f,`try{sessionStorage.clear()}catch(_){};if(!!st.glass!==${P.get('vidro')==='1'})A.glass();if(window.LABTOQUE)LABTOQUE();st.toasts=[];render()`)}
+ if(AC[P.get('antes_de')])F.forEach(f=>ev(f,AC[P.get('antes_de')]));await w(1200);
+ F.forEach(f=>{f.contentWindow.LAB.para();ev(f,`document.querySelectorAll('.toast,.toasts').forEach(e=>e.remove())`);let v=0;for(const a of antes){f.contentWindow.LAB.vai(v);ev(f,`A['ix-sug']({dataset:{t:${JSON.stringify(a)}}})`);v+=6000;f.contentWindow.LAB.vai(v)}f.z0=v;
+  if(txt){ev(f,`CHATV.B(CHATV.rid()).draft=${JSON.stringify(txt)};CHATV.paint({end:1})`);f.contentWindow.LAB.vai(v+=500);f.z0=v;f.foi=0}});mostra()}
+async function mostra(){F.forEach((f,i)=>{const t=ts[bloco*C+i];if(t==null){f.style.visibility='hidden';return}if(!f.foi&&t>=0&&txt){f.foi=1;ev(f,`FORMS['ix-send']()`)}if(AC[P.get('acao')]&&!f.j2&&t>=(+P.get('t2')||0)){f.contentWindow.LAB.vai(f.z0+(+P.get('t2')||0));f.j2=1;ev(f,AC[P.get('acao')])}f.contentWindow.LAB.vai(f.z0+t)});await w(250);s.textContent=`pronto ${bloco} de ${Math.ceil(ts.length/C)-1} · ${ts.slice(bloco*C,bloco*C+C).join(' ')}`;document.title='pronto '+bloco}
+document.getElementById('b').onclick=()=>{s.textContent='…';bloco++;mostra()};
+prepara().catch(e=>{s.textContent='erro '+e.message});
+</script>

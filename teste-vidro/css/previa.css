@@ -1,0 +1,35 @@
+/* 3.28.1 · prévias que acompanham a rolagem (Mensagens iniciais e outras com prévia ao lado).
+   Causa: a coluna da prévia não esticava até o fim da seção e o topo preso estava 120 px para baixo. */
+@media(min-width:1181px){
+ .b1-2c>div:has(>.b1-chat){align-self:stretch}
+ .b1-chat{top:12px!important;max-height:var(--pvh,560px);min-height:min(460px,var(--pvh,560px))!important}
+ .b1-chat .b1-chb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .b1-chat .b1-chh,.b1-chat .b1-chf{flex:none}
+}
+/* celular: nada preso por cima do conteúdo; um botão abre a prévia numa folha por baixo */
+.pv-pill{position:fixed;left:50%;transform:translate(-50%,12px);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:var(--s3);color:var(--t1);font:inherit;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.pv-pill.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.pv-dim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);animation:pvF .2s}
+.pv-sheet{position:fixed;left:0;right:0;bottom:0;z-index:91;max-height:82vh;display:flex;flex-direction:column;background:var(--s1);border-radius:22px 22px 0 0;border-top:1px solid var(--line2);padding:8px 14px calc(14px + env(safe-area-inset-bottom));animation:pvU .28s cubic-bezier(.2,.8,.2,1)}
+.pv-sheet .pv-h{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:500}
+.pv-sheet .b1-chat{position:relative!important;top:0!important;min-height:0!important;flex:1;overflow:auto}
+@keyframes pvU{from{transform:translateY(40px);opacity:.4}}@keyframes pvF{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.pv-pill,.pv-sheet,.pv-dim{transition:none;animation:none}}
+@media(min-width:768px){.pv-pill{display:none}}
+/* janela do intérprete do VLibras some enquanto o menu Mais do celular está aberto */
+body:has(.pop-mais) #vlibras-app-root:not([data-active="true"]){visibility:hidden!important}
+/* Portal: prévia numa coluna ao lado, presa ao topo do painel até o fim da seção */
+.cn-pt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 18px;align-items:start}
+.cn-ptm{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cn-vit.solo{grid-template-columns:1fr}
+.cn-ptp{position:sticky;top:12px;padding:20px 22px;max-height:var(--pvh,640px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html.lg .cn-ptp{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09)}
+@container agp (max-width:900px){
+ .cn-pt{grid-template-columns:1fr}
+ .cn-ptm{display:contents}
+ .cn-pt>.cn-ptm>*{order:2}
+ .cn-pt>.cn-ptm>.cn-vit{order:0}
+ .cn-ptp{order:1;position:static;max-height:none;overflow:visible}
+}
+.pv-sheet{overflow:auto}
+html .pv-sheet .cn-ptp,html .pv-sheet .cn-stage{position:relative!important;top:0!important;max-height:none;border:0;background:none;padding:4px 0}
