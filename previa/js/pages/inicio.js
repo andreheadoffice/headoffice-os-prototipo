@@ -451,6 +451,8 @@ function scOf(id){const [t,r]=id.split(':'),out=[];
   (AGAPP[r]||[]).map(x=>apList().find(z=>z.id===x)).filter(x=>x&&x.st!=='rasc').forEach(x=>out.push({k:'ap-'+x.id,i:x.i,l:'App',full:x.n}))}
  else{const ags=O().agents.filter(a=>a.team===r&&crmOk(a.id));if(ags.length)out.push({k:'crm',i:'kanban',l:'CRM',n:ags.reduce((s,a)=>s+CRM_PIPE.count(a.id),0)});if(TMPN[r]&&pnBoard(TMPN[r]))out.push({k:'pn',i:'gauge',l:'Painel'})}
  return out}
+/* no toque, CRM, Painel e App do IAgente ficam nos três pontos do cartão; o CRM já tem a linha dele no menu */
+window.agLigado=id=>scOf('a:'+id).filter(x=>x.k!=='crm');
 function agShort(a){const L=scOf('a:'+a.id);if(!L.length)return '';const seen=new Set(),S=L.filter(x=>{const g=x.k.slice(0,2);if(seen.has(g))return false;seen.add(g);return true});
  return `<div class="tc-sc" role="group" aria-label="O que ${art(a)} ${esc(a.name)} tem ligado">${S.map(x=>`<button data-act="at-open" data-id="a:${a.id}" data-k="${x.k}" aria-label="${x.full?`App ${esc(x.full)}`:x.l+(x.n!=null?`, ${x.n} ${x.n===1?'lead':'leads'}`:'')}, de ${esc(a.name)}"${x.full?` data-tip="${esc(x.full)}"`:''}>${ic(x.i,'s')}<span>${x.l}</span>${x.n!=null?`<b class="num">${x.n}</b>`:''}</button>`).join('')}</div>`}
 function tmShort(t){const L=scOf('t:'+t.id);return L.length?`<div class="tm-sc" role="group" aria-label="Atalhos do time ${esc(t.name)}">${L.map(x=>`<button data-act="at-open" data-id="t:${t.id}" data-k="${x.k}">${ic(x.i,'s')}${x.l}${x.n!=null?` <b class="num">${x.n}</b>`:''}</button>`).join('')}</div>`:''}

@@ -15,6 +15,7 @@ function countUp(el){
  requestAnimationFrame(step)}
 function enter(){
  const c=document.querySelector('.frame .content');if(!c)return;
+ if(c.classList.contains('miolo'))return;/* trocar de aba na mesma área não é entrada: nada some para entrar de novo */
  c.classList.remove('enter');void c.offsetWidth;c.classList.add('enter');
  c.querySelectorAll('.pn-kv b.num,.kpi .v.num,.crm-kv,.os-strip b.num,.os-ring b,.hx-goal-n,.ng-score b,.ng-pv b').forEach(countUp);
  c.querySelectorAll('.pn-ln path[stroke]').forEach(p=>{try{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.1s cubic-bezier(.3,.7,.2,1)';p.style.strokeDashoffset=0}catch(e){}});
@@ -48,7 +49,7 @@ document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closes
 let tmr=null;document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('textarea[data-act-input],input[data-act-input]:not([type=search]):not([id*="q"])'))return;if(/busca|buscar/i.test(t.placeholder||''))return;
  clearTimeout(tmr);t.closest('.field')?.classList.add('fx-saving');tmr=setTimeout(()=>{t.closest('.field')?.classList.remove('fx-saving');if(!mudo(t))pill(t,'Salvo')},700)},true);
 }
-;(function(){if(!window.matchMedia)return;const m=matchMedia('(hover:hover) and (pointer:fine)');const f=()=>document.documentElement.classList.toggle('can-hover',m.matches);f();m.addEventListener&&m.addEventListener('change',f)})();
+;(function(){if(!window.matchMedia)return;const m=matchMedia('(hover:hover) and (pointer:fine) and (min-width:768px)');const f=()=>document.documentElement.classList.toggle('can-hover',m.matches);f();m.addEventListener&&m.addEventListener('change',f)})();
 
 /* Nenhum clique muda a rolagem: foco sem rolar e a página do navegador sempre no topo quando a moldura é quem rola */
 ;(function(){const _f=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){return _f.call(this,Object.assign({preventScroll:true},o||{}))};

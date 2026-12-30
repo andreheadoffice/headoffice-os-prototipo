@@ -193,7 +193,7 @@ function bottomnav(){
  </nav>`
 }
 /* 3.29 · a prévia (pasta /previa/) mostra o número da versão na faixa; a raiz não mostra */
-const HO_V='3.30-p1.1',HO_PREV=/\/previa\//.test(location.pathname);
+const HO_V='3.30-p1.2',HO_PREV=/\/previa\//.test(location.pathname);
 function stripHtml(){
  return `<span class="sp-t"><b>Protótipo<span class="sp-l"> navegável</span></b><span class="sp-l"> · dados fictícios</span>${HO_PREV?`<span class="sp-v num"> · prévia ${HO_V}</span>`:''}</span>
  <button type="button" data-act="roteiro" aria-label="Roteiro de teste">${ic('route','s')}<span class="sp-l">Roteiro de teste</span><span class="sp-s">Roteiro</span></button>
@@ -551,7 +551,7 @@ POPS.mais=()=>{const fora=[...document.querySelectorAll('.tnav a')].filter(a=>a.
 Object.assign(A,{
  roteiro(){openModal({k:'roteiro'})},
  'roteiro-go'(el){const x=el.dataset.x;st.modal=null;if(x&&A[x])A[x](el);go(el.dataset.r)},
- reset(){for(const k in testes)delete testes[k];st=SEED();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);const up=()=>{const f=document.querySelector('.frame');if(f)f.scrollTop=0;scrollTo(0,0)};up();requestAnimationFrame(up);setTimeout(up,320);/* a transição guarda a rolagem de antes */toast('Protótipo recomeçado')},
+ reset(){for(const k in testes)delete testes[k];st=SEED();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);const up=()=>{const f=document.querySelector('.frame');if(f)f.scrollTop=0;scrollTo(0,0)};up();requestAnimationFrame(up);setTimeout(up,320);/* a transição guarda a rolagem de antes */toast('Protótipo recomeçado');setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body)document.querySelector('[data-act=reset]')?.focus({preventScroll:true})},360)},
  green(el){st.green=el.dataset.c;render()},
  font(el){st.font=el.dataset.f;render()},
  pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;render();return}const pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();render();const pp=document.getElementById('pop');if(pp){const pw=pp.offsetWidth;if(pos.x+pw>innerWidth-20){/* não cabe: alinha pela direita do botão, com 20 px de folga da borda (crm-3 + config-conversas-2) */const nx=Math.max(8,Math.min(innerWidth-pw-20,ar.right-pw));pp.style.left=nx+'px';st.pop.x=nx}popFit(pp,ar)}setTimeout(()=>{const q=document.querySelector('#pop #emj-q');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)(document.querySelector('#pop .pi:not(.dis)')||document.querySelector('#pop button:not([disabled]),#pop a[href],#pop input'))?.focus({preventScroll:true});else{const q=document.getElementById('pop');if(q){q.setAttribute('tabindex','-1');/* painel com várias escolhas: o teclado entra nele */if(el.getAttribute('aria-haspopup')==='dialog'&&!q.contains(document.activeElement)){q.style.outline='none';q.focus({preventScroll:true})}}}},20)},

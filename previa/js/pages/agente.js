@@ -403,7 +403,7 @@ SEARCH.push(()=>O().agents.flatMap(a=>BL.map(([k,l,i])=>['agente-'+a.id,`${a.nam
 /* menus */
 function agMenu(a,card){
  const ed=can('editar');
- return `${card?`<a class="pi" href="#agente-${a.id}" data-act="closepop">${ic('settings')}Configurar</a><button class="pi" data-act="ag-chat" data-id="${a.id}">${ic('message-circle')}Conversar</button>${window.CRM_PIPE&&CRM_PIPE.has(a.id)?`<button class="pi" data-act="crm-side" data-id="${a.id}">${ic('kanban')}<span>CRM ${a.pron==='ela'?'da':'do'} ${esc(a.name)}<span class="sub">${esc(CRM_PIPE.name(a.id))} · ${CRM_PIPE.count(a.id)} leads</span></span></button>`:''}<hr>`:''}
+ return `${card?`<a class="pi" href="#agente-${a.id}" data-act="closepop">${ic('settings')}Configurar</a><button class="pi" data-act="ag-chat" data-id="${a.id}">${ic('message-circle')}Conversar</button>${window.CRM_PIPE&&CRM_PIPE.has(a.id)?`<button class="pi" data-act="crm-side" data-id="${a.id}">${ic('kanban')}<span>CRM ${a.pron==='ela'?'da':'do'} ${esc(a.name)}<span class="sub">${esc(CRM_PIPE.name(a.id))} · ${CRM_PIPE.count(a.id)} leads</span></span></button>`:''}${(window.agLigado?agLigado(a.id):[]).map(x=>`<button class="pi" data-act="at-open" data-id="a:${a.id}" data-k="${x.k}">${ic(x.i)}<span>${x.full?`App ${esc(x.full)}`:`Painel ${a.pron==='ela'?'da':'do'} ${esc(a.name)}`}</span></button>`).join('')}<hr>`:''}
  ${card?'':`<button class="pi" data-act="ag-history" data-id="${a.id}">${ic('history')}Histórico de versões</button>
  <button class="pi" data-act="ag-copypub" data-id="${a.id}">${ic('link')}Copiar link para conversar</button>`}
  <button class="pi" data-act="ag-call" data-id="${a.id}">${ic('phone')}Ligar para testar</button>

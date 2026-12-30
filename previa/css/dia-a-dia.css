@@ -657,3 +657,5 @@ html.a11y-light :is(.tk-ia li.wait .d,.tk-ia li.need .d){background:#F0F0F0!impo
 html.a11y-light .os-ts.no{background:#FFF0B3!important;color:#6B4E00!important}
 /* 3.30-p1.1 · no celular, item de lista que leva a outro lugar (ícone, texto e seta): a seta fica à direita, centrada, como no computador */
 @media(max-width:767px){.list .li:has(>svg:last-child:nth-child(3)){display:flex!important;flex-wrap:nowrap!important;align-items:center}.list .li:has(>svg:last-child:nth-child(3))>svg:last-child{margin-left:0!important;flex:none;align-self:center}.list .li:has(>svg:last-child:nth-child(3))>div:nth-child(2){flex:1 1 0!important;min-width:0}}
+/* 3.30-p1.2 · Perfil no celular: faixa de cima mais baixa, a foto cruza a borda dela e o nome fica a 16 px da foto */
+@media(max-width:767px){.cf-pfc .cf-pban{height:84px!important}.cf-pfc .cf-ptop{margin-top:-44px!important;gap:16px!important}.cf-pfc .cf-pid{padding-top:0!important}}

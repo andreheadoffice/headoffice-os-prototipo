@@ -1,0 +1,80 @@
+/* Cartão de IAgente no toque (celular e tablet): uma peça só.
+   Respiro igual dos quatro lados (--p), cantos concêntricos (foto = canto do cartão menos o respiro) e tudo na mesma linha
+   em todos os cartões: foto quadrada, nome em uma linha, estado com lugar para duas, três ações iguais.
+   O estado muda só a cor de dentro: o contorno é desenhado por dentro e nunca mexe em tamanho nem posição.
+   CRM, Painel e App foram para os três pontos. No computador com mouse nada muda.
+   Refs: ConcentricRectangle e margens da Apple (HIG, Layout), cartão de contato do iOS (três ações redondas iguais).
+   Esta folha tem data-a11y: as cores daqui não são remapeadas pelo tema claro, então cada uma tem o seu par. */
+:root:not(.can-hover){--cp:12px;--cr:24px;--ct:#F5F5F5;--cf:#1F1F1F;--cl:rgba(255,255,255,.09)}
+html.a11y-light:not(.can-hover){--ct:#141414;--cf:#fff;--cl:rgba(20,20,20,.1)}
+html.lg:not(.can-hover){--cf:rgba(255,255,255,.055);--cl:rgba(255,255,255,.13)}
+html.lg.a11y-light:not(.can-hover){--cf:rgba(255,255,255,.72);--cl:rgba(20,20,20,.09)}
+:root:not(.can-hover) .tm-ags{gap:12px;align-items:stretch}
+:root:not(.can-hover) .tm-ags>.tc.tc2,:root:not(.can-hover) .tm-ags>.tc-new{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;width:auto;margin:0;aspect-ratio:auto!important;min-height:0!important;padding:var(--cp)!important;
+ border:0!important;border-radius:var(--cr)!important;overflow:visible;transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ background:var(--cf)!important;box-shadow:inset 0 0 0 1px var(--cl)!important}
+:root:not(.can-hover) .tm-ags>:is(.tc.tc2,.tc-new)::before,:root:not(.can-hover) .tm-ags>:is(.tc.tc2,.tc-new)::after{display:none!important}
+/* estado: a mesma linha de contorno, só que com cor */
+:root:not(.can-hover) .tm-ags>.tc2.tc-erro{--st:#F87171}:root:not(.can-hover) .tm-ags>.tc2.tc-precisa{--st:#FBBF24}
+html.a11y-light:not(.can-hover) .tm-ags>.tc2.tc-erro{--st:#C4291C}html.a11y-light:not(.can-hover) .tm-ags>.tc2.tc-precisa{--st:#A65300}
+:root:not(.can-hover) .tm-ags>.tc.tc2.tc2:is(.tc-erro,.tc-precisa)::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:0;padding:0;background:none;-webkit-mask:none;mask:none;border:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--st) 72%,transparent)!important}
+:root:not(.can-hover) .tc2.tc2 .tc-now.tc-al{color:var(--ct)!important}
+/* foto */
+:root:not(.can-hover) .tc.tc2.tc2 .tc-fr{aspect-ratio:1/1;border-radius:calc(var(--cr) - var(--cp));box-shadow:none!important;overflow:hidden;flex:none}
+:root:not(.can-hover) .tc.tc2 .tc-ph img{object-position:50% 20%}
+:root:not(.can-hover) .tc2 .tc-nm,:root:not(.can-hover) .tc2 .tc-bd,:root:not(.can-hover) .tc2 .tc-sc{display:none}
+:root:not(.can-hover) .tc2 .tc-mn{width:32px;height:32px;right:6px;top:6px;border-radius:50%!important;background:rgba(14,14,16,.5);box-shadow:none}
+:root:not(.can-hover) .tc2 .tc-mn::after{content:"";position:absolute;inset:-6px}
+/* texto */
+:root:not(.can-hover) .tc2.tc2 .tc-in{display:flex;flex-direction:column;flex:1;padding:12px 0 0;background:none;box-shadow:none;border-radius:0}
+:root:not(.can-hover) .tc2.tc2 .tc-in h4{display:block;margin:0;font-size:16px;font-weight:500;line-height:20px;letter-spacing:-.01em;color:var(--ct)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:not(.can-hover) .tc2 .tc-in h4 .tc-rl{display:none}
+:root:not(.can-hover) .tc2.tc2 .tc-now{display:grid;grid-template-columns:1.1em minmax(0,1fr);gap:0 .4em;align-items:start;margin:4px 0 0;min-height:36px;font-size:12.75px;font-weight:400;line-height:18px;letter-spacing:-.01em;color:var(--t2)!important;overflow:visible;white-space:normal}
+:root:not(.can-hover) .tc2.tc2 .tc-now>i{width:8px;height:8px;margin:.42em 0 0;justify-self:center;box-shadow:none}
+:root:not(.can-hover) .tc2.tc2 .tc-now.tc-al svg{width:1.1em!important;height:1.1em!important;margin-top:.16em;color:var(--st)!important}
+/* ações: as cores do OS (verde, rosa e cinza), as três do mesmo tamanho */
+:root:not(.can-hover) .tc2.tc2 .tc-ax{display:flex;gap:8px;margin:12px 0 0;margin-top:auto;padding-top:12px;flex-wrap:nowrap}
+:root:not(.can-hover) .tc2.tc2 .tcx{--k:#C9C9C9;position:relative;flex:1 1 0!important;min-width:0;width:auto;height:44px;padding:0;border-radius:999px!important;color:var(--k)!important;background:color-mix(in srgb,var(--k) 15%,transparent)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:not(.can-hover) .tc2.tc2 .tcx-g,:root:not(.can-hover) .tc2.tc2 .tcx-r{--k:#4BE824}:root:not(.can-hover) .tc2.tc2 .tcx-p{--k:#FF7CC4}
+html.a11y-light:not(.can-hover) .tc2.tc2 .tcx{--k:#454545;background:color-mix(in srgb,var(--k) 9%,transparent)!important}
+html.a11y-light:not(.can-hover) .tc2.tc2 :is(.tcx-g,.tcx-r){--k:#1A6E00}html.a11y-light:not(.can-hover) .tc2.tc2 .tcx-p{--k:#A81F6D}
+:root:not(.can-hover) .tc2.tc2 .tcx:active{transform:scale(.95)}
+:root:not(.can-hover) .tc2.tc2 .tcx svg{width:18px;height:18px}
+:root:not(.can-hover) .tc2.tc2 .tcx-r{flex:2.18 1 0!important;font-size:14px;font-weight:500}:root:not(.can-hover) .tc2.tc2 .tcx-r svg{display:none}
+/* o número fica no canto do próprio botão e não encosta no vizinho */
+:root:not(.can-hover) .tc2.tc2 .tc-ub{right:0;top:-3px;min-width:18px;height:18px;padding:0 5px;font-size:11px;font-weight:600;line-height:18px;box-shadow:none;background:#D92D20;color:#fff}
+/* novo IAgente: a mesma peça, vazia */
+:root:not(.can-hover) .tm-ags>.tc-new{align-items:center;justify-content:center;gap:4px;background:none!important}
+:root:not(.can-hover) .tm-ags>.tc-new .tc-nring{width:56px;height:56px;margin:0 0 8px;padding:0;background:var(--cf)}
+:root:not(.can-hover) .tm-ags>.tc-new .tc-np{background:none;box-shadow:inset 0 0 0 1px var(--cl)}
+:root:not(.can-hover) .tm-ags>.tc-new .tc-np svg{width:22px;height:22px}
+:root:not(.can-hover) .tm-ags>.tc-new b{font-size:16px;line-height:20px}:root:not(.can-hover) .tm-ags>.tc-new>span:last-child{font-size:13px;line-height:18px;max-width:100%}
+/* celular: o time deixa de ser uma caixa em volta das caixas */
+@media(max-width:767px){
+ html .content section.tm.tm.tm.tm{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;margin-bottom:40px}
+ .tm-h.tm-h{padding:0 0 16px;border:0;gap:8px}
+ .tm-h .tm-meta{display:flex;flex-wrap:wrap;gap:8px}
+ .tm-h .tm-meta button.tm-meta button,.tm-h .tm-meta button{height:36px;padding:0 14px;border:0!important;border-radius:999px!important;background:var(--cf)!important;box-shadow:inset 0 0 0 1px var(--cl)!important;font-size:13.5px}
+ .tm-h .tm-sc{gap:8px}
+ .tm-h .tm-sc button{height:44px;font-size:14px;background:var(--cf);box-shadow:inset 0 0 0 1px var(--cl)}
+ .tm-ags.tm-ags{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0}
+ .tm-apps.ta-col{padding:28px 0 0;border:0}
+}
+/* sobrou sozinho na última linha: ocupa a linha toda, deitado, em vez de deixar um buraco ao lado */
+@media(min-width:380px) and (max-width:767px){html:not(.can-hover):not(.a11y-big) .tm-ags>.tc-new:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 14px;align-content:center;text-align:left}
+ html:not(.can-hover):not(.a11y-big) .tm-ags>.tc-new:last-child:nth-child(odd) .tc-nring{grid-row:1/3;margin:0}html:not(.can-hover):not(.a11y-big) .tm-ags>.tc-new:last-child:nth-child(odd) b{align-self:end}}
+/* tela estreita (até 379) ou letra grande: um por linha, foto ao lado. As ações continuam com 44 px e nada aperta */
+@media(max-width:379px){.tm-ags.tm-ags{grid-template-columns:minmax(0,1fr)}
+ :root:not(.can-hover) .tm-ags>.tc.tc2.tc2{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 14px;align-items:stretch}:root:not(.can-hover) .tc.tc2.tc2 .tc-fr{aspect-ratio:auto;min-height:120px}:root:not(.can-hover) .tc2.tc2 .tc-in{padding:0}:root:not(.can-hover) .tc2.tc2 .tc-now{min-height:0}:root:not(.can-hover) .tm-ags>.tc-new{padding:24px 12px!important}}
+@media(max-width:767px){html.a11y-big .tm-ags.tm-ags{grid-template-columns:minmax(0,1fr)}
+ html.a11y-big:not(.can-hover) .tm-ags>.tc.tc2.tc2{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 14px;align-items:stretch}html.a11y-big:not(.can-hover) .tc.tc2.tc2 .tc-fr{aspect-ratio:auto;min-height:120px}html.a11y-big:not(.can-hover) .tc2.tc2 .tc-in{padding:0}html.a11y-big:not(.can-hover) .tc2.tc2 .tc-now{min-height:0;line-height:1.4}html.a11y-big:not(.can-hover) .tc2.tc2 .tc-in h4{line-height:1.3}html.a11y-big:not(.can-hover) .tm-ags>.tc-new{padding:24px 12px!important}}
+@media(max-width:345px){:root:not(.can-hover) .tm-ags>.tc.tc2.tc2{grid-template-columns:92px minmax(0,1fr);gap:0 12px}:root:not(.can-hover) .tc2.tc2 .tc-now{min-height:36px}}
+
+html.a11y-big:not(.can-hover) .tc2.tc2 .tc-now .tc-l{display:block;overflow:visible}html.a11y-big:not(.can-hover) .tc2.tc2 .tc-in h4{white-space:normal;overflow-wrap:anywhere}html.a11y-big:not(.can-hover) .tc2.tc2 .tc-ub{font-size:12px!important;height:18px!important;min-width:18px!important;line-height:18px!important}
+/* computador com mouse: o contorno de erro e de pedido também passa para dentro, para o cartão não parecer maior que o vizinho */
+.can-hover .tc2.tc2:is(.tc-erro,.tc-precisa) .tc-fr{box-shadow:none}
+.can-hover .tc2:is(.tc-erro,.tc-precisa) .tc-fr::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px var(--st)}
+.can-hover .tc2.tc-erro{--st:#F87171}.can-hover .tc2.tc-precisa{--st:#FBBF24}html.a11y-light.can-hover .tc2.tc-erro{--st:#D92D20}html.a11y-light.can-hover .tc2.tc-precisa{--st:#D97706}
+/* com vidro: o conserto que tira contorno de agrupador (vidro-bordas) também alcança .tc.tc2. Aqui o cartão é a peça de verdade, então ele mantém o fundo e o fio */
+html.lg.lg.lg.lg.lg:not(.can-hover) .content .tm-ags>.tc.tc2{background:var(--cf)!important;box-shadow:inset 0 0 0 1px var(--cl)!important}
+html.lg.lg.lg.lg.lg:not(.can-hover) .content .tm-ags>.tc-new{background:none!important;box-shadow:inset 0 0 0 1px var(--cl)!important}
