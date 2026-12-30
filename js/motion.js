@@ -9,8 +9,10 @@ function countUp(el){
  if(el.dataset.counted)return;const tn=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.nodeValue));if(!tn)return;const txt=tn.nodeValue;const m=txt.match(/(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?/);if(!m)return;
  const intPart=m[1].replace(/\./g,''),dec=m[2]?m[2].length-1:0,target=parseFloat(intPart+(m[2]?'.'+m[2].slice(1):''));if(!isFinite(target)||target===0)return;
  el.dataset.counted=1;const pre=txt.slice(0,m.index),post=txt.slice(m.index+m[0].length),t0=performance.now(),D=900;
- const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/D)),e=1-Math.pow(1-p,3);tn.nodeValue=pre+fmt(target*e,dec)+post;if(p<1)requestAnimationFrame(step);else tn.nodeValue=txt};
- tn.nodeValue=pre+fmt(0,dec)+post;requestAnimationFrame(step)}
+ /* 3.28.1.4 · o número final fica escrito; a contagem só roda por cima se o primeiro quadro vier logo. Com a página ocupada, nada de ficar parado no zero */
+ let a0=0;const fim=()=>{tn.nodeValue=txt};const sv=setTimeout(fim,D+300);
+ const step=t=>{if(!a0){if(t-t0>140||!document.contains(el)){clearTimeout(sv);fim();return}a0=t}const p=Math.max(0,Math.min(1,(t-a0)/D)),e=1-Math.pow(1-p,3);tn.nodeValue=pre+fmt(target*e,dec)+post;if(p<1)requestAnimationFrame(step);else{clearTimeout(sv);fim()}};
+ requestAnimationFrame(step)}
 function enter(){
  const c=document.querySelector('.frame .content');if(!c)return;
  c.classList.remove('enter');void c.offsetWidth;c.classList.add('enter');
@@ -182,8 +184,17 @@ const fix=()=>{const f=document.querySelector('.frame');if(f&&getComputedStyle(f
   /* 1) o lado direito nunca encosta no logo: primeiro some o nome do plano, depois o nome do escritório, depois o logo sai do centro absoluto */
   if(right&&getComputedStyle(right).display!=='none'){for(const k of ['tight1','tight2','tight3','tight4','tight5']){const w=wm();if((!w.width||right.getBoundingClientRect().left-w.right>=GAP)&&!over())break;top.classList.add(k);if(k==='tight3')pass()}if(top.className.includes('tight'))pass()}
   top.classList.toggle('has-more',!!(more&&!more.hidden));const de=document.documentElement;de.classList.toggle('top-noofc',top.classList.contains('tight2'));de.classList.toggle('top-nocred',top.classList.contains('tight5'))};
- if(typeof render==='function'){const r0=render;window.render=render=function(){const out=r0.apply(this,arguments);fitNames();return out}}
- addEventListener('resize',fitNames);/* o topo muda de largura quando um painel abre ou fecha */let roT=null,roW=0;const ro=window.ResizeObserver?new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==roW){roW=w;cancelAnimationFrame(roT);roT=requestAnimationFrame(fitNames)}}):null;if(typeof render==='function'&&ro){const r1=render;window.render=render=function(){const out=r1.apply(this,arguments);const t=document.querySelector('.top');if(t&&t!==ro._t){ro.disconnect();ro.observe(t);ro._t=t}return out}}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitNames);
+ /* 3.28.1.4 · a conta se refaz depois de cada redesenho: no mesmo quadro, no seguinte e um pouco depois (painel abrindo, vidro trocando, folha de estilo da acessibilidade chegando).
+    Também se refaz quando muda o tamanho do topo, do menu, do logo ou do lado direito, quando o logo termina de carregar e quando uma fonte chega. */
+ let roT=null,lateT=null;const again=()=>{cancelAnimationFrame(roT);roT=requestAnimationFrame(fitNames)};
+ if(typeof render==='function'){const r0=render;window.render=render=function(){const out=r0.apply(this,arguments);fitNames();again();clearTimeout(lateT);lateT=setTimeout(fitNames,320);return out}}
+ addEventListener('resize',fitNames);
+ const sz=new WeakMap();const ro=window.ResizeObserver?new ResizeObserver(es=>{let ch=false;for(const e of es){const w=Math.round(e.contentRect.width),h=Math.round(e.contentRect.height),k=w+'x'+h;if(sz.get(e.target)!==k){sz.set(e.target,k);ch=true}}if(ch)again()}):null;
+ const watch=()=>{if(!ro)return;const t=document.querySelector('.top');if(!t||t===ro._t)return;ro.disconnect();ro._t=t;[t,t.querySelector('.tnav'),t.querySelector('.mid'),t.querySelector('.mid .wordmark'),t.querySelector('.iconbtn[data-act=palette]')&&t.querySelector('.iconbtn[data-act=palette]').parentElement].forEach(x=>{if(x)ro.observe(x)});
+  const im=t.querySelector('.mid img');if(im&&!im.complete)im.addEventListener('load',again,{once:true})};
+ if(typeof render==='function'){const r1=render;window.render=render=function(){const out=r1.apply(this,arguments);watch();return out}}
+ if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(fitNames);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',again)}
+ document.addEventListener('transitionend',e=>{if(e.target&&e.target.matches&&e.target.matches('.frame,.top,.cbp,.tc,.wrap,main'))again()},true);
 })();
 ;(function(){/* v3.10 ao abrir um IAgente ou trocar de parte, o menu começa limpo e mostra a parte aberta */
  let last='';const go=()=>{const p=document.getElementById('os-pane');const k=p?(st.route+':'+p.dataset.k):'';if(k&&k!==last&&typeof railNear==='function')requestAnimationFrame(railNear);last=k};

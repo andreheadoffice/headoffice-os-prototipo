@@ -78,7 +78,8 @@ const mmss=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
 function HB(){return st.hb||(st.hb={done:[0,0,0],hide:0,max:0,t:0,draft:''})}
 function hello(){const h=new Date().getHours();return (h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite')+', Heitor'}
 function draftAg(){return O().agents.find(a=>a.status==='rascunho')}
-function stepDone(i){const s=HB();if(i===2&&s.draft){const a=AG(s.draft);if(a&&a.status!=='rascunho')return true}return !!s.done[i]}
+/* 3.28.1.4 · publicar por qualquer caminho conta: o passo 3 fica feito quando o primeiro rascunho do escritório vai ao ar */
+function stepDone(i){const s=HB();if(i===2){if(!s.seed)s.seed={};const o=O();if(!(o.id in s.seed))s.seed[o.id]=(o.agents.find(a=>a.status==='rascunho')||{}).id||null;const id=s.draft||s.seed[o.id];const a=id&&AG(id);if(a&&a.status!=='rascunho')return true;if(o.agents.some(x=>x.pubAt&&x.status!=='rascunho'))return true}return !!s.done[i]}
 function doneN(){return [0,1,2].filter(stepDone).length}
 function nextStep(){return [0,1,2].find(i=>!stepDone(i))}
 function stepBtn(i){if(i===0)return 'Ver o time';if(i===1)return 'Conversar agora';const d=draftAg();return d?`Publicar ${d.pron==='ela'?'a':'o'} ${d.name}`:'Criar um IAgente'}
@@ -486,7 +487,9 @@ window.hxVid=hxVid;
 /* dado vivo: na entrada do Início, os números contam até o valor */
 let hmKey='';
 function countIn(){if(RM())return;document.querySelectorAll('#main .ta-n,#main .ta-rn').forEach(el=>{const txt=el.textContent,m=txt.match(/^(\d+)(,\d+)?(%?)$/);if(!m)return;const tgt=parseFloat(m[1]+(m[2]?'.'+m[2].slice(1):'')),dec=m[2]?1:0,t0=performance.now(),D=600;
- const step=t=>{if(!document.contains(el))return;const p=Math.max(0,Math.min(1,(t-t0)/D)),e=1-Math.pow(1-p,3);/* 3.28.1.2 · o primeiro quadro pode vir com hora anterior ao começo: trava em zero, nada de número negativo */el.textContent=(tgt*e).toFixed(dec).replace('.',',')+m[3];if(p<1)requestAnimationFrame(step);else el.textContent=txt};requestAnimationFrame(step)})}
+ /* 3.28.1.4 · o número final fica escrito; a contagem só roda por cima se o primeiro quadro vier logo e termina sozinha mesmo se a janela parar de desenhar */
+ let a0=0;const fim=()=>{if(document.contains(el))el.textContent=txt};const sv=setTimeout(fim,D+300);
+ const step=t=>{if(!document.contains(el)){clearTimeout(sv);return}if(!a0){if(t-t0>140){clearTimeout(sv);fim();return}a0=t}const p=Math.max(0,Math.min(1,(t-a0)/D)),e=1-Math.pow(1-p,3);el.textContent=(tgt*e).toFixed(dec).replace('.',',')+m[3];if(p<1)requestAnimationFrame(step);else{clearTimeout(sv);fim()}};requestAnimationFrame(step)})}
 new MutationObserver(()=>{const k=st.route+'|'+st.office;
  const s=document.getElementById('hx-slot');if(s&&!s.contains(window._hxv||null)){const v=hxVid();s.prepend(v);if(v._playing&&v.paused){const pr=v.play();pr&&pr.catch&&pr.catch(()=>{})}}
  if(document.getElementById('hb'))hbSync();

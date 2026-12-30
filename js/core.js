@@ -314,7 +314,7 @@ function chatSend(){
  setTimeout(()=>{me.st='read';me.rtm=now();me.fresh=false;if(!/\?\s*$/.test(text)||/kkk|haha|rs\b/i.test(text))me.rx={...(me.rx||{}),ag:pickReact(text)};chatPatch()},450*T);
  setTimeout(()=>{c.typing=true;chatPatch()},900*T);
  const parts=splitReply(reply.t);let t=900*T+Math.min(2200,600+reply.t.length*12)*T;
- parts.forEach((p,k)=>{const lastP=k===parts.length-1;setTimeout(()=>{list.forEach(m=>m.fresh=false);const msg=lastP?{...reply,t:p,fresh:true}:{who:'ag',t:p,tm:now(),fresh:true,id:'m'+(++mid)};if(!lastP){delete msg.link;delete msg.change}c.typing=!lastP;list.push(msg);chatPatch();if(!st.chat.open||st.chat.agent!==a.id){if(a.id==='iara')st.iaraUnread=(st.iaraUnread||0)+1;else a.unread=(a.unread||0)+1}},t);t+=Math.min(1600,500+p.length*10)*T});
+ parts.forEach((p,k)=>{const lastP=k===parts.length-1;setTimeout(()=>{list.forEach(m=>m.fresh=false);const msg=lastP?{...reply,t:p,fresh:true}:{who:'ag',t:p,tm:now(),fresh:true,id:'m'+(++mid)};if(!lastP){delete msg.link;delete msg.change}c.typing=!lastP;list.push(msg);/* 3.28.1.4 · resposta que mudou algo na página: a página mostra a mudança na hora */if(lastP&&reply.change)render();else chatPatch();if(!st.chat.open||st.chat.agent!==a.id){if(a.id==='iara')st.iaraUnread=(st.iaraUnread||0)+1;else a.unread=(a.unread||0)+1}},t);t+=Math.min(1600,500+p.length*10)*T});
 }
 function splitReply(t){if(t.length<110)return [t];const ss=t.match(/[^.!?]+[.!?]+(\s|$)/g)||[t];if(ss.length<2)return [t];const half=Math.ceil(ss.length/2);return [ss.slice(0,half).join('').trim(),ss.slice(half).join('').trim()].filter(Boolean)}
 function agentReply(a,t){if(/relat/i.test(t))return 'O último relatório saiu na segunda. Abro para você em Painel?';if(/fazendo/i.test(t))return a.status==='precisa'?'Estou parado esperando sua resposta sobre as embalagens. Ela está no Início.':'Estou atendendo os clientes que chegam. Nada fora do normal agora.';return 'Anotado. Faço isso e te aviso aqui quando terminar.'}
@@ -450,8 +450,12 @@ function focusSoon(sel,end){setTimeout(()=>{const el=document.querySelector(sel)
 function jump(id){setTimeout(()=>{const el=document.getElementById(id);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')}},40)}
 function anchorPos(el,w){const r=el.getBoundingClientRect();let x=Math.min(r.left,innerWidth-(w||300)-12);x=Math.max(12,x);return {x,y:r.bottom+6}}
 let confirmCb=null;
-function confirmBox(o,cb){st.modal={k:'confirm',...o};confirmCb=cb||null;render();if(o.type)focusSoon('#cf-t')}
-const openModal=m=>{st.pop=null;st.modal=m;render()};
+/* 3.28.1.4 · toda janela recebe o teclado ao abrir: o campo, se houver, ou o botão principal (Esc e Tab já funcionam a partir dele) */
+function modalFocus(){setTimeout(()=>{const md=document.querySelector('.modal[role=dialog]');if(!md||md.contains(document.activeElement))return;
+ const el=md.querySelector('.modal-b input:not([type=hidden]):not([disabled]),.modal-b textarea,.modal-b select')||(md.querySelector('.modal-f .btn.d')?md.querySelector('.modal-f .btn.g,.modal-f .btn.s'):null)||md.querySelector('.modal-f .btn.p')||[...md.querySelectorAll('.modal-f button')].pop()||md.querySelector('button');
+ if(el)el.focus({preventScroll:true})},60)}
+function confirmBox(o,cb){st.modal={k:'confirm',...o};confirmCb=cb||null;render();if(o.type)focusSoon('#cf-t');else modalFocus()}
+const openModal=m=>{st.pop=null;st.modal=m;render();modalFocus()};
 const openDrawer=d=>{st.pop=null;st.drawer=d;render()};
 
 /* ---------- modais do núcleo ---------- */
@@ -602,6 +606,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();const r=(st._pflat||[])[st.psel||0];st.palette=false;if(r)go(r);else render();return}
  }
  if(e.key==='Enter'&&!e.shiftKey&&(e.target.id==='cb-in'||e.target.id==='ts-in')){e.preventDefault();e.target.closest('form').requestSubmit();return}
+ /* 3.28.1.4 · Enter num campo de uma linha dentro de uma janela faz o botão principal dela */
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.matches('.modal-b input.inp:not([type=checkbox]):not([type=radio])')){const md=e.target.closest('.modal');const b=md&&md.querySelector('.modal-f .btn.p:not([disabled]),.modal-f .btn.d:not([disabled])');if(b){e.preventDefault();b.click();return}}
  if(e.key==='Enter'&&e.target.matches('tr[data-act],.li[data-act]')){const f=A[e.target.dataset.act];if(f)f(e.target,e);return}
  if(e.key==='Escape'){hideTip();
   if(st.palette){st.palette=false;render();return}

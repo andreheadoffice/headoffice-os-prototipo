@@ -812,7 +812,8 @@ h1,h2,h3,.cf-ph h1,.cf-pid h2,.os-agh h1,.hx-h1,.tc-in h4,.cbp.v2 .cbp-h .nm,.tc
 .pop{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);background:rgba(28,28,30,.86)!important}
 @media (prefers-reduced-transparency:reduce){.cbp:not(.dock),.pop{background:var(--bg)!important;backdrop-filter:none}}
 /* Logos de canal: mesmo tamanho e mesmo formato para todos */
-.brd{--s:28px;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.3);display:inline-grid;place-items:center;flex:none;background:var(--b)}
+.brd{--s:28px;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.3);display:inline-grid;place-items:center;justify-content:center;align-items:center;flex:none;background:var(--b)}
+.brd>svg{display:block;margin:auto}
 .brd svg{width:58%;height:58%}
 .brd-n{background:var(--s3);color:var(--t15)}.brd-n svg.i{width:56%;height:56%}
 /* Moldura parada, miolo rola: esmaece o conteúdo que passa por baixo das bordas */

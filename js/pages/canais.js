@@ -22,7 +22,7 @@ const css=document.createElement('style');css.textContent=`
 .chm{width:100%;border-collapse:collapse}
 .chm th{font-size:12.5px;font-weight:500;color:var(--t3);text-align:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 .chm th:first-child{text-align:left;padding-left:18px}
-.chm th .brd{margin:0 auto 4px;display:flex}
+.chm th .brd{margin:0 auto 4px;display:grid}
 .chm td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 .chm tr:last-child td{border-bottom:0}
 .chm td:first-child{text-align:left;padding-left:18px}
@@ -37,7 +37,7 @@ const css=document.createElement('style');css.textContent=`
 .cell.wait{border:1px solid transparent;background:var(--warn-soft);color:var(--warn-ink)}
 .cell[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
 .cell svg{width:14px;height:14px}
-.cell .lb{display:inline}
+.cell .lb{display:inline}.cell .lb:empty{display:none}
 .chm-st{font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:999px;background:var(--s3);color:var(--t15,#D4D4D4);margin-left:6px;white-space:nowrap}
 .chm-lg{display:flex;gap:16px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--t3)}
 .chm-lg span{display:inline-flex;align-items:center;gap:6px}
@@ -69,7 +69,7 @@ PAGES['conversas-canais']=()=>{const o=O(),x=X();
   <div class="chn-ft">${c.on?`<span class="chn-st on">Conectado</span><span class="pj-stack" data-tip="${W.map(a=>a.name).join(', ')||'Ninguém'}">${W.slice(0,3).map(a=>face(a,24)).join('')}${W.length>3?`<span class="ini" style="width:24px;height:24px;font-size:10px">+${W.length-3}</span>`:''}</span>`:`<span class="chn-st">Desconectado</span><button class="btn s sm" data-act="chn-conn" data-k="${k}">${ic('plug','s')}Conectar</button>`}</div></section>`}).join('');
  const rows=o.agents.map(a=>`<tr class="${live(a)?'':'dim'}"><td><a class="chm-ag" href="#agente-${a.id}">${face(a,34)}<span><b>${esc(a.name)}${live(a)?'':`<span class="chm-st">${STAT[a.status][1]}</span>`}</b><span class="small">${esc(a.role)}</span></span></a></td>${CHS.map(([k,,n])=>{const s=stateOf(a,k),dis=!x.conn[k].on;
   const lab={on:['check','Responde'],wait:['plug','Falta conectar'],off:['plus','']}[s];
-  return `<td><button class="cell ${s==='off'?'':s}" data-act="chn-cell" data-id="${a.id}" data-k="${k}" data-ch="${n}" ${dis?'aria-disabled="true"':''} aria-label="${esc(a.name)} no ${n}: ${s==='on'?'responde':s==='wait'?'falta conectar':'não responde'}" data-tip="${dis?`Conecte o ${n} primeiro`:s==='on'?'Clique para tirar':s==='wait'?'Clique para conectar':'Clique para responder aqui'}">${ic(lab[0])}<span class="lb">${lab[1]}</span></button></td>`}).join('')}</tr>`).join('');
+  return `<td><button class="cell ${s==='off'?'':s}" data-act="chn-cell" data-id="${a.id}" data-k="${k}" data-ch="${n}" ${dis?'aria-disabled="true"':''} aria-label="${esc(a.name)} no ${n}: ${s==='on'?'responde':s==='wait'?'falta conectar':'não responde'}" data-tip="${dis?`Conecte o ${n} primeiro`:s==='on'?'Clique para tirar':s==='wait'?'Clique para conectar':'Clique para responder aqui'}">${ic(lab[0])}${lab[1]?`<span class="lb">${lab[1]}</span>`:''}</button></td>`}).join('')}</tr>`).join('');
  return head('conversas-canais')+`<div class="chn-grid">${cards}</div>
  <div class="chm-wrap"><div class="chm-h"><b>Quem responde onde</b><span class="small">Clique para ligar ou tirar um IAgente de um canal.</span></div>
  <div style="overflow-x:auto"><table class="chm"><thead><tr><th>IAgente</th>${CHS.map(([,b,n])=>`<th>${brand(b,22)}${n}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
