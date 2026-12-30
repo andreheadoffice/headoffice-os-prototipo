@@ -22,7 +22,7 @@ function due(ts){if(!ts)return {t:'Sem data',late:false};const n=dayDiff(ts);
  if(n<0)return {t:`há ${-n} dias`,late:true};if(n<7)return {t:`em ${n} dias`,late:false};return {t:fDia(new Date(ts)),late:false}}
 const sdot=k=>`<span class="crm-sd" style="background:${SC(k)}" aria-hidden="true"></span>`;
 const art=a=>a?(a.pron==='ela'?'a':'o'):'';
-const EU=s=>`<span class="ini" style="flex:none;background:var(--s4);width:${s}px;height:${s}px;font-size:${Math.max(8,Math.round(s*.4))}px" aria-hidden="true">HS</span>`;
+const EU=s=>euAv(s,`flex:none;background:var(--s4);font-size:${Math.max(8,Math.round(s*.4))}px`);
 const volB=(l,a)=>`<button class="btn s sm" data-act="crm-volta" data-id="${l.id}">${ic('bot','s')}Devolver para ${esc(a.name)}</button>`;
 
 /* ---------- dados fictícios por escritório ---------- */
@@ -93,7 +93,7 @@ function seedVol(t){
    let ent=created;if(k==='fechado'&&!o.camp){const dd=1+Math.round((j-47)*27/23);mv=dentro(h0-dd*D+(9+R()*9)*36e5);ent=mv-(.6+R()*3)*D}
    const emp=o.camp?pick(FESTA):R()<.62?pick(EMP):pick(FESTA),p=o.camp?['Kit festa para 50 pessoas',349]:PEDE[Math.min(7,Math.floor(Math.pow(R(),1.5)*8))];
    const x=R();let nd=null,next='';
-   if(k!=='perdido'){next=pick(NX[k]);const n=k==='novo'?(x<.55?0:x<.7?-1:1):k==='conversa'?(x<.13?0:x<.27?-1-Math.floor(R()*3):x<.9?1+Math.floor(R()*6):99):k==='proposta'?(x<.05?0:x<.1?-1-Math.floor(R()*2):1+Math.floor(R()*9)):1+Math.floor(R()*18);if(n===99)next='';else nd=h0+n*D+(9+Math.floor(R()*8))*36e5}
+   if(k!=='perdido'){next=pick(NX[k]);const n=k==='novo'?(x<.55?0:x<.7?-1:1):k==='conversa'?(x<.13?0:x<.27?-1-Math.floor(R()*3):x<.9?1+Math.floor(R()*6):99):k==='proposta'?(x<.05?0:x<.1?-1-Math.floor(R()*2):1+Math.floor(R()*9)):1+Math.floor(R()*18);if(n===99)next='';else{nd=h0+n*D+(9+Math.floor(R()*8))*36e5;/* ninguém tem ação atrasada de antes de chegar: quem entrou depois fica para hoje */if(nd<created)nd+=Math.ceil((h0-sod(nd))/D)*D}}
    const lk=k==='perdido'?LK[(i*3)%LK.length]:'';
    out.push({id:'L'+(301+i),vol:1,n:nome,emp,want:p[0],v:o.camp?349:Math.round(p[1]*(.85+R()*.5)/10)*10,src,ag:'rita',stage:k,next,nd,tel:`(31) 90000-${String(100+i).padStart(4,'0')}`,mail:semAc(nome).replace(/ /g,'.')+'@correio.exemplo',created:ent,mv,fx:k==='fechado'?mv:null,camp:o.camp||'',lk,lost:'',notes:[],ind:src==='ind'?pick(['Fernanda Lage','Gustavo Pena','Luciana Brandão']):''});i++})};
  grupo({fechado:16,conversa:17,novo:9,proposta:3,perdido:3},{src:'wa',d0:0,d1:1,camp:'c1'});
@@ -105,7 +105,7 @@ function seedVol(t){
 function tlVol(l,o){const a=o.agents.find(x=>x.id===l.ag),an=a?a.name:'A equipe',f=l.n.split(' ')[0],t0=l.created,t1=Math.max(l.mv,t0+6e4),em=k=>t0+Math.round((t1-t0)*k),ped=l.want.toLowerCase(),out=[];
  out.push({ts:t0,who:'lead',t:l.camp?`${f} respondeu à campanha Festa em família pelo ${SRC[l.src][1]}`:l.src==='site'?`${f} preencheu o formulário do site: ${ped}`:l.src==='ind'?`${f} chegou por indicação de ${l.ind}`:`${f} mandou mensagem no ${SRC[l.src][1]} pedindo ${ped}`});
  if(l.stage==='novo')return out;
- out.push({ts:em(.1),who:'ag',ag:l.ag,t:`${an} respondeu em ${19+l.id.length*3} segundos e se apresentou`});
+ const sg=19+l.id.length*3;out.push({ts:Math.min(t0+sg*1e3,em(.3)),who:'ag',ag:l.ag,t:`${an} respondeu em ${sg} segundos e se apresentou`});
  if(l.stage==='conversa'){out.push({ts:t1,who:'ag',ag:l.ag,t:`${an} entendeu o pedido e passou o lead para Em conversa`});return out.reverse()}
  out.push({ts:em(.35),who:'ag',ag:l.ag,t:`${an} entendeu o pedido e passou o lead para Em conversa`},{ts:l.stage==='proposta'?t1:em(.6),who:'ag',ag:l.ag,t:`${an} mandou a proposta de ${rs(l.v)}`});
  if(l.stage==='fechado')out.push({ts:t1,who:'lead',t:`${f} aceitou. Pedido fechado em ${rs(l.v)}`});
@@ -116,7 +116,7 @@ function tlSeed(l,o){
  if(l.vol)return tlVol(l,o);
  const a=o.agents.find(x=>x.id===l.ag),an=a?a.name:'A equipe',first=l.n.split(' ')[0],t=l.created,out=[];
  out.push({ts:t,who:'lead',t:l.src==='wa'?`${first} mandou mensagem no WhatsApp pedindo ${l.want.toLowerCase()}`:l.src==='site'?`${first} preencheu o formulário do site: ${l.want.toLowerCase()}`:`${first} chegou por indicação${l.ind?' de '+l.ind:''}`});
- out.push({ts:t+40*60e3,who:'ag',ag:l.ag,t:`${an} respondeu em 2 minutos e se apresentou`});
+ out.push({ts:t+2*60e3,who:'ag',ag:l.ag,t:`${an} respondeu em 2 minutos e se apresentou`});
  const order=STAGES.map(s=>s[0]),k=order.indexOf(l.stage);
  if(k>=1)out.push({ts:t+D,who:'ag',ag:l.ag,t:`${an} entendeu o pedido e passou o lead para Em conversa`});
  if(k>=2&&l.stage!=='perdido')out.push({ts:t+2*D,who:'ag',ag:l.ag,t:`${an} mandou a proposta de ${rs(l.v)}`});
@@ -188,7 +188,7 @@ function vrowHtml(){
  const tab=t=>{const on=u.vw===t.id,n=s.leads.filter(l=>viewMatch(l,t.snap,t.pred,pp)).length;
   return `<span class="crm-vw${on?' on':''}"><button class="crm-vt${on?' on':''}" aria-pressed="${on}" data-act="crm-vw" data-v="${t.id}" ${TIPV[t.id]?`data-tip="${TIPV[t.id]}"`:''}>${t.own?ic('bookmark','s'):''}<span>${esc(t.n)}</span><span class="n num">${n}</span></button>${on&&t.own?`<button class="crm-vm" data-act="pop" data-pop="crm-vmenu" data-id="${t.id}" aria-haspopup="menu" aria-expanded="${st.pop?.k==='crm-vmenu'}" aria-label="Opções da visão ${esc(t.n)}">${ic('ellipsis','s')}</button>`:''}</span>`};
  return `<div class="crm-vrow"><div class="crm-vtabs" role="group" aria-label="Visões ${a?'do funil '+(art(a)==='a'?'da ':'do ')+esc(a.name):'de todos os funis'}">${tabs.map(tab).join('')}</div>
-  <div class="crm-vact" aria-live="polite">${dirty?`${cv.b?'':`<button class="btn s sm" data-act="crm-vsave">Salvar</button>`}<button class="btn ${cv.b?'s':'g'} sm" data-act="crm-vnewopen" data-pop="crm-vnew" aria-haspopup="dialog">${ic('bookmark','s')}Salvar visão</button><button class="iconbtn" data-act="crm-vundo" aria-label="Voltar a visão como estava" data-tip="Voltar como estava">${ic('undo-2','s')}</button>`:`<button class="iconbtn" data-act="crm-vnewopen" data-pop="crm-vnew" aria-haspopup="dialog" aria-label="Nova visão" data-tip="Nova visão: guarda a busca, os filtros e o jeito de ver">${ic('plus','s')}</button>`}</div></div>`}
+  <div class="crm-vact" aria-live="polite">${dirty?cv.b?`<button class="btn s sm" data-act="crm-vnewopen" data-pop="crm-vnew" aria-haspopup="dialog">${ic('bookmark','s')}Salvar visão</button>`:`<button class="btn s sm" data-act="crm-vsave" data-tip="Guarda as mudanças em ${esc(cv.n)}">Atualizar visão</button>`:`<button class="iconbtn" data-act="crm-vnewopen" data-pop="crm-vnew" aria-haspopup="dialog" aria-label="Nova visão" data-tip="Nova visão: guarda a busca, os filtros e o jeito de ver">${ic('plus','s')}</button>`}</div></div>`}
 POPS['crm-pipes']=()=>{const s=crmEnsure(),pp=PIPE();
  const row=(id,face_,n,sub,cnt,val)=>`<button class="crm-pr" data-act="crm-pipe" data-v="${id}" aria-pressed="${pp===id}">${face_}<span class="tx"><b>${n}</b><span>${sub}</span></span><span class="crm-cnt"><b class="num">${cnt}</b><span class="num">${val}</span></span>${pp===id?ic('check','s'):'<i class="ck"></i>'}</button>`;
  const tot=s.leads,ags=pipeAgs();
@@ -199,7 +199,7 @@ POPS['crm-pipes']=()=>{const s=crmEnsure(),pp=PIPE();
 POPS['crm-vnew']=()=>{const pp=PIPE(),cv=curView(),base=cv.b?(VWP().find(v=>v[0]===cv.id)||[])[1]:cv.n;const sug=(pp!=='all'?AGN(pp)+' · ':'')+(base&&base!=='Tudo'?base:'Minha visão');
  return `<form class="crm-vn" data-form="crm-vnew"><label for="crm-vn-i">Nome da visão</label><input class="inp" id="crm-vn-i" name="n" value="${esc(sug)}" maxlength="40" autocomplete="off"><p class="small" id="crm-vn-h">Guarda a busca, os filtros, a ordem e a forma de ver${pp!=='all'?`, no funil ${art(AG(pp))==='a'?'da':'do'} ${esc(AGN(pp))}`:''}.</p><p class="crm-vn-err hide" id="crm-vn-err">${ic('circle-alert','s')}Dê um nome para a visão.</p><div class="ft"><button type="button" class="btn g sm" data-act="closepop">Cancelar</button><button class="btn p sm" type="submit">Salvar visão</button></div></form>`};
 POPS['crm-vmenu']=p=>{const v=S().views.find(x=>x.id===p.id);if(!v)return '';
- return `<button class="pi" data-act="crm-vren" data-id="${v.id}">${ic('pencil')}Renomear</button><button class="pi danger" data-act="crm-vdel" data-id="${v.id}">${ic('trash-2')}Excluir visão</button>`};
+ return `${vDirty()?`<button class="pi" data-act="crm-vundo">${ic('undo-2')}Voltar como estava</button><button class="pi" data-act="crm-vcomo">${ic('bookmark')}Salvar como nova visão</button><hr>`:''}<button class="pi" data-act="crm-vren" data-id="${v.id}">${ic('pencil')}Renomear</button><button class="pi danger" data-act="crm-vdel" data-id="${v.id}">${ic('trash-2')}Excluir visão</button>`};
 POPS['crm-vren']=p=>{const v=S().views.find(x=>x.id===p.id);if(!v)return '';return `<form class="crm-vn" data-form="crm-vren" data-id="${v.id}"><label for="crm-vr-i">Novo nome</label><input class="inp" id="crm-vr-i" name="n" value="${esc(v.n)}" maxlength="40" autocomplete="off"><p class="crm-vn-err hide" id="crm-vn-err">${ic('circle-alert','s')}Dê um nome para a visão.</p><div class="ft"><button type="button" class="btn g sm" data-act="closepop">Cancelar</button><button class="btn p sm" type="submit">Renomear</button></div></form>`};
 
 
@@ -309,7 +309,7 @@ html.a11y-light .crm-psel:hover{border-color:rgba(20,20,20,.25)}html.a11y-light 
 .crm-notes{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .crm-nt{border-left:2px solid var(--line2);padding:2px 0 2px 12px;font-size:14px}
 .crm-nt .tm{font-size:12px;color:var(--t3);margin-top:2px}
-.crm-side .kv{grid-template-columns:110px minmax(0,1fr);font-size:14px;gap:12px 14px}
+.crm-side .kv{grid-template-columns:84px minmax(0,1fr);font-size:14px;gap:12px 14px}
 .crm-side dd{overflow-wrap:anywhere}
 .crm-side .blk{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--line)}
 .crm-cv{display:flex;flex-direction:column;gap:10px}
@@ -349,7 +349,7 @@ POPS['crm-filtros']=()=>{
  const f=S().ui.f,ags=[...new Set(S().leads.map(l=>l.ag))].filter(id=>AG(id));
  return `<div class="crm-fp"><h4>Origem</h4><div class="chips">${Object.entries(SRC).map(([k,[i,n]])=>`<button class="chip" data-act="crm-f" data-k="src" data-v="${k}" aria-pressed="${f.src.includes(k)}">${ic(i,'s')}${n}</button>`).join('')}</div>
  ${PIPE()==='all'?`<h4>IAgente que atende</h4><div class="chips">${ags.length?ags.map(id=>`<button class="chip" data-act="crm-f" data-k="ag" data-v="${id}" aria-pressed="${f.ag.includes(id)}">${face(id,18)}${esc(AGN(id))}</button>`).join(''):'<span class="small" style="padding:0 4px">Nenhum IAgente atende leads ainda.</span>'}</div>`:''}
- <h4>Valor</h4><div class="chips">${VALS.map(([k,n])=>`<button class="chip" data-act="crm-f" data-k="val" data-v="${k}" aria-pressed="${f.val===k}">${n}</button>`).join('')}</div>
+ <h4>Valor</h4><div class="chips">${VALS.filter(([k])=>k!=='2mais'||f.val===k).map(([k,n])=>`<button class="chip" data-act="crm-f" data-k="val" data-v="${k}" aria-pressed="${f.val===k}">${n}</button>`).join('')}</div>
  <h4>Por que não fechou</h4><div class="chips">${Object.entries(MOT).map(([k,n])=>`<button class="chip" data-act="crm-f" data-k="lk" data-v="${k}" aria-pressed="${f.lk===k}">${n}</button>`).join('')}</div>
  <div class="ft"><button class="btn g sm" data-act="crm-clear">Limpar</button><button class="btn s sm" data-act="closepop">Pronto</button></div></div>`};
 
@@ -358,7 +358,7 @@ DRAWERS['crm-side']=d=>{const a=AG(d.id);if(!a)return null;const L=S().leads.fil
  const next=open.filter(l=>l.nd).sort((x,y)=>x.nd-y.nd).slice(0,4);const mx=Math.max(1,...stg.map(([k])=>L.filter(l=>l.stage===k).length));
  return {t:`CRM ${art(a)==='a'?'da':'do'} ${a.name}`,icon:'kanban',b:`<div class="crm-sd2"><p class="small">${esc(pipeName(a.id))} · ${L.length} ${L.length===1?'lead':'leads'} · <b class="num">${rs(open.reduce((x,l)=>x+l.v,0))}</b> em aberto</p>
   <ol class="crm-sdst" aria-label="Etapas">${stg.map(([k,n])=>{const it=L.filter(l=>l.stage===k);return `<li style="--sc:${SC(k)}"><span class="n">${esc(n)}</span><span class="b" aria-hidden="true"><i style="width:${Math.round(it.length/mx*100)}%"></i></span><b class="num">${it.length}</b></li>`}).join('')}</ol>
-  <p class="hx-lb" style="margin-top:22px">Próximas ações</p>${next.length?`<ul class="crm-sdnx">${next.map(l=>{const dd=due(l.nd);return `<li><a href="#lead-${l.id}" data-act="closedrawer"><b>${esc(l.n)}</b><span>${esc(l.next)}</span><span class="${dd.late?'crm-late':''}">${dd.late?'Atrasada, era ':''}${dd.t} · ${esc(SNa(l.stage,l.ag))}</span></a></li>`}).join('')}</ul>`:`<p class="muted">Nada marcado.</p>`}</div>`,
+  <p class="hx-lb" style="margin-top:22px">Próximas ações</p>${next.length?`<ul class="crm-sdnx">${next.map(l=>{const dd=due(l.nd);return `<li><a href="#lead-${l.id}" data-act="closedrawer"><b>${esc(l.n)}</b><span>${esc(l.next)}</span><span class="${dd.late?'crm-late':''}">${dd.late?`Atrasada ${dd.t==='ontem'?'desde ontem':dd.t}`:dd.t[0].toUpperCase()+dd.t.slice(1)} · ${esc(SNa(l.stage,l.ag))}</span></a></li>`}).join('')}</ul>`:`<p class="muted">Nada marcado.</p>`}</div>`,
  f:`<button class="btn g" data-act="crm-pipeedit" data-id="${a.id}">Ver as etapas</button><button class="btn p" data-act="crm-open" data-id="${a.id}">Abrir o funil no CRM${ic('arrow-right','s')}</button>`}};
 /* aba de visão ativa sempre à vista na fileira (celular), sem mexer na rolagem da página */
 new MutationObserver(()=>{const r=document.querySelector('.crm-vtabs'),a=r&&r.querySelector('.crm-vt.on');if(!a||r.dataset.k===a.dataset.v)return;r.dataset.k=a.dataset.v;const rr=r.getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.left<rr.left||ar.right>rr.right)r.scrollLeft+=ar.left-rr.left-(rr.width-ar.width)/2}).observe(document.documentElement,{childList:true,subtree:true});
@@ -464,7 +464,7 @@ PAGES['crm']=()=>{
  const op=s.leads.filter(l=>PIPE()==='all'||l.ag===PIPE()).filter(isOpen),lt=op.filter(l=>l.nd&&dayDiff(l.nd)<0).length,td=op.filter(l=>l.nd&&dayDiff(l.nd)===0).length;
  const head=phx({k:'crm',icon:'users',title:'CRM',sel:funisHtml(),sum:`<b class="num">${rs(op.reduce((x,l)=>x+l.v,0))}</b> em aberto · <b class="num">${td}</b> para hoje${lt?` · <b class="num crm-late">${lt}</b> ${lt===1?'atrasada':'atrasadas'}`:''}`,big:s.leads.length?kpiStrip():'',tog:!!s.leads.length,acts:s.leads.length?`<button class="btn p" data-act="crm-new">${ic('user-plus','s')}Novo lead</button>`:''});
  if(!s.leads.length)return head+`<div class="crm-zero"><div class="pm-map" aria-hidden="true" style="--ncol:5">${STAGES.map(([k,n],i)=>`<div class="pm-s" style="--sc:${SC(k)}"><span class="pm-h">${sdot(k)}<b>${n}</b></span><div class="pm-d">${'<i class="g"></i>'.repeat([21,16,11,7,4][i])}</div></div>`).join('')}</div><div class="tx"><h2>Seu funil começa com a primeira conversa</h2><p>Quando alguém de fora falar com um IAgente no WhatsApp ou no site, aparece aqui sozinho, com o valor e a próxima ação.</p><div class="row">${O().agents.length?`<button class="btn p" data-act="crm-new">${ic('user-plus','s')}Adicionar o primeiro lead</button>`:`<a class="btn p" href="#novo-iagente">Criar o primeiro IAgente</a><button class="btn s" data-act="crm-new">${ic('user-plus','s')}Adicionar um lead</button>`}</div></div></div>`;
- const vb=(k,i,n,t)=>`<button aria-pressed="${v===k}" data-act="crm-view" data-v="${k}" data-tip="${t}">${ic(i,'s')}<span class="lb">${n}</span></button>`;
+ const vb=(k,i,n,t)=>`<button aria-pressed="${v===k}" data-act="crm-view" data-v="${k}" aria-label="${n}" data-tip="${t}">${ic(i,'s')}<span class="lb">${n}</span></button>`;
  return head+`
  <div class="crm-bar phx-tools">
   ${vrowHtml()}
@@ -486,7 +486,7 @@ PAGES['lead-']=id=>{
   <div class="row"><button class="btn p" data-act="crm-conv" data-id="${l.id}">${ic('message-circle','s')}Conversar</button>${window.emLeadBtn?emLeadBtn(l):''}<button class="btn s" data-act="crm-edit" data-id="${l.id}">${ic('pencil','s')}Editar</button><button class="iconbtn" data-act="pop" data-pop="crm-lead" data-id="${l.id}" aria-label="Mais ações" data-tip="Mais ações">${ic('ellipsis')}</button></div></div>
  ${steps}
  <div class="crm-lead"><div>
-  ${l.stage==='perdido'?`<div class="crm-next">${ic('circle-x')}<div class="tx"><div class="tiny">Não fechou</div><b>${esc(MOT[l.lk]||(l.lost?'Outro motivo':'Motivo ainda não anotado'))}</b>${l.lost?`<div class="small">${esc(l.lost)}</div>`:''}</div>${canR?`<button class="btn ${l.lk||l.lost?'g':'s'} sm" data-act="crm-lost" data-id="${l.id}">${ic('pencil','s')}${l.lk||l.lost?'Mudar':'Anotar motivo'}</button>`:''}</div>`:`<div class="crm-next">${ic(open&&d.late?'clock':'calendar-check')}<div class="tx"><div class="tiny">Próxima ação</div><b>${esc(l.next||'Nada marcado')}</b><div class="small ${open&&d.late?'crm-late':''}">${l.nd?(open&&d.late?'Atrasada, era '+d.t:'Para '+d.t)+' · '+fData(new Date(l.nd)):'Sem data'}${a?` · ${l.eu?'Com você':esc(a.name)+' cuida disso'}`:''}</div></div><button class="btn g sm" data-act="crm-edit" data-id="${l.id}" data-f="next">${ic('pencil','s')}Mudar</button></div>`}
+  ${l.stage==='perdido'?`<div class="crm-next">${ic('circle-x')}<div class="tx"><div class="tiny">Não fechou</div><b>${esc(MOT[l.lk]||(l.lost?'Outro motivo':'Motivo ainda não anotado'))}</b>${l.lost?`<div class="small">${esc(l.lost)}</div>`:''}</div>${canR?`<button class="btn ${l.lk||l.lost?'g':'s'} sm" data-act="crm-lost" data-id="${l.id}">${ic('pencil','s')}${l.lk||l.lost?'Mudar':'Anotar motivo'}</button>`:''}</div>`:`<div class="crm-next">${ic(open&&d.late?'clock':'calendar-check')}<div class="tx"><div class="tiny">Próxima ação</div><b>${esc(l.next||'Nada marcado')}</b><div class="small ${open&&d.late?'crm-late':''}">${l.nd?(open&&d.late?`Atrasada ${d.t==='ontem'?'desde ontem':d.t} · `:/^\d/.test(d.t)||!open?'':d.t[0].toUpperCase()+d.t.slice(1)+' · ')+fData(new Date(l.nd)):'Sem data'}${a?` · ${l.eu?'Com você':esc(a.name)+' cuida disso'}`:''}</div></div><button class="btn g sm" data-act="crm-edit" data-id="${l.id}" data-f="next">${ic('pencil','s')}Mudar</button></div>`}
   <h2 class="crm-h3">${ic('history','s')}Linha do tempo</h2>
   <ol class="crm-tl">${l.tl.map(e=>`<li>${tlIcon(e)}<div><div class="tx">${esc(e.t)}</div>${window.emTl?emTl(e,l):''}<div class="tm">${rel(e.ts)} · ${fData(new Date(e.ts))} às ${fHora(new Date(e.ts))}</div></div></li>`).join('')}</ol>
   <h2 class="crm-h3">${ic('notebook-pen','s')}Anotações <span class="tiny" style="font-weight:400">Só a equipe vê. ${a?esc(a.name)+' lê antes de responder.':''}</span></h2>
@@ -497,8 +497,8 @@ PAGES['lead-']=id=>{
   <div class="blk"><h2 class="crm-h3">${ic('user','s')}Contato</h2><dl class="kv">
    <dt>Pedido</dt><dd>${esc(l.want)}</dd>
    <dt>WhatsApp</dt><dd class="num">${esc(l.tel)}</dd>
-   <dt>E-mail</dt><dd>${esc(l.mail)}</dd>
-   <dt>Origem</dt><dd><span class="crm-src">${srcIc(l.src)}${SRC[l.src][1]}${l.ind?' de '+esc(l.ind):''}</span></dd>
+   <dt>E-mail</dt><dd>${esc(l.mail).replace('@','<wbr>@').replace(/\.(?=[^.@]*$)/,'<wbr>.')}</dd>
+   <dt>Origem</dt><dd><span class="crm-src" style="white-space:normal">${srcIc(l.src)}${SRC[l.src][1]}${l.ind?' de '+esc(l.ind):''}</span></dd>
    <dt>Entrou em</dt><dd class="num">${fData(new Date(l.created))}</dd>
   </dl></div>
   <div class="blk"><h2 class="crm-h3">${ic('bot','s')}Quem atende</h2>${a&&l.eu?`<div class="row" style="gap:10px;margin-bottom:12px;flex-wrap:nowrap">${EU(36)}<span><b style="font-weight:600">Com você</b><span class="small" style="display:block">${esc(a.name)} não responde enquanto estiver com você</span></span></div>${can('responder')?volB(l,a):''}`:a?`<a class="row" href="#agente-${a.id}" style="text-decoration:none;gap:10px">${faceSt(a,36)}<span><b style="font-weight:600">${esc(a.name)}</b><span class="small" style="display:block">${esc(a.role)}</span></span></a>`:'<p class="small">Nenhum IAgente. Só a equipe cuida deste lead.</p>'}</div>
@@ -518,7 +518,7 @@ function convOf(l){
  if(l.conv)return l.conv;const a=AG(l.ag),first=l.n.split(' ')[0],o=O();
  const fim=Math.max(l.created+36e5,Math.min(MV(l),Date.now())),em=k=>l.created+Math.round((fim-l.created)*k);
  const c=[{who:'lead',t:`Oi! Queria saber sobre ${l.want.toLowerCase()}.`,ts:l.created}];
- if(a)c.push({who:'ag',t:`Oi, ${first}! Aqui é ${art(a)} ${a.name}, do ${o.name}. Consigo te ajudar sim. Para quando seria e para quantas pessoas?`,ts:l.created+90e3});
+ if(a)c.push({who:'ag',t:`Oi, ${first}! Aqui é ${art(a)} ${a.name}, do ${o.name}. Consigo te ajudar sim. Para quando seria e para quantas pessoas?`,ts:l.vol?Math.min(l.created+(19+l.id.length*3)*1e3,em(.3)):l.created+2*60e3});
  if(l.stage!=='novo')c.push({who:'lead',t:'Seria para o mês que vem. Vocês mandam uma proposta?',ts:em(.4)});
  if(['proposta','fechado'].includes(l.stage)&&a)c.push({who:'ag',t:`Mandei a proposta de ${rs(l.v)}. Qualquer dúvida, é só falar comigo por aqui.`,ts:em(.7)});
  if(l.stage==='fechado')c.push({who:'lead',t:'Fechado! Pode confirmar.',ts:em(1)});
@@ -636,7 +636,8 @@ Object.assign(A,{
  'crm-pipeedit'(el){st.pop=null;st.drawer=null;st.agSec=st.agSec||{};st.agSec[el.dataset.id]='crm';st.sqGo='crm';go('agente-'+el.dataset.id)},
  'crm-vw'(el){const s=crmEnsure(),u=s.ui,id=el.dataset.v;if(u.vw===id&&!vDirty())return;const a0=vEff(),m0=morfar();u.vw=id;const v=s.views.find(x=>x.id===id);Object.assign(u,clone(v?v.snap:SNAP0()));u.og={};u.lim={};solta();st.pop=null;render();if(vEff()!==a0)m0();else entra()},
  'crm-vnewopen'(el){A.pop(el);focusSoon('#crm-vn-i')},
- 'crm-vundo'(){const u=S().ui;Object.assign(u,clone(curView().snap));render();toast('Visão como estava')},
+ 'crm-vundo'(){const u=S().ui,p=snapOf(u);Object.assign(u,clone(curView().snap));st.pop=null;render();toast('Visão como estava',()=>{Object.assign(u,clone(p));render()})},
+ 'crm-vcomo'(){st.pop={...(st.pop||{}),k:'crm-vnew',id:undefined};render();focusSoon('#crm-vn-i')},
  'crm-vsave'(){const s=S(),v=s.views.find(x=>x.id===s.ui.vw);if(!v)return;const prev=clone(v.snap);v.snap=snapOf(s.ui);render();toast(`Visão ${v.n} salva`,()=>{v.snap=prev;render();toast('Mudança na visão desfeita')})},
  'crm-vren'(el){const o=st.pop||{};st.pop={...o,k:'crm-vren',id:el.dataset.id};render();focusSoon('#crm-vr-i')},
  'crm-vdel'(el){const s=S(),i=s.views.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const v=s.views[i];s.views.splice(i,1);s.ui.vw='tudo';Object.assign(s.ui,SNAP0());st.pop=null;render();
@@ -681,6 +682,8 @@ Object.assign(A,{
   })},
  'crm-copy'(el){st.pop=null;const u=location.href.split('#')[0]+'#lead-'+el.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link do lead copiado'),()=>toast('Link: '+u));render()}
 });
+/* Esc, X, Cancelar ou toque fora no Novo lead: fecha, avisa e o Desfazer traz tudo o que foi escrito */
+{const fecha=A.closemodal;A.closemodal=function(...x){const m=st.modal,v=m&&m.k==='crm-new'&&formVals('crm-nf'),tem=v&&[v.n,v.emp,v.tel,v.mail,v.v].some(t=>String(t||'').trim());const r=fecha.apply(this,x);if(tem)toast('Novo lead descartado',()=>{openModal({...m,v:{...v,hello:!!v.hello}});focusSoon('#cn-n',1)});return r}}
 Object.assign(CHANGES,{
  'crm-agsel'(t){const m=st.modal;if(!m)return;m.v=formVals('crm-nf');m.v.hello=m.v.hello!==false;if(!('hello' in m.v)||!document.getElementById('cn-h'))m.v.hello=true;render();focusSoon('#cn-a')},
  'crm-hello'(t){const v=formVals('crm-nf');const c=consqText(v.ag,t.checked);const e=document.getElementById('crm-cqt');if(e)e.textContent=c.t;if(st.modal){st.modal.v=v}}

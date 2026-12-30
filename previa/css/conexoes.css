@@ -20,7 +20,7 @@
 .cnx-av div>span{font-size:14px;color:var(--t15)}
 .cnx-av .btn{min-width:132px}
 .cnx-av.in{margin:0;flex-wrap:wrap}
-.cnx-av.pd{background:var(--warn-soft)}.cnx-av.pd>svg{color:var(--warn-ink)}
+.cnx-av.pd{background:var(--s2)}.cnx-av.pd>svg{color:var(--warn-ink)}
 .cnx-bz svg{animation:cnxGira .8s linear infinite}
 @keyframes cnxGira{to{transform:rotate(360deg)}}
 

@@ -62,7 +62,7 @@ const art=a=>a.pron==='ela'?'a':'o';
 
 function goalState(g){const [d,m,y]=(g.prazo||'').split('/').map(Number);if(!y)return 'ok';const due=new Date(y,m-1,d);return due<new Date()&&g.p<100?'late':'ok'}
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
-function hello(){const h=new Date().getHours();return (h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite')+', Heitor'}
+function hello(){const h=new Date().getHours();return (h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite')+', '+euNome().split(' ')[0]}
 function draftAg(){return O().agents.find(a=>a.status==='rascunho')}
 
 /* ---------- primeiros passos: três ações, cada uma leva direto ao que faz. Escritório novo tem os passos de quem começa do zero ---------- */
@@ -163,7 +163,7 @@ function appRow(t,n,i){const m=appMeta(n),col=AC[m.c];
   <button class="ta-mn" data-act="pop" data-pop="hm-app" data-id="${t.id}:${i}" aria-label="Mais ações de ${esc(n)}" data-tip="Mais ações">${ic('ellipsis','s')}</button></li>`}
 function newAppCard(t,wide){return `<button class="ta-add ${wide?'ta-wide':''}" data-act="hm-newapp" data-id="${t.id}">
   <span class="ta-fan" aria-hidden="true"><i style="--ac:${AC.menta}">${ic('calendar-days','s')}</i><i style="--ac:${AC.ambar}">${ic('list-checks','s')}</i><i style="--ac:${AC.violeta}">${ic('boxes','s')}</i></span>
-  <b>Criar um app</b><span class="ta-ex" aria-hidden="true"><span><span>Escala de turnos</span><span>Checklist diário</span><span>Lista de compras</span><span>Escala de turnos</span></span></span><span class="sr">Exemplos: escala de turnos, checklist diário, lista de compras</span></button>`}
+  <b>Criar um app</b><span class="ta-ex" aria-hidden="true"><span><span>Escala</span><span>Checklist</span><span>Compras</span><span>Escala</span></span></span><span class="sr">Exemplos: escala de turnos, checklist diário, lista de compras</span></button>`}
 function appsCol(t,ed){const L=t.apps||[],n=L.length;
  const head=`<div class="ta-h"><h4>${ic('layout-grid','s')}Apps do time</h4>${n?`<span class="ta-cn num" aria-label="${n} apps">${n}</span>`:''}</div>`;
  if(!n){const g=TPLS.slice(0,3);

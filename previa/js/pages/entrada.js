@@ -218,7 +218,7 @@ function envia(e){e.preventDefault();const f=e.target.dataset.f,x=t();if(S.busy)
  if(f==='conta'){if(!S.nome.trim())S.eN=x.nVazio;mail();if(regras().includes(false))S.eS=S.senha?x.sFraca:x.sVazia;if(S.eN||S.eE||S.eS){pintaF(S.eN?'en-n':S.eE?'en-e':'en-s');return}
   S.busy='form';pintaF();espera(900,()=>{S.busy='';S.step='foi';reenvia();pintaF();$('.e-fi h1').focus({preventScroll:true})})}}
 /* passa o pedido e quem foi chamado para o onboarding */
-function comeca(k){const F=TX.pt.faz[k]||{},q=Object.keys(F).filter(x=>x!=='iara');A.newoffice();Object.assign(st.onb,{pedido:S.txt.trim()||S.arq.join(', '),time:q.map(x=>{const a=st.offices.flatMap(o=>o.agents).find(a=>a.id===x)||{};return {k:x,n:NOME[x],d:F[x],role:a.role||'IAgente',pron:a.pron||'ela',foto:`img/iagentes/${x}/foto.webp`}}),seg:k==='loja'||k==='vendas'?'loja':'comida',deEntrada:1});render()}
+function comeca(k){const F=TX.pt.faz[k]||{},q=Object.keys(F).filter(x=>x!=='iara');A.newoffice();Object.assign(st.onb,{pedido:S.txt.trim()||S.arq.join(', '),time:q.map(x=>{const a=st.offices.flatMap(o=>o.agents).find(a=>a.id===x)||{};return {k:x,n:NOME[x],d:F[x],role:a.role||'IAgente',pron:a.pron||'ela',foto:`img/iagentes/${x}/foto.webp`}}),deEntrada:1});render()}
 
 if(window.EntPag)Object.assign(A,EntPag.A);
 Object.assign(A,{

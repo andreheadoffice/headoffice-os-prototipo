@@ -151,3 +151,35 @@ html.a11y-light .phx .ph-tg[aria-pressed=true]{background:rgba(20,20,20,.08)!imp
 /* 3.28.1.1 · faixa de números: rótulo e número nunca encolhem; o texto pequeno encolhe com reticências e nada fica por cima do vizinho */
 .phx-ki>.ki,.phx-ki>.kk,.phx-ki>b{flex:none}
 .phx-ki>.kd{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 3.29 · celular: a setinha é o menu. O contorno mostra que abre, e fica aceso quando a tela aberta mora lá dentro */
+@media(max-width:767px){
+ .top .avbtn{border:1px solid var(--line2);padding:3px 8px 3px 3px;min-height:40px}
+ .top .avbtn[aria-expanded=true]{background:var(--s3)}
+ .top .avbtn.aqui{border-color:var(--brand)}.top .avbtn.aqui>svg{color:var(--brand)}
+ /* a primeira pílula começa inteira, alinhada com o texto da página */
+ .cbp-row,.tabs,.db2-tabs,.lb-fold,.os-catc,.phx-tools .chips,.ex-hd .chips{scroll-padding-inline:16px}
+ /* página que só tem os três pontinhos: eles ficam na linha do título, não sozinhos embaixo */
+ .pagehead:has(>.acts>.iconbtn:only-child){position:relative}
+ .pagehead>.acts:has(>.iconbtn:only-child){position:absolute;top:0;right:0;height:36px;align-items:center}
+ /* Biblioteca: cada arquivo é um cartão; o tipo, a data e quem usa vêm com nome, e as ações ficam no alto, à direita */
+ .tbl.stack.lb-t tr{position:relative;grid-template-columns:max-content max-content minmax(0,1fr);gap:10px 20px;padding:14px}
+ .tbl.stack.lb-t td{padding:0;text-align:left!important;font-size:14px;min-width:0}
+ .tbl.stack.lb-t td:first-child{grid-column:1/-1;padding-right:44px}
+ .tbl.stack.lb-t td[data-l="Tipo"]{padding-left:32px}
+ .tbl.stack.lb-t td[data-l]::before{content:attr(data-l);display:block;font-size:12.5px;line-height:18px;color:var(--t2)}
+ .tbl.stack.lb-t td:last-child{display:contents}
+ .tbl.stack.lb-t td:last-child .iconbtn{position:absolute;top:8px;right:6px;width:40px;height:40px}
+ .tbl.stack.lb-t td:last-child .btn{grid-column:1/-1;justify-self:start;margin-left:32px;height:40px}
+ .tbl.stack.lb-t td[colspan]{grid-column:1/-1}
+ .lb-lay .search{max-width:none!important}
+}
+/* com um menu aberto no celular, o aviso fica atrás dele: nada tampa Sair, Configurações e os outros itens */
+@media(max-width:767px){body:has(#pop) .toasts{z-index:40}}
+/* telas de até 400 px: o logo do escritório nunca encosta na busca */
+@media(max-width:400px){
+ .top .avbtn{gap:2px;padding:3px 5px 3px 3px}.top .avbtn .ini{width:30px!important;height:30px!important}
+ html header.top.top>.mid{max-width:calc(100vw - 250px)!important}
+ html header.top.top>.mid .wordmark{max-width:100%}
+ html header.top.top>.mid .logotext{font-size:clamp(14px,4.4vw,18px)}
+}
+

@@ -16,6 +16,9 @@ const money=v=>'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,m
 const nfmt=v=>Number(v).toLocaleString('pt-BR');
 function rel(ts){if(!ts)return '';const m=Math.round((Date.now()-ts)/60000);if(m<1)return 'agora';if(m<60)return `há ${m} min`;const h=Math.round(m/60);if(h<24)return `há ${h} h`;const d=Math.round(h/24);return d===1?'ontem':`há ${d} dias`}
 function greet(){const h=+new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date());return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
+/* 3.29 · quem está usando: o nome e a foto salvos em Perfil valem em toda tela */
+const euNome=()=>String((st.perfil||{}).nome||'').trim()||'Heitor Saraiva',euIni=()=>initials(euNome());
+const euAv=(s,x='')=>st.myPhoto?`<img class="ini" src="${st.myPhoto}" alt="" style="width:${s}px;height:${s}px;object-fit:cover">`:`<span class="ini" style="width:${s}px;height:${s}px;${x}" aria-hidden="true">${esc(euIni())}</span>`;
 const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase();
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -44,6 +47,8 @@ const ROLES={
 };
 const LOCK_EDIT='Só donos e admins podem fazer isso.';
 const LOCK_OWNER='Só o dono do escritório pode fazer isso.';
+/* "da Clínica Viva", "do HeadOffice" */
+const artO=n=>/^(cl[ií]nica|loja|escola|padaria|rede|ag[eê]ncia|empresa|confeitaria|f[aá]brica|cozinha|casa|farm[aá]cia|academia)\s/i.test(n+' ')?'a':'o';
 function can(a){const r=O().role;if(a==='editar')return r==='dono'||r==='admin';if(a==='dono')return r==='dono';if(a==='responder')return r!=='leitor';return true}
 const lockBtn=(label,why,cls)=>`<button type="button" class="btn ${cls||'s'} locked" aria-disabled="true" data-act="locked" data-why="${esc(why||LOCK_EDIT)}" data-tip="${esc(why||LOCK_EDIT)}">${ic('lock','s')}${label}</button>`;
 
@@ -174,7 +179,7 @@ function topbar(){
  <button type="button" class="officebtn" data-act="pop" data-pop="office" aria-haspopup="menu" aria-expanded="${st.pop?.k==='office'}" data-tip="${esc(o.unit)} · você é ${ROLES[o.role].n}">
   <span class="on">${esc(o.name)}</span>${ic('chevrons-up-down','s')}
  </button>
- <button type="button" class="avbtn" data-act="pop" data-pop="profile" aria-label="Seu perfil" data-tip="Seu perfil"><span class="ini" style="width:32px;height:32px;background:#383838">HS</span>${ic('chevron-down','s')}</button>
+ <button type="button" class="avbtn${["inicio","tarefas","conversas"].some(navActive)||["iara","pra-voce"].includes(st.route)?"":" aqui"}" data-act="pop" data-pop="profile" aria-label="Menu e perfil" aria-haspopup="menu" aria-expanded="${st.pop?.k==='profile'}" data-tip="Menu e perfil">${euAv(32,'background:#383838')}${ic('chevron-down','s')}</button>
  </header>`
 }
 function bottomnav(){
@@ -188,7 +193,7 @@ function bottomnav(){
  </nav>`
 }
 /* 3.29 · a prévia (pasta /previa/) mostra o número da versão na faixa; a raiz não mostra */
-const HO_V='3.29-p5.3',HO_PREV=/\/previa\//.test(location.pathname);
+const HO_V='3.30-p1',HO_PREV=/\/previa\//.test(location.pathname);
 function stripHtml(){
  return `<span class="sp-t"><b>Protótipo<span class="sp-l"> navegável</span></b><span class="sp-l"> · dados fictícios</span>${HO_PREV?`<span class="sp-v num"> · prévia ${HO_V}</span>`:''}</span>
  <button type="button" data-act="roteiro" aria-label="Roteiro de teste">${ic('route','s')}<span class="sp-l">Roteiro de teste</span><span class="sp-s">Roteiro</span></button>
@@ -467,7 +472,9 @@ function toast(t,undo){const id=++tid;(st.toasts||[]).forEach(x=>undoFns.delete(
 function softToasts(){const el=root.querySelector('.toasts');if(el)el.outerHTML=toastsHtml();else render()}
 function focusSoon(sel,end){setTimeout(()=>{const el=document.querySelector(sel);if(el){el.focus();if(end&&el.setSelectionRange){const n=el.value.length;el.setSelectionRange(n,n)}}},30)}
 function jump(id){setTimeout(()=>{const el=document.getElementById(id);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')}},40)}
-function anchorPos(el,w){const r=el.getBoundingClientRect();let x=Math.min(r.left,innerWidth-(w||300)-12);x=Math.max(12,x);return {x,y:r.bottom+6}}
+/* ao fechar um menu com Esc ou Pronto, o teclado volta para o botão que o abriu */
+function popVolta(p){if(!p)return;const L=[...document.querySelectorAll(`[data-pop="${p.k}"]`)],e=p.id?L.find(x=>x.dataset.id===String(p.id)):L[0];if(e&&e.getClientRects().length)e.focus({preventScroll:true})}
+function anchorPos(el,w){const r=el.getBoundingClientRect();let x=Math.min(r.left,innerWidth-(w||300)-24);x=Math.max(12,x);return {x,y:r.bottom+6}}
 let confirmCb=null;
 /* 3.28.1.4 · toda janela recebe o teclado ao abrir: o campo, se houver, ou o botão principal (Esc e Tab já funcionam a partir dele) */
 function modalFocus(){setTimeout(()=>{const md=document.querySelector('.modal[role=dialog]');if(!md||md.contains(document.activeElement))return;
@@ -480,7 +487,7 @@ const openDrawer=d=>{st.pop=null;st.drawer=d;render()};
 /* ---------- modais do núcleo ---------- */
 MODALS.confirm=m=>({t:m.t,b:`<div class="consq">${m.body}</div>${m.type?`<div class="field"><label for="cf-t">Para confirmar, digite <b>${esc(m.type)}</b></label><input class="inp" id="cf-t" autocomplete="off" data-act-input="typecheck"></div>`:''}`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn ${m.danger?'d':'p'}" data-act="confirmok" ${m.type?'disabled':''} id="cf-ok">${esc(m.ok)}</button>`});
 MODALS.leave=m=>({t:'Sair sem salvar?',b:`<div class="consq">Você mudou ${esc(m.what)} e ainda não salvou.</div>`,f:`<button class="btn g" data-act="leave-discard">Descartar e sair</button><button class="btn s" data-act="closemodal" autofocus>Continuar editando</button><button class="btn p" data-act="leave-save">Salvar e sair</button>`});
-MODALS.newoffice=m=>({t:'Criar escritório',b:`<p>Um escritório é um espaço separado: equipe, IAgentes, dados e cobrança próprios. Nada do ${esc(O().name)} vai junto.</p><div class="field"><label for="no-n">Nome</label><input class="inp ${m.err?'bad':''}" id="no-n" placeholder="Exemplo: Sabor Mineiro Savassi">${m.err?`<span class="err">${ic('circle-alert','s')}Dê um nome ao escritório.</span>`:''}</div><p class="small">Incluído no seu plano: até 3 escritórios.</p>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="createoffice">Criar escritório</button>`});
+MODALS.newoffice=m=>({t:'Criar escritório',b:`<p>Um escritório é um espaço separado: equipe, IAgentes, dados e cobrança próprios. Nada d${artO(O().name)} ${esc(O().name)} vai junto.</p><div class="field"><label for="no-n">Nome</label><input class="inp ${m.err?'bad':''}" id="no-n" placeholder="Exemplo: Sabor Mineiro Savassi">${m.err?`<span class="err">${ic('circle-alert','s')}Dê um nome ao escritório.</span>`:''}</div><p class="small">Incluído no seu plano: até 3 escritórios.</p>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="createoffice">Criar escritório</button>`});
 MODALS.call=m=>{const a=AG(m.id);return {t:`Ligar para ${a.name}`,b:`<div class="row" style="gap:14px;margin-bottom:12px">${face(a,56)}<div><b>${esc(a.name)}</b><div class="small">${esc(a.role)}</div></div></div><p>A ligação usa o microfone do seu computador. No protótipo ela não acontece de verdade.</p>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="callgo">${ic('phone','s')}Ligar agora</button>`}};
 MODALS.chathist=m=>({t:'Conversas anteriores',b:`<div class="list">${[['Configurar o Bento',2],['Relatório de vendas de novembro',6],['Dúvida sobre créditos',11]].map(([t,d])=>`<div class="li click" data-act="closemodal">${ic('message-square')}<div style="flex:1"><b style="font-weight:500">${t}</b><div class="small">${fData(plusDays(-d))}</div></div>${ic('chevron-right','s')}</div>`).join('')}</div>`,f:''});
 MODALS.roteiro=()=>{
@@ -511,7 +518,7 @@ POPS.office=()=>{const o=O();return `<div class="ph">Este escritório</div>
 POPS.profile=()=>{const o=O(),A11=window.a11yP?window.a11yP():{tema:'escuro'},lt=window.a11yLight?window.a11yLight():false,rm=A11.mov==='reduzir';
  const th=[['escuro','Escuro','moon'],['claro','Claro','sun'],['seguir','Automático','sun-moon']];
  const swr=(act,icon,label,on,dis,note)=>`<button class="pi pm-row${dis?' dis':''}" data-act="${dis?'pm-why':act}"${dis?` data-why="${esc(note)}"`:''} role="menuitemcheckbox" aria-checked="${!!on}"${dis?' aria-disabled="true"':''}>${ic(icon)}<span class="pm-l">${label}${dis&&note?`<span class="pm-n">${note}</span>`:''}</span><span class="pm-sw${on?' on':''}" aria-hidden="true"><i></i></span></button>`;
- return `<div class="pm-hd"><span class="pm-av" aria-hidden="true">HS</span><span class="pm-who"><b>Heitor Saraiva</b><span>${ROLES[o.role].n} no ${esc(o.name)}</span></span></div>
+ return `<div class="pm-hd">${st.myPhoto?`<img class="pm-av" src="${st.myPhoto}" alt="" style="object-fit:cover">`:`<span class="pm-av" aria-hidden="true">${esc(euIni())}</span>`}<span class="pm-who"><b>${esc(euNome())}</b><span>${ROLES[o.role].n} n${artO(o.name)} ${esc(o.name)}</span></span></div>
  <button class="pi pi-mob" data-act="pop" data-pop="office">${ic('building-2')}<span class="pm-l">Trocar de escritório</span><span class="pm-v">${esc(o.name)}</span></button>
  <div class="pm-g pm-mob" role="group" aria-labelledby="pm-ar">
  <div class="pm-ph" id="pm-ar">Áreas</div>
@@ -547,8 +554,8 @@ Object.assign(A,{
  reset(){for(const k in testes)delete testes[k];st=SEED();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);const up=()=>{const f=document.querySelector('.frame');if(f)f.scrollTop=0;scrollTo(0,0)};up();requestAnimationFrame(up);setTimeout(up,320);/* a transição guarda a rolagem de antes */toast('Protótipo recomeçado')},
  green(el){st.green=el.dataset.c;render()},
  font(el){st.font=el.dataset.f;render()},
- pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;render();return}const pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();render();const pp=document.getElementById('pop');if(pp){const pw=pp.offsetWidth;if(pos.x+pw>innerWidth-8){const nx=Math.max(8,innerWidth-pw-8);pp.style.left=nx+'px';st.pop.x=nx}popFit(pp,ar)}setTimeout(()=>{const q=document.querySelector('#pop #emj-q');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)document.querySelector('#pop .pi:not(.dis)')?.focus({preventScroll:true});else document.getElementById('pop')?.setAttribute('tabindex','-1')},20)},
- closepop(el,e){st.pop=null;const h=el.getAttribute('href');if(h&&h.startsWith('#')){e.preventDefault();go(h.slice(1))}else render()},
+ pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;render();return}const pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();render();const pp=document.getElementById('pop');if(pp){const pw=pp.offsetWidth;if(pos.x+pw>innerWidth-20){/* não cabe: alinha pela direita do botão, com 20 px de folga da borda (crm-3 + config-conversas-2) */const nx=Math.max(8,Math.min(innerWidth-pw-20,ar.right-pw));pp.style.left=nx+'px';st.pop.x=nx}popFit(pp,ar)}setTimeout(()=>{const q=document.querySelector('#pop #emj-q');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)(document.querySelector('#pop .pi:not(.dis)')||document.querySelector('#pop button:not([disabled]),#pop a[href],#pop input'))?.focus({preventScroll:true});else{const q=document.getElementById('pop');if(q){q.setAttribute('tabindex','-1');/* painel com várias escolhas: o teclado entra nele */if(el.getAttribute('aria-haspopup')==='dialog'&&!q.contains(document.activeElement)){q.style.outline='none';q.focus({preventScroll:true})}}}},20)},
+ closepop(el,e){const p=st.pop;st.pop=null;const h=el.getAttribute('href');if(h&&h.startsWith('#')){e.preventDefault();go(h.slice(1))}else{render();popVolta(p)}},
  locked(el){toast(el.dataset.why||LOCK_EDIT)},
  soon(){toast('No protótipo, esta ação só mostra onde ela fica.')},
  glass(){if(st.pop&&st.pop.k==='profile'){setGlass(!st.glass,false);return}setGlass(!st.glass,true)},
@@ -565,9 +572,9 @@ Object.assign(A,{
  switch(el){const id=el.dataset.id;if(id===st.office){st.pop=null;render();return}
   const prev=O(),r=st.route;st.office=id;st.pop=null;st.draft=null;st.dirty=false;st.editing=null;st.panel=null;st.chat.agent='iara';
   const f=pageFor(r);let keep=true;
-  if(r.includes('-')&&!r.startsWith('config-')){keep=false}
-  if(!keep){location.hash='inicio';st.route='inicio';toast(`Essa página é do ${prev.name}. Abrimos o Início do ${O().name}.`)}
-  else toast(`Agora você está no ${O().name}, como ${ROLES[O().role].n}.`);
+  /* as seções existem nos dois escritórios; o que muda é o item aberto */if(r.includes('-')&&!/^(config|conversas|tarefas|painel|marketing|conexoes)-/.test(r)){keep=false}
+  if(!keep){location.hash='inicio';st.route='inicio';toast(`Essa página é d${artO(prev.name)} ${prev.name}. Abrimos o Início d${artO(O().name)} ${O().name}.`)}
+  else toast(`Agora você está n${artO(O().name)} ${O().name}, como ${ROLES[O().role].n}.`);
   render()},
  closedrawer(){st.drawer=null;render()},
  closemodal(){if(st.modal?.k==='leave'){st.modal=null;pendingRoute=null;render();return}st.modal=null;confirmCb=null;render()},
@@ -639,7 +646,7 @@ document.addEventListener('keydown',e=>{
   if(st.palette){st.palette=false;render();return}
   if(st.modal){A.closemodal();return}
   if(st.drawer){st.drawer=null;render();return}
-  if(st.pop){st.pop=null;render();return}
+  if(st.pop){const p=st.pop;st.pop=null;render();popVolta(p);return}
   if(st.editing){if(/^team:/.test(st.editing)&&A['hm-cancel']){A['hm-cancel']();return}st.editing=null;render();return}
   if(st.panel){st.panel=null;render();return}
   if(st.chat.open){st.chat.open=false;render();return}

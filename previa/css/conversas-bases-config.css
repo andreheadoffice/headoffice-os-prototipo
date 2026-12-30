@@ -270,7 +270,7 @@ html.lg .db2-side{border-radius:var(--r4)!important;padding:12px 10px 32px!impor
  .pjr .pjr-t::after{content:"hoje";position:absolute;right:0;top:19px;font-size:12.5px;color:var(--t2);display:none}
  .pjr-p{display:flex;grid-column:2/4;grid-row:3;justify-content:flex-start}.pjr>svg{display:none}.pjr-g span{display:none}.pjr-arq{margin-left:0}}
 html.a11y-light .pjr-i{color:color-mix(in srgb,var(--c) 58%,#000)}html.a11y-light .pjr-t .b,html.a11y-light .pjr-lg i.v{background:rgba(20,20,20,.12)}html.a11y-light .pjr-t .b i{background:color-mix(in srgb,var(--c) 86%,#000)}
-.content span.small:has(>svg:only-child):not(:has(*:not(svg,svg *))){display:inline-grid;place-items:center;line-height:0}
+.content span.small:has(>svg:only-child):not(:has(*:not(svg,svg *))){display:inline-flex;align-items:center;gap:5px;line-height:1.4}
 @media(min-width:768px){.fq-bar #fl-ord{max-width:none;padding-right:38px}}
 @media(min-width:768px){.fq-now{grid-template-columns:minmax(220px,max-content) minmax(0,1fr) 220px}.cv-bars div{grid-template-columns:max(118px,8.6em) minmax(0,1fr) 44px!important}.cf-pane .tbl td>.row{flex-wrap:nowrap}}
 @media(min-width:768px) and (max-width:1180px){.fq-now{grid-template-columns:minmax(180px,max-content) minmax(0,1fr)}}
@@ -301,6 +301,24 @@ html.a11y-light .cf-dock>span{color:#171717!important}html.a11y-light .cf-dock>s
 .drawer~.backdrop{z-index:102}html.lg .drawer~.backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
 @media(min-width:1180px){.drawer~.modal:not(.wide){left:calc((100vw - 540px)/2)}}
 .cell.so{cursor:default}.cell.so:not(.on):not(.wait){border-color:transparent;background:none}.chm-h .chm-lk{display:flex;gap:6px;align-items:flex-start;text-align:left}.chm-lk .i{flex:none;margin-top:2px}@media(max-width:767px){.chm-h:has(.chm-lk){flex-direction:column;align-items:flex-start;gap:6px}}
+/* seção que já é uma lista ou tabela não ganha outro cartão em volta, e não repete o título da página */
+html .frame .cf-pane>.cf-sec.solto.solto.solto.solto.solto.solto{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.cf-cod{font-size:22px!important;letter-spacing:.28em;font-variant-numeric:tabular-nums;max-width:220px}
+/* COMUM · janela alta: só o meio rola, título e botões ficam à vista */
+.modal:has(>.modal-f){display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 32px)}.modal:has(>.modal-f)>.modal-b{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.modal>.modal-h,.modal>.modal-f{flex:none}
+/* escritório: letra escura sobre a cor dele, nos dois temas */
+.ologo,.cf-od,html.a11y-light .ologo,html.a11y-light .cf-od{color:#141414!important}
+/* convite acima das vagas: o botão parado diz o que falta, e dá para ler */
+#iv-go:disabled{opacity:1!important;background:var(--s3)!important;color:var(--t1)!important;border-color:transparent!important;box-shadow:none!important}html.a11y-light #iv-go:disabled{background:#E6E6E6!important;color:#3A3A3A!important}
+/* menu de Conversas */
+html.lg:not(.a11y-light) .cl-nav .btn.btn[aria-current=page]{background:rgba(255,255,255,.13)!important}
+.cl-nav .btn[aria-current=page]{background:var(--s3);color:var(--t1)}html.a11y-light .cl-nav .btn[aria-current=page]{background:#E0E0E0!important;color:#141414!important}
+/* Canais: colunas fixas, nada anda ao ligar ou tirar */
+@media(min-width:768px){.chm{table-layout:fixed}.chm th:first-child{width:30%}.chm .cell{min-width:0;max-width:100%}}
+@media(max-width:767px){.chn-n{display:flex!important;align-items:baseline;gap:6px;flex:1 1 100%;order:3;margin:0}.chn-n b{font-size:17px}.chn-ft .chn-st{display:inline-flex!important}
+ .fq-sel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:visible;margin-right:0;padding-right:0}.fq-sel select:last-child{grid-column:1/-1}.fq-sel select{max-width:none!important;width:100%}
+ .content a.cv-row .cv-r{flex-direction:column-reverse;align-items:flex-start;gap:4px}.content a.cv-row .cv-r .cv-why{display:block;white-space:normal;overflow:visible}
+ .fq-bar .cx-st{gap:6px}.fq-bar .cx-st button{flex:1 1 auto;justify-content:center;padding:0 6px;font-size:13.5px;gap:5px}.fq-sel select{padding-left:10px;padding-right:28px!important;background-position:right 8px center;text-overflow:ellipsis}}
 .cv-bq{font-size:16px;font-weight:500;margin:28px 0 10px}
 .cvp-top .cl-seg{margin:0}
 .modal:has(#cf-ok) .consq{background:none;border:0;padding:0;margin:0 0 16px;font-size:15px;color:var(--t2);line-height:1.5}

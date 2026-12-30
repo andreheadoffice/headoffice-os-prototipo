@@ -124,11 +124,14 @@ const toolbar=s=>{const n=f=>f==='all'?s.list.length:s.list.filter(a=>a.st===f).
 PAGES.apps=()=>{const s=S();
  return pageHead('app-window','Apps','Pequenos aplicativos para a equipe, feitos pela Iara a partir das suas bases.',`<button class="iconbtn" data-act="pop" data-pop="ap-more" aria-label="Mais opções" data-tip="Mais opções">${ic('ellipsis')}</button>`)
  +`<form class="ap-new" data-form="ap-create"><span class="ap-nic" aria-hidden="true">${ic('sparkles')}</span><div class="ap-nf"><label for="ap-d">Descreva o app que você precisa</label><textarea class="inp ${s.err?'bad':''}" id="ap-d" data-act-input="ap-d" rows="2" placeholder="ex.: Um app para a equipe ver os pedidos de amanhã e marcar o que já foi produzido">${esc(s.draft)}</textarea>
- ${s.err?`<p class="err">${ic('circle-alert','s')}Descreva em uma frase o que o app deve fazer.</p>`:'<p class="small">A Iara monta um rascunho. Nada fica visível para a equipe antes de você publicar.</p>'}</div><button class="btn p" type="submit">${ic('sparkles','s')}Criar com a Iara</button></form>
- <h2 class="sec-title">Ou comece de um modelo <span class="small">A Iara já preenche com as suas bases</span></h2>
- <div class="ap-tpl">${TPL.map(([n,d,i,c,k,b],x)=>`<button class="ap-tc" data-act="ap-tpl" data-i="${x}" style="--ac:${AC[c]}">${pvHtml(k,c,'t')}<span class="ap-tb"><span class="ap-tn"><span class="ap-ic" aria-hidden="true">${ic(i,'s')}</span><b>${n}</b></span><span class="ap-td">${d}</span><span class="ap-bs">${ic('database','s')}<span>${b.join(', ')}</span></span></span><span class="ap-use" aria-hidden="true">${ic('plus','s')}Usar</span></button>`).join('')}</div>
- <h2 class="sec-title" id="ap-seus">Seus apps <span class="small num">${s.list.length} ${s.list.length===1?'app':'apps'}</span></h2>
- ${s.list.length?`${toolbar(s)}<p class="sr" aria-live="polite" id="ap-live"></p><div id="ap-list">${listInner(s)}</div>`:emptyState('app-window','Nenhum app ainda','Descreva acima o que você precisa ou escolha um modelo.','')}`};
+ ${s.err?`<p class="err">${ic('circle-alert','s')}Descreva em uma frase o que o app deve fazer.</p>`:'<p class="small">A Iara monta um rascunho. Nada fica visível para a equipe antes de você publicar.</p>'}</div><button class="btn p" type="submit">${ic('sparkles','s')}Criar com a Iara</button></form>`
+ +(mob()&&s.list.length?seus(s)+modelos():modelos()+seus(s))};
+/* no celular, quem já tem app encontra os seus primeiro; os modelos vêm depois */
+const mob=()=>matchMedia('(max-width:767px)').matches;matchMedia('(max-width:767px)').addEventListener?.('change',()=>{if(st.route==='apps')render()});
+const modelos=()=>`<h2 class="sec-title">Ou comece de um modelo <span class="small">A Iara já preenche com as suas bases</span></h2>
+ <div class="ap-tpl">${TPL.map(([n,d,i,c,k,b],x)=>`<button class="ap-tc" data-act="ap-tpl" data-i="${x}" style="--ac:${AC[c]}">${pvHtml(k,c,'t')}<span class="ap-tb"><span class="ap-tn"><span class="ap-ic" aria-hidden="true">${ic(i,'s')}</span><b>${n}</b></span><span class="ap-td">${d}</span><span class="ap-bs">${ic('database','s')}<span>${b.join(', ')}</span></span></span><span class="ap-use" aria-hidden="true">${ic('plus','s')}Usar</span></button>`).join('')}</div>`;
+const seus=s=>`<h2 class="sec-title" id="ap-seus">Seus apps <span class="small num">${s.list.length} ${s.list.length===1?'app':'apps'}</span></h2>
+ ${s.list.length?`${toolbar(s)}<p class="sr" aria-live="polite" id="ap-live"></p><div id="ap-list">${listInner(s)}</div>`:emptyState('app-window','Nenhum app ainda','Descreva acima o que você precisa ou escolha um modelo.','')}`;
 
 /* ---------- página do app ---------- */
 const weeks=()=>[3,2,1,0].map(w=>w?'sem. '+dm(plusDays(-7*w-6)):'Esta semana');

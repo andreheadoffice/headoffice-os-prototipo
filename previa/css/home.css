@@ -396,3 +396,7 @@ html.a11y-big .tc-axs{flex-wrap:wrap}html.a11y-big .tc-axs .tcx-r{flex:1 1 100%}
 .tc-in p{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
 .tc-pausado .tc-sd{padding-left:13px;font-size:.9em}
 .tm-ags>*{min-width:0}
+/* 3.29 · apps do time: com a coluna estreita (Iara aberta), o nome e o rótulo quebram em até 2 linhas em vez de cortar */
+.ta-w:not(.ta-wide) :is(.ta-nm,.ta-l),.ta-w.ta-wide :is(.ta-nm,.ta-l),.ta-gt b,.ta-rt b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+.ta-w:not(.ta-wide){align-content:start}
+.ta-ft{flex-wrap:wrap;row-gap:4px}.ta-ft>span:last-child{white-space:normal}

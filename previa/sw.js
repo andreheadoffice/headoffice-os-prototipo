@@ -1,7 +1,7 @@
 /* Service worker: guarda a casca do protótipo para abrir rápido e sem internet.
    Cada versão publicada troca o nome abaixo. Quem já instalou recebe o aviso de versão nova e escolhe quando atualizar. */
 /* a prévia (/previa/) guarda à parte e nunca apaga o cache da raiz, nem a raiz o dela */
-const PRE=/\/previa\//.test(self.registration.scope),P=PRE?'ho-proto-previa-':'ho-proto-',V=P+'3.29-p5.3';
+const PRE=/\/previa\//.test(self.registration.scope),P=PRE?'ho-proto-previa-':'ho-proto-',V=P+'3.30-p1';
 const mine=k=>k.startsWith(P)&&(PRE||!k.startsWith('ho-proto-previa-'));
 self.addEventListener('install',e=>{if(!self.registration.active)self.skipWaiting()});
 self.addEventListener('message',e=>{if(e.data==='atualizar')self.skipWaiting()});

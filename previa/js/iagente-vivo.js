@@ -38,11 +38,11 @@ class Vivo extends HTMLElement{
   if(!CFG[this.quem])return;
   this.m=CFG[this.quem];const e=ESTADO.get(this.quem)||novo();this.x=e.x;this.y=e.y;this.ax=.5;this.ay=.5;this.b=0;this.pisca=-1;this.prox=performance.now()+900+Math.random()*3200;
   this.lento=70+Math.random()*50;this.espera=0;this.g=-1;this.q=0;this.aq=0;this.vago=performance.now()+1500+Math.random()*4000;this.suja=1;
-  VIVOS.add(this);olho.observe(this);
+  VIVOS.add(this);olho.observe(this);tam.observe(this.f);
   // se a tela foi redesenhada, volta já no mesmo olhar, sem piscar a foto parada
   if(ESTADO.has(this.quem)&&!quieto()&&this.mede()){const p=ATLAS.get(this.quem+'/'+(this.grande?'olhar':'mini'));if(p&&p.img){this.carrega();this.desenha()}}
   if(this.hasAttribute('sorri')){this._h=()=>{if(!quieto())this.gesto('sorriso',1300)};(this.closest('[data-vivo-area]')||this.closest('a,button')||this).addEventListener('pointerenter',this._h)}}
- disconnectedCallback(){this._on=0;VIVOS.delete(this);VISTOS.delete(this);olho.unobserve(this);clearTimeout(this._t);this._f=(this._f||0)+1;if(this.c){this.c.remove();this.c=null}
+ disconnectedCallback(){this._on=0;VIVOS.delete(this);VISTOS.delete(this);olho.unobserve(this);if(this.f)tam.unobserve(this.f);this.para=0;clearTimeout(this._r);clearTimeout(this._t);this._f=(this._f||0)+1;if(this.c){this.c.remove();this.c=null}
   if(this._h){(this.closest('[data-vivo-area]')||this.closest('a,button')||this).removeEventListener('pointerenter',this._h);this._h=null}}
  attributeChangedCallback(n,a,b){if(this._on&&a!==null&&a!==b){this.disconnectedCallback();this.connectedCallback()}}
  mede(){const r=this.f.getBoundingClientRect();if(r.width<1)return false;const s=getComputedStyle(this.f),d=Math.min(2,devicePixelRatio||1);this.r=r;
@@ -105,10 +105,10 @@ class Vivo extends HTMLElement{
 const dorme=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---- um relógio só para todos, parado quando a aba ou o elemento não aparecem ---- */
 function quadro(t){rodando=0;if(document.hidden)return;const dt=Math.min(50,t-ant||16);ant=t;const calmo=quieto();
- if(medir){medir=0;pos=0;VISTOS.forEach(e=>{e.mede()})}
+ if(medir){medir=0;pos=0;VISTOS.forEach(e=>{if(!e.para)e.mede()})}
  /* 3.28.1.2 · rolar só muda onde o rosto está, não o tamanho: lê a posição de todos de uma vez, sem escrever nada */
  else if(pos){pos=0;VISTOS.forEach(e=>{if(e.f&&e.e)e.r=e.f.getBoundingClientRect()})}
- VISTOS.forEach(e=>{if(!e.m)return;if(calmo){if(e.k&&e._v){e.k.clearRect(0,0,e.c.width,e.c.height);e._v=0;e.removeAttribute('vivo')}return}
+ VISTOS.forEach(e=>{if(!e.m||e.para)return;if(calmo){if(e.k&&e._v){e.k.clearRect(0,0,e.c.width,e.c.height);e._v=0;e.removeAttribute('vivo')}return}
   if(!e.e&&!e.mede())return;if(!e.A)e.carrega();if(e.passo(t,dt)){e.suja=1;e.fila=e.fila||t;filaD.push(e)}});
  // aparelho lento: desenha o que couber em 12 ms e deixa o resto para o quadro seguinte, quem espera há mais tempo primeiro
  filaD.sort((a,b)=>a.fila-b.fila);const t0=performance.now();for(const e of filaD){e.desenha();e.fila=0;if(performance.now()-t0>12)break}filaD.length=0;
@@ -119,6 +119,12 @@ const mexe=(e,tq)=>{const a=performance.now();if(a-mexeu>600)VISTOS.forEach(v=>v
 addEventListener('pointermove',e=>mexe(e,e.pointerType==='touch'),{passive:true});addEventListener('pointerdown',e=>mexe(e,e.pointerType==='touch'),{passive:true});
 addEventListener('touchmove',e=>e.touches[0]&&mexe(e.touches[0],true),{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>{mexeu=-1e9;VISTOS.forEach(v=>{v.ax=v.ay=.5})});
+/* 3.29 · quando o cartão muda de tamanho (a Iara abre ou fecha), fica só a foto, que acompanha o cartão sozinha.
+   O desenho por cima volta quando a largura para, já no lugar certo: assim nunca aparecem dois rostos. */
+const tam=new ResizeObserver(L=>{const d=Math.min(2,devicePixelRatio||1);L.forEach(({target:f})=>{const e=f.closest('iagente-vivo');if(!e||!e.c||f.clientWidth<1)return;
+ if(!e.para&&Math.abs(e.c.width-Math.round(f.clientWidth*d))<2&&Math.abs(e.c.height-Math.round(f.clientHeight*d))<2)return;
+ e.para=1;if(e._v){e.k.clearRect(0,0,e.c.width,e.c.height);e._v=0;e.removeAttribute('vivo')}
+ clearTimeout(e._r);e._r=setTimeout(()=>{e.para=0;e.e=0;e.A=null;e.suja=1;e.x=e.y=.5;medir=1;acorda()},140)})});
 const re=()=>{medir=1;acorda()};addEventListener('resize',()=>{VISTOS.forEach(e=>{e.e=0;e.A=null;e.suja=1});re()});addEventListener('scroll',()=>{pos=1;acorda()},{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{ant=0;acorda()});
 setInterval(()=>{limpa();if(VISTOS.size){medir=1;acorda()}},1200); // pega troca de "Reduzir movimento" e mudança de layout

@@ -27,7 +27,7 @@ function fromNeeds(o){return (o.needs||[]).map(n=>{/* quem ainda é rascunho ou 
   urg:n.warn?0:n.kind==='falha'?1:3,b,free:n.kind==='parado',wait:n.wait}})}
 function fromTasks(o){const K=window.TKX;if(!K)return [];const S=K.S(),open=new Set((o.needs||[]).map(n=>n.id));
  return S.list.filter(t=>!t.demo&&((t.c==='voce'&&!(t.needId&&open.has(t.needId)))||(t.c==='revisao'&&t.who.t==='a'))).map(t=>{const a=t.who.t==='a'?AG(t.who.id)||IARA:null,rev=t.c==='revisao';
-  return {id:'t:'+t.id,src:'task',ref:t.id,ags:a?[a]:[],a:a||(t.who.id==='Você'?{name:'Heitor Saraiva',nophoto:1}:{name:t.who.id}),who:a?a.name:t.who.id,role:a?a.role:'Da equipe',age:t.asked?rel(t.asked):K.late(t)?'':`até ${t.due.slice(0,5)}`,q:rev?(t.rvq||`Pronto para você aprovar: ${t.t}`):t.t,x:rev?(t.rvx||'Leia e diga se pode seguir.'):(t.need||'Está em Precisa de você e só anda com a sua resposta.'),s:t.t,w:K.late(t)?`Atrasada: era para ${t.due.slice(0,5)}`:'',kind:rev?'revisao':'tarefa',
+  return {id:'t:'+t.id,src:'task',ref:t.id,ags:a?[a]:[],a:a||(t.who.id==='Você'?{name:euNome(),nophoto:1}:{name:t.who.id}),who:a?a.name:t.who.id,role:a?a.role:'Da equipe',age:t.asked?rel(t.asked):K.late(t)?'':`até ${t.due.slice(0,5)}`,q:rev?(t.rvq||`Pronto para você aprovar: ${t.t}`):t.t,x:rev?(t.rvx||'Leia e diga se pode seguir.'):(t.need||'Está em Precisa de você e só anda com a sua resposta.'),s:t.t,w:K.late(t)?`Atrasada: era para ${t.due.slice(0,5)}`:'',kind:rev?'revisao':'tarefa',
    urg:K.late(t)?1:2,b:rev?[{k:'aprovar',l:'Aprovar',p:1,i:'check'},{k:'ver',l:t.rv?'Ler o texto':'Ver a tarefa'}]:[a?{k:'seguir',l:'Pode seguir',p:1,i:'check'}:{k:'resolvi',l:'Já resolvi',p:1,i:'check'},{k:'ver',l:'Abrir a tarefa'}],free:rev||!!a,...(rev?{freeL:'Pedir mudança',freeP:'O que precisa mudar?'}:{})}})}
 function fromRuns(){const X=window.TKX2;if(!X)return [];return X.X().ex.filter(e=>e.st==='need').map(e=>{const p=X.PR(e.pid),S_=X.SP(e),s=S_[e.at]||['Seguir'],ag=(S_.slice(0,e.at).reverse().find(z=>z[1].t==='a')||[])[1],a=(ag&&AG(ag.id))||IARA;
   return {id:'e:'+e.id,src:'run',ref:e.id,ags:[a],a,who:a.name,role:`Processo ${p.n}`,age:rel(e.t),q:e.q||`${s[0]}?`,x:e.x||e.note||'O processo parou aqui e espera você.',s:e.q||s[0],w:e.w||'',kind:'aprov',urg:1,b:/^aprovar/i.test(s[0])?[{k:'ok',l:'Aprovar',p:1,i:'check'},{k:'nao',l:'Recusar'}]:[{k:'ok',l:'Já fiz, seguir',p:1,i:'check'},{k:'nao',l:'Parar aqui'}]}})}
@@ -133,11 +133,20 @@ window.PV={forTask,items,count,byAgent,resolve,undo,answerNeed,row,list,nTx,badg
 document.addEventListener('scroll',e=>{const p=e.target;if(p.id==='pop'&&p.classList.contains('pop-profile'))p.classList.toggle('fim',p.scrollTop+p.clientHeight>=p.scrollHeight-6)},true);
 new MutationObserver(()=>{const p=document.getElementById('pop');if(p&&p.classList.contains('pop-profile'))requestAnimationFrame(()=>p.classList.toggle('fim',p.scrollTop+p.clientHeight>=p.scrollHeight-6))}).observe(document.getElementById('root'),{childList:true});
 /* no celular, o aviso com Desfazer sobe para cima do que estiver preso embaixo: caixa de escrever, rodapé de gaveta, barra de salvar */
-(()=>{let q=0;const mob=()=>innerWidth<768;
+(()=>{let q=0,novo=0,topo=null,ult='';const mob=()=>innerWidth<768;
 const bar=e=>{for(;e&&e!==document.body;e=e.parentElement){if(e.matches('.toasts,.bnav,.frame,#main,#root,.drawer,.modal,.backdrop'))return null;if(e.matches('.drawer-f,.modal-f,.cx-lock,.cx-pede,.cv-comp')||(e.tagName==='FORM'&&e.querySelector('textarea')))return e;const p=getComputedStyle(e).position;if((p==='fixed'||p==='sticky')&&e.offsetHeight<innerHeight*.45)return e}return null};
-const place=()=>{q=0;const t=document.querySelector('.toasts');if(!t)return;if(!mob()||!t.children.length){t.style.bottom='';return}
+const place=()=>{q=0;const t=document.querySelector('.toasts');if(!t)return;{const k=t.textContent;if(k!==ult){ult=k;novo=1;topo=null}}if(!mob()||!t.children.length){t.style.bottom='';return}
  t.style.bottom='';const h=t.offsetHeight,r=t.getBoundingClientRect(),X=[.03,.25,.5,.75,.97].map(k=>r.left+r.width*k),ds=t.style.pointerEvents;let y=r.bottom;t.style.pointerEvents='none';[...t.children].forEach(c=>c.style.pointerEvents='none');
  for(let n=0;n<4;n++){let top=y;X.forEach(x=>[y+6,y-1,y-h/2,y-h].forEach(v=>{if(v<0||v>=innerHeight)return;const b=bar(document.elementFromPoint(x,v));if(b)top=Math.min(top,b.getBoundingClientRect().top-10)}));if(top>=y)break;y=top}
+ /* 3.29 · quando o aviso chega e taparia um botão da página, ele vai para um lugar vazio: logo abaixo do topo ou no vão mais perto.
+    Só decide na chegada: rolando, ele fica parado */
+ if(novo){novo=0;topo=null;const R=document.querySelector(document.querySelector('.modal')?'.modal':document.querySelector('.drawer')?'.drawer':'.frame'),hit=(q,b)=>q.bottom>b-h-6&&q.top<b+6&&q.right>r.left-4&&q.left<r.right+4,vis=e=>e.offsetWidth?e.getBoundingClientRect():null;
+  if(R&&[...R.querySelectorAll(':is(.btn,button:not(.chip)):not([disabled])')].some(e=>{const q=e.offsetHeight<=60&&vis(e);return q&&hit(q,y)})){
+   const C=[];R.querySelectorAll('button,input,textarea,select,img,svg').forEach(e=>{const q=e.getBoundingClientRect();if(q.width&&q.height<=innerHeight*.5&&q.bottom>0&&q.top<innerHeight)C.push(q)});
+   const w=document.createTreeWalker(R,4),g=document.createRange();for(let n;n=w.nextNode();){if(!n.data.trim())continue;g.selectNodeContents(n);const q=g.getBoundingClientRect();if(q.width&&q.bottom>0&&q.top<innerHeight)C.push(q)}
+   const hd=document.querySelector('.top'),t0=Math.max(8,(hd?hd.getBoundingClientRect().bottom:0)+14)+h,free=b=>!C.some(q=>hit(q,b));
+   let z=t0;if(!free(t0))for(let b=y-8;b>t0;b-=8)if(free(b)){z=b;break}topo=z}}
+ if(topo!=null&&topo<y)y=topo;
  t.style.pointerEvents=ds;[...t.children].forEach(c=>c.style.pointerEvents='');if(y<r.bottom)t.style.bottom=Math.min(innerHeight-h-8,innerHeight-y)+'px'};
-const ask=()=>{if(!q)q=requestAnimationFrame(place)};
+const ask=()=>{if(!q)q=requestAnimationFrame(place)};window.avisoLugar=ask;
 new MutationObserver(ask).observe(document.getElementById('root'),{childList:true});let d=0;document.addEventListener('scroll',()=>{clearTimeout(d);d=setTimeout(ask,140)},true);addEventListener('resize',ask)})();

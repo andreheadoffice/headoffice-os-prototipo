@@ -29,8 +29,8 @@ window.CVDADOS={
    msgs:[['a','Oi, Sônia! O bolo de fubá chegou bem?',-20],['c','Chegou, mas estava solado no meio. Joguei metade fora.',-16],['a','Que pena! Posso mandar outro ou devolver o valor. O que você prefere?',-15],['c','Prefiro os R$ 46,00 de volta.',-9]],
    sug:'Sinto muito pelo bolo. Vou pedir a devolução dos R$ 46,00 para o financeiro e te aviso assim que responderem.'},
   'Luiz Carlos':{ch:'whatsapp',ag:'rita',set:'financeiro',wait:95,why:'Pix pago e pedido sem confirmar',pede:'Achar o Pix de R$ 389,00 e liberar o pedido.',orig:'Anúncio no Instagram',code:'A-2468',
-   msgs:[['c','Paguei o kit festa por Pix faz uma hora e o pedido continua como esperando pagamento.',-104],['a','Oi, Luiz! Aqui ainda não apareceu. Pode me mandar o comprovante?',-103],['c','Mandei. R$ 389,00, hoje às 14h03.',-98],['c','Alguém aí? Preciso saber se está garantido.',-95]],
-   sug:'Recebi o seu comprovante de R$ 389,00, de hoje às 14h03. Vou localizar o Pix com o financeiro e te confirmo assim que ele aparecer.'},
+   msgs:[['c','Paguei o kit festa por Pix faz uma hora e o pedido continua como esperando pagamento.',-104],['a','Oi, Luiz! Aqui ainda não apareceu. Pode me mandar o comprovante?',-103],['c','Mandei agora. São R$ 389,00.',-98],['c','Alguém aí? Preciso saber se está garantido.',-95]],
+   sug:'Recebi o seu comprovante de R$ 389,00. Vou localizar o Pix com o financeiro e te confirmo assim que ele aparecer.'},
   'Camila Torres':{ch:'whatsapp',ag:'rita',set:'vendas',wait:71,why:'Encomenda com menos de 48 horas',pede:'Dizer se a cozinha faz 120 lanches até amanhã.',orig:'Google, busca por encomendas',code:'A-2475',
    msgs:[['c','Oi! O evento da empresa foi antecipado. Vocês fazem 120 lanches para amanhã às 10h?',-80],['a','Oi, Camila! Para eventos a gente pede 48 horas, mas vou perguntar para a cozinha.',-79],['c','Pode ser um cardápio mais simples, se ajudar. Só não posso ficar sem.',-71]],
    sug:'Vou perguntar para a cozinha se 120 lanches cabem até amanhã às 10h, com um cardápio mais simples. Te respondo ainda hoje, já com o preço.'},
@@ -74,7 +74,7 @@ window.CVDADOS={
   _outros:[
    {n:'Sandra Lopes',state:'ia',ch:'whatsapp',ag:'clara',set:'vendas',t:-33,why:'',orig:'Google',code:'C-346',msgs:[['c','Vocês atendem aos sábados?',-35],['a','Atendemos das 8h ao meio-dia, Sandra. Quer que eu veja um horário?',-33]]},
    {n:'Igor Matos',state:'ok',ch:'site',ag:'clara',set:'vendas',t:-1460,why:'',orig:'Site, botão de chat',code:'C-353',msgs:[['c','Preciso levar algum exame na primeira consulta?',-1464],['a','Só se você já tiver algum, Igor. Chegue 10 minutos antes para o cadastro.',-1462],['c','Perfeito, obrigado.',-1460]]}],
-  tickets:[{id:'t1',t:'Achar três horários seguidos para a família',who:'Família Souza',cat:'Outro',pr:'media',lv:'N1',ty:'cliente',col:'aguardando',set:'suporte',d:1},{id:'t2',t:'Remarcar as consultas de sábado',who:'6 pacientes',cat:'Outro',pr:'alta',lv:'N1',ty:'acomp',col:'atendendo',set:'suporte',d:0,n:6}]
+  tickets:[{id:'t1',t:'Achar três horários seguidos para a família',who:'Família Souza',cat:'Consulta',pr:'media',lv:'N1',ty:'cliente',col:'aguardando',set:'suporte',d:1},{id:'t2',t:'Remarcar as consultas de sábado',who:'6 pacientes',cat:'Consulta',pr:'alta',lv:'N1',ty:'acomp',col:'atendendo',set:'suporte',d:0,n:6}]
  }
 };
 /* Volume de conversas por período: vem da fonte única (js/numeros.js), igual ao Painel, ao Início e à página do IAgente */

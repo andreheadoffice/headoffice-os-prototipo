@@ -1,4 +1,4 @@
-/* Conversas: Para você, Clientes, Contatos, Colegas, Painel. Dados fictícios. */
+/* Conversas: Comigo, Clientes, Contatos, Colegas, Painel. Dados fictícios. */
 {
 const css=document.createElement('style');css.textContent=`
 .cv-row{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;text-decoration:none;color:inherit}
@@ -59,15 +59,15 @@ const voltaL=c=>{const a=AG(c.ag)||IARA,b=volta(c);return a.id===b.id?`Devolver 
 const com=c=>c.state==='eu'?{n:'você',f:s=>eu(s)}:c.state==='eq'?{n:c.quem,f:s=>face({name:c.quem},s)}:(a=>({n:a.name,f:s=>face(a,s)}))(AG(c.ag)||IARA);
 /* a hora fica guardada na mensagem; quem escreveu também */
 const hm=m=>new Date(m.at||(m.at=Date.now()+(m.t||0)*60000));
-const eu=s=>`<span class="ini" style="width:${s}px;height:${s}px;font-size:${Math.max(8,Math.round(s*.4))}px" aria-hidden="true">HS</span>`;
+const eu=s=>euAv(s,`font-size:${Math.max(8,Math.round(s*.4))}px`);
 /* tempo de espera em palavras, nunca negativo */
 const faz=m=>{m=Math.max(0,Math.round(m));return m<1?'agora':m<60?`${m} min`:m<1440?`${Math.floor(m/60)}h${m%60?' '+String(m%60).padStart(2,'0')+'min':''}`:`${Math.floor(m/1440)} ${m<2880?'dia':'dias'}`};
 const waitingList=()=>{const o=O();return S().list.filter(c=>c.state==='espera'&&o.clients.includes(c.n))};
 /* um menu só para Conversas inteira: quem espera, o atendimento, e depois as pessoas e os canais. Os dois painéis dividem uma entrada */
 const tabs=cur=>{const w=waiting(),un=window.CGU?window.CGU():S().colegas.filter(g=>!g.read).length,tk=window.ATX&&ATX.tk?ATX.tk():0,pn=cur==='conversas-painel'||cur==='conversas-suporte';
  const a=([r,l,n])=>`<a href="#${r}" ${cur===r||(pn&&r==='conversas-painel')?'aria-current="page"':''}>${l}${n?`<span class="cnt num">${n}</span>`:''}</a>`;
- return `<div class="cl-nav"><nav class="tabs" aria-label="Seções de Conversas">${[['conversas','Para você',w],['conversas-clientes','Caixa de entrada',0],['conversas-fila','Fila',0],['conversas-tickets','Tickets',tk]].map(a).join('')}<i aria-hidden="true"></i>${[['conversas-contatos','Contatos',0],['conversas-colegas','Colegas',un],['conversas-canais','Canais',0],['conversas-painel','Painel',0]].map(a).join('')}</nav>
- <a class="btn g sm" href="#conversas-modelos" ${cur==='conversas-modelos'?'aria-current="page"':''} data-tip="Respostas prontas para a equipe">${ic('file-text','s')}<span class="lb">Modelos</span></a><button class="iconbtn" data-act="at-cfg" aria-label="Configurações do atendimento" data-tip="Configurações do atendimento">${ic('sliders-horizontal','s')}</button></div>`};
+ return `<div class="cl-nav"><nav class="tabs" aria-label="Seções de Conversas">${[['conversas','Comigo',w],['conversas-clientes','Caixa de entrada',0],['conversas-fila','Fila',0],['conversas-tickets','Tickets',tk]].map(a).join('')}<i aria-hidden="true"></i>${[['conversas-contatos','Contatos',0],['conversas-colegas','Colegas',un],['conversas-canais','Canais',0],['conversas-painel','Painel',0]].map(a).join('')}</nav>
+ <a class="btn g sm" href="#conversas-modelos" ${cur==='conversas-modelos'?'aria-current="page"':''} aria-label="Modelos" data-tip="Respostas prontas para a equipe">${ic('file-text','s')}<span class="lb">Modelos</span></a><button class="iconbtn" data-act="at-cfg" aria-label="Configurações do atendimento" data-tip="Configurações do atendimento">${ic('sliders-horizontal','s')}</button></div>`};
 /* os dois painéis trocam na mesma linha do período */
 const qualPn=cur=>`<nav class="seg cl-seg" aria-label="Qual painel">${[['conversas-painel','Conversas'],['conversas-suporte','Equipe']].map(([r,l])=>`<a href="#${r}" ${cur===r?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`;
 const head=cur=>phx({k:'conversas',tog:false,icon:'messages-square',title:'Conversas',acts:`<button class="btn s cv-iara" data-act="cv-iara" aria-label="Perguntar à Iara">${ic('sparkles','s')}<span class="lb">Perguntar à Iara</span></button>`})+tabs(cur);
@@ -86,8 +86,8 @@ PAGES['conversas-']=sub=>{
   <select class="inp" style="max-width:170px" data-semsalvo data-act-change="cv-fs" data-k="ag" aria-label="IAgente"><option value="todos">Todos os IAgentes</option>${o.agents.map(a=>`<option value="${a.id}" ${f.ag===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
   ${L.length?`<div class="card">${L.map(row).join('')}</div>`:emptyState('search-x','Nenhuma conversa com esses filtros','Tire um filtro ou busque por outro nome.',`<button class="btn s" data-act="cv-clear">Limpar filtros</button>`)}`}
  if(sub==='contatos'){const s=S(),q=hoNorm(s.cq),L=s.list.filter(c=>hoNorm(c.n+' '+c.tel+' '+(c.mail||'')).includes(q));
-  return head('conversas-contatos')+`<div class="spread" style="margin-bottom:14px"><div class="search" style="flex:1;max-width:360px">${ic('search','s')}<input class="inp" id="cv-cq" placeholder="Nome, telefone ou e-mail" value="${esc(s.cq)}" data-act-input="cv-cq" aria-label="Buscar contato"></div><button class="btn s" data-act="cv-newcontact">${ic('user-plus','s')}Novo contato</button></div>
-  <div class="tblwrap"><table class="tbl stack"><thead><tr><th>Contato</th><th>Telefone</th><th>Canal</th><th>Última conversa</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${L.map(c=>`<tr class="click" data-act="cv-open" data-id="${c.id}" tabindex="0"><td><span class="row" style="gap:10px">${face({name:c.n},28)}${esc(c.n)}</span></td><td class="num">${c.tel}</td><td>${chip(c.ch)}</td><td class="num">${fData(new Date(c.t))}</td><td style="text-align:right">${crmBt(c)}</td></tr>`).join('')||`<tr><td colspan="5" class="small">${s.list.length?'Nenhum contato com esse nome, telefone ou e-mail.':'Quem falar com os IAgentes aparece aqui sozinho.'}</td></tr>`}</tbody></table></div>
+  return head('conversas-contatos')+`<div class="spread" style="margin-bottom:14px"><div class="search" style="flex:1;max-width:360px">${ic('search','s')}<input class="inp" id="cv-cq" placeholder="Buscar contato" value="${esc(s.cq)}" data-act-input="cv-cq" aria-label="Buscar contato por nome, telefone ou e-mail"></div><button class="btn s" data-act="cv-newcontact">${ic('user-plus','s')}Novo contato</button></div>
+  <div class="tblwrap"><table class="tbl stack"><thead><tr><th>Contato</th><th>Telefone</th><th>Canal</th><th>Última conversa</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${L.map(c=>`<tr class="click" data-act="cv-open" data-id="${c.id}" tabindex="0"><td><span class="row" style="gap:10px">${face({name:c.n},28)}${esc(c.n)}</span></td><td class="num">${c.tel}</td><td>${chip(c.ch)}</td><td class="num">${c.state==='novo'?'<span class="small">Ainda não conversou</span>':fData(new Date(c.t))}</td><td style="text-align:right">${crmBt(c)}</td></tr>`).join('')||`<tr><td colspan="5" class="small">${s.list.length?'Nenhum contato com esse nome, telefone ou e-mail.':'Quem falar com os IAgentes aparece aqui sozinho.'}</td></tr>`}</tbody></table></div>
   ${(s.bloq||[]).length?`<h2 class="cv-bq">Bloqueados</h2><div class="list">${s.bloq.map(c=>`<div class="li">${face({name:c.n},28)}<span style="flex:1;min-width:0">${esc(c.n)}<span class="small" style="display:block">Os IAgentes não respondem este contato</span></span><button class="btn s sm" data-act="cv-unblock" data-id="${c.id}">Desbloquear<span class="sr"> ${esc(c.n)}</span></button></div>`).join('')}</div>`:''}
   <p class="small" style="margin-top:10px">Só pessoas e empresas de fora aparecem aqui. A sua equipe e os IAgentes ficam em <a href="#conversas-colegas">Colegas</a>.</p>`}
  if(sub==='colegas'){const s=S();
@@ -109,12 +109,14 @@ PAGES['conversas-']=sub=>{
 /* uma conversa abre sempre na Caixa de entrada, já escolhida (atendimento.js) */
 TITLES['conversas-']=k=>({clientes:'Conversas › Clientes',contatos:'Conversas › Contatos',colegas:'Conversas › Colegas',painel:'Conversas › Painel'}[k]||'Conversas');
 TITLES['conversa-']=id=>'Conversa com '+((byId(id)||{}).n||'cliente');
-MODALS['cv-newcontact']=m=>({t:'Novo contato',b:`<div class="field"><label for="nc-n">Nome</label><input class="inp ${m.err?'bad':''}" id="nc-n">${m.err?`<span class="err">${ic('circle-alert','s')}Escreva o nome do contato.</span>`:''}</div><div class="field"><label for="nc-t">Telefone</label><input class="inp" id="nc-t" placeholder="ex.: (31) 90000-0002"><span class="help">Opcional.</span></div>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="cv-addcontact">Criar contato</button>`});
+MODALS['cv-newcontact']=m=>({t:'Novo contato',b:[['n','Nome','','Escreva o nome do contato.'],['t','Telefone','ex.: (31) 90000-0002']].map(([k,l,ph])=>{const e=(m.err||{})[k];return `<div class="field"><label for="nc-${k}">${l}</label><input class="inp ${e?'bad':''}" id="nc-${k}" ${k==='t'?'type="tel"':''} data-semsalvo data-act-input="nc-in" data-k="${k}" value="${esc(m[k]||'')}" placeholder="${ph}" ${e?`aria-invalid="true" aria-describedby="nc-e${k}"`:''}>${e?`<span class="err" id="nc-e${k}">${ic('circle-alert','s')}${esc(e)}</span>`:k==='t'?'<span class="help">Opcional.</span>':''}</div>`}).join(''),f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="cv-addcontact">Criar contato</button>`});
 
 const leadDe=c=>window.CRMX?CRMX.leads().find(l=>l.n===c.n):null;
 const crmBt=c=>{const l=leadDe(c);return `<button class="btn g sm" data-act="cv-crm" data-id="${c.id}">${ic(l?'kanban':'user-plus','s')}${l?'Ver no CRM':'Levar para o CRM'}<span class="sr">: ${esc(c.n)}</span></button>`};
 /* dois cliques seguidos no mesmo ponto não disparam a ação que entrou no lugar */
 let ult=0;const rapido=()=>{const n=performance.now(),r=n-ult<450;if(!r)ult=n;return r};
+/* encerrar com uma resposta escrita e não enviada: pergunta antes, e o texto continua guardado */
+const semEnviar=(el,k)=>{const c=byId(el.dataset.id);confirmBox({t:'Encerrar sem enviar a resposta?',body:`Você escreveu uma resposta para ${esc(c.n)} e ainda não enviou. O texto fica guardado na conversa.`,ok:'Encerrar sem enviar'},()=>{el.__ok=1;A[k](el);el.__ok=0})};
 const rmWait=c=>{const o=O(),i=o.clients.indexOf(c.n);if(i>=0)o.clients.splice(i,1);return ()=>{if(i>=0&&!o.clients.includes(c.n))o.clients.splice(i,0,c.n)}};
 Object.assign(A,{
  'cv-per'(el){S().per=el.dataset.k;render()},
@@ -124,10 +126,10 @@ Object.assign(A,{
  'cv-clear'(){Object.assign(S().f,{st:'todos',ch:'todos',ag:'todos',q:''});render()},
  'cv-open'(el){go('conversa-'+el.dataset.id)},
  'cv-suggest'(el){const id=el.dataset.id,c=byId(id),s=S();const old=s.draft[id]||'',sug=c.sug||'Vi sua mensagem. Vou conferir e já volto com a resposta.';if(old.includes(sug)){toast('A sugestão já está na sua resposta.');focusSoon('#cx-t',1);return}
-  const novo=c.msgs.some(m=>m.w==='me')||old.trim()?sug:`Oi, ${c.n.split(' ')[0]}! Aqui é o Heitor, da ${O().name}. ${sug}`;s.draft[id]=old.trim()?old.trimEnd()+'\n\n'+novo:novo;s.sug[id]=1;render();focusSoon('#cx-t',1);
+  const novo=c.msgs.some(m=>m.w==='me')||old.trim()?sug:`Oi, ${c.n.split(' ')[0]}! Aqui é ${euNome()==='Heitor Saraiva'?'o Heitor':euNome().split(' ')[0]}, da ${O().name}. ${sug}`;s.draft[id]=old.trim()?old.trimEnd()+'\n\n'+novo:novo;s.sug[id]=1;render();focusSoon('#cx-t',1);
   if(old.trim())toast('A sugestão entrou embaixo do que você escreveu',()=>{s.draft[id]=old;s.sug[id]=0;render();focusSoon('#cx-t',1)})},
  'cv-back'(el){if(rapido())return;const c=byId(el.dataset.id),de=c.ag,a=volta(c),old=c.state,undo=rmWait(c);c.state='ia';c.ag=a.id;c.msgs.push({w:'s',x:de===a.id?`Você devolveu a conversa para ${a.name}.`:`${(AG(de)||IARA).name} está pausado. Você passou a conversa para ${a.name}.`,at:Date.now()});render();toast(de===a.id?`${a.name} voltou a atender ${c.n}`:`${a.name} assumiu a conversa com ${c.n}`,()=>{c.state=old;c.ag=de;c.msgs.pop();undo();render()})},
- 'cv-resolve'(el){if(rapido())return;st.pop=null;const c=byId(el.dataset.id),old=c.state,un=c.un,undo=rmWait(c),tk=(S().tickets||[]).find(t=>t.conv===c.id&&t.col!=='resolvido'),col=tk&&tk.col;c.state='ok';c.un=0;if(tk)tk.col='resolvido';render();toast(tk?'Conversa e ticket marcados como resolvidos':'Conversa marcada como resolvida',()=>{c.state=old;c.un=un;if(tk)tk.col=col;undo();render()})},
+ 'cv-resolve'(el){const rs=S().draft[el.dataset.id];if(rs&&rs.trim()&&!el.__ok){semEnviar(el,'cv-resolve');return}if(!el.__ok&&rapido())return;st.pop=null;const c=byId(el.dataset.id),old=c.state,un=c.un,undo=rmWait(c),tk=(S().tickets||[]).find(t=>t.conv===c.id&&t.col!=='resolvido'),col=tk&&tk.col;c.state='ok';c.un=0;if(tk)tk.col='resolvido';render();toast(tk?'Conversa e ticket marcados como resolvidos':'Conversa marcada como resolvida',()=>{c.state=old;c.un=un;if(tk)tk.col=col;undo();render()})},
  'cv-test'(el){const c=byId(el.dataset.id);c.test=!c.test;render();toast(c.test?'Marcada como teste. Não entra nos números do painel.':'Não é mais teste')},
  'cv-export'(){toast('Exportação começou. Você recebe um aviso quando o arquivo ficar pronto.')},
  'cv-internal'(el){const c=byId(el.dataset.id),s=S(),i=s.list.indexOf(c),undo=rmWait(c);st.pop=null;s.list.splice(i,1);s.colegas.unshift({id:'g'+c.id,ag:c.ag,t:c.t,read:true,msgs:c.msgs.filter(m=>m.w!=='s').map(m=>({w:m.w==='c'?'a':m.w,x:m.x}))});go('conversas-colegas');toast('Movida para Colegas e tirada do CRM',()=>{s.colegas.shift();s.list.splice(i,0,c);undo();render()})},
@@ -139,9 +141,11 @@ Object.assign(A,{
   L.unshift({id,n:c.n,emp:'Particular',want:c.why||'Ainda não anotado',v:0,src,ag:c.state==='ia'||c.state==='espera'?c.ag:'',stage:'novo',next:c.pede||'Fazer o primeiro contato',nd:t+864e5,tel:c.tel,mail:c.mail||'Não informado',created:t,mv:t,notes:[],lost:'',ind:'',tl:[{ts:t,who:'me',t:'Você trouxe este contato de Conversas'}]});
   go('lead-'+id);toast(`${c.n} entrou no CRM`,()=>{const A=CRMX.leads(),i=A.findIndex(x=>x.id===id);if(i>=0)A.splice(i,1);history.length>1?go('conversas-clientes'):go('crm')})},
  'cv-newcontact'(){openModal({k:'cv-newcontact'});focusSoon('#nc-n')},
- 'cv-addcontact'(){const n=document.getElementById('nc-n').value.trim();if(!n){st.modal.err=1;render();focusSoon('#nc-n');return}const s=S();s.list.push({id:'k'+Date.now().toString(36),n,ch:'whatsapp',ag:(O().agents[0]||{}).id||'iara',state:'ok',why:'',wait:0,set:'sem',orig:'Criado pela equipe',t:Date.now(),msgs:[{w:'s',x:'Contato criado por você.',at:Date.now()}],tel:document.getElementById('nc-t').value||'Sem telefone',test:false});st.modal=null;render();toast(`${n} adicionado aos contatos`)}
+ 'cv-addcontact'(){const m=st.modal,s=S(),n=(m.n||'').trim(),t=CAMPO.aceita('tel',m.t||''),er={};if(!n)er.n='Escreva o nome do contato.';if(!t.ok)er.t=t.m;else if(t.v){const j=s.list.find(c=>c.tel===t.v);if(j)er.t=`Esse telefone já é de ${j.n}.`}const q=Object.keys(er);if(q.length){m.err=er;render();focusSoon('#nc-'+q[0],1);return}
+  const c={id:'k'+Date.now().toString(36),n,ch:'whatsapp',ag:'',state:'novo',why:'',wait:0,set:'sem',orig:'Criado pela equipe',t:Date.now(),msgs:[{w:'s',x:'Contato criado por você.',at:Date.now()}],tel:t.v||'Sem telefone',test:false};s.list.push(c);s.cq='';st.modal=null;render();toast(`${n} entrou nos contatos`,()=>{s.list.splice(s.list.indexOf(c),1);render()})}
 });
 Object.assign(INPUTS,{
+ 'nc-in'(el){const m=st.modal,k=el.dataset.k;m[k]=el.value;if(m.err&&m.err[k]){delete m.err[k];el.classList.remove('bad');el.removeAttribute('aria-invalid');document.getElementById('nc-e'+k)?.remove()}},
  'cv-q'(el){S().f.q=el.value;const p=el.selectionStart;render();const i=document.getElementById('cv-q');if(i){i.focus();i.setSelectionRange(p,p)}},
  'cv-cq'(el){S().cq=el.value;const p=el.selectionStart;render();const i=document.getElementById('cv-cq');if(i){i.focus();i.setSelectionRange(p,p)}},
  'cv-draft'(el){S().draft[el.dataset.id]=el.value}
@@ -152,5 +156,5 @@ Object.assign(FORMS,{
 });
 SEARCH.push(()=>S().list.map(c=>['conversa-'+c.id,`Conversa com ${c.n}`,'message-square','Conversas']));
 /* v3.13 peças para as telas de atendimento (atendimento.js) */
-window.CVX={S,byId,CH,chip,hora,head,WHY,rmWait,volta,voltaL,eu,faz,rapido,com,hm,crmBt,qualPn};
+window.CVX={S,byId,CH,chip,hora,head,WHY,rmWait,volta,voltaL,eu,faz,rapido,com,hm,crmBt,qualPn,semEnviar};
 }

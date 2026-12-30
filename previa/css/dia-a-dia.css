@@ -597,6 +597,38 @@ html:is(.a11y-up,.a11y-big) .pv-m{flex-wrap:wrap}html:is(.a11y-up,.a11y-big) .pv
 }
 @media(prefers-reduced-motion:reduce){.pv-bn i,.pv-ok.fresh .pv-ck path,.in-st li.new .in-c path,.tk-ia li.run .d svg,.s-run .ex-i svg{animation:none!important}}
 html.a11y-rm :is(.pv-bn i,.pv-ck path,.in-c path,.tk-ia li.run .d svg,.s-run .ex-i svg){animation:none!important}
+/* 3.29 · filtros de Tarefas: rótulo à esquerda, opções com respiro, rodapé com a conta e as saídas */
+.tk-fp{display:grid;gap:14px;padding:18px 20px 14px;margin-bottom:16px;border:1px solid var(--line);border-radius:var(--r3);background:var(--s1)}
+.tk-fp.nv{animation:tkFp .2s cubic-bezier(.32,.72,0,1)}
+@keyframes tkFp{from{opacity:0;transform:translateY(-6px)}}
+.tk-fg{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px 16px;align-items:start}
+.tk-fl{font-size:13px;line-height:32px;color:var(--t2)}
+.tk-fc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:32px}
+.tk-fc .chip{height:32px}
+.tk-fc .chip.tk-fo{padding-left:7px}
+.tk-ff{display:flex;align-items:center;gap:8px;margin:0 -20px;padding:14px 20px 0;border-top:1px solid var(--line)}
+.tk-ff .small{margin-right:auto}
+.tk-ff .btn[disabled]{visibility:hidden}
+.tk-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+.tk-act .chip{height:32px}
+html.lg .tk-fp{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+html.lg.a11y-light .tk-fp{background:rgba(255,255,255,.5);border-color:rgba(20,20,20,.1)}
+@media(max-width:767px){
+ .tk-fp{padding:16px 16px 12px;gap:16px}
+ .tk-fg{grid-template-columns:minmax(0,1fr);gap:6px}.tk-fl{line-height:20px}
+ .tk-fc .chip,.tk-act .chip{height:40px}.tk-act .btn{height:40px}
+ .tk-ff{margin:0 -16px;padding:12px 16px 0}
+}
+@media(prefers-reduced-motion:reduce){.tk-fp.nv{animation:none}}html.a11y-rm .tk-fp.nv{animation:none}
+@media(max-width:767px){/* no celular a lista é comprida: a conta e o Pronto ficam sempre à vista, acima do menu, e nada aparece entre os dois */
+ .tk-fp{overflow:hidden;overflow:clip;--ffb:var(--s1)}
+ .tk-ff{position:sticky;bottom:56px;z-index:2;background:var(--ffb);margin-bottom:-12px;padding-bottom:12px}
+ .tk-ff::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:var(--ffb)}
+ .tk-ff .small{white-space:nowrap}.tk-ff .btn[disabled]{display:none}
+ html.lg .tk-fp{--ffb:#1c1c1e}html.lg.a11y-light .tk-fp{--ffb:#FFFFFF}
+ html.lg .tk-ff{bottom:calc(var(--lq-barra,72px) + 6px)}
+}
+@supports not (overflow:clip){@media(max-width:767px){.tk-fp{overflow:visible}.tk-ff::after{display:none}}}
 /* 3.29.1.1 · Início: botão do vídeo da Iara e o banner que troca com o resumo do dia */
 .in .in-vt{position:absolute;right:42px;top:0;z-index:2;gap:6px}
 .in.in-v .in-vt{right:0}
@@ -611,3 +643,9 @@ html.a11y-rm :is(.pv-bn i,.pv-ck path,.in-c path,.tk-ia li.run .d svg,.s-run .ex
  .in.in-v .in-vt{position:static;width:auto;height:auto;padding:8px 12px;font-size:14px;margin:0 0 14px}
  .in.in-v{display:block}.in.in-v .in-r{margin-top:24px;display:block}
 }
+/* 3.30 · sem bege no tema claro: cartão, faixa e aviso em cinza neutro, com o âmbar só no ícone, no ponto ou no texto; selos pequenos de estado num amarelo leve que lê como amarelo */
+html.a11y-light{--warn-soft:#FFF0B3}
+html.a11y-light :is(.au-pb,.au-av:not(.ok),.au-w,.b1-note.warn,.ag-ready li a,.db2-dup,.crm-card .nx.late){background:#F3F3F3!important}
+html.a11y-light .ag-ready li a:hover{background:#EAEAEA!important}
+html.a11y-light :is(.tk-ia li.wait .d,.tk-ia li.need .d){background:#F0F0F0!important}
+html.a11y-light .os-ts.no{background:#FFF0B3!important;color:#6B4E00!important}
