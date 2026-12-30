@@ -597,3 +597,17 @@ html:is(.a11y-up,.a11y-big) .pv-m{flex-wrap:wrap}html:is(.a11y-up,.a11y-big) .pv
 }
 @media(prefers-reduced-motion:reduce){.pv-bn i,.pv-ok.fresh .pv-ck path,.in-st li.new .in-c path,.tk-ia li.run .d svg,.s-run .ex-i svg{animation:none!important}}
 html.a11y-rm :is(.pv-bn i,.pv-ck path,.in-c path,.tk-ia li.run .d svg,.s-run .ex-i svg){animation:none!important}
+/* 3.29.1.1 · Início: botão do vídeo da Iara e o banner que troca com o resumo do dia */
+.in .in-vt{position:absolute;right:42px;top:0;z-index:2;gap:6px}
+.in.in-v .in-vt{right:0}
+.in-vw{display:flex;align-items:center;gap:10px;margin:0 0 14px}.in-va{display:inline-flex}.in-vn{display:flex;flex-direction:column;line-height:1.25}.in-vn b{font-weight:600;color:var(--t1)}.in-vn span{font-size:13px;color:var(--t2)}
+.in-vv{position:relative;aspect-ratio:16/9;border-radius:var(--r3,18px);overflow:hidden;background:#0B0B0B;border:1px solid var(--line,rgba(127,127,127,.18))}
+.in-vv video{display:block;width:100%;height:100%;object-fit:cover;background:#0B0B0B}
+.in-v .in-h{padding-right:8px}
+@media(max-width:767px){
+ .in .in-vt{right:34px;top:-6px;width:40px;height:40px;padding:0;justify-content:center}
+ .in .in-vt{font-size:0}.in .in-vt svg{margin:0}
+ .in:not(.in-v) .in-h{padding-right:84px}
+ .in.in-v .in-vt{position:static;width:auto;height:auto;padding:8px 12px;font-size:14px;margin:0 0 14px}
+ .in.in-v{display:block}.in.in-v .in-r{margin-top:24px;display:block}
+}
