@@ -12,16 +12,18 @@ const INI={pj1:-14,pj2:-28,pj3:-7,pj4:-20};
 const ini=p=>p.ini?dia(p.ini):dia(plusDays(O().id==='sabor'&&INI[p.id]||-10));
 const pc=p=>{const g=prog(p);return g.t?Math.round(g.d/g.t*100):0};
 const cor=p=>COLORS[p.c][0];
+/* o resumo muda quando a pessoa responde uma tarefa do projeto (TKX2.up) */
+const resumo=p=>K.up?K.up(p):p.up;
 const nomeW=w=>w.t==='a'?(AG(w.id)||IARA).name:w.id==='Você'?'Você':w.id;
 const rosto=(w,s)=>w.t==='a'?face(AG(w.id)||IARA,s):face({name:w.id==='Você'?((st.perfil||{}).nome||'Heitor Saraiva'):w.id},s);
 /* "Atrasado" é só quando a data do projeto passou. Tarefa atrasada ou esperando você é aviso, com o motivo e o caminho */
-function saude(p){const L=tasksOf(p),n=pc(p),d=dif(p.due),at=L.filter(late),vc=L.filter(t=>t.c==='voce'),tt=t=>({id:t.id,t:t.t});
+function saude(p){const L=tasksOf(p),n=pc(p),d=dif(p.due),at=L.filter(late),vc=L.filter(window.TKX.needMe||(t=>t.c==='voce')),tt=t=>({id:t.id,t:t.t});
  if(n===100&&prog(p).t)return {k:'fim',s:'Pronto',m:'Todas as tarefas foram feitas.',o:3};
  if(d<0)return {k:'late',s:'Atrasado',m:`O prazo passou ${days(dia(p.due))}.`,t:(at[0]||vc[0])&&tt(at[0]||vc[0]),o:0};
  if(vc.length)return {k:'risk',s:'Espera você',m:vc.length===1?'1 tarefa espera você:':`${vc.length} tarefas esperam você:`,t:tt(vc[0]),o:1};
  if(at.length)return {k:'risk',s:'Em risco',m:at.length===1?'1 tarefa passou do prazo:':`${at.length} tarefas passaram do prazo:`,t:tt(at[0]),o:1};
  if(!prog(p).t)return {k:'ok',s:'Sem tarefas',m:'Ainda sem tarefas. Abra e crie a primeira.',o:2};
- return {k:'ok',s:'No prazo',m:p.up.split('. ')[0].replace(/\.$/,'')+'.',o:2}}
+ return {k:'ok',s:'No prazo',m:resumo(p).split('. ')[0].replace(/\.$/,'')+'.',o:2}}
 const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 /* a régua vai do projeto que começou primeiro ao que termina por último, com a linha de hoje */
 function regua(L){let a=Math.min(-7,...L.map(p=>Math.round((ini(p)-hoje())/DIA))),z=Math.max(14,...L.map(p=>dif(p.due)));const w=z-a;a-=w*.02;z+=w*.12;const x=d=>Math.max(0,Math.min(100,(d-a)/(z-a)*100));
@@ -48,7 +50,7 @@ PAGES['tarefas-projetos']=()=>{const x=X(),ed=can('responder'),A_=x.pj.map(p=>[p
 DRAWERS['pj']=d=>{const p=PJ(d.id);if(!p)return null;const g=prog(p),h=saude(p),n=pc(p),L=tasksOf(p).slice().sort((a,b)=>(b.c==='voce')-(a.c==='voce')||(late(b)-late(a))),R=regua([p]),ed=can('responder');
  return {t:p.n,icon:ICONS_[p.i],b:`<div style="--c:${cor(p)};--h:${R.x(0)}%"><p class="pjd-m"><span class="pj-hl h-${h.k==='fim'?'ok':h.k}">${h.s}</span><span>${esc(p.d)}</span></p>
  <div class="pjd-r"><span class="pjr-g"><b>${n}%</b><span>${g.d} de ${g.t} tarefas</span></span><div class="pjr-w"><div class="pjr-e" aria-hidden="true"><span class="pjr-t"><em class="h" style="left:${R.x(0)}%">hoje</em></span></div>${barra(p,R)}</div></div>
- <div class="pj-up">${face(IARA,24)}<div><b style="font-size:13px;font-weight:500">Resumo da Iara</b><div>${esc(p.up)}</div></div></div>
+ <div class="pj-up">${face(IARA,24)}<div><b style="font-size:13px;font-weight:500">Resumo da Iara</b><div>${esc(resumo(p))}</div></div></div>
  <dl class="kv" style="margin-bottom:18px"><dt>Responsável</dt><dd><span class="row" style="gap:8px">${rosto(p.lead,22)}${esc(nomeW(p.lead))}</span></dd><dt>Prazo</dt><dd>${fData(dia(p.due))}, ${days(dia(p.due))}</dd>${p.tags.length?`<dt>Áreas</dt><dd><div class="chips">${p.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></dd>`:''}</dl>
  <h3 class="sec-title" style="margin-bottom:10px">Tarefas abertas e recentes</h3><div class="pj-list">${L.map(t=>`<a href="#tarefa-${t.id}" data-act="closedrawer">${rosto(t.who,26)}<span class="tx"><b>${esc(t.t)}</b><span class="small">${colN(t.c)} · ${esc(nomeW(t.who))}</span></span><span class="small num ${late(t)?'tk-late':''}">${late(t)?'atrasada, ':''}${t.due.slice(0,5)}</span></a>`).join('')||'<p class="small">Nenhuma tarefa aberta. Crie a primeira.</p>'}</div>
  ${p.xd?`<p class="small" style="margin-top:10px">E mais ${p.xd} tarefas concluídas antes.</p>`:''}</div>`,

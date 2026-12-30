@@ -3,8 +3,8 @@
 {const s=document.createElement('style');s.textContent=`
 .ql .ql-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:-8px 0 22px;color:var(--t2);font-size:14px}
 .ql .ql-sum b{color:var(--t1);font-weight:600}
-.qr{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px 64px;align-items:end;padding:10px 0 34px}
-.qr.vz{display:block}
+:where(section).qr{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px 64px;align-items:end;padding:10px 0 34px}
+:where(section).qr.vz{display:block}
 .qr-n{display:flex;align-items:baseline;gap:8px}.qr-n b{font-size:72px;font-weight:500;letter-spacing:-.05em;line-height:1}.qr.vz .qr-n b{font-size:28px;letter-spacing:-.02em}.qr-n span{font-size:16px;color:var(--t2)}
 .qr-t{margin:10px 0 16px;font-size:14.5px;color:var(--t2)}
 .qr-ok{display:flex;align-items:center;gap:7px;font-size:14.5px}.qr-ok svg{color:var(--ok-ink)}
@@ -24,8 +24,8 @@
 .qr-p.teste>:first-child{opacity:.6}
 .qr-p.baixo b{color:var(--warn-ink)}
 html.lg .qr-p b,html.lg .qr-p>span:last-child{background:none}
-@media(max-width:1100px){.qr{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:767px){.qr{padding-bottom:22px;gap:26px}.qr-r{margin:0 20px}.qr-n b{font-size:60px}.qr .btn{width:100%;height:44px}.qr-p{min-width:76px}}
+@media(max-width:1100px){:where(section).qr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){:where(section).qr{padding-bottom:22px;gap:26px}.qr-r{margin:0 20px}.qr-n b{font-size:60px}:where(section).qr .btn{width:100%;height:44px}.qr-p{min-width:76px}}
 .ql-sec{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:40px 0 12px}
 .ql-sec h2{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
 .ql-sec h2 svg{color:var(--t3)}

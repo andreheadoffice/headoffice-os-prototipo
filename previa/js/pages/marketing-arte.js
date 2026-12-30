@@ -14,6 +14,8 @@ window.MK_BRANDS={
  viva:{nome:'Clínica Viva',l1:'clínica',l2:'viva',tag:'Cuidado sem pressa',sim:'folha',cores:[['Folha','#0F766E'],['Broto','#A7E08B'],['Terra','#7A3E2B'],['Noite','#12211F'],['Branco','#FFFFFF']],fundo:0,fotos:['cafe'],foto:0,letra:'tit'},
  norte:{nome:'Studio Norte',l1:'studio',l2:'norte',tag:'Ideia que aponta o caminho',sim:'norte',cores:[['Uva','#5B21B6'],['Coral','#FF7A59'],['Lima','#C8F169'],['Tinta','#1A1024'],['Branco','#FFFFFF']],fundo:0,fotos:['cafe-equipe'],foto:0,letra:'tit'}
 };
+/* o dia do calendário em Brasília, para qualquer fuso do navegador: getDay e getDate deste valor batem com fData */
+window.mkLocal=x=>{const [d,m,y]=fData(x).split('/').map(Number);return new Date(y,m-1,d,15)};
 const foto=f=>/^(data|blob):/.test(f)?f:`img/mkt/${f}.webp`;window.mkFoto=foto;
 
 /* símbolo: um pão de queijo saindo do forno (Sabor), uma folha (Viva), um norte de bússola (Norte) */
@@ -34,6 +36,7 @@ window.MK_FMT={feed:['Post','4/5','1080 × 1350'],quad:['Post quadrado','1/1','1
 window.MK_PC_CSS=`
 .pc{position:relative;display:block;overflow:hidden;aspect-ratio:var(--ar);container-type:size;background:var(--ca);color:var(--i);font-family:"InterVariable","Inter",system-ui,sans-serif;font-optical-sizing:none;line-height:1;text-align:left;width:100%}
 .pc *{box-sizing:border-box}
+.pc.pc.pc.pc{color:var(--i)}.pc.pc.pc.pc :is(.zb,.zt,.zr,.zs){color:inherit}
 .pc img{position:absolute;object-fit:cover;display:block;max-width:none}
 .pc .zl{position:absolute;left:7cqmin;top:7cqmin;width:27cqmin}.pc .zl svg{display:block;width:100%;height:auto}
 .pc .zt{font-weight:800;letter-spacing:-.045em;font-size:calc(var(--fs)*1cqmin);line-height:.96;text-wrap:balance;margin:0}

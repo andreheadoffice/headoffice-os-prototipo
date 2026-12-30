@@ -18,10 +18,12 @@ const now_=()=>Date.now();
 const LOG=()=>store('pvlog',()=>({l:[]}));
 const undoOf=new Map();/* funções não vão para o estado salvo */
 
+/* há quanto tempo pergunta: a mesma data que aparece em "O que aconteceu" da tarefa */
+const askAge=(n)=>{const K=window.TKX,t=K&&K.S().list.find(z=>z.needId===n.id);if(t&&t.asked){const z=x=>{const d=new Date(x);d.setHours(0,0,0,0);return +d},k=Math.round((z(Date.now())-z(t.asked))/864e5);return k<1?rel(t.asked):k===1?'desde ontem':`há ${k} dias`}return n.kind==='parado'?'hoje':n.kind==='falha'?'desde ontem':'há 2 dias'};
 function fromNeeds(o){return (o.needs||[]).map(n=>{const ags=n.ag.map(AG).filter(Boolean),a=ags[0]||IARA,t=TX[n.id]||{};
  const b=n.kind==='parado'?n.opts.map((x,i)=>({k:'opt',v:x,l:x,later:/^Espere/.test(x)})):n.kind==='falha'?[{k:'acesso',l:'Dar acesso ao CRM',p:1,i:'key-round'},{k:'pausar',l:'Pausar a rotina'}]:[{k:'arq',v:'Roteiro de boas-vindas 2027',l:'Usar o de 2027',p:1,i:'file-text'},{k:'abrir',l:'Escolher outro'}];
  return {id:'n:'+n.id,src:'need',ref:n.id,ags,a,who:ags.length>1?ags.map(x=>x.name).join(', ').replace(/, ([^,]*)$/,' e $1'):a.name,role:ags.length>1?`Mesma pergunta de ${ags.length}`:a.role,
-  age:n.kind==='parado'?(n.id==='n1'?'há 5 dias':'hoje'):n.kind==='falha'?'desde ontem':'há 2 dias',q:t.q||n.title,x:t.x||n.text,s:t.s||n.title,w:n.warn?n.warn.replace(/^Se ninguém responder, /,'Sem resposta, ').replace(/(\d\d\/\d\d)\/\d{4}/g,'$1'):'',kind:n.kind,
+  age:askAge(n),q:t.q||n.title,x:t.x||n.text,s:t.s||n.title,w:n.warn?n.warn.replace(/^Se ninguém responder, /,'Sem resposta, ').replace(/(\d\d\/\d\d)\/\d{4}/g,'$1'):'',kind:n.kind,
   urg:n.warn?0:n.kind==='falha'?1:3,b,free:n.kind==='parado',wait:n.wait}})}
 function fromTasks(o){const K=window.TKX;if(!K)return [];const S=K.S(),open=new Set((o.needs||[]).map(n=>n.id));
  return S.list.filter(t=>!t.demo&&((t.c==='voce'&&!(t.needId&&open.has(t.needId)))||(t.c==='revisao'&&t.who.t==='a'))).map(t=>{const a=t.who.t==='a'?AG(t.who.id)||IARA:null,rev=t.c==='revisao';
@@ -74,9 +76,9 @@ function row(it,cx){const ok=can('responder'),cur=st.pvTx===it.id,d=ok?'':`aria-
  </div></article>`}
 const doneRow=(d,fresh)=>`<div class="pv-ok ${fresh?'fresh':''}" id="pv-${esc(d.id)}" data-pvd="${esc(d.id)}" role="group" aria-label="${esc(d.s)}: respondido"><span class="pv-ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.4 4.4L19 7.3"/></svg></span><div class="pv-okt"><b>${esc(d.m)}</b><span>${esc(d.s)}</span></div>${d.go?`<a class="pv-un" href="#${d.go[0]}">${esc(d.go[1])}</a>`:''}${undoOf.has(d.id)?`<button type="button" class="pv-un" data-act="pv-undo" data-id="${esc(d.id)}" aria-label="Desfazer: ${esc(d.s)}">Desfazer</button>`:''}</div>`;
 /* a lista guarda a ordem de quando a pessoa entrou: o que ela responde vira uma linha no mesmo lugar, nada embaralha */
-let seq=null,seqK='';
-function list(max){const k=st.office+'|'+st.route,L=items();if(seqK!==k){seqK=k;seq=null}
- const log=LOG().l;if(!seq)seq=L.map(x=>x.id);else L.forEach(x=>{if(!seq.includes(x.id))seq.push(x.id)});
+let seq=null,seqK='',seqO=null;
+function list(max){const k=st.office+'|'+st.route,L=items();if(seqK!==k||seqO!==O()){seqK=k;seqO=O();seq=null}/* Recomeçar troca o escritório inteiro: a ordem antiga não serve */
+ const log=LOG().l;if(!seq)seq=L.map(x=>x.id);else L.forEach((x,i)=>{if(seq.includes(x.id))return;/* o que chega entra na ordem de urgência, não no fim */const nx=L.slice(i+1).find(y=>seq.includes(y.id));nx?seq.splice(seq.indexOf(nx.id),0,x.id):seq.push(x.id)});
  const out=[];for(const id of seq){const it=L.find(x=>x.id===id);if(it)out.push(row(it));else{const d=log.find(x=>x.id===id);if(d)out.push(doneRow(d))}if(max&&out.length>=max)break}
  return out.join('')}
 /* a decisão ligada a uma tarefa, para a página dela: a pergunta aberta ou a linha do que acabou de ser respondido */
@@ -87,7 +89,7 @@ function empty(){const ag=O().agents.filter(a=>a.status==='noar').slice(0,5),n=O
  return `<div class="pv-0">${ag.length?`<span class="pv-0f" aria-hidden="true">${ag.map(a=>face(a,56)).join('')}<i>${ic('check')}</i></span>`:`<span class="pv-0i" aria-hidden="true">${ic('check','l')}</span>`}<h2>Está tudo em dia</h2><p>${n?`${n===1?'Um IAgente segue':n+' IAgentes seguem'} trabalhando. Quando um deles precisar de você, a pergunta aparece aqui.`:'Quando um IAgente ou um cliente precisar de você, aparece aqui.'}</p></div>`}
 function headTx(n,L){if(!n)return ['Nada espera você agora.',''];const u=L[0];const cl=L.filter(x=>x.cli).length,ia=n-cl;
  return [`${nTx(n)} ${n===1?'espera':'esperam'} você.`,[ia?`${ia} ${ia===1?'pergunta ou aprovação':'perguntas e aprovações'}`:'',cl?`${cl} ${cl===1?'cliente pediu':'clientes pediram'} uma pessoa`:''].filter(Boolean).join(' · ')]}
-PAGES['pra-voce']=()=>{const L=items(),n=L.length,[h,s]=headTx(n,L),k=st.office+'|'+st.route;if(seqK!==k){seqK=k;seq=L.map(x=>x.id)}
+PAGES['pra-voce']=()=>{const L=items(),n=L.length,[h,s]=headTx(n,L),k=st.office+'|'+st.route;if(seqK!==k||seqO!==O()){seqK=k;seqO=O();seq=L.map(x=>x.id)}
  const log=LOG().l.filter(d=>!seq.includes(d.id));
  return `<div class="pv-pg"><header class="pv-h"><p class="pv-hk">Pra você</p><h1 id="pv-ht">${esc(h)}</h1><p class="pv-hs" id="pv-hs">${esc(s)}</p></header>
   <div class="pv-l" id="pv-l" role="feed" aria-label="Decisões que esperam você">${list()}</div>

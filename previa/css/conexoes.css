@@ -131,8 +131,8 @@ tr.off .cnx-c.w::before{background:repeating-linear-gradient(90deg,var(--danger-
 .cnx-i{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;position:relative}
 .cnx-i:first-of-type{border-top:0}
 .cnx-i input{position:absolute;opacity:0;width:44px;height:44px;left:-10px;margin:0;cursor:pointer}
-.bx{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.5px var(--s5);color:transparent;transition:background .12s,box-shadow .12s}
-.bx svg{width:14px;height:14px;stroke-width:2.4}
+.bx:where(:not(.ps-ck *,.nx-ck *,.mk-start *)){width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.5px var(--s5);color:transparent;transition:background .12s,box-shadow .12s}
+.bx:where(:not(.ps-ck *,.nx-ck *,.mk-start *)) svg{width:14px;height:14px;stroke-width:2.4}
 .cnx-i:hover .bx{box-shadow:inset 0 0 0 1.5px var(--t2)}
 .cnx-i input:checked+.bx,.on>.bx{background:var(--brand);box-shadow:none;color:var(--on-brand)}
 .cnx-i input:focus-visible+.bx{outline:2px solid var(--brand);outline-offset:2px}

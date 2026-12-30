@@ -11,9 +11,13 @@ const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 if(!framed&&(location.protocol==='https:'||local)&&'serviceWorker' in navigator){addEventListener('load',()=>{
  /* 3.28.1.2 · só recarrega quando uma versão nova toma o lugar de outra (depois do Atualizar); na primeira visita não havia
     service worker controlando a página, então ele assume em silêncio e a pessoa continua onde está, num link direto também */
- const hadCtl=!!navigator.serviceWorker.controller;let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!(hadCtl||window.__hoUpd))return;reloading=true;location.reload()});
+ /* 3.29 · recarrega só quando a pessoa clicou em Atualizar nesta aba. Antes recarregava em qualquer troca de service worker:
+    na prévia (/previa/), o da raiz cuidava da primeira visita e, quando o da prévia assumia, a página recarregava sozinha e perdia tudo;
+    e uma aba que clicava em Atualizar recarregava todas as outras */
+ let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!window.__hoUpd)return;reloading=true;location.reload()});
  navigator.serviceWorker.register('sw.js').then(reg=>{
-  const warn=w=>{if(!w||!navigator.serviceWorker.controller)return;showUpd(w)};
+  /* o aviso só aparece quando esta pasta já tinha uma versão ativa (o service worker de outra pasta não conta) */
+  const warn=w=>{if(!w||!reg.active)return;showUpd(w)};
   if(reg.waiting)warn(reg.waiting);
   reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')warn(w)})});
   setInterval(()=>reg.update().catch(()=>{}),30*60000);

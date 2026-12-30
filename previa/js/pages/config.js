@@ -69,7 +69,7 @@ function page(sec){
  const ownerOnly=['login'].includes(sec);
  const ro=(isOff&&!ed)||(ownerOnly&&!dono);
  const gi=CFG.findIndex(([,it])=>it.some(x=>x[0]===sec)),GC=['#B0B0B0','#4ADE80','#F5A524'],cur=CFG[gi][1].find(x=>x[0]===sec);
- const me=o.members.find(m=>m.n==='Você')||{c:'',r:o.role};const pf=(st.draft&&st.draft._perfil)||st.perfil||{};const myName=pf.nome||'Heitor Saraiva';
+ const me=o.members.find(m=>m.n==='Você')||{c:'',r:o.role};const pf=Object.assign({},st.perfil,(st.draft&&st.draft._perfil)||{});const myName=pf.nome||'Heitor Saraiva';
  const nav=`<aside class="cf-side"><a class="cf-me" href="#config-perfil"><span class="cf-meb" style="--p1:${(o.theme||{}).bg1||'#0B1220'};--p2:${(o.theme||{}).bg2||o.color}"></span>${st.myPhoto?`<img class="cf-mea" src="${st.myPhoto}" alt="">`:`<span class="cf-mea">${esc(initials(myName))}</span>`}<b>${esc(myName)}</b><span class="cf-mec">${esc(pf.cargo||me.c||'')}</span><span class="cf-meo"><i class="cf-od" style="background:${o.color}">${esc(o.ini)}</i>${esc(o.name)}</span></a>
  <div class="sbar"><nav class="cf-nav" aria-label="Configurações">${CFG.map(([g,it],j)=>`<div class="ch">${g}</div>`+it.map(([k,l,i,off])=>{const lk=off&&!ed;return `<a href="#config-${k}" style="--c:${GC[j]}" ${sec===k?'aria-current="page"':''} class="${lk?'lk':''}" ${lk?`data-tip="${LOCK_EDIT}"`:''}><span class="cf-ni">${ic(i,'s')}</span><span class="tx">${l}</span>${lk?`<span class="lki">${ic('lock','s')}</span>`:''}</a>`}).join('')).join('')}</nav></div></aside>`;
  const d=st.draft||o.settings,dis=ro?'disabled':'';
@@ -160,7 +160,7 @@ const BODY={
   </section>
   <aside class="cf-card cf-see"><span class="cf-lb">${ic('eye','s')}Como o time te vê</span>
    <div class="cf-mini"><div class="cf-mban" style="--p1:${T.bg1||'#0B1220'};--p2:${T.bg2||o.color}"></div>${st.myPhoto?`<img class="cf-ma" src="${st.myPhoto}" alt="">`:`<span class="cf-ma">${esc(initials(p.nome||'A'))}</span>`}<b>${esc(p.nome)}</b><span class="cf-mic">${esc(p.cargo)}</span><span class="cf-mr">${ROLES[me.r]?ROLES[me.r].n:''} · ${esc(o.name)}</span></div>
-   <div class="cf-msg">${face(o.agents[0]||{name:'Iara'},28)}<div><b>${esc((o.agents[0]||{name:'Iara'}).name)}</b><p>${esc(p.nome.split(' ')[0])}, separei 3 pedidos para você aprovar hoje.</p></div></div>
+   <div class="cf-msg">${face(quemFala(o),28)}<div><b>${esc(quemFala(o).name)}</b><p>${esc(p.nome.split(' ')[0])}, separei 3 pedidos para você aprovar hoje.</p></div></div>
    <ul class="cf-where"><li>${ic('list-checks','s')}Nas tarefas que pedem você</li><li>${ic('messages-square','s')}Quando você assume uma conversa</li><li>${ic('scroll-text','s')}No registro de atividades</li></ul></aside></div>
   ${risk(`<div class="ritem"><div><b>Excluir sua conta</b><p class="small">Você sai de todos os escritórios. Tem 30 dias para desistir.</p></div><button class="btn ds" data-act="cf-delacc">${ic('trash-2','s')}Excluir conta</button></div>`)}`},
  notificacoes:()=>{const ev=['Um IAgente precisa de você','Um IAgente parou ou deu erro','Cliente espera resposta de uma pessoa','Resumo da semana'];return `<section class="cf-sec"><h2>Notificações</h2><p>Cada mudança é salva na hora.</p><div class="tblwrap"><table class="tbl tbl-sw"><thead><tr><th>Quando</th><th>E-mail</th><th>No app</th><th>Celular</th></tr></thead><tbody>${ev.map((e,i)=>`<tr><td>${e}</td>${[0,1,2].map(j=>`<td>${sw(`data-act-change="cf-pref" data-k="${i}:${j}" aria-label="${e}: ${['e-mail','no app','celular'][j]}"`,PREF(i+':'+j,i<2||j===1))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`},
@@ -168,6 +168,8 @@ const BODY={
  <section class="cf-sec"><h2>Verificação em duas etapas</h2>${S().duas?`<p>Está <b style="color:var(--ok-ink)">ligada</b>. Ao entrar em um aparelho novo, você confirma com um código no celular.</p><button class="btn s" data-act="cf-duas">Desligar</button>`:`<p>Hoje está <b style="color:var(--warn-ink)">desligada</b>. Recomendamos ligar: protege sua conta mesmo se alguém descobrir a senha.</p><button class="btn p" data-act="cf-duas">${ic('shield-check','s')}Ligar verificação</button>`}</section>
  <section class="cf-sec"><h2>Aparelhos conectados</h2><div class="list"><div class="li">${ic('monitor')}<div style="flex:1"><b style="font-weight:500">Este navegador</b><div class="small">Belo Horizonte · agora</div></div><span class="badge b-noar">Este aparelho</span></div>${S().semFone?'':`<div class="li">${ic('smartphone')}<div style="flex:1"><b style="font-weight:500">iPhone</b><div class="small">Belo Horizonte · ontem</div></div><button class="btn g sm" data-act="cf-fone">Sair deste aparelho</button></div>`}</div></section>`
 };
+/* na prévia do perfil fala alguém que está no ar */
+const quemFala=o=>o.agents.find(a=>a.status==='noar')||IARA;
 const do_=a=>a.pron==='ela'?'da':'do';
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const PREF=(k,v)=>{const p=S().pref;return k in p?p[k]:v};
@@ -175,6 +177,8 @@ const PREF=(k,v)=>{const p=S().pref;return k in p?p[k]:v};
 const quemUsa=k=>{const L=O().agents,I=S().integ;if(I.ag[k])return L.filter(a=>I.ag[k].includes(a.id));if(k==='gw')return L;if(k==='wa')return L.filter(a=>/whatsapp/i.test(a.role)||JSON.stringify((a.b||{}).onde||'').match(/"id":"wa"[^}]*"ok":true/));return []};
 PAGES['config-']=page;
 
+/* o aviso de erro some assim que a pessoa volta a escrever; ao salvar, confere de novo */
+function limpaErr(el){const k=el.dataset.k;if(st.cfErr){delete st.cfErr[k];if(!Object.keys(st.cfErr).length)st.cfErr=null}if(!el.classList.contains('bad'))return;el.classList.remove('bad');el.removeAttribute('aria-invalid');const d=el.getAttribute('aria-describedby');el.removeAttribute('aria-describedby');if(d)document.getElementById(d)?.remove()}
 function ensure(){if(!st.draft)st.draft=clone(O().settings)}
 function dirty(){if(!st.dirty){st.dirty=true;const k=document.querySelector('.cf-ok');if(k){k.classList.add('dirty');k.innerHTML=`${ic('circle-dot','s')}Alterações não salvas`}const dk=document.querySelector('.cf-dock');if(dk){dk.classList.add('on');dk.removeAttribute('aria-hidden');dk.querySelectorAll('button').forEach(b=>b.removeAttribute('tabindex'))}}}
 /* volta false quando não salvou agora: há um campo com erro ou uma pergunta aberta. "depois" roda quando salvar de verdade */
@@ -263,7 +267,7 @@ Object.assign(A,{
 });
 Object.assign(INPUTS,{
  'cf-in'(el){ensure();st.draft[el.dataset.k]=el.value;dirty()},
- 'cf-perfil'(el){ensure();st.draft._perfil=st.draft._perfil||{nome:'Heitor Saraiva',cargo:'',cel:'',aniv:'',lang:'Português (Brasil)'};st.draft._perfil[el.dataset.k]=el.value;dirty();const k=el.dataset.k,v=el.value;const set=(sel,t)=>document.querySelectorAll(sel).forEach(x=>{x.textContent=t;x.classList.remove('fx-tick');void x.offsetWidth;x.classList.add('fx-tick')});if(k==='nome'){set('.cf-pid h2,.cf-mini b,.cf-me b',v||' ');document.querySelectorAll('.cf-pa:not(img),.cf-ma:not(img),.cf-mea:not(img)').forEach(x=>x.textContent=initials(v||'A'))}if(k==='cargo')set('.cf-pid p,.cf-mic,.cf-mec',v)},
+ 'cf-perfil'(el){ensure();st.draft._perfil=st.draft._perfil||{};st.draft._perfil[el.dataset.k]=el.value;dirty();limpaErr(el);const k=el.dataset.k,v=el.value;const set=(sel,t)=>document.querySelectorAll(sel).forEach(x=>{x.textContent=t;x.classList.remove('fx-tick');void x.offsetWidth;x.classList.add('fx-tick')});if(k==='nome'){set('.cf-pid h2,.cf-mini b,.cf-me b',v||' ');document.querySelectorAll('.cf-pa:not(img),.cf-ma:not(img),.cf-mea:not(img)').forEach(x=>x.textContent=initials(v||'A'))}if(k==='cargo')set('.cf-pid p,.cf-mic,.cf-mec',v)},
  'cf-senha'(el){const n=10-el.value.length,h=document.getElementById('s-nh');h.className='help';el.classList.remove('bad');h.textContent=n>0?(n===1?'Falta 1 caractere.':`Faltam ${n} caracteres.`):'Tamanho certo.'},
  'cf-ive'(el){const m=st.modal;m.e=el.value;m.tent=0;pintaConv()},
  'cf-mq'(el){S().mq=el.value;const pos=el.selectionStart;render();const i=document.getElementById('cf-mq');if(i){i.focus();i.setSelectionRange(pos,pos)}}

@@ -84,7 +84,7 @@ function seed(){
       })},
      {id:'luna',team:'atend',name:'Luna',role:'Analista de relatórios',pron:'ela',status:'erro',saved:t0-86400000*3,photo:'img/iagentes/luna/foto.webp',unread:1,b:agentBlocks({faz:{tarefas:['Montar o relatório semanal de leads','Avisar quando as vendas caírem mais de 10%'],regras:['Só usa dados do CRM e do caixa']}})},
      {id:'gui',team:'atend',name:'Guilherme',role:'Compras',pron:'ele',status:'precisa',saved:t0-86400000*6,photo:'img/iagentes/gui/foto.webp',unread:2,b:agentBlocks({faz:{tarefas:['Fazer pedidos de embalagens e insumos','Comparar preços de 3 fornecedores'],regras:['Pede aprovação para pedidos acima de R$ 2.000']}})},
-     {id:'rita',team:'com',name:'Rita',role:'Vendas para empresas',pron:'ela',status:'noar',saved:t0-86400000*8,photo:'img/iagentes/rita/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1001'},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Sou a Rita, cuido de pedidos para empresas e eventos.'}})},
+     {id:'rita',team:'com',name:'Rita',role:'Vendas para empresas',pron:'ela',status:'noar',saved:t0-86400000*8,photo:'img/iagentes/rita/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1001'},{id:'site',n:'Chat do site',ok:true},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Sou a Rita, cuido de pedidos para empresas e eventos.'}})},
      {id:'otto',team:'com',name:'Otto',role:'Pós-venda',pron:'ele',status:'pausado',saved:t0-86400000*20,photo:'img/iagentes/otto/foto.webp',unread:0,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1001'}],boas:'Oi! Aqui é o Otto. Como foi seu pedido?'}})}
     ],
     needs:[
@@ -187,7 +187,7 @@ function bottomnav(){
  </nav>`
 }
 /* 3.29 · a prévia (pasta /previa/) mostra o número da versão na faixa; a raiz não mostra */
-const HO_V='3.29-p2',HO_PREV=/\/previa\//.test(location.pathname);
+const HO_V='3.29-p3',HO_PREV=/\/previa\//.test(location.pathname);
 function stripHtml(){
  return `<span class="sp-t"><b>Protótipo<span class="sp-l"> navegável</span></b><span class="sp-l"> · dados fictícios</span>${HO_PREV?`<span class="sp-v num"> · prévia ${HO_V}</span>`:''}</span>
  <button type="button" data-act="roteiro" aria-label="Roteiro de teste">${ic('route','s')}<span class="sp-l">Roteiro de teste</span><span class="sp-s">Roteiro</span></button>
@@ -345,9 +345,9 @@ const AREPLY=[[/card[aá]pio|menu/i,'O cardápio de hoje tem pão de queijo, bro
 function testSend(){
  const p=st.panel,a=AG(p.id),text=(p.draft||'').trim();if(!text){focusSoon('#ts-in');return}
  p.msgs.push({who:'me',t:text,tm:now()});p.draft='';p.typing=true;render();
- setTimeout(()=>{p.typing=false;const hit=AREPLY.find(([re])=>re.test(text));
+ setTimeout(()=>{p.typing=false;const fora=st.panel!==p;const hit=AREPLY.find(([re])=>re.test(text));
   if(hit&&!hit[1]){p.msgs.push({who:'ag',t:'Sinto muito por isso. Vou passar sua conversa para a Carla, da nossa equipe, que resolve com você ainda hoje.',tm:now()});p.msgs.push({who:'sys',t:`${a.name} passaria esta conversa para a equipe, em Conversas › Clientes.`})}
-  else p.msgs.push({who:'ag',t:hit?hit[1]:'Posso ajudar com cardápio, horários e encomendas. O que você precisa?',tm:now()});render()},700);
+  else p.msgs.push({who:'ag',t:hit?hit[1]:'Posso ajudar com cardápio, horários e encomendas. O que você precisa?',tm:now()});if(!fora)render()},700);
 }
 
 /* ---------- camadas ---------- */
@@ -418,7 +418,11 @@ function setGlass(on,withToast){
 }
 /* Clique no computador, Toque no celular */
 function TQ(){try{return matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches?'Toque':'Clique'}catch(e){return 'Clique'}}
+/* 3.29 · um painel de lado por vez: abrir a Iara (ou outra conversa) guarda o teste, e abrir o teste fecha a conversa. O teste volta de onde parou */
+let panelWas=false;const testes={};
+function umPainel(){if(st.panel){testes[O().id+st.panel.id]=st.panel;if(st.chat.open){if(panelWas)st.panel=null;else st.chat.open=false}}panelWas=!!st.panel}
 function render(){
+ umPainel();
  const o=O(),de=document.documentElement;
  de.style.setProperty('--office',o.color);de.style.setProperty('--brand',st.green);de.style.setProperty('--brand-soft',hexA(st.green,.12));
  {const t=o.theme||{};de.style.setProperty('--bg1',t.bg1||'#0B1220');de.style.setProperty('--bg2',t.bg2||'#1E3A8A')}
@@ -464,7 +468,7 @@ const openDrawer=d=>{st.pop=null;st.drawer=d;render()};
 
 /* ---------- modais do núcleo ---------- */
 MODALS.confirm=m=>({t:m.t,b:`<div class="consq">${m.body}</div>${m.type?`<div class="field"><label for="cf-t">Para confirmar, digite <b>${esc(m.type)}</b></label><input class="inp" id="cf-t" autocomplete="off" data-act-input="typecheck"></div>`:''}`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn ${m.danger?'d':'p'}" data-act="confirmok" ${m.type?'disabled':''} id="cf-ok">${esc(m.ok)}</button>`});
-MODALS.leave=m=>({t:'Sair sem salvar?',b:`<div class="consq">Você mudou ${esc(m.what)} e ainda não salvou.</div>`,f:`<button class="btn g" data-act="leave-discard">Descartar e sair</button><button class="btn s" data-act="closemodal">Continuar editando</button><button class="btn p" data-act="leave-save">Salvar e sair</button>`});
+MODALS.leave=m=>({t:'Sair sem salvar?',b:`<div class="consq">Você mudou ${esc(m.what)} e ainda não salvou.</div>`,f:`<button class="btn g" data-act="leave-discard">Descartar e sair</button><button class="btn s" data-act="closemodal" autofocus>Continuar editando</button><button class="btn p" data-act="leave-save">Salvar e sair</button>`});
 MODALS.newoffice=m=>({t:'Criar escritório',b:`<p>Um escritório é um espaço separado: equipe, IAgentes, dados e cobrança próprios. Nada do ${esc(O().name)} vai junto.</p><div class="field"><label for="no-n">Nome</label><input class="inp ${m.err?'bad':''}" id="no-n" placeholder="Exemplo: Sabor Mineiro Savassi">${m.err?`<span class="err">${ic('circle-alert','s')}Dê um nome ao escritório.</span>`:''}</div><p class="small">Incluído no seu plano: até 3 escritórios.</p>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="createoffice">Criar escritório</button>`});
 MODALS.call=m=>{const a=AG(m.id);return {t:`Ligar para ${a.name}`,b:`<div class="row" style="gap:14px;margin-bottom:12px">${face(a,56)}<div><b>${esc(a.name)}</b><div class="small">${esc(a.role)}</div></div></div><p>A ligação usa o microfone do seu computador. No protótipo ela não acontece de verdade.</p>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="callgo">${ic('phone','s')}Ligar agora</button>`}};
 MODALS.chathist=m=>({t:'Conversas anteriores',b:`<div class="list">${[['Configurar o Bento',2],['Relatório de vendas de novembro',6],['Dúvida sobre créditos',11]].map(([t,d])=>`<div class="li click" data-act="closemodal">${ic('message-square')}<div style="flex:1"><b style="font-weight:500">${t}</b><div class="small">${fData(plusDays(-d))}</div></div>${ic('chevron-right','s')}</div>`).join('')}</div>`,f:''});
@@ -529,7 +533,7 @@ POPS.mais=()=>{const fora=[...document.querySelectorAll('.tnav a')].filter(a=>a.
 Object.assign(A,{
  roteiro(){openModal({k:'roteiro'})},
  'roteiro-go'(el){const x=el.dataset.x;st.modal=null;if(x&&A[x])A[x](el);go(el.dataset.r)},
- reset(){st=SEED();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);toast('Protótipo recomeçado')},
+ reset(){for(const k in testes)delete testes[k];st=SEED();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);const up=()=>{const f=document.querySelector('.frame');if(f)f.scrollTop=0;scrollTo(0,0)};up();requestAnimationFrame(up);setTimeout(up,320);/* a transição guarda a rolagem de antes */toast('Protótipo recomeçado')},
  green(el){st.green=el.dataset.c;render()},
  font(el){st.font=el.dataset.f;render()},
  pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;render();return}const pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();render();const pp=document.getElementById('pop');if(pp){const pw=pp.offsetWidth;if(pos.x+pw>innerWidth-8){const nx=Math.max(8,innerWidth-pw-8);pp.style.left=nx+'px';st.pop.x=nx}popFit(pp,ar)}setTimeout(()=>{const q=document.querySelector('#pop #emj-q');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)document.querySelector('#pop .pi:not(.dis)')?.focus({preventScroll:true});else document.getElementById('pop')?.setAttribute('tabindex','-1')},20)},
@@ -586,7 +590,7 @@ Object.assign(A,{
  seechange(el){const id=el.dataset.id;if(st.route!=='agente-'+id)location.hash='agente-'+id;else render();jump('b-'+el.dataset.k)},
  undochange(el){const m=convo('iara').find(x=>x.id===el.dataset.c),f=changeRestore.get(el.dataset.c);if(f){f();changeRestore.delete(el.dataset.c)}if(m&&m.change)m.change.undone=true;render();toast('Mudança desfeita')},
  /* teste */
- test(el){st.modal=null;st.panel={id:el.dataset.id,msgs:[],draft:''};render();focusSoon('#ts-in')},
+ test(el){st.modal=null;st.panel=testes[O().id+el.dataset.id]||{id:el.dataset.id,msgs:[],draft:''};render();focusSoon('#ts-in')},
  'test-sug'(el){st.panel.draft=el.dataset.t;testSend()},
  'test-reset'(){st.panel.msgs=[];render()},
  closepanel(){st.panel=null;render()}
@@ -652,7 +656,7 @@ let pendingRoute=null;
 function onRoute(force){
  const r=location.hash.slice(1)||'inicio';
  if(/^b-/.test(r))return;
- if(st.dirty&&st.route.startsWith('config-')&&r!==st.route){pendingRoute=r;history.replaceState(null,'','#'+st.route);st.modal={k:'leave',what:'as configurações'};render();return}
+ if(st.dirty&&st.route.startsWith('config-')&&r!==st.route){pendingRoute=r;history.replaceState(null,'','#'+st.route);st.modal={k:'leave',what:st.route==='config-perfil'?'o seu perfil':'as configurações'};render();return}
  if(st.route!==r){st.editing=null;st.pop=null;st.draft=null;st.dirty=false}
  st.route=r;st.drawer=null;if(st.modal&&st.modal.k!=='leave')st.modal=null;
  hideTip();window.scrollTo(0,0);render();

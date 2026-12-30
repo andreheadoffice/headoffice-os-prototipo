@@ -2,8 +2,8 @@
    Folha própria: usa só as variáveis do sistema e cuida sozinha do tema claro e do vidro (data-a11y no link). */
 
 /* ---------- miolo que rola por dentro ---------- */
-.pnl-rola.fit{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;scrollbar-gutter:stable;margin-right:-14px;padding-right:4px;padding-bottom:28px;outline:none}
-html.pnl-rola-on .content{padding-bottom:0!important}
+.pnl-rola.fit{overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;scrollbar-gutter:stable;margin-right:-14px;padding-right:4px;padding-bottom:28px;outline:none}
+html.rola-on .content{padding-bottom:0!important}
 .pnl-rola.fit::after{content:"";display:block;height:56px}
 
 /* ---------- CRM · funis à vista ---------- */
@@ -36,7 +36,7 @@ html.pnl-rola-on .content{padding-bottom:0!important}
 .phx-tools .crm-vtabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .phx-tools .crm-vtabs::-webkit-scrollbar{display:none}
 .phx-tools .crm-vt{gap:6px;white-space:nowrap}
-.phx-tools .crm-vw{flex:none}
+.phx-tools .crm-vw{flex:none;display:inline-flex;align-items:center}
 :is(.phx-tools .crm-vtabs,.cl-nav .tabs).m-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
 :is(.phx-tools .crm-vtabs,.cl-nav .tabs).m-l:not(.m-r){-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
 :is(.phx-tools .crm-vtabs,.cl-nav .tabs).m-l.m-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
@@ -154,10 +154,11 @@ button.pm-i:hover{background:var(--s2);text-decoration-color:currentColor}
 .pm-r .q span{color:var(--t3);font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .pm-r .et,.crm-tb .et{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--t2);white-space:nowrap}
 .pm-r .nx{color:var(--t2);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pm-r .qd{font-size:13px;text-align:right}
+.pm-r .pm-qd{font-size:13px;text-align:right}
 .pm-r .v{text-align:right;font-weight:500}
 .pm-r .sr2{display:flex;align-items:center;justify-content:flex-end;gap:6px;position:relative;z-index:1}
-.pm-r .sr2 span{display:grid;place-items:center}
+.pm-r .sr2>span{display:grid;place-items:center}
+.pm-r .sr2 .brd{grid-template:100%/100%}
 .pm-r .sr2 span+span img{border-radius:50%}
 .pm-r .iconbtn,.pm-r .crm-ck{position:relative;z-index:2}
 .pm-r .iconbtn{color:var(--t3)}
@@ -271,7 +272,7 @@ html.a11y-light.lg .pm-r:hover,html.a11y-light.lg .pm-r.sel{background:rgba(20,2
  .pm-gh>.s{padding-right:0}
  .pm-r{grid-template-columns:30px minmax(0,1fr) auto 40px;grid-template-areas:"c q v m" "c n d m";row-gap:0;column-gap:8px;padding:9px 0;min-height:64px}
  .pm-r>.crm-ck,.pm-r>span:first-child{grid-area:c;height:44px;width:30px}
- .pm-r .q{grid-area:q}.pm-r .v{grid-area:v}.pm-r .nx{grid-area:n}.pm-r .qd{grid-area:d}.pm-r .iconbtn{grid-area:m;width:44px;height:44px}
+ .pm-r .q{grid-area:q}.pm-r .v{grid-area:v}.pm-r .nx{grid-area:n}.pm-r .pm-qd{grid-area:d}.pm-r .iconbtn{grid-area:m;width:44px;height:44px}
  .pm-r .et,.pm-r .sr2{display:none}
  .crm-lote{left:12px;right:12px;bottom:calc(var(--bnav,64px) + env(safe-area-inset-bottom,0px) + 12px);transform:none;flex-wrap:wrap;padding:10px 12px;z-index:70}
  .crm-lote>span{flex:1 1 calc(100% - 60px);margin:0}

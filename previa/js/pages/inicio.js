@@ -284,7 +284,7 @@ Object.assign(CHANGES,{
 
 /* gavetas */
 DRAWERS['hm-need']=d=>{const n=O().needs.find(x=>x.id===d.id);if(!n)return null;const a=AG(n.ag[0]);
- if(n.kind==='parado')return {t:`Pergunta ${a.pron==='ela'?'da':'do'} ${a.name}`,icon:'message-circle',b:`<div class="row" style="gap:12px;margin-bottom:16px">${face(a,48)}<div><b>${esc(a.name)}</b><div class="small">${esc(a.role)} · perguntou há 5 dias</div></div></div><div class="consq">${esc(n.text)}</div>
+ if(n.kind==='parado')return {t:`Pergunta ${a.pron==='ela'?'da':'do'} ${a.name}`,icon:'message-circle',b:`<div class="row" style="gap:12px;margin-bottom:16px">${face(a,48)}<div><b>${esc(a.name)}</b><div class="small">${esc(a.role)} · perguntou ${window.PV?PV.items().find(i=>i.id==='n:'+n.id)?.age||'hoje':'hoje'}</div></div></div><div class="consq">${esc(n.text)}</div>
   <fieldset style="border:0;padding:0;margin:0 0 14px"><legend class="small" style="margin-bottom:8px">Sua resposta</legend>${n.opts.map((x,i)=>`<label class="choice" style="margin-bottom:8px"><input type="radio" name="hm-opt" value="${esc(x)}"><b>${esc(x)}</b></label>`).join('')}</fieldset>
   <div class="field"><label for="hm-nt">Quer explicar algo? (opcional)</label><textarea class="inp" id="hm-nt" placeholder="Exemplo: priorize o prazo, a festa é dia 10"></textarea></div><p class="err" id="hm-er" role="alert" hidden></p><p class="small">${ic('info','s')} Depois de responder, ${a.pron==='ela'?'ela':'ele'} volta ao trabalho e o aviso sai do Início.</p>`,
   f:`<button class="btn g" data-act="closedrawer">Agora não</button><button class="btn p" data-act="hm-answer" data-id="${n.id}">Enviar resposta</button>`};

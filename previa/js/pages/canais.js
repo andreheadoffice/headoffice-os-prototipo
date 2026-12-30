@@ -64,7 +64,7 @@ const nChan=a=>CHS.filter(([k])=>stateOf(a,k)==='on').length;
 
 PAGES['conversas-canais']=()=>{const o=O(),x=X();
  const cards=CHS.map(([k,b,n])=>{const c=x.conn[k],W=who(k);return `<section class="chn" aria-label="${n}"><div class="chn-t">${brand(b,36)}<div><b>${n}</b><span class="small">${esc(c.id)}</span></div></div>
-  ${c.on?`<div class="chn-n"><b>${c.wk}</b><span>conversas nesta semana</span></div>`:`<div class="chn-n"><b>—</b><span>ainda não conectado</span></div>`}
+  ${c.on?`<div class="chn-n"><b>${window.HN?HN.conversas({dias:7}).porCanal[b]||0:c.wk}</b><span>conversas em 7 dias</span></div>`:`<div class="chn-n"><b>—</b><span>ainda não conectado</span></div>`}
   ${c.on&&!W.length?`<div class="chn-none">${ic('triangle-alert','s')}<span>Nenhum IAgente responde aqui. As mensagens vão direto para a Fila.</span></div>`:''}
   <div class="chn-ft">${c.on?`<span class="chn-st on">Conectado</span><span class="pj-stack" data-tip="${W.map(a=>a.name).join(', ')||'Ninguém'}">${W.slice(0,3).map(a=>face(a,24)).join('')}${W.length>3?`<span class="ini" style="width:24px;height:24px;font-size:10px">+${W.length-3}</span>`:''}</span>`:`<span class="chn-st">Desconectado</span><button class="btn s sm" data-act="chn-conn" data-k="${k}">${ic('plug','s')}Conectar</button>`}</div></section>`}).join('');
  const rows=o.agents.map(a=>`<tr class="${live(a)?'':'dim'}"><td><a class="chm-ag" href="#agente-${a.id}">${face(a,34)}<span><b>${esc(a.name)}${live(a)?'':`<span class="chm-st">${STAT[a.status][1]}</span>`}</b><span class="small">${esc(a.role)}</span></span></a></td>${CHS.map(([k,,n])=>{const s=stateOf(a,k),dis=!x.conn[k].on;

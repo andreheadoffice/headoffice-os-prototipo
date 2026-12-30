@@ -34,7 +34,7 @@
 
 /* ================= Pra você ================= */
 .pv-pg{max-width:680px;margin:0 auto}
-.pv-h{margin:8px 0 24px}
+.pv-h:not(.pv-sheet .pv-h){margin:8px 0 24px}
 .pv-hk{font-size:14px;color:var(--t2)}
 .pv-h h1{font-size:30px;font-weight:500;letter-spacing:-.022em;line-height:1.18;margin:6px 0 6px;text-wrap:balance}
 .pv-hs{color:var(--t2);font-size:15px;min-height:23px}
@@ -55,6 +55,7 @@
 :is(.pj-w,.pv-0f,.ta-avs)>:not(:last-child):not(em):not(:has(+em)):not(:has(+i)){-webkit-mask:radial-gradient(circle at calc(var(--fs)*1.5 - var(--fo)) 50%,transparent calc(var(--fs)/2 + 1.5px),#000 calc(var(--fs)/2 + 2px));mask:radial-gradient(circle at calc(var(--fs)*1.5 - var(--fo)) 50%,transparent calc(var(--fs)/2 + 1.5px),#000 calc(var(--fs)/2 + 2px))}
 .ta-avs>*{box-shadow:none!important;border:0!important}
 .pv-b{flex:1;min-width:0}
+.pv-i>.pv-b{border:0;padding:0;margin:0}/* outra folha também usa .pv-b, com risco em cima e respiro embaixo */
 .pv-m{display:flex;gap:4px 8px;align-items:baseline;font-size:13.5px;color:var(--t2);line-height:20px}
 .pv-m b{color:var(--t1);font-weight:500;white-space:nowrap;flex:none;max-width:68%;overflow:hidden;text-overflow:ellipsis}
 .pv-m>span:not(.pv-ag){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -105,7 +106,7 @@
 .pv-log .pv-ok{padding:10px 0;border-top:1px solid var(--line)}
 
 /* ================= Início ================= */
-.in{position:relative;display:grid;grid-template-columns:minmax(0,1.62fr) minmax(280px,1fr);gap:0 48px;align-items:start;margin:4px 0 40px}
+:where(section).in{position:relative;display:grid;grid-template-columns:minmax(0,1.62fr) minmax(280px,1fr);gap:0 48px;align-items:start;margin:4px 0 40px}
 .in-min{position:absolute!important;right:0;top:0;z-index:2}
 .in-h{font-size:clamp(28px,2.4vw,34px);font-weight:500;letter-spacing:-.024em;line-height:1.2;text-wrap:balance;margin:0 0 22px;padding-right:8px}
 .in-h span{color:var(--t2)}
@@ -188,9 +189,9 @@
 .in-lb{font-size:13.5px;color:var(--t2);margin:0 0 10px}
 
 /* ================= Tarefas ================= */
-.tg{width:16px;height:16px;flex:none;fill:none;stroke:var(--gc,var(--t3));stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.tg .f{fill:var(--gc,var(--t3));stroke:none}
-.tg .n{stroke:var(--gn,var(--bg));stroke-width:1.8}
+:where(svg).tg{width:16px;height:16px;flex:none;fill:none;stroke:var(--gc,var(--t3));stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:where(svg).tg .f{fill:var(--gc,var(--t3));stroke:none}
+:where(svg).tg .n{stroke:var(--gn,var(--bg));stroke-width:1.8}
 .tg-voce{--gc:var(--warn);--gn:#141414}.tg-revisao{--gc:var(--area-2-ink)}.tg-feita{--gc:var(--ok-ink)}.tg-fazendo{--gc:var(--t1)}
 #tk-chips .chip .num{color:var(--t2);font-size:12.5px}
 .tk-late{color:var(--danger-ink)!important}
@@ -266,7 +267,7 @@ html.lg :is(.tk-ls,.tk-ag,.ex-l) h3{position:static;background:none}
 .tk-lr .tk-mb{right:8px;top:50%;margin-top:-18px}
 /* linha do tempo */
 .tl-w{overflow:auto;border-radius:var(--r4);background:var(--s1);border:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--s5) transparent;overscroll-behavior:contain}
-.tl{position:relative;min-width:100%}
+:where(.tl-w) .tl{position:relative;min-width:100%}
 .tl-hd,.tl-r{display:flex;position:relative}
 .tl-hd{position:sticky;top:0;z-index:4;background:var(--s1);height:54px;border-bottom:1px solid var(--line)}
 .tl-c,.tl-n{position:sticky;left:0;width:190px;flex:none;background:var(--s1);z-index:3;border-right:1px solid var(--line)}
@@ -481,6 +482,9 @@ button.tk-dsb:hover{background:var(--s1)}
 .s-run .ex-i{color:var(--t1)}.s-need .ex-i{color:var(--warn-ink)}.s-wait .ex-i{color:var(--t2)}.s-err .ex-i{color:var(--danger-ink)}
 .ex-n{display:flex;flex-direction:column;line-height:1.4;font-size:13.5px;color:var(--t2)}
 .ex-n b{font-weight:500;font-size:14.5px;color:var(--t1)}
+.ex-n .ex-sb{color:var(--t1)}
+.ex-dsb{margin:-12px 0 22px;color:var(--t1);font-size:15px}
+.tk-ia .say b{display:block;font-weight:500;margin-bottom:2px}
 .ex-s{font-size:13.5px;color:var(--t2)}
 .s-need .ex-s{color:var(--warn-ink)}.s-err .ex-s{color:var(--danger-ink)}
 .ex-0{color:var(--t2);padding:24px 0}
@@ -503,13 +507,19 @@ html.a11y-light .tl-b.c-voce{background:#FFE7A3}
 html.a11y-light .tl-b.c-feita{background:rgba(20,20,20,.05)}
 html.a11y-light .phx[data-phx=tarefas] .phx-tabs a[aria-current=page]{background:rgba(20,20,20,.08)}
 
+/* gaveta aberta: o aviso com Desfazer fica fora dela, ao lado do cabeçalho, sem cobrir o X. Em tela estreita, desce para cima do rodapé */
+@media(min-width:1000px){html:has(aside.drawer) :is(.toasts,.app.docked~.toasts){right:calc(min(540px,100vw) + 16px)}}
+@media(min-width:768px) and (max-width:999px){html:has(aside.drawer) :is(.toasts,.app.docked~.toasts){top:auto;bottom:92px;right:20px}}
+/* no celular, com filtro ligado, só as colunas que têm algo: o resultado aparece sem arrastar para o lado */
+@media(max-width:767px){.tk-board.fl .tk-col:has(.tk-cards:empty){display:none}}
+
 /* ================= celular ================= */
 html:is(.a11y-up,.a11y-big) .pv-m{flex-wrap:wrap}html:is(.a11y-up,.a11y-big) .pv-m>span:not(.pv-ag),html:is(.a11y-up,.a11y-big) .pv-m b{white-space:normal;overflow:visible;max-width:none}
 @media(max-width:1100px) and (min-width:768px){.phx[data-phx=tarefas] .phx-a{flex-wrap:wrap}.phx[data-phx=tarefas] .phx-tabs{order:4;flex:1 1 100%;margin-left:0}.phx[data-phx=tarefas] .phx-sum{display:none}}
-@media(max-width:1100px){.in{gap:0 32px}.pj-r{grid-template-columns:44px minmax(0,1.4fr) minmax(110px,1fr) 160px 70px}.pj-w{display:none}}
-@media(max-width:1023px){.in{grid-template-columns:minmax(0,1fr);gap:28px}.in-r{padding-top:0;display:grid;grid-template-columns:1fr 1fr;gap:24px 32px}.in-st{grid-column:1/-1}.tk-pg{grid-template-columns:minmax(0,1fr) 240px;gap:0 32px}}
+@media(max-width:1100px){:where(section).in{gap:0 32px}.pj-r{grid-template-columns:44px minmax(0,1.4fr) minmax(110px,1fr) 160px 70px}.pj-w{display:none}}
+@media(max-width:1023px){:where(section).in{grid-template-columns:minmax(0,1fr);gap:28px}.in-r{padding-top:0;display:grid;grid-template-columns:1fr 1fr;gap:24px 32px}.in-st{grid-column:1/-1}.tk-pg{grid-template-columns:minmax(0,1fr) 240px;gap:0 32px}}
 @media(max-width:767px){
- .pv-h{margin:4px 0 18px}.pv-h h1{font-size:26px}
+ .pv-h:not(.pv-sheet .pv-h){margin:4px 0 18px}.pv-h h1{font-size:26px}
  .pv-i{padding:16px 16px 18px;gap:12px}
  .pv-i{gap:12px}
  .pv-ok{padding:12px 16px;gap:10px 12px}.pv-ck{width:40px}
@@ -517,7 +527,7 @@ html:is(.a11y-up,.a11y-big) .pv-m{flex-wrap:wrap}html:is(.a11y-up,.a11y-big) .pv
  .pv-ok:has(a.pv-un){flex-wrap:wrap}.pv-ok:has(a.pv-un) .pv-okt{flex:1 1 calc(100% - 56px)}.pv-ok a.pv-un{margin:-8px 8px -6px 56px}.pv-ok a.pv-un+.pv-un{margin:-8px 0 -6px}
  .pv-un{min-height:44px}
  .pv-pg .pv-l{margin:0 -4px}
- .in{margin-bottom:30px;gap:26px}.in-h{font-size:25px;margin-bottom:16px;padding-right:44px}
+ :where(section).in{margin-bottom:30px;gap:26px}.in-h{font-size:25px;margin-bottom:16px;padding-right:44px}
  .in-min{top:-6px;right:-6px}
  .in-r{grid-template-columns:1fr;gap:22px}
  .in-st li button{min-height:56px}

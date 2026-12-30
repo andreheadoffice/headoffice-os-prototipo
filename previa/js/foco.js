@@ -14,7 +14,7 @@ const find=k=>{if(!k)return null;try{const L=document.querySelectorAll(k.q);retu
 const stack=[];let was='',lastPress=null;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,tr[data-act],[data-act]');lastPress=keyOf(b)},true);
 const enter=()=>{const L=layer();if(!L||L.contains(document.activeElement))return;
- const safe=L.classList.contains('modal')&&[...L.querySelectorAll('[autofocus],.modal-f .btn.g,.modal-f .btn.s')].find(e=>vis(e)&&!e.disabled&&!e.matches('.d,.ds'));
+ const safe=L.classList.contains('modal')&&[...L.querySelectorAll('[autofocus]'),...L.querySelectorAll('.modal-f .btn.g,.modal-f .btn.s')].find(e=>vis(e)&&!e.disabled&&!e.matches('.d,.ds'));
  if(safe){safe.focus();return}L.setAttribute('tabindex','-1');L.style.outline='none';L.focus()};
 const r0=render;
 window.render=render=function(){
