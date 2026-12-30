@@ -347,7 +347,7 @@ const tira=(l,mine)=>{for(let i=l.length-1;i>=0;i--)if(mine.includes(l[i].k))l.s
 /* ---------- ações ---------- */
 const M=el=>ms(rid(),d0().cur)[+el.dataset.i];
 Object.assign(A,{
- 'chat-full'(){const id=st.chat.agent||'iara',dr=st.chat.draft;st.chat.draft='';vai(id,'agora',dr)},
+ 'chat-full'(){const id=st.chat.agent||'iara',dr=st.chat.draft;st.chat.draft='';window.__semMoldura=1;setTimeout(()=>{window.__semMoldura=0},800);vai(id,'agora',dr)},
  'cj-go'(el,e){if(e&&(e.metaKey||e.ctrlKey||e.shiftKey))return;e&&e.preventDefault();if(el.dataset.id===rid()&&!MOB())return;vai(el.dataset.id)},
  'ix-exit'(){recPara();const id=rid(),d=B(id),s=S();s.over=false;st.pop=null;st.chat.open=true;st.chat.agent=id;st.chat.tab='atual';st.chat.draft=d.draft||'';d.draft='';d.file=null;go(s.from&&!isIx(s.from)?s.from:'inicio')},
  'ix-open'(el){const d=d0(),s=S();if(d.cur===el.dataset.id&&!MOB()&&!s.side)return;recPara();d.cur=el.dataset.id;delete d.mh;s.view='conv';s.side=false;d.file=null;paint()},
