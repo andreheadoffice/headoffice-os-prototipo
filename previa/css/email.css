@@ -61,7 +61,7 @@
 body.em-on .content{padding:0!important;max-width:none!important;height:100%}
 body.em-on .cb-fab,body.em-on .cb-col,body.em-on .cbp{display:none!important}
 body.em-on .frame{overflow:clip!important}body.em-on .frame::before,body.em-on .frame::after{display:none!important}
-.em{overflow:clip;display:flex;flex-direction:column;height:100%;min-height:0;position:relative}
+#em.em{overflow:clip;display:flex;flex-direction:column;height:100%;min-height:0;position:relative}
 .em-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;height:60px;padding:0 16px 0 12px;border-bottom:1px solid var(--line);flex:none}
 .em-bk{justify-self:start;max-width:100%;overflow:hidden}.em-bk>span{display:inline-flex;align-items:center;gap:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.em-bk>span svg{color:var(--t3)}
 .em-tc,.em-tr{display:flex;align-items:center;gap:8px}.em-tr{justify-self:end;gap:6px}
@@ -208,7 +208,7 @@ html.lg.a11y-light :is(.em-sg,.em-row,.em-ft button,.em-qk button,.em-fg .up,.au
 @media(max-width:960px){.em-row{display:none}.em-side{width:280px}}
 @media(max-width:767px){
  body.em-on .bnav{display:none!important}
- .em{height:calc(100dvh - var(--strip) - var(--top) - 6px)}
+ #em.em{height:calc(100dvh - var(--strip) - var(--top) - 6px)}
  .em-top{display:flex;height:auto;min-height:56px;padding:6px 10px;gap:6px}.em-bk{flex:0 0 44px;width:44px;padding:0}.em-bk>span{display:none}.em-tc{flex:1;gap:6px;overflow:hidden}.em-tc .em-sg:first-child{display:none}.em-tc .em-sg button[aria-pressed=true]{display:none}.em-row{display:inline-flex;height:44px;max-width:none;flex:1;min-width:0;padding:0 10px}.em-row span{max-width:none;flex:1;text-align:left}.em-row>svg:first-child{display:none}
  .em-sg button{height:40px;min-width:40px}.em-ck{min-width:44px;justify-content:center}.em-dl .iconbtn{width:44px;height:44px}.drawer:has(.au) .btn,.au-nm,.au-vs button{min-height:44px}.em-sw.so{min-height:44px;width:48px;justify-content:center}.em-ts,#em-re,.em-row i{display:none}#em-un{width:44px;height:44px}.em-ck{height:44px;padding:0 8px}.em-ck span:last-child{display:none}.em-top .btn.p{height:44px}
  .em-stage{padding:12px 8px 24px}.em-mail.d-cel{width:100%;border-radius:22px}.d-cel .em-paper{border-radius:0 0 22px 22px}.em-mais{display:none}.em-tb{display:none}

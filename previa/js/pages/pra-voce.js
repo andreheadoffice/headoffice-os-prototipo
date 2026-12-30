@@ -8,7 +8,7 @@ const TX={
  /* pergunta curta, contexto e o que acontece se ninguém responder; quem não tem texto próprio usa o do pedido */
  n1:{q:'Embalabem ou Caixa Forte para as embalagens de janeiro?',x:'A Caixa Forte sai 8% mais barata, mas entrega em 10 dias.',s:'Escolher o fornecedor de embalagens'},
  n2:{q:'Posso ler o CRM para montar o relatório de leads?',x:'Só leitura: a Luna não muda nada lá. Sem isso, o relatório de dezembro não sai.',s:'Liberar a leitura do CRM'},
- n3:{q:'Qual roteiro de boas-vindas a gente usa com clientes novos?',x:'Você responde uma vez e vale para todo IAgente que atende cliente novo.',s:'Escolher o roteiro de boas-vindas'},
+ n3:{q:'Qual roteiro de boas-vindas a gente usa com clientes novos?',x:'Você responde uma vez e vale para as duas.',s:'Escolher o roteiro de boas-vindas'},
  v1:{q:'Posso remarcar as consultas de sábado?',x:'A Dra. Lúcia não atende neste sábado. São 6 pacientes para avisar.',s:'Remarcar as consultas de sábado'}
 };
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -32,7 +32,7 @@ function fromTasks(o){const K=window.TKX;if(!K)return [];const S=K.S(),open=new 
 function fromRuns(){const X=window.TKX2;if(!X)return [];return X.X().ex.filter(e=>e.st==='need').map(e=>{const p=X.PR(e.pid),S_=X.SP(e),s=S_[e.at]||['Seguir'],ag=(S_.slice(0,e.at).reverse().find(z=>z[1].t==='a')||[])[1],a=(ag&&AG(ag.id))||IARA;
   return {id:'e:'+e.id,src:'run',ref:e.id,ags:[a],a,who:a.name,role:`Processo ${p.n}`,age:rel(e.t),q:e.q||`${s[0]}?`,x:e.x||e.note||'O processo parou aqui e espera você.',s:e.q||s[0],w:e.w||'',kind:'aprov',urg:1,b:/^aprovar/i.test(s[0])?[{k:'ok',l:'Aprovar',p:1,i:'check'},{k:'nao',l:'Recusar'}]:[{k:'ok',l:'Já fiz, seguir',p:1,i:'check'},{k:'nao',l:'Parar aqui'}]}})}
 function fromClients(){const C=window.CVX;if(!C)return [];const o=O();
- return C.S().list.filter(c=>c.state==='espera'&&o.clients.includes(c.n)&&/pessoa/i.test(c.why||'')).sort((a,b)=>(a.wait||a.t)-(b.wait||b.t)).map(c=>{const a=AG(c.ag)||IARA,m=c.msgs.filter(x=>x.w==='c')[0];
+ return C.S().list.filter(c=>c.state==='espera'&&o.clients.includes(c.n)&&/pessoa/i.test(c.why||'')).sort((a,b)=>(a.wait||a.t)-(b.wait||b.t)).map(c=>{const a=AG(c.ag)||IARA,m=c.msgs.filter(x=>x.w==='c').slice(-1)[0];/* 3.29 · a última fala do cliente, a que explica o pedido */
   return {id:'c:'+c.id,src:'cli',ref:c.id,ags:[],a:{name:c.n},who:c.n,role:(C.CH[c.ch]||['Canal'])[0]+(['rascunho','pausado'].includes(a.status)?'':`, com ${art(a)} ${a.name}`),age:rel(c.t),q:'Pediu para falar com uma pessoa',x:m?`“${m.x}”`:'',s:c.n+' pediu uma pessoa',w:'',kind:'cliente',cli:1,urg:2,b:[{k:'atendo',l:'Eu atendo',p:1,i:'message-circle'},{k:'ver',l:'Ver a conversa'}]}})}
 function items(){const o=O();const L=[...fromNeeds(o),...fromTasks(o),...fromRuns(),...fromClients()];return L.map((x,i)=>[x,i]).sort((a,b)=>(a[0].wait?9:a[0].urg)-(b[0].wait?9:b[0].urg)||a[1]-b[1]).map(x=>x[0])}
 const count=()=>{try{return items().length}catch(e){return (O().needs||[]).length}};
