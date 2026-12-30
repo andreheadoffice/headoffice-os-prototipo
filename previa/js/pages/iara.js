@@ -349,7 +349,7 @@ const M=el=>ms(rid(),d0().cur)[+el.dataset.i];
 Object.assign(A,{
  'chat-full'(){const id=st.chat.agent||'iara',dr=st.chat.draft;st.chat.draft='';window.__semMoldura=1;setTimeout(()=>{window.__semMoldura=0},800);vai(id,'agora',dr)},
  'cj-go'(el,e){if(e&&(e.metaKey||e.ctrlKey||e.shiftKey))return;e&&e.preventDefault();if(el.dataset.id===rid()&&!MOB())return;vai(el.dataset.id)},
- 'ix-exit'(){recPara();const id=rid(),d=B(id),s=S();s.over=false;st.pop=null;st.chat.open=true;st.chat.agent=id;st.chat.tab='atual';st.chat.draft=d.draft||'';d.draft='';d.file=null;go(s.from&&!isIx(s.from)?s.from:'inicio')},
+ 'ix-exit'(){recPara();const id=rid(),d=B(id),s=S();s.over=false;st.pop=null;st.chat.open=true;st.chat.agent=id;st.chat.tab='atual';st.chat.draft=d.draft||'';d.draft='';d.file=null;go(s.from&&!isIx(s.from)?s.from:'inicio');/* o foco volta para o botão de tela cheia da conversa pequena */const vf=n=>{const b=document.querySelector('.cbp [data-act="chat-full"]');if(b&&b.getClientRects().length)b.focus({preventScroll:true});else if(n)setTimeout(vf,120,n-1)};setTimeout(vf,60,4)},
  'ix-open'(el){const d=d0(),s=S();if(d.cur===el.dataset.id&&!MOB()&&!s.side)return;recPara();d.cur=el.dataset.id;delete d.mh;s.view='conv';s.side=false;d.file=null;paint()},
  'ix-new'(){const d=d0(),s=S();recPara();const had=st.pop;st.pop=null;d.cur='n'+Date.now();delete d.mh;s.view='conv';s.side=false;d.file=null;d.q='';had?render():paint();focusSoon('#ix-in')},
  'ix-list'(){const s=S();if(MOB())s.view='list';else s.side=!s.side;paint()},

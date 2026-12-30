@@ -4,8 +4,10 @@ html.a11y-light #lig,html.a11y-light #lig-mini{--lf:#F4F4F4;--l1:#fff;--l2:rgba(
 #lig[hidden],#lig-mini[hidden],#lig [hidden]{display:none!important}
 #lig{position:fixed;z-index:62;display:flex;flex-direction:column;background:var(--lf);overflow:hidden;outline:0;isolation:isolate;contain:layout paint}
 #lig.cheia{z-index:94}
-html.lig-aberta #bv{z-index:63}html.lig-aberta #bv:has(~#lig.cheia){z-index:95}
+html.lig-aberta #bda{z-index:63}html.lig-aberta #bda:has(~#lig.cheia){z-index:95}
 #lig button,#lig-mini button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lig .btn.p{color:var(--bg-deep,#0B0B0B);font-weight:600} /* o mesmo texto escuro dos outros botões verdes */
+html.a11y-light #lig .btn.p{color:#0B0B0B}
 #lig :focus-visible,#lig-mini :focus-visible{outline:2px solid var(--lt);outline-offset:3px}
 #lig .lig-b:focus-visible{outline:0}#lig .lig-b:focus-visible .lig-bi{outline:2px solid var(--lt);outline-offset:4px}#lig h2:focus-visible{outline:0}
 /* luz de quem fala, atrás da legenda, só com o vidro ligado */

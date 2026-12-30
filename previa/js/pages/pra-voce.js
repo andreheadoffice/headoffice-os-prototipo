@@ -39,27 +39,37 @@ const count=()=>{try{return items().length}catch(e){return (O().needs||[]).lengt
 const byAgent=id=>items().filter(x=>x.ags.some(a=>a.id===id));
 
 /* ---------- responder: muda a origem de verdade e devolve o Desfazer ---------- */
+/* o que cada decisão põe em marcha: o que dizer quando nada foi feito e o que acontece com o que já tinha sido feito */
+const EFEITO={n1:{fez:/fazer o pedido/i,nada:'Nenhum pedido foi feito.',era:'Nenhum pedido tinha sido feito.',volta:'O pedido foi cancelado.'},v1:{fez:/oferecer/i,nada:'Nenhum paciente foi avisado.',era:'Nenhum paciente tinha sido avisado.',volta:'Os pacientes já avisados receberam a correção.'},n2:{nada:'O CRM continua fechado.'},n3:{nada:'Nenhum arquivo foi enviado.'}};
+/* desfazer também é história: a linha fica na tarefa, com o que aconteceu com o que já tinha sido feito */
+const desfez=(t,ts,oq,tx)=>{const K=window.TKX,h=(t.hist||[]).slice();K.stop(t);back(t,ts);t.hist=h;K.log(t,`${oq} ${tx}`.trim())};
 const snapO=o=>structuredClone(o),back=(o,s)=>{Object.keys(o).forEach(k=>{if(!(k in s))delete o[k]});Object.assign(o,s)};
 function answerNeed(id,k,v){const o=O(),n=o.needs.find(x=>x.id===id);if(!n)return null;const i=o.needs.indexOf(n),a=AG(n.ag[0])||IARA,prev=n.ag.map(x=>AG(x)).filter(Boolean).map(x=>[x,x.status,x.unread]);
  const K=window.TKX,t=K&&K.S().list.find(z=>z.needId===id&&z.c==='voce'),ts=t&&snapO(t);
  if(k==='later'){n.wait=1;return {m:`${cap(art(a))} ${a.name} espera. Continua aqui na fila.`,keep:1,u(){n.wait=0}}}
  o.needs.splice(i,1);n.ag.forEach(x=>{const g=AG(x);if(!g)return;if(g.status==='precisa'||(g.status==='erro'&&k==='acesso'))g.status='noar';if(g.unread)g.unread=Math.max(0,g.unread-1)});
  let m='',volta=null;
- if(k==='opt'||k==='texto'){m=k==='opt'?`${v}. ${cap(art(a))} ${a.name} já segue com essa resposta.`:`Resposta enviada. ${cap(art(a))} ${a.name} já segue com ela.`;if(t)K.advance(t,k==='opt'?`Você escolheu: ${v}.`:`Você respondeu: “${v}”`,{pick:k==='opt'?v:''})}
+ const ef=EFEITO[id]||{nada:'Nada foi feito ainda.'};
+ if(k==='opt'){m=`${v}. ${cap(art(a))} ${a.name} já segue com essa resposta.`;if(t)K.advance(t,`Você escolheu: ${v}.`,{pick:v})}
+ /* resposta escrita é conversa, não ordem: quem perguntou entende e volta com isso. Nada acontece sem um sim num botão */
+ else if(k==='texto'){m=`${a.name}: “Entendi, volto com isso.” ${ef.nada}`;if(t)K.pensa(t,v,ef.nada,structuredClone(n))}
  else if(k==='acesso'){/* o acesso vale também em Conexões e na página do IAgente */const c=window.CNX&&CNX.integ(a).find(z=>z.app==='crm'&&!z.ok);if(c){c.ok=true;volta=()=>{c.ok=false}}m=`${cap(art(a))} ${a.name} agora lê o CRM e voltou ao relatório.`;if(t)K.advance(t,`Você deu acesso de leitura ao CRM.`)}
  else if(k==='pausar'){m='Rotina pausada. O relatório não sai até você reativar.';if(t){t.c='afazer';t.need='';K.log(t,'Você pausou a rotina do relatório.')}}
  else if(k==='arq'){m=`Arquivo enviado para ${n.ag.map(x=>(AG(x)||{}).name).join(', ').replace(/, ([^,]*)$/,' e $1')}.`}
- return {m,u(){if(volta)volta();o.needs.splice(Math.min(i,o.needs.length),0,n);prev.forEach(([g,s,un])=>{g.status=s;g.unread=un});if(t){K.stop(t);back(t,ts)}}}}
+ return {m,u(){if(volta)volta();o.needs.splice(Math.min(i,o.needs.length),0,n);prev.forEach(([g,s,un])=>{g.status=s;g.unread=un});if(!t)return k==='texto'?'Resposta desfeita. A pergunta voltou.':'Escolha desfeita. A pergunta voltou.';
+  const feito=ef.fez&&K.steps(t).some(x=>x.st==='ok'&&ef.fez.test(x.t)),tx=k==='texto'?'':k==='opt'?(feito?ef.volta:ef.era||''):k==='acesso'?'O acesso ao CRM foi retirado.':k==='pausar'?'A rotina voltou.':'';
+  desfez(t,ts,k==='texto'?'Você retirou a resposta.':'Você desfez a escolha.',tx);return `${k==='texto'?'Resposta retirada.':'Escolha desfeita.'} ${tx||'A pergunta voltou.'}`}}}
 function answer(id,k,v){const [s,...r]=id.split(':'),ref=r.join(':');
  if(s==='n')return answerNeed(ref,k,v);
  if(s==='t'){const K=window.TKX,t=K.T(ref);if(!t)return null;const ts=snapO(t);
-  if(k==='aprovar'){t.c='feita';K.log(t,'Você aprovou.');return {m:'Aprovado. A tarefa foi para Concluída.',u(){back(t,ts)}}}
-  if(k==='seguir'||(k==='texto'&&t.c==='voce')){K.advance(t,k==='seguir'?'Você disse que pode seguir.':`Você respondeu: “${v}”`);return {m:`${K.whoName(t.who)} voltou ao trabalho.`,u(){K.stop(t);back(t,ts)}}}
-  if(k==='resolvi'){t.c='feita';t.need='';K.log(t,'Você marcou como resolvida.');return {m:'Resolvido. A tarefa foi para Concluída.',u(){back(t,ts)}}}
-  if(k==='texto'){t.c='fazendo';K.log(t,`Você pediu uma mudança: “${v}”`);K.redo(t,v);return {m:`${K.whoName(t.who)} está mudando e avisa quando terminar.`,u(){K.stop(t);back(t,ts)}}}}
+  if(k==='aprovar'){t.c='feita';K.log(t,'Você aprovou.');return {m:'Aprovado. A tarefa foi para Concluída.',u(){desfez(t,ts,'Você desfez a aprovação.','');return 'Aprovação desfeita. Falta o seu ok de novo.'}}}
+  if(k==='seguir'){K.advance(t,'Você disse que pode seguir.');return {m:`${K.whoName(t.who)} voltou ao trabalho.`,u(){desfez(t,ts,'Você desfez o “pode seguir”.','');return 'Desfeito. A tarefa espera você de novo.'}}}
+  if(k==='texto'&&t.c==='voce'){K.pensa(t,v,'Nada foi feito ainda.');return {m:`${K.whoName(t.who)}: “Entendi, volto com isso.” Nada foi feito ainda.`,u(){desfez(t,ts,'Você retirou a resposta.','');return 'Resposta retirada. A pergunta voltou.'}}}
+  if(k==='resolvi'){t.c='feita';t.need='';K.log(t,'Você marcou como resolvida.');return {m:'Resolvido. A tarefa foi para Concluída.',u(){desfez(t,ts,'Você reabriu a tarefa.','');return 'Tarefa reaberta.'}}}
+  if(k==='texto'){t.c='fazendo';K.log(t,`Você pediu uma mudança: “${v}”`);K.redo(t,v);return {m:`${K.whoName(t.who)} está mudando e avisa quando terminar.`,u(){desfez(t,ts,'Você retirou o pedido de mudança.',(t.v||1)>(ts.v||1)?'Vale a versão de antes.':'');return 'Pedido de mudança retirado.'}}}}
  if(s==='e'){const X=window.TKX2,e=X.X().ex.find(z=>z.id===ref);if(!e)return null;const es=snapO(e),p=X.PR(e.pid);
-  if(k==='ok'){X.go(e);return {m:`Aprovado. “${p.n}” seguiu para o próximo passo.`,u(){X.halt(e);back(e,es);X.live(e)}}}
-  if(k==='nao'){e.st='err';e.hid=1;e.note='Você recusou. O processo parou aqui e nada foi enviado ao cliente.';X.live(e);return {m:`Recusado. “${p.n}” parou aqui.`,u(){back(e,es);X.live(e)}}}}
+  if(k==='ok'){X.go(e);return {m:`Aprovado. “${p.n}” seguiu para o próximo passo.`,u(){X.halt(e);back(e,es);X.live(e);return `Aprovação desfeita. “${p.n}” parou e espera você.`}}}
+  if(k==='nao'){e.st='err';e.hid=1;e.note='Você recusou. O processo parou aqui e nada foi enviado ao cliente.';X.live(e);return {m:`Recusado. “${p.n}” parou aqui.`,u(){back(e,es);X.live(e);return 'Recusa desfeita. A pergunta voltou.'}}}}
  if(s==='c'){const C=window.CVX,c=C.byId(ref);if(!c)return null;const cs=snapO(c),u=C.rmWait(c);
   if(k==='atendo'){c.state='eu';c.msgs.push({w:'s',x:'Você assumiu a conversa.',t:0});return {m:`${c.n.split(' ')[0]} está com você.`,go:['conversa-'+c.id,'Abrir a conversa'],u(){back(c,cs);u()}}}u()}
  return null}
@@ -103,8 +113,11 @@ SEARCH.push(()=>[['pra-voce','Pra você: o que espera sua decisão','hand','Pág
 function badge(){const n=count();document.querySelectorAll('.pv-bn').forEach(b=>{const o=+b.dataset.n||0;if(o===n)return;b.dataset.n=n;b.hidden=!n;b.innerHTML=`<i>${n}</i>`;b.classList.remove('dn','up');void b.offsetWidth;b.classList.add(n<o?'dn':'up')});
  document.querySelectorAll('[data-act-pv]').forEach(b=>b.setAttribute('aria-label',n?`Pra você, ${n} ${n===1?'decisão espera':'decisões esperam'}`:'Pra você, tudo em dia'))}
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a11y-rm');
-function swap(el,html){const h0=el.offsetHeight,t=document.createElement('div');t.innerHTML=html;const nw=t.firstElementChild;el.replaceWith(nw);if(window.a11yFix)a11yFix(nw);
- if(!RM()&&nw.animate){const h1=nw.offsetHeight;nw.style.overflow='clip';const a=nw.animate([{height:h0+'px'},{height:h1+'px'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'});const z=()=>{nw.style.overflow=''};a.onfinish=z;a.oncancel=z}return nw}
+/* a linha troca de tamanho na hora e quem vem embaixo desliza até o lugar: nada de caixa vazia encolhendo nem botão cortado */
+function swap(el,html){const h0=el.offsetHeight,t=document.createElement('div');t.innerHTML=html;const nw=t.firstElementChild,mv=RM()||!nw.animate?[]:abaixo(el);el.replaceWith(nw);if(window.a11yFix)a11yFix(nw);
+ if(RM()||!nw.animate)return nw;const d=h0-nw.offsetHeight;nw.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'});
+ if(d>1)mv.forEach(e=>e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:240,easing:'cubic-bezier(.32,.72,0,1)'}));return nw}
+function abaixo(el){const o=[];for(let e=el,k=0;e&&k<4&&e.id!=='main';e=e.parentElement,k++){for(let n=e.nextElementSibling;n;n=n.nextElementSibling)if(n.getBoundingClientRect().top<innerHeight*1.5&&/relative|static/.test(getComputedStyle(n).position)&&n.offsetTop>=e.offsetTop+e.offsetHeight-2)o.push(n);if(/^tk-main|pv-pg/.test(e.parentElement&&e.parentElement.className||''))break}return o}
 function patchHead(){const L=items(),n=L.length,h=document.getElementById('pv-ht');if(h){const [a,b]=headTx(n,L);h.textContent=a;document.getElementById('pv-hs').textContent=b;const e=document.getElementById('pv-e');if(e)e.innerHTML=n?'':empty()}
  badge();if(window.hmPv)hmPv()}
 const CX=()=>st.route.startsWith('tarefa-')?'tarefa':'',sync=()=>{if(window.TKX&&/^tarefas?(-|$)/.test(st.route))TKX.paint(1)};
@@ -117,7 +130,7 @@ function settle(id,res,el){const it=el&&el.__it;if(!res)return;const S=res.s;
 /* responde de qualquer tela; opt.toast mostra o aviso com Desfazer quando a lista não está à vista */
 function resolve(id,k,v){const it=items().find(x=>x.id===id);if(!it)return false;const res=answer(id,k,v);if(!res)return false;res.s=it.s;const el=document.querySelector(`#main [data-pv="${CSS.escape(id)}"]`);const u=res.u;
  if(el)settle(id,res,el);else{settle(id,res,null);if(!res.keep)toast(res.m,()=>undo(id))}return true}
-function undo(id){const f=undoOf.get(id);if(!f)return;undoOf.delete(id);f();const l=LOG();l.l=l.l.filter(x=>x.id!==id);const el=document.querySelector(`#main [data-pvd="${CSS.escape(id)}"]`),it=items().find(x=>x.id===id);
+function undo(id){const f=undoOf.get(id);if(!f)return;undoOf.delete(id);const dz=f();if(typeof dz==='string')setTimeout(()=>toast(dz),0);const l=LOG();l.l=l.l.filter(x=>x.id!==id);const el=document.querySelector(`#main [data-pvd="${CSS.escape(id)}"]`),it=items().find(x=>x.id===id);
  if(el&&it&&!el.closest('.pv-log')){const n=swap(el,row(it,CX()));patchHead();sync();if(window.__kbd)n.querySelector('.pv-bt')?.focus();const lv=document.getElementById('pv-live');if(lv)lv.textContent='Desfeito. '+it.s+' voltou para a fila.'}else{if(seq&&it&&!seq.includes(id))seq.unshift(id);render()}}
 Object.assign(A,{
  'pv-do'(el){if(performance.now()<guard)return;const id=el.dataset.id,k=el.dataset.k,it=items().find(x=>x.id===id);if(!it)return;if(k==='ver'||k==='abrir'){openSrc(it);return}
@@ -127,7 +140,9 @@ Object.assign(A,{
  'pv-txx'(el){const a=el.closest('[data-pv]'),it=items().find(x=>x.id===st.pvTx);st.pvTx=null;if(a&&it){const n=swap(a,row(it,CX()));n.querySelector('.pv-tx')?.focus()}}
 });
 FORMS['pv-send']=f=>{const i=f.querySelector('textarea'),v=i.value.trim();if(!v){i.classList.add('bad');i.setAttribute('aria-invalid','true');i.placeholder='Escreva algo antes de enviar';i.focus();return}st.pvTx=null;resolve(f.dataset.id,'texto',v)};
-window.PV={forTask,items,count,byAgent,resolve,undo,answerNeed,row,list,nTx,badge,openSrc};
+/* a pergunta voltou por outro caminho: a resposta de antes sai da lista das respondidas */
+const esquece=L=>{const l=LOG();l.l=l.l.filter(x=>!L.includes(x.id));L.forEach(id=>undoOf.delete(id))};
+window.PV={esquece,forTask,items,count,byAgent,resolve,undo,answerNeed,row,list,nTx,badge,openSrc};
 })();
 /* menu da setinha no celular: o esmaecer do fim some quando a pessoa chega na última linha */
 document.addEventListener('scroll',e=>{const p=e.target;if(p.id==='pop'&&p.classList.contains('pop-profile'))p.classList.toggle('fim',p.scrollTop+p.clientHeight>=p.scrollHeight-6)},true);

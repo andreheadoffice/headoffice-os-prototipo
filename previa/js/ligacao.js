@@ -96,14 +96,14 @@ async function diz(id,txt,k){
  if(id!=='eu'&&!tem(id))return;S.quem=id;pulou=0;S.trans.push({id,t:txt});S.falas=(S.falas||0)+1;marca();legenda(id,txt);
  const ws=[...el.querySelectorAll('.lig-tx i')],c=[...txt],v=id==='eu'?null:$(`.lig-p[data-id="${id}"] iagente-vivo`),onda=$(`.lig-p[data-id="${id}"] .lig-on`)||(id==='eu'?$('.lig-eu'):null);
  const fimT=[];let t=0;c.forEach(x=>{t+=T_(x);fimT.push(t)});const f=id==='eu'?.62:1,tot=t*f;
- if(id!=='eu')BV.fala(cor(id));voz_(id,txt);let i=0,w=-1,nv=0,ch=0;const t0=performance.now();
+ if(id!=='eu')BORDA.fala(cor(id));voz_(id,txt);let i=0,w=-1,nv=0,ch=0;const t0=performance.now();
  const wi=[];let n=0;c.forEach((x,j)=>{wi[j]=n;if(x===' ')n++});
  if(RM()){ws.forEach(x=>x.classList.add('v'));let r=0;while(r<Math.min(tot,4200)&&!pulou&&k===S.k){await dorme(120);r+=120}}
  else await new Promise(r=>{const passo=()=>{if(!S||k!==S.k||pulou){r();return}const a=(performance.now()-t0)/f;while(i<c.length&&fimT[i]<=a)i++;
    const at=Math.min(i,c.length-1);if(wi[at]!==w){for(let q=Math.max(0,w);q<=wi[at];q++)ws[q]&&ws[q].classList.add('v');w=wi[at]}
-   nv+=((i<c.length?V_(c[at]):0)-nv)*.45;if(performance.now()-ch>70){ch=performance.now();if(v&&v.nivel)v.nivel(nv<.12?0:nv*.8);BV.voz(nv);if(onda)onda.style.setProperty('--v',nv.toFixed(2));if(mini&&!mini.hidden)mini.style.setProperty('--v',nv.toFixed(2))}
+   nv+=((i<c.length?V_(c[at]):0)-nv)*.45;if(performance.now()-ch>70){ch=performance.now();if(v&&v.nivel)v.nivel(nv<.12?0:nv*.8);BORDA.voz(nv);if(onda)onda.style.setProperty('--v',nv.toFixed(2));if(mini&&!mini.hidden)mini.style.setProperty('--v',nv.toFixed(2))}
    if(i>=c.length){r();return}setTimeout(passo,34)};passo()});
- if(!S)return;ws.forEach(x=>x.classList.add('v'));if(v&&v.calar)v.calar();BV.voz(0);if(onda)onda.style.setProperty('--v',0);mini&&mini.style.setProperty('--v',0);
+ if(!S)return;ws.forEach(x=>x.classList.add('v'));if(v&&v.calar)v.calar();BORDA.voz(0);if(onda)onda.style.setProperty('--v',0);mini&&mini.style.setProperty('--v',0);
  if(k!==S.k||pulou){try{speechSynthesis.cancel()}catch(_){}}else await acabaVoz();
  if(S&&k===S.k){S.quem=null;marca()}}
 /* uma fila por vez: quem chega depois interrompe com educação */
@@ -150,10 +150,10 @@ function lugar(){if(!el||!S)return;const f=D.querySelector('.frame'),st_=D.getEl
  let r={l:0,t:sb,w:innerWidth,h:innerHeight-sb},ra='0';const cheia=MOB()||ent||!f;
  if(!cheia){const b=f.getBoundingClientRect();r={l:b.left,t:Math.max(b.top,0),w:b.width,h:Math.min(b.bottom,innerHeight)-Math.max(b.top,0)};ra=getComputedStyle(f).borderRadius}
  Object.assign(el.style,{left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px',borderRadius:ra});el.classList.toggle('cheia',cheia);
- const aberta=!S.min;BV.alvo=aberta?el:null;H.classList.toggle('lig-aberta',aberta);H.classList.toggle('lig-mini',!!S.min);
+ const aberta=!S.min;BORDA.alvo=aberta?el:null;if(aberta&&!H.classList.contains('lig-aberta'))D.dispatchEvent(new Event('mouseleave'));/* a luz do vidro que seguia o ponteiro no cartão de baixo apaga: senão sobra por cima da ligação */H.classList.toggle('lig-aberta',aberta);H.classList.toggle('lig-mini',!!S.min);
  const m=D.getElementById('main');if(m&&!cheia)m.inert=aberta;
  if(S.min){const n=D.querySelector('.bnav');const pe=(n&&n.offsetHeight?innerHeight-n.getBoundingClientRect().top:0)+'px';mini.style.setProperty('--pe',pe);H.style.setProperty('--pe',pe)}
- medeG();BV.mede()}
+ medeG();BORDA.mede()}
 /* o tamanho do retrato sai do espaço que sobra; todos do mesmo tamanho e sempre no mesmo lugar */
 function medeG(){const g=$('.lig-g');if(!g||!S)return;const n=Math.max(1,S.gente.length+(S.vem?1:0)),lm=$('.lig-m'),b={width:lm.offsetWidth,height:lm.offsetHeight};if(!b.width)return;const mob=MOB(),gap=mob?10:16,nt=$('.lig-nt'),nw=!nt.hidden&&!nt.classList.contains('gaveta')?nt.offsetWidth+20:0;
  let cols=n,rows=1;if(mob&&n>1){cols=2;rows=Math.ceil(n/2)}const W=b.width-(nw?nw+20:0)-(mob?32:64),Hh=b.height-(mob?26:12);let h=(Hh-gap*(rows-1))/rows,w=h*.84;const mw=(W-gap*(cols-1))/cols;if(w>mw){w=mw;h=Math.min(h,w/(mob?.66:.78))}h=Math.min(h,560);w=Math.min(w,h*.92);
@@ -203,20 +203,20 @@ function liga(id){id=id||'iara';const a=AG(id);if(!a)return;monta();
  if(st.pop)st.pop=null;if(st.chat&&st.chat.open&&!st.chat.dock){st.chat.open=false;render()}
  $('.lig-g').innerHTML='';$('.lig-nt ul').innerHTML='';$('.lig-nt').hidden=true;$('.lig-cb').hidden=true;$('.lig-z').hidden=true;$('.lig-tm').hidden=true;$('.lig-e').hidden=true;$('.lig-lg').innerHTML='';poe([]);el.classList.remove('acabou');
  el.hidden=false;mini.hidden=true;barra();lugar();gente();topo();if(!RM())el.animate([{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});el.focus({preventScroll:true});
- BV.fala(cor(id));bip(TOQUE);const k=++S.k;$('#lig-vivo').textContent=`Chamando ${com(a)}`;
+ BORDA.fala(cor(id));bip(TOQUE);const k=++S.k;$('#lig-vivo').textContent=`Chamando ${com(a)}`;
  dorme(RM()?900:1900).then(()=>{if(!S||k!==S.k||S.st!=='chama')return;const r=impede(a);if(r){nao(a,r);return}atende(id,1)})}
 function atende(id,primeira){S.vem=null;S.st='fala';S.gente.push(id);if(primeira)S.t0=Date.now();clearInterval(tk);tk=setInterval(()=>{if(!S||S.st!=='fala')return;const t=$('.lig-t');t.textContent=rel_(seg());if(!S.quem)miniD()},1000);
  gente();barra();bip(ENTRA);const v=$(`.lig-p[data-id="${id}"] iagente-vivo`);if(v&&v.gesto&&!RM())setTimeout(()=>v.gesto('sorriso',700),120);const k=++S.k;dorme(RM()?200:720).then(()=>{if(S&&k===S.k)toca(entra(id),k)})}
-function chama(id){if(S.vem||tem(id)||S.gente.length>=4)return;const a=AG(id),k=++S.k;S.vem=id;S.time=0;time();poe([]);gente();BV.fala(cor(id));bip(TOQUE);$('.lig-lg').className='lig-lg';$('.lig-lg').innerHTML='';$('#lig-vivo').textContent=`Chamando ${com(a)}`;
+function chama(id){if(S.vem||tem(id)||S.gente.length>=4)return;const a=AG(id),k=++S.k;S.vem=id;S.time=0;time();poe([]);gente();BORDA.fala(cor(id));bip(TOQUE);$('.lig-lg').className='lig-lg';$('.lig-lg').innerHTML='';$('#lig-vivo').textContent=`Chamando ${com(a)}`;
  dorme(RM()?700:1500).then(()=>{if(!S||S.vem!==id)return;atende(id)})}
 /* não atende: diz por quê e o que resolve */
-function nao(a,r){S.st='nao';S.vem=null;S.gente=[a.id];gente();barra();BV.cala();const z=$('.lig-z');z.hidden=false;el.classList.add('acabou');z.className='lig-z lig-nz';
+function nao(a,r){S.st='nao';S.vem=null;S.gente=[a.id];gente();barra();BORDA.cala();const z=$('.lig-z');z.hidden=false;el.classList.add('acabou');z.className='lig-z lig-nz';
  z.innerHTML=`<h2>${esc(r.t)}</h2><p>${esc(r.x)}</p><div class="lig-za">${r.tr?`<span class="lig-tr">${ic('lock','s')}Peça a um admin para liberar</span>`:`<button type="button" class="btn p" data-lig="resolve" data-id="${a.id}">${esc(r.b)}</button>`}${a.id!=='iara'?`<button type="button" class="btn s" data-lig="iara">Falar com a Iara</button>`:''}<button type="button" class="btn g" data-lig="fecha">Fechar</button></div>`;
  $('#lig-vivo').textContent=`${r.t}. ${r.x}`;lugar();z.querySelector('button').focus({preventScroll:true})}
 function encerra(){if(!S||S.st==='fim')return;const s=seg(),L=S.gente.map(AG).filter(Boolean);if(S.st==='chama'||!S.t0){fecha();return}S.k++;try{speechSynthesis.cancel()}catch(_){}bip(SAI);clearInterval(tk);S.st='fim';S.quem=null;S.vem=null;S.dur=s;
  S.tar.forEach(t=>{if(window.tkAdd)t.id=tkAdd({t:t.t,who:{t:'a',id:t.who},due:fData(plusDays(t.d)),orig:window.TK_ORI&&TK_ORI.ligacao?'ligacao':'iara',desc:`Combinado na ligação de ${fData(new Date())} com ${e(L.map(a=>a.name))}.`})});
  L.forEach(a=>{const c=convo(a.id);if(c)c.push({who:'sys',t:`Ligação de ${dur(s)}${S.comb.length?'. Combinado: '+S.comb.map(x=>x.t).join('; '):''}`})});
- BV.cala();if(S.comb.length)BV.pulso();if(S.min)abre();if(window.TKX&&/^tarefas?(-|$)/.test(st.route))render();resumo(L,s)}
+ BORDA.cala();if(S.comb.length)BORDA.pulso();if(S.min)abre();if(window.TKX&&/^tarefas?(-|$)/.test(st.route))render();resumo(L,s)}
 function resumo(L,s){el.classList.add('acabou');poe([]);barra();S.time=0;time();$('.lig-nt').hidden=true;$('.lig-cb').hidden=true;$('.lig-lg').innerHTML='';$('.lig-e').hidden=true;const z=$('.lig-z'),n=S.comb.length,t=S.tar.filter(x=>x.id);z.hidden=false;z.className='lig-z lig-rz';
  z.innerHTML=`<div class="lig-rh"><span class="lig-rf" aria-hidden="true">${L.map(a=>`<span>${foto(a,1)}</span>`).join('')}</span><p>Ligação com ${esc(e(L.map(a=>a.name)))} · ${dur(s)}</p><h2 tabindex="-1">${n?`${n===1?'Uma coisa combinada':['','','Duas','Três','Quatro','Cinco','Seis','Sete'][n]?['','','Duas','Três','Quatro','Cinco','Seis','Sete'][n]+' coisas combinadas':n+' coisas combinadas'}`:'Nada ficou combinado'}</h2></div>
  ${n?`<ul class="lig-rl">${S.comb.map(c=>`<li style="--c:${cor(c.who)}"><span class="lig-ck">${ic('check','s')}</span><span>${esc(c.t)}</span></li>`).join('')}</ul>`:'<p class="lig-rv">Quando algo ficar certo numa ligação, aparece aqui e vira tarefa para quem ficou responsável.</p>'}
@@ -224,9 +224,9 @@ function resumo(L,s){el.classList.add('acabou');poe([]);barra();S.time=0;time();
  <details class="lig-tl"><summary>${ic('message-square','s')}Ler a conversa inteira</summary><div>${S.trans.map(x=>`<p style="--c:${cor(x.id)}"><b>${esc(x.id==='eu'?'Você':AG(x.id).name)}</b>${esc(x.t)}</p>`).join('')}</div></details>
  <div class="lig-za"><button type="button" class="btn p" data-lig="fecha">Concluir</button><button type="button" class="btn s" data-lig="denovo" data-id="${L[0].id}">${ic('phone','s')}Ligar de novo</button></div>`;
  lugar();if(!RM())[...z.children].forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*50,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}));z.scrollTop=0;z.querySelector('h2').focus({preventScroll:true});$('#lig-vivo').textContent='Ligação encerrada'}
-function fecha(){if(!S)return;S.k++;clearInterval(tk);try{speechSynthesis.cancel()}catch(_){}BV.cala();BV.alvo=null;S=null;H.classList.remove('lig-aberta','lig-mini');const m=D.getElementById('main');if(m)m.inert=false;if(H.classList.contains('ent-open'))D.getElementById('root').inert=true;mini.hidden=true;const z=()=>{el.hidden=true;$('.lig-g').innerHTML=''};
+function fecha(){if(!S)return;S.k++;clearInterval(tk);try{speechSynthesis.cancel()}catch(_){}BORDA.cala();BORDA.alvo=null;S=null;H.classList.remove('lig-aberta','lig-mini');const m=D.getElementById('main');if(m)m.inert=false;if(H.classList.contains('ent-open'))D.getElementById('root').inert=true;mini.hidden=true;const z=()=>{el.hidden=true;$('.lig-g').innerHTML=''};
  if(RM()||el.hidden)z();else{const a=el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.985)'}],{duration:180,easing:'ease-in'});a.onfinish=()=>{if(!S)z()}}
- if(foco0&&foco0.isConnected)foco0.focus({preventScroll:true});BV.mede()}
+ if(foco0&&foco0.isConnected)foco0.focus({preventScroll:true});BORDA.mede()}
 function minimiza(ja){if(!S||S.min||S.st==='nao'||S.st==='fim')return;S.min=1;S.time=0;time();mini.hidden=false;mini.dataset.k='';lugar();miniD();const f=()=>{if(S&&S.min)el.hidden=true};
  if(RM()||ja)f();else{const b=mini.getBoundingClientRect(),a=el.getBoundingClientRect();el.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(${Math.max(.2,b.width/a.width)})`}],{duration:340,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=f;mini.animate([{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'none'}],{duration:320,delay:120,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'})}
  if(!ja)mini.querySelector('.lig-mo').focus({preventScroll:true})}

@@ -84,7 +84,7 @@ const log=(t,x)=>{hist(t).push([Date.now(),x])};
 const TM=new Map(),kOf=t=>O().id+':'+t.id;
 const stop=t=>{const k=kOf(t);clearTimeout(TM.get(k));TM.delete(k);t.live=0};
 /* um passo por vez, com tempo para a pessoa ver acontecer; muda só as partes da tela que mudaram */
-function run(t,first){stop(t);const of=O().id,k=kOf(t);t.live=1;const L=()=>steps(t);
+function run(t,first){stop(t);if(t.pz)return;/* parada na resposta escrita: só anda com um sim */const of=O().id,k=kOf(t);t.live=1;const L=()=>steps(t);
  const next=()=>{const n=L().find(x=>x.st==='todo');if(n){n.st='run';n.at=Date.now();sched(1900);return}
   t.live=0;TM.delete(k);t.c=t.end||'feita';if(t.c==='revisao'){t.asked=Date.now();log(t,`${whoName(t.who)} terminou e mandou para você aprovar.`)}else log(t,`${whoName(t.who)} concluiu a tarefa.`);
   if(st.office===of){const v=st.route;if(v!=='tarefa-'+t.id)toast(t.c==='revisao'?`${whoName(t.who)} terminou. Falta você aprovar.`:`${whoName(t.who)} concluiu: ${t.t}`)}};
@@ -93,7 +93,27 @@ function run(t,first){stop(t);const of=O().id,k=kOf(t);t.live=1;const L=()=>step
  if(!L().some(x=>x.st==='run'))next();else sched(first||1900)}
 /* a pessoa respondeu: o passo parado fecha com a resposta dela e o próximo começa */
 function advance(t,tx,o={}){const p=steps(t).find(x=>x.st==='wait'||x.st==='err');log(t,tx);t.need='';t.pick=o.pick||'';t.c='fazendo';if(p){p.st='ok';p.t=p.ok||p.t;p.s=tx}run(t)}
-function redo(t,v){t.end='revisao';t.steps=steps(t).filter(x=>!x.rd);t.steps.forEach(x=>x.st='ok');t.steps.push({t:'Mudar o que você pediu',s:`“${v}”`,st:'run',rd:1},{t:'Mandar de novo para você aprovar',s:'',st:'todo',rd:1});t.v=(t.v||1)+1;t.ask=v;if(t.rv2){t.rv=t.rv2;t.rv2=null}t.rvx=`Versão ${t.v}, com a mudança que você pediu.`;run(t,2600)}
+/* resposta escrita: quem perguntou entendeu e volta com isso. O trabalho fica em Fazendo, parado neste passo, até um sim num botão */
+function pensa(t,v,nada,nd){stop(t);const L=steps(t),i=L.findIndex(x=>x.st==='wait'||x.st==='err'),p=L[i];log(t,`Você respondeu: “${v}”`);log(t,`${whoName(t.who)} entendeu e vai voltar com isso. ${nada}`);
+ t.pz={need:t.need,s:p?p.s:'',st:p?p.st:'',nd:nd||null};t.need='';t.pick='';t.c='fazendo';if(p&&p.st==='wait'){p.st='ok';p.s=`Você respondeu: “${v}”`}
+ L.splice(i<0?L.length:i+1,0,{t:'Voltar com o que você pediu',s:nada,st:'run',pz:1})}
+/* a pessoa prefere decidir já: a pergunta volta como estava */
+function despensa(t){const z=t.pz,o=O(),L=steps(t),i=L.findIndex(x=>x.pz),p=L[i-1];if(!z)return;L.splice(i,1);if(p&&z.st){p.st=z.st;p.s=z.s}t.need=z.need;t.c='voce';delete t.pz;if(z.nd&&!o.needs.some(n=>n.id===z.nd.id))o.needs.unshift(z.nd);log(t,'Você quis decidir agora. A pergunta voltou.')}
+/* ---------- pedir mudança: o texto muda de verdade, com o que mudou marcado ---------- */
+const limpo=s=>s.replace(/\[\[(.*?)\|(.*?)\]\]/g,(_,o,n)=>n).replace(/ {2,}/g,' ').trim();
+/* compara palavra por palavra e marca [[antes|depois]] */
+function marca(a,b){const A_=a?a.split(' '):[],B_=b?b.split(' '):[],n=A_.length,m=B_.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=A_[i]===B_[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+ const o=[];let i=0,j=0,x=[],y=[];const f=()=>{if(x.length||y.length)o.push(`[[${x.join(' ')}|${y.join(' ')}]]`);x=[];y=[]};while(i<n||j<m){if(i<n&&j<m&&A_[i]===B_[j]){f();o.push(A_[i]);i++;j++}else if(j<m&&(i>=n||D[i][j+1]>D[i+1][j])){y.push(B_[j++])}else x.push(A_[i++])}f();return o.join(' ')}
+function reescreve(t,v){const f=norm(v),old=t.rv.map(limpo).filter(Boolean);let L=old.slice(),B=t.rvb?t.rvb.map(x=>x.slice(0,2)):null,k='';const fim=x=>{L.push(x)};
+ if(/curt|resum|menor|enxut|enxug|objetiv/.test(f)){if(t.rv2)L=t.rv2.map(limpo);else if(L.length>1){/* sai o parágrafo mais longo, nunca a abertura */const i=L.reduce((m,x,k)=>k&&x.length>(m?L[m].length:0)?k:m,0);L[i]=''}k='Ficou mais curto.'}
+ if(B&&/instagram|insta\b|rede social|redes/.test(f)&&!B.some(x=>x[0]==='Instagram')){const s=B.find(x=>x[0]==='Site'),n=s?Math.max(1,Math.round(s[1]*.3)):3;if(s)s[1]-=n;B.push(['Instagram',n,1]);fim(`Do Instagram vieram ${n} contatos. Antes, eles estavam somados com os do site.`);k='Os contatos do Instagram agora aparecem separados.'}
+ if(B&&/anterior|novembro|compar|mes passado/.test(f)){const n=B.reduce((s,x)=>s+x[1],0);fim(`No mês anterior foram ${n-8} contatos. Este mês teve 8 a mais.`);k=k||'Entrou a comparação com o mês anterior.'}
+ if(!B&&/preco|valor|quanto|custa/.test(f)){fim('No atacado, o cento da coxinha sai por R$ 98.');k=k||'Entrou o preço.'}
+ if(!B&&/prazo|data|dia\b|entrega/.test(f)){fim('A gente precisa de 5 dias para preparar.');k=k||'Entrou o prazo.'}
+ if(/formal|seri|profission/.test(f)&&!/inform|menos formal/.test(f)){L=L.map(x=>x.replace(/^Oi!/,'Olá!').replace(/\bpra\b/g,'para').replace('Me diga','Informe').replace(/\bvocês\b/g,'a sua equipe'));k=k||'Ficou mais formal.'}
+ if(L.join('|')===old.join('|')&&!(B&&B.some(x=>x[2]))){fim(`${B?'Observação':'Obs.'}: ${v.charAt(0).toLowerCase()+v.slice(1).replace(/[.\s]+$/,'')}.`);k='O seu pedido entrou no fim, para você conferir.'}
+ const N=Math.max(old.length,L.length);t.rv=[...Array(N)].map((_,i)=>marca(old[i]||'',L[i]||''));if(B)t.rvb=B;t.rv2=null;t.dif=1;return k}
+function redo(t,v){t.end='revisao';t.steps=steps(t).filter(x=>!x.rd);t.steps.forEach(x=>x.st='ok');t.steps.push({t:'Mudar o que você pediu',s:`“${v}”`,st:'run',rd:1},{t:'Mandar de novo para você aprovar',s:'',st:'todo',rd:1});t.v=(t.v||1)+1;t.ask=v;const k=t.rv?reescreve(t,v):'';t.rvx=t.rv?`Versão ${t.v}. ${k} O que mudou está marcado.`:`Versão ${t.v}, com a mudança que você pediu.`;run(t,2600)}
 /* conversa que ficou no meio (recarregou a página): continua de onde parou */
 const wake=()=>S().list.forEach(t=>{if(t.live&&!TM.has(kOf(t)))run(t)});
 
@@ -202,12 +222,12 @@ function nextB(t){if(!can('responder'))return '';const b=(k,l,i,p)=>`<button cla
 const hdHtml=t=>{const ed=can('responder');return `<div class="tk-hl"><h1 ${ed?`class="tk-ed"`:''}>${st.tkEd==='t'?`<form data-form="tk-ttl" data-id="${t.id}"><label class="sr" for="tk-ti">Título da tarefa</label><textarea class="tk-ti" id="tk-ti" rows="1" maxlength="120">${esc(t.t)}</textarea></form>`:ed?`<button type="button" data-act="tk-ed" data-k="t" data-fk="tt" aria-label="Editar o título: ${esc(t.t)}">${esc(t.t)}<span aria-hidden="true">${ic('pencil','s')}</span></button>`:esc(t.t)}</h1></div><div class="tk-ha">${nextB(t)}<button class="iconbtn" data-act="tk-copy" data-id="${t.id}" aria-label="Copiar link" data-tip="Copiar link">${ic('link','s')}</button><button class="iconbtn" data-act="pop" data-pop="tk-more" data-id="${t.id}" aria-label="Mais ações" data-tip="Mais ações">${ic('ellipsis','s')}</button></div>`};
 /* o texto que espera aprovação, com o que mudou marcado */
 const txHtml=t=>{if(!t.rv||!['revisao','feita'].includes(t.c))return '';const mk=t.rv.some(p=>p.includes('[[')),on=mk&&t.dif!==0&&t.c==='revisao',a=AG(t.who.id)||IARA;
- const p=s=>esc(s).replace(/\[\[(.*?)\|(.*?)\]\]/g,(_,o,n)=>on?`<del>${o}</del> <ins>${n}</ins>`:n);
- return `<section class="tk-doc" aria-label="Texto para aprovar"><header>${face(a,24)}<b>${t.v>1?`Versão ${t.v}`:`O que ${art(a)} ${esc(a.name)} escreveu`}</b>${mk&&t.c==='revisao'?`<button class="tk-lk" data-act="tk-dif" data-id="${t.id}" aria-pressed="${on}" data-fk="df">${on?'Ver como vai ficar':'Ver o que mudou'}</button>`:''}</header>${t.ask&&t.c==='revisao'?`<p class="tk-askd">Você pediu: “${esc(t.ask)}”</p>`:''}${t.rvb?`<ul class="tk-br" aria-label="Contatos por origem">${t.rvb.map(([l,n])=>`<li><span>${esc(l)}</span><i style="--n:${n/Math.max(...t.rvb.map(z=>z[1]))*100}%"></i><b class="num">${n}</b></li>`).join('')}</ul>`:''}${t.rv.map(x=>`<p>${p(x)}</p>`).join('')}</section>`};
+ const p=s=>esc(s).replace(/\[\[(.*?)\|(.*?)\]\]/g,(_,o,n)=>on?`${o?`<del>${o}</del>`:''}${o&&n?' ':''}${n?`<ins>${n}</ins>`:''}`:n);
+ return `<section class="tk-doc" aria-label="Texto para aprovar"><header>${face(a,24)}<b>${t.v>1?`Versão ${t.v}`:`O que ${art(a)} ${esc(a.name)} escreveu`}</b>${mk&&t.c==='revisao'?`<button class="tk-lk" data-act="tk-dif" data-id="${t.id}" aria-pressed="${on}" data-fk="df">${on?'Ver como vai ficar':'Ver o que mudou'}</button>`:''}</header>${t.ask&&t.c==='revisao'?`<p class="tk-askd">Você pediu: “${esc(t.ask)}”</p>`:''}${t.rvb?`<ul class="tk-br" aria-label="Contatos por origem">${t.rvb.map(([l,n,nv])=>`<li${nv&&on?' class="nv"':''}><span>${esc(l)}</span><i style="--n:${n/Math.max(...t.rvb.map(z=>z[1]))*100}%"></i><b class="num">${n}</b></li>`).join('')}</ul>`:''}${t.rv.map(p).filter(x=>x.trim()).map(x=>`<p>${x}</p>`).join('')}</section>`};
 const SI={ok:'check',run:'loader-circle',wait:'hand',err:'circle-x',todo:''};
 const iaHtml=t=>{if(!isA(t))return '';const a=AG(t.who.id)||IARA,L=steps(t),n=nOk(t);const off=['rascunho','pausado'].includes(a.status)&&t.c!=='feita';
  return `<section class="tk-ia" aria-label="Passos ${a.pron==='ela'?'da':'do'} ${esc(a.name)}"><header>${face(a,36)}<div><h2>${t.c==='afazer'?`O que ${art(a)} ${esc(a.name)} vai fazer`:t.live?`${cap(art(a))} ${esc(a.name)} está trabalhando`:`O que ${art(a)} ${esc(a.name)} fez`}</h2><p class="num">${n} de ${L.length} passos</p></div></header>${off?`<p class="tk-off">${ic('pause','s')}${a.status==='rascunho'?`${cap(art(a))} ${esc(a.name)} ainda é rascunho.`:`${cap(art(a))} ${esc(a.name)} está fora do ar.`} <a href="#agente-${a.id}">Colocar no ar</a></p>`:''}
- <ol>${L.map(x=>`<li class="${x.st}"><span class="d" aria-hidden="true">${SI[x.st]?ic(SI[x.st],'s'):''}</span><div><b>${esc(x.t)}</b>${x.st==='todo'?'':x.st==='run'?`<p>Fazendo agora</p>`:x.s?`<p>${esc(txS(x.s,t))}</p>`:''}</div></li>`).join('')}</ol></section>`};
+ <ol>${L.map(x=>`<li class="${x.st}"><span class="d" aria-hidden="true">${SI[x.st]?ic(SI[x.st],'s'):''}</span><div><b>${esc(x.t)}</b>${x.st==='todo'?'':x.pz?`<p>${esc(x.s)}${can('responder')?` <button type="button" class="tk-lk" data-act="tk-pz" data-id="${t.id}" data-fk="pz">Decidir agora</button>`:''}</p>`:x.st==='run'?`<p>Fazendo agora</p>`:x.s?`<p>${esc(txS(x.s,t))}</p>`:''}</div></li>`).join('')}</ol></section>`};
 const wh=d=>{const x=new Date(d);return dDiff(x,today())===0?`Hoje, ${fHora(x)}`:dDiff(x,today())===-1?`Ontem, ${fHora(x)}`:fData(x)};
 const hiHtml=t=>{const L=[...hist(t).map(([d,x])=>({d:+new Date(d),x})),...t.cm.map((c,i)=>({d:c.d,x:c.x,me:1,i}))].sort((a,b)=>a.d-b.d);return `<ol class="tk-hist">${L.map(e=>`<li class="${e.me?'me':''}">${e.me?`<b>Você</b> <q>${esc(e.x)}</q>`:esc(e.x)}<span class="num">${wh(e.d)}</span></li>`).join('')}</ol>`};
 const dsHtml=t=>st.tkEd==='d'?`<form data-form="tk-dsc" data-id="${t.id}"><label class="sr" for="tk-di">Descrição</label><textarea class="inp" id="tk-di" rows="3" placeholder="Contexto, links e como saber que está pronta">${esc(t.desc)}</textarea><div class="tk-fa"><button type="button" class="btn g sm" data-act="tk-edx">Cancelar</button><button class="btn p sm" type="submit">Salvar</button></div></form>`:can('responder')?`<button type="button" class="tk-dsb ${t.desc?'':'no'}" data-act="tk-ed" data-k="d" data-fk="ds" aria-label="${t.desc?'Editar a descrição':'Escrever uma descrição'}">${esc(t.desc)||'Escrever uma descrição'}</button>`:`<p class="tk-dsb">${esc(t.desc)||'Sem descrição.'}</p>`;
@@ -278,6 +298,7 @@ Object.assign(A,{
  'tk-next'(el){move(el.dataset.id,el.dataset.k)},
  'tk-ed'(el){st.tkEd=el.dataset.k;paint();const i=V(st.tkEd==='t'?'tk-ti':'tk-di');if(i){i.focus();grow(i);const n=i.value.length;i.setSelectionRange(n,n)}},
  'tk-edx'(){const k=st.tkEd;st.tkEd=null;paint();document.querySelector(`[data-fk="${k==='t'?'tt':'ds'}"]`)?.focus()},
+ 'tk-pz'(el){const t=T(el.dataset.id);if(!t||!t.pz)return;const nid=t.needId;despensa(t);if(window.PV){PV.esquece(['n:'+nid,'t:'+t.id]);PV.badge()}paint(1);const b=document.querySelector('#tk-ask .pv-bt');if(b)b.focus({preventScroll:true})},
  'tk-dif'(el){const t=T(el.dataset.id);t.dif=t.dif===0?1:0;paint()},
  'tk-new'(){openDrawer({k:'tk-new'});focusSoon('#tn-t')},
  'tn-dq'(el){const i=V('tn-d');i.value=el.dataset.v;i.classList.remove('bad');i.removeAttribute('aria-invalid');V('tn-de')?.remove();el.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===el)))},
@@ -341,7 +362,7 @@ document.addEventListener('pointermove',e=>{if(!pl)return;if(!pl.b.isConnected){
 const plEnd=ok=>{if(!pl)return;const p=pl;pl=null;p.tp.remove();p.b.classList.remove('pull');if(ok&&p.n)setDue(p.t,p.to);else p.b.style.width=p.w+'px'};
 document.addEventListener('pointerup',()=>plEnd(1));document.addEventListener('pointercancel',()=>plEnd(0));
 
-window.TKX={S,T,needMe,whoName,whoFace,late,colN,parseD,advance,log,stop,redo,run,paint,steps,gl,dueW,move,calHtml,SEEDS};
+window.TKX={pensa,despensa,S,T,needMe,whoName,whoFace,late,colN,parseD,advance,log,stop,redo,run,paint,steps,gl,dueW,move,calHtml,SEEDS};
 /* ---------- Pedir à Iara: a frase da pessoa vira tarefa de verdade, com responsável e prazo ---------- */
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();/* mesmo tamanho da frase, para cortar pelos índices */
 const FD=s=>[...s].map(c=>fold(c)[0]||c).join('');

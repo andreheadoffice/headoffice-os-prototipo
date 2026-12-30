@@ -525,6 +525,12 @@ html.a11y-light .phx[data-phx=tarefas] .phx-tabs a[aria-current=page]{background
 .tk-br li{display:grid;grid-template-columns:minmax(76px,max-content) 1fr;align-items:center;gap:12px;font-size:14px;position:relative;padding-right:40px}
 .tk-br i{height:10px;border-radius:99px;width:var(--n);background:var(--area-4);min-width:10px}
 .tk-br b{position:absolute;right:0;font-weight:500}
+.tk-br li.nv span{color:var(--ok-ink)}.tk-br li.nv i{animation:tkNv .5s cubic-bezier(.32,.72,0,1)}
+@keyframes tkNv{from{width:10px}}
+.tk-ia li p .tk-lk{margin:0 0 0 6px;padding:0;min-height:0;display:inline;font-size:inherit;color:var(--t1)}
+/* aviso de versão nova: acima da barra do celular, com os botões inteiros */
+@media(max-width:767px){#ho-upd{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important;border-radius:20px!important;padding:8px 8px 8px 16px!important}#ho-upd button{min-height:44px}.tk-ia li p .tk-lk{padding:12px 0}}
+@media(prefers-reduced-motion:reduce){.tk-br li.nv i{animation:none}}html.a11y-rm .tk-br li.nv i{animation:none}
 .frame:has(.phx[data-phx=tarefas]){scrollbar-gutter:stable}
 
 /* ================= celular ================= */
@@ -649,3 +655,5 @@ html.a11y-light :is(.au-pb,.au-av:not(.ok),.au-w,.b1-note.warn,.ag-ready li a,.d
 html.a11y-light .ag-ready li a:hover{background:#EAEAEA!important}
 html.a11y-light :is(.tk-ia li.wait .d,.tk-ia li.need .d){background:#F0F0F0!important}
 html.a11y-light .os-ts.no{background:#FFF0B3!important;color:#6B4E00!important}
+/* 3.30-p1.1 · no celular, item de lista que leva a outro lugar (ícone, texto e seta): a seta fica à direita, centrada, como no computador */
+@media(max-width:767px){.list .li:has(>svg:last-child:nth-child(3)){display:flex!important;flex-wrap:nowrap!important;align-items:center}.list .li:has(>svg:last-child:nth-child(3))>svg:last-child{margin-left:0!important;flex:none;align-self:center}.list .li:has(>svg:last-child:nth-child(3))>div:nth-child(2){flex:1 1 0!important;min-width:0}}

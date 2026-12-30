@@ -122,7 +122,10 @@ const ALL=()=>{const s=S();return [...s.sys,...s.bases]};
 const BS=id=>ALL().find(b=>b.id===id);
 const TB=b=>{const s=S();return b.tables.find(t=>t.id===s.tbl[b.id])||b.tables[0]};
 const VW=t=>t.views.find(v=>v.id===t.view)||t.views[0];
-function dbSnap(t){const s=S();s.undo.push({t,cols:clone(t.cols),rows:clone(t.rows)});if(s.undo.length>30)s.undo.shift();s.redo=[]}
+/* 3.30-p1.1 · o Desfazer guarda de qual base e tabela é, além do conteúdo anterior: depois de atualizar a página, a tabela guardada vira uma cópia e o Desfazer precisa achar a de verdade */
+const dbOnde=t=>{for(const b of ALL())if((b.tables||[]).includes(t))return {b:b.id,i:t.id};return null};
+const dbAcha=u=>{if(!u||!u.t)return null;for(const b of ALL())if((b.tables||[]).includes(u.t))return u.t;const o=u.o||{};const b=o.b!=null&&BS(o.b);const t=b&&b.tables.find(x=>x.id===(o.i!=null?o.i:u.t.id));return t||null};
+function dbSnap(t){const s=S();s.undo.push({t,o:dbOnde(t),cols:clone(t.cols),rows:clone(t.rows)});if(s.undo.length>30)s.undo.shift();s.redo=[]}
 const RH={b:30,m:38,a:56};
 const canEdit=()=>can('editar')&&!S().as;
 const asv=t=>{const b=ALL().find(x=>x.tables.includes(t));return S().as&&b&&window.dbAsv?dbAsv(b,t):null};
@@ -270,8 +273,8 @@ Object.assign(A,{
  'db-setopt'(el){const t=curT();dbSnap(t);t.rows[+el.dataset.r][+el.dataset.c]=el.dataset.v;rr();toast('Salvo',desf)},
  'db-selclear'(){S().sel=[];render()},
  'db-seldel'(){const s=S(),t=curT(),idx=[...s.sel].sort((a,b)=>b-a);confirmBox({t:`Excluir ${idx.length} ${idx.length>1?'linhas':'linha'}?`,body:'Os IAgentes deixam de ver estas linhas. Dá para desfazer logo depois.',ok:'Excluir',danger:1},()=>{dbSnap(t);idx.forEach(i=>t.rows.splice(i,1));s.sel=[];s.fresh=null;s.imp=null;s.bad={};render();toast(`${idx.length} ${idx.length>1?'linhas excluídas':'linha excluída'}`,()=>A['db-undo']())})},
- 'db-undo'(){const s=S(),u=s.undo.pop();if(!u)return;s.redo.push({t:u.t,cols:clone(u.t.cols),rows:clone(u.t.rows)});u.t.cols=u.cols;u.t.rows=u.rows;s.bad={};s.fresh=null;s.imp=null;s.sel=[];render()},
- 'db-redo'(){const s=S(),u=s.redo.pop();if(!u)return;s.undo.push({t:u.t,cols:clone(u.t.cols),rows:clone(u.t.rows)});u.t.cols=u.cols;u.t.rows=u.rows;s.bad={};s.fresh=null;s.sel=[];render()},
+ 'db-undo'(){const s=S(),u=s.undo.pop();if(!u)return;const t=dbAcha(u);if(!t){render();return}u.t=t;s.redo.push({t,o:dbOnde(t),cols:clone(t.cols),rows:clone(t.rows)});t.cols=u.cols;t.rows=u.rows;s.bad={};s.fresh=null;s.imp=null;s.sel=[];render()},
+ 'db-redo'(){const s=S(),u=s.redo.pop();if(!u)return;const t=dbAcha(u);if(!t){render();return}u.t=t;s.undo.push({t,o:dbOnde(t),cols:clone(t.cols),rows:clone(t.rows)});t.cols=u.cols;t.rows=u.rows;s.bad={};s.fresh=null;s.sel=[];render()},
  'db-rh'(el){VW(curT()).rh=el.dataset.k;rr()},
  'db-frm'(el){VW(curT()).f.splice(+el.dataset.i,1);render()},
  'db-fclear'(){VW(curT()).f=[];rr()},
