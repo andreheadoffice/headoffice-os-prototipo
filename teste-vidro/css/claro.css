@@ -6,19 +6,19 @@
    Referências e o que cada uma ensina: acertos/vidro-claro/referencias/ */
 html.lg{--vt-h:64px;--vt-g:10px}
 html.lg.a11y-light{
- --vc-f:blur(7px) saturate(2.1) contrast(.75) brightness(1.2);
- --vc-c:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.1) 34%,rgba(255,255,255,0) 60%,rgba(255,255,255,.34)),rgba(250,250,250,.5);
+ --vc-f:blur(7px) saturate(1.6) contrast(.75) brightness(1.2);
+ --vc-c:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.1) 34%,rgba(255,255,255,0) 60%,rgba(255,255,255,.34)),rgba(250,250,250,var(--vc-a,.5));
  --vc-aro:inset 0 0 0 .5px rgba(255,255,255,.9),inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgba(255,255,255,.9),inset 0 -7px 12px -9px rgba(20,20,20,.22),inset 0 7px 12px -9px rgba(255,255,255,.9);
  --vc-som:0 0 0 .5px rgba(20,20,20,.16),0 1px 3px rgba(20,20,20,.08),0 16px 32px -14px rgba(20,20,20,.38)}
 html.lg:not(.a11y-light){
  --vc-f:blur(9px) saturate(1.9) contrast(.8) brightness(.55);
- --vc-c:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 40%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.09)),rgba(20,20,21,.5);
+ --vc-c:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 40%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.09)),rgba(20,20,21,var(--vc-a,.5));
  --vc-aro:var(--lq-rimv);--vc-som:0 18px 40px -16px rgba(0,0,0,.7)}
 /* peça: corpo no ::before, beirada de lente no ::after. O corpo não fica no próprio elemento porque desfoque dentro de desfoque só vê o de fora */
 html.lg.lg.lg .top{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:var(--vc-som)!important;isolation:auto}
 html.lg.lg.lg .top::before,html.lg.lg.lg .top::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:-1}
 html.lg.lg.lg .top::before{background:var(--vc-c);-webkit-backdrop-filter:var(--vc-f);backdrop-filter:var(--vc-f)}
-html.lg.lg.lg .top::after{padding:6px;box-shadow:var(--vc-aro);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);-webkit-backdrop-filter:blur(1px) saturate(2) brightness(1.18);backdrop-filter:blur(1px) saturate(2) brightness(1.18)}
+html.lg.lg.lg .top::after{padding:6px;box-shadow:var(--vc-aro);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);-webkit-backdrop-filter:blur(1px) saturate(1.5) brightness(1.18);backdrop-filter:blur(1px) saturate(1.5) brightness(1.18)}
 html.lg:not(.a11y-light).lg.lg .top::after{-webkit-backdrop-filter:blur(1.5px) saturate(2) brightness(1.4);backdrop-filter:blur(1.5px) saturate(2) brightness(1.4)}
 html.lg.a11y-light.lg.lg :is(.cb-col){background:var(--vc-c)!important;-webkit-backdrop-filter:var(--vc-f)!important;backdrop-filter:var(--vc-f)!important;box-shadow:var(--vc-aro),var(--vc-som)!important}
 /* aviso: gota de vidro escuro */
@@ -30,7 +30,7 @@ html.lg.a11y-light.lg.lg :is(.seg,.b1-seg,.cf-seg){background:rgba(20,20,20,.055
 @media(max-width:767px){
  html.lg.lg.lg .bnav{box-shadow:var(--vc-som)!important}
  html.lg.lg.lg .bnav::before{background:var(--vc-c)!important;-webkit-backdrop-filter:var(--vc-f)!important;backdrop-filter:var(--vc-f)!important}
- html.lg.a11y-light.lg.lg .bnav::after{box-shadow:var(--vc-aro);-webkit-backdrop-filter:blur(1px) saturate(2) brightness(1.18);backdrop-filter:blur(1px) saturate(2) brightness(1.18)}
+ html.lg.a11y-light.lg.lg .bnav::after{box-shadow:var(--vc-aro);-webkit-backdrop-filter:blur(1px) saturate(1.5) brightness(1.18);backdrop-filter:blur(1px) saturate(1.5) brightness(1.18)}
  /* a folha passa por baixo da barra do topo: o rolo começa no alto, e a folha (cor lisa, cantos redondos) rola junto com o conteúdo.
     Parado, atrás da barra está o degradê do escritório; rolando, passa o conteúdo. O respiro do topo empurra também tudo o que é preso (sticky) */
  html.lg.lg.lg .app .top{margin:6px 8px 2px;z-index:50}

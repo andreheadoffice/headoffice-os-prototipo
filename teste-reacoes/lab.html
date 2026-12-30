@@ -5,6 +5,7 @@
 /* Só para conferência, com dados fictícios. Nada que venha do endereço é executado.
    ?cena=boa|obrigado|pedido|reclama · &t=0,50,100 (um instante por coluna) ou &filme=1 · &antes=n (cenas anteriores na mesma conversa)
    &tema=claro &vidro=1 ou &modos=1 (as quatro combinações lado a lado) · &w &h &z &col · &rota=iara · &acao=nome &t2=ms · &abre=nome
+   &vivo=1 (tempo de verdade, sem relógio) &sombra=1 (leitura curta) &auto=0 (só a tecla n anda)
    Cada foto (ou a tecla n) anda para os instantes seguintes. */
 const P=new URLSearchParams(location.search),num=(k,d)=>+P.get(k)||d,W=num('w',393),H=num('h',852),Z=num('z',1.16),C=num('col',4),MO=P.get('modos')==='1';
 const ORD=['boa','obrigado','pedido','reclama'],TXT={boa:'Estou frlizzz',obrigado:'vlw',pedido:'O que precisa de mim?',reclama:'deu erro de novo',riso:'kkkkk',elogio:'amei, ficou lindo',desabafo:'que dia pesado',ok:'ok',oi:'oi, tudo bem?',estoque:'O que está acabando no estoque?',poema:'escreve um poema sobre o mar'};
@@ -21,19 +22,20 @@ const AC={
 const ac=k=>Object.prototype.hasOwnProperty.call(AC,P.get(k)||'')?AC[P.get(k)]:null;
 const S=(a,b,p)=>{const l=[];for(let x=a;x<=b;x+=p)l.push(x);return l},MANDA=[-1,30,70,115,165,220,290,360],VISTO=[500,540,590,660],RX=[915,950,985,1020,1060,1105,1155,1210,1280,1345],CH=t=>[25,65,110,160,215,275,340].map(x=>t+x);
 const FILME={boa:[...MANDA,...VISTO,...RX,1375,1430,...S(1520,1980,115),2025,2080,...S(2170,2740,115),...CH(2756),4600],obrigado:[...MANDA,...VISTO,...RX,3000],pedido:[...MANDA,...VISTO,975,1030,...S(1120,1580,115),1625,1680,...S(1770,2380,115),2425,2480,...S(2570,3930,115),...CH(3950),6000],reclama:[...MANDA,...VISTO,975,1030,...S(1120,1580,115),1625,1680,...S(1770,2620,115),...CH(2635),4800]};
-const cena=P.get('cena')||'',txt=TXT[cena]||'',ts=P.get('filme')&&FILME[cena]?FILME[cena]:(P.get('t')||'0,400,900,1500').split(',').map(Number),antes=ORD.slice(0,num('antes',0)).map(k=>TXT[k]),N=MO?1:C,F=[];let bloco=num('bloco',0),ok=0;
+const cena=P.get('cena')||'',txt=TXT[cena]||'',ts=P.get('filme')&&FILME[cena]?FILME[cena]:(P.get('t')||'0,400,900,1500').split(',').map(Number),antes=ORD.slice(0,num('antes',0)).map(k=>TXT[k]),N=MO?1:C,F=[],VIVO=P.get('vivo')==='1';let bloco=num('bloco',0),ok=0;
 const g=document.getElementById('g'),s=document.getElementById('s'),w=ms=>new Promise(r=>setTimeout(r,ms)),modo=i=>MO?[i>1,i%2]:[P.get('tema')==='claro',P.get('vidro')==='1'];
-for(let i=0;i<(MO?4:C);i++){const c=document.createElement('div');c.className='c';c.style.width=Math.round(W*Z)+'px';c.style.height=Math.round(H*Z)+'px';const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.width=W;f.height=H;f.style.transform=`scale(${Z})`;f.src=`lab-app.html?relogio=1${modo(i)[0]?'&tema=claro':''}${W<768?'&toque=1':''}&emoji=fluent#${encodeURIComponent(P.get('rota')||'iara')}`;c.append(f);g.append(c);F.push(f)}
+for(let i=0;i<(MO?4:C);i++){const c=document.createElement('div');c.className='c';c.style.width=Math.round(W*Z)+'px';c.style.height=Math.round(H*Z)+'px';const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.width=W;f.height=H;f.style.transform=`scale(${Z})`;f.src=`lab-app.html?relogio=1${modo(i)[0]?'&tema=claro':''}${modo(i)[1]?'&vidro=1':''}${W<768?'&toque=1':''}&emoji=fluent#${encodeURIComponent(P.get('rota')||'iara')}`;(P.get('sombra')==='1'?c.attachShadow({mode:'closed'}):c).append(f);g.append(c);F.push(f)}
 const ev=(f,x)=>f.contentWindow.eval(x),L=f=>f.contentWindow.LAB;
 async function prepara(){await Promise.all(F.map(f=>new Promise(r=>{f.onload=r;setTimeout(r,20000)})));await w(1800);
  F.forEach((f,i)=>ev(f,`if(!!st.glass!==${!!modo(i)[1]})A.glass();if(window.LABTOQUE)LABTOQUE();st.toasts=[];render()`));
  if(ac('abre'))F.forEach(f=>ev(f,ac('abre')));await w(1200);
+ if(VIVO){if(txt)F.forEach(f=>ev(f,`CHATV.B(CHATV.rid()).draft=${JSON.stringify(txt)};CHATV.paint({end:1});FORMS['ix-send']()`));s.textContent=document.title='ao vivo';return}
  F.forEach(f=>{L(f).para();ev(f,`document.querySelectorAll('.toast,.toasts').forEach(e=>e.remove())`);let v=0;for(const a of antes){L(f).vai(v);ev(f,`A['ix-sug']({dataset:{t:${JSON.stringify(a)}}})`);v+=7000;L(f).vai(v)}
   if(txt){ev(f,`CHATV.B(CHATV.rid()).draft=${JSON.stringify(txt)};CHATV.paint({end:1})`);L(f).vai(v+=500)}f.z0=v});await mostra();ok=1}
-async function mostra(){F.forEach((f,i)=>{const t=ts[bloco*N+(MO?0:i)];if(t==null){f.style.visibility='hidden';return}if(txt&&!f.foi&&t>=0){f.foi=1;ev(f,`FORMS['ix-send']()`)}if(ac('acao')&&!f.j2&&t>=num('t2',0)){L(f).vai(f.z0+num('t2',0));f.j2=1;ev(f,ac('acao'))}if(t>=0)L(f).vai(f.z0+t)});await w(200);s.textContent=document.title=`pronto ${bloco} de ${Math.ceil(ts.length/N)-1}`}
+async function mostra(){F.forEach(f=>L(f).liga(1));F.forEach((f,i)=>{const t=ts[bloco*N+(MO?0:i)];if(t==null){f.style.visibility='hidden';return}if(txt&&!f.foi&&t>=0){f.foi=1;ev(f,`FORMS['ix-send']()`)}if(ac('acao')&&!f.j2&&t>=num('t2',0)){L(f).vai(f.z0+num('t2',0));f.j2=1;ev(f,ac('acao'))}if(t>=0)L(f).vai(f.z0+t)});await w(60);F.forEach(f=>L(f).liga(0));await w(140);s.textContent=document.title=`pronto ${bloco} de ${Math.ceil(ts.length/N)-1}`}
 let anda=0;async function prox(){if(!ok||anda)return;anda=1;bloco++;await mostra();anda=0}
 addEventListener('keydown',e=>{if(e.key==='n')prox()});
 /* a foto põe um estilo na página e tira logo depois: quando ele sai, anda sozinho */
-let v=0;new MutationObserver(l=>{for(const m of l){for(const n of m.addedNodes)if(n.nodeName==='STYLE')v=1;for(const n of m.removedNodes)if(n.nodeName==='STYLE'&&v){v=0;setTimeout(prox,30)}}}).observe(document,{childList:true,subtree:true});
+let v=0;new MutationObserver(l=>{for(const m of l){for(const n of m.addedNodes)if(n.nodeName==='STYLE')v=1;for(const n of m.removedNodes)if(n.nodeName==='STYLE'&&v&&P.get('auto')!=='0'){v=0;setTimeout(prox,30)}}}).observe(document,{childList:true,subtree:true});
 prepara().catch(e=>{s.textContent=document.title='erro '+e.message});
 </script>

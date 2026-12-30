@@ -193,7 +193,7 @@ function bottomnav(){
  </nav>`
 }
 /* 3.29 · a prévia (pasta /previa/) mostra o número da versão na faixa; a raiz não mostra */
-const HO_V='3.30-tv2',HO_PREV=/\/(previa|teste-[a-z-]+)\//.test(location.pathname),HO_TESTE=/\/teste-[a-z-]+\//.test(location.pathname);
+const HO_V='3.30-tv7',HO_PREV=/\/(previa|teste-[a-z-]+)\//.test(location.pathname),HO_TESTE=/\/teste-[a-z-]+\//.test(location.pathname);
 function stripHtml(){
  return `<span class="sp-t"><b>Protótipo<span class="sp-l"> navegável</span></b><span class="sp-l"> · dados fictícios</span>${HO_PREV?`<span class="sp-v num"> · ${HO_TESTE?'teste':'prévia'} ${HO_V}</span>`:''}</span>
  <button type="button" data-act="roteiro" aria-label="Roteiro de teste">${ic('route','s')}<span class="sp-l">Roteiro de teste</span><span class="sp-s">Roteiro</span></button>

@@ -231,7 +231,7 @@ function marca(x,jump){const r=x.querySelector('.cj-rail'),m=r&&r.querySelector(
  if(r.scrollHeight>r.clientHeight+1&&(f.offsetTop<r.scrollTop||f.offsetTop+f.offsetHeight>r.scrollTop+r.clientHeight))r.scrollTo({top:f.offsetTop-24,behavior:jump||RM()?'auto':'smooth'})}
 function campo(){const d=rid()&&AG(rid())?B(rid()):null;if(!d)return;const t=$('ix-in');if(t&&t.value!==(d.draft||''))t.value=d.draft||'';const q=$('ix-q');if(q&&q.value!==(d.q||''))q.value=d.q||'';if(t)alto(t);const e=$('ix-ed');if(e)alto(e)}
 /* medir o campo encolhe ele por um instante, a conversa cresce, e o navegador corta a rolagem de quem está no fim: guarda e devolve */
-function alto(t){if(!t.scrollHeight)return;const s=$('ixs'),y=s?s.scrollTop:0;t.style.height='auto';t.style.height=Math.min(t.id==='ix-ed'?320:180,t.scrollHeight)+'px';volta(s,y)}
+function alto(t){if(!t.scrollHeight)return;const s=$('ixs'),y=s?s.scrollTop:0,pe=s&&t.id!=='ix-ed'&&s.scrollHeight-y-s.clientHeight<4;t.style.height='auto';t.style.height=Math.min(t.id==='ix-ed'?320:180,t.scrollHeight)+'px';volta(s,pe?s.scrollHeight:y)}
 function volta(s,y){if(s&&Math.abs(s.scrollTop-y)>.5){s.style.scrollBehavior='auto';s.scrollTop=y;s.style.scrollBehavior=''}}
 function fim(smooth){const s=$('ixs');if(!s)return;s.style.scrollBehavior=smooth&&!RM()?'smooth':'auto';s.scrollTop=s.scrollHeight;if(!smooth)s.style.scrollBehavior=''}
 /* ao abrir uma conversa: vai para a primeira pergunta que espera resposta; sem pergunta, para a última mensagem */

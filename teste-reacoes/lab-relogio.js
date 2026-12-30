@@ -1,8 +1,9 @@
 /* só para conferência: relógio controlado, para fotografar cada instante do movimento. Não vai ao ar. */
 (()=>{if(!/[?&]relogio/.test(location.search))return;
 const claro=/[?&]tema=claro/.test(location.search);
-/* a escolha de acessibilidade guardada neste navegador não muda: aqui ela só é lida como se fosse outra */
-const gi=Storage.prototype.getItem,sti=Storage.prototype.setItem,K='ho-a11y';Storage.prototype.getItem=function(k){return k===K?JSON.stringify({tema:claro?'claro':'escuro',libras:0}):gi.call(this,k)};Storage.prototype.setItem=function(k,v){if(k!==K)sti.call(this,k,v)};
+/* nada fica guardado no navegador de conferência: a memória vale só para esta página, e a escolha de tema e de vidro vem do endereço */
+const M=new Map([['ho-a11y',JSON.stringify({tema:claro?'claro':'escuro',libras:0})],['ho-glass',/[?&]vidro=1/.test(location.search)?'1':'0']]),SP=Storage.prototype;
+SP.getItem=function(k){return M.has(k)?M.get(k):null};SP.setItem=function(k,v){M.set(k,String(v))};SP.removeItem=function(k){M.delete(k)};
 /* celular de verdade: o navegador de conferência tem mouse, então as regras de toque são ligadas à força */
 if(/[?&]toque/.test(location.search)){const mm=window.matchMedia.bind(window),T=q=>q.replace(/\(hover:\s*none\)|\(pointer:\s*coarse\)/g,'(min-width:1px)').replace(/\(hover:\s*hover\)|\(pointer:\s*fine\)/g,'(max-width:1px)');window.matchMedia=q=>mm(T(q));
  window.LABTOQUE=()=>{const f=r=>{for(const x of r.cssRules||[]){if(x.media&&/hover|pointer/.test(x.media.mediaText))x.media.mediaText=T(x.media.mediaText);if(x.cssRules)f(x)}};for(const s of document.styleSheets)try{f(s)}catch(_){}}}
@@ -21,5 +22,7 @@ const sd=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');const ro
 Object.defineProperty(Element.prototype,'scrollTop',{get(){return sd.get.call(this)},set(v){if(on&&this.style&&this.style.scrollBehavior==='smooth'){this.style.scrollBehavior='auto';const de=sd.get.call(this),max=this.scrollHeight-this.clientHeight;rol.set(this,{de,ate:Math.min(v,max),t:V});return}if(on)rol.delete(this);sd.set.call(this,v)},configurable:true});
 const anima=()=>{document.getAnimations().forEach(a=>{if(a.__v==null){a.__v=V;a.pause()}try{a.currentTime=V-a.__v}catch(_){}if(!(a instanceof CSSAnimation)&&a.effect&&V-a.__v>=a.effect.getComputedTiming().endTime)a.finish()});rol.forEach((r,e)=>{const x=Math.min(1,(V-r.t)/340),y=1-Math.pow(1-x,3);sd.set.call(e,r.de+(r.ate-r.de)*y);if(x>=1)rol.delete(e)})};
 window.LAB={para(){on=true;base=RD();p1=RP();V=0;document.querySelectorAll('iagente-vivo').forEach(e=>e.setAttribute('data-fixo',''));anima()},
+ /* entre uma foto e outra o relógio de verdade volta, para o navegador conseguir fotografar */
+ liga(x){on=!!x},
  vai(ms){while(V<ms){V=Math.min(ms,V+10);const l=q.filter(x=>x.at<=V).sort((a,b)=>a.at-b.at);q=q.filter(x=>x.at>V);l.forEach(x=>x.f());const r=rq;rq=[];r.forEach(f=>f(p1+V));anima()}return V},get V(){return V}};
 })();
