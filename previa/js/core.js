@@ -188,7 +188,7 @@ function bottomnav(){
  </nav>`
 }
 /* 3.29 · a prévia (pasta /previa/) mostra o número da versão na faixa; a raiz não mostra */
-const HO_V='3.29-p4.1',HO_PREV=/\/previa\//.test(location.pathname);
+const HO_V='3.29-p4.2',HO_PREV=/\/previa\//.test(location.pathname);
 function stripHtml(){
  return `<span class="sp-t"><b>Protótipo<span class="sp-l"> navegável</span></b><span class="sp-l"> · dados fictícios</span>${HO_PREV?`<span class="sp-v num"> · prévia ${HO_V}</span>`:''}</span>
  <button type="button" data-act="roteiro" aria-label="Roteiro de teste">${ic('route','s')}<span class="sp-l">Roteiro de teste</span><span class="sp-s">Roteiro</span></button>
@@ -343,7 +343,15 @@ function panelHtml(){
  ${!p.msgs.length?`<div class="chips">${['Qual o cardápio de hoje?','Vocês abrem domingo?','Quero encomendar um bolo','Meu pedido atrasou'].map(s=>`<button class="chip" data-act="test-sug" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}</div>
  <form class="panel-f" data-form="test"><label class="sr" for="ts-in">Mensagem</label><textarea class="inp" id="ts-in" data-bind="panel.draft" placeholder="Escreva como se fosse um cliente">${esc(p.draft||'')}</textarea><div class="spread" style="margin-top:8px"><span class="row" style="gap:4px"><button class="btn g sm" type="button" data-act="test-reset">Recomeçar teste</button><button type="button" class="iconbtn" data-act="pop" data-pop="chat-emoji" data-id="cmp" data-to="ts-in" aria-label="Inserir emoji" data-tip="Emoji">${ic('smile')}</button></span><button class="btn p sm" type="submit">${ic('send','s')}Enviar</button></div></form></aside>`
 }
-const AREPLY=[[/card[aá]pio|menu/i,'O cardápio de hoje tem pão de queijo, broa de milho, bolo de fubá e café coado. Quer que eu mande o cardápio completo?'],[/hor[aá]rio|abre|abrem|fecha|domingo/i,'Abrimos de segunda a sábado, das 7h às 20h. Domingo, das 7h às 13h.'],[/encomend|pedido de|bolo/i,'Anoto sim! Me diz o que você quer, a quantidade e o dia de retirada, que eu passo para a loja confirmar.'],[/atras|reclam|ruim|errad/i,null]];
+/* 3.29-p4 · respostas às perguntas que alguém digita numa demonstração: entrega, fim de semana, preço, prazo, endereço e pagamento */
+const AREPLY=[[/atras|reclam|ruim|errad/i,null],
+ [/entreg/i,'Entregamos de segunda a sábado, das 7h às 18h. No domingo é só retirada na loja, das 7h às 13h. Quer que eu anote a sua?'],
+ [/pag|pix|cart[aã]o|dinheiro|parcel/i,'Aceitamos Pix, cartão de crédito e débito. Em encomenda grande, pedimos 50% de sinal no Pix para reservar a data.'],
+ [/pre[cç]o|quanto (custa|sai|fica|é)|valor|cento/i,'O cento de salgados sai por R$ 89,00 e o kit café da manhã para 10 pessoas, R$ 210,00. Quer o cardápio com todos os preços?'],
+ [/prazo|anteced|quanto tempo|demora|com quantos dias/i,'Para encomenda, peço 1 dia de antecedência. Para festa com mais de 200 salgados, 3 dias.'],
+ [/endere[cç]|onde fica|onde voc[eê]s ficam|localiza|como chego/i,'A loja fica na Rua dos Ipês, 120, em Santa Tereza. Abrimos de segunda a sábado, das 7h às 20h.'],
+ [/s[aá]bado/i,'No sábado abrimos das 7h às 20h e entregamos até as 18h. Para encomendar para sábado, me avisa até sexta.'],
+ [/card[aá]pio|menu/i,'O cardápio de hoje tem pão de queijo, broa de milho, bolo de fubá e café coado. Quer que eu mande o cardápio completo?'],[/hor[aá]rio|abre|abrem|fecha|domingo/i,'Abrimos de segunda a sábado, das 7h às 20h. Domingo, das 7h às 13h.'],[/encomend|pedido de|bolo/i,'Anoto sim! Me diz o que você quer, a quantidade e o dia de retirada, que eu passo para a loja confirmar.']];
 function testSend(){
  const p=st.panel,a=AG(p.id),text=(p.draft||'').trim();if(!text){focusSoon('#ts-in');return}
  p.msgs.push({who:'me',t:text,tm:now()});p.draft='';p.typing=true;render();

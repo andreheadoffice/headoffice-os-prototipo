@@ -65,7 +65,7 @@ const cxB=(a,x)=>window.CNX?CNX.bind(a,x):x;
 function X(a){if(a.x)return cxB(a,a.x);
  a.x={traits:a.pron==='ela'?['Simpática','Paciente','Direta']:['Simpático','Paciente','Direto'],
   proc:[{n:'Anotar uma encomenda',p:['Pergunta o que, quanto e o dia de retirada','Confere no cardápio se o item existe','Resume o pedido e pede confirmação ao cliente','Passa para a loja confirmar']}],
-  resp:[{q:'Vocês entregam?',r:'Ainda não fazemos entrega. A retirada é na loja.'},{q:'Aceitam cartão?',r:'Sim: crédito, débito e Pix.'}],
+  resp:[{q:'Vocês entregam?',r:'Entregamos de segunda a sábado, das 7h às 18h. No domingo, só retirada na loja.'},{q:'Aceitam cartão?',r:'Sim: crédito, débito e Pix.'}],
   bases:[{n:'Cardápio',l:'Só lê'},{n:'Clientes',l:'Lê e escreve'},{n:'Pedidos',l:'Lê e escreve'}],
   setup:[['Qual o horário da loja?','Segunda a sábado, 7h às 20h; domingo até 13h'],['Faz entrega?','Não, só retirada'],['Quem resolve reclamações?','Carla Mendes'],['Qual o pedido mínimo de encomenda?','20 unidades'],['Aceita Pix?','Sim'],['Pode dar desconto?','Não, sem falar com a Carla']],
   aprende:false,sug:'4 clientes perguntaram esta semana se aceitamos vale-refeição. Quer que eu crie uma resposta pronta?',
