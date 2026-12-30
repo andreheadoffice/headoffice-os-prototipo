@@ -1,0 +1,153 @@
+/* 3.28.1 · cabeçalho de Tarefas e CRM (refs: Linear, Attio, Pipedrive, Jobdrive no Dribbble)
+   linha 1: título, seletor ou abas, resumo curto (só no compacto) e ações, que não saem do lugar
+   linha 2: o resumo (descrição e indicadores), que fecha com transição contínua; o quadro cresce junto */
+.phx{margin:-6px 0 14px;transition:margin-bottom .26s cubic-bezier(.4,0,.2,1)}
+.phx+.phx-tools{transition:margin-bottom .26s cubic-bezier(.4,0,.2,1)}
+@media(min-width:768px){.phx.min{margin-bottom:6px}.phx.min+.phx-tools,.phx.min+.crm-bar.phx-tools{margin-bottom:8px!important}}
+.phx-a{display:flex;align-items:center;gap:10px 14px;min-height:48px}
+.phx-t{display:flex;align-items:center;gap:12px;margin:0;font-size:22px;font-weight:500;letter-spacing:-.018em;line-height:1.2;white-space:nowrap;flex:none}
+.phx-t .hic{width:36px;height:36px;border-radius:var(--r2);background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;color:var(--t2);flex:none}
+.phx-tabs{flex:none;min-width:0;margin-left:6px}
+.phx-tabs .tabs{border:0;margin:0;gap:2px}
+.phx-tabs .tabs a{margin:0;padding:0 12px;height:36px;border:0;border-radius:10px;font-size:14px}
+.phx-tabs .tabs a[aria-current=page]{background:var(--s2);color:var(--t1)}
+.phx-tabs .tabs a:hover{background:var(--s1)}
+.phx-sel{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 6px;margin-left:4px;border:1px solid var(--line2);border-radius:12px;background:var(--s1);color:var(--t1);font:inherit;font-size:14px;font-weight:500;cursor:pointer;flex:none;max-width:280px}
+.phx-sel .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.phx-sel>svg{color:var(--t2);flex:none;margin-left:2px}
+.phx-sel .crm-pall{width:26px;height:26px}
+.phx-sel img{border-radius:50%;flex:none}
+.phx-sel:hover{border-color:rgba(255,255,255,.22)}
+.phx-sum{flex:1;min-width:0;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s;font-size:13.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phx-sum b{color:var(--t1);font-weight:500}
+.phx.min .phx-sum{opacity:1;visibility:visible;transition:opacity .22s .08s,visibility 0s}
+.phx-a>.acts{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.phx-a>.acts .btn{height:40px;min-height:40px}
+.phx .ph-tg{gap:7px;padding:0 12px}
+.phx .ph-tg[aria-pressed=true]{background:var(--s3)!important;color:var(--t1);border-color:var(--line2)!important}
+.phx-b{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .26s cubic-bezier(.4,0,.2,1),opacity .2s ease}
+.phx.min .phx-b{grid-template-rows:0fr;opacity:0}
+.phx-bi{min-height:0;overflow:hidden}
+.phx-d{margin:4px 0 0;color:var(--t2);font-size:14px;line-height:1.45}
+/* faixa de indicadores do CRM */
+.phx-k{display:flex;margin:12px 0 2px;border:1px solid var(--line);border-radius:14px;background:var(--s1)}
+.phx-ki{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:11px 16px;white-space:nowrap}
+.phx-ki+.phx-ki{border-left:1px solid var(--line)}
+.phx-ki .ki{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--kc);background:color-mix(in srgb,var(--kc) 16%,transparent)}
+.phx-ki .kk{font-size:13px;color:var(--t2)}
+.phx-ki b{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--t1)}
+.phx-ki .kd{font-size:13px;color:var(--t2);overflow:hidden;text-overflow:ellipsis}
+.phx-ki .kd.down{color:var(--danger-ink)}
+html.lg .phx-k{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09)}
+html.lg .phx-sel{background:rgba(255,255,255,.05)}
+html.a11y-light .phx-sel:hover{border-color:rgba(20,20,20,.25)}
+html.a11y-light .phx-ki .ki{color:color-mix(in srgb,var(--kc) 62%,#141414);background:rgba(20,20,20,.06)}
+html.a11y-light.lg .phx-k{background:rgba(255,255,255,.55);border-color:rgba(20,20,20,.1)}
+/* linha de ferramentas: visões, forma de ver, busca e filtros numa linha só */
+.phx-tools{margin-bottom:12px!important}
+.crm-bar.phx-tools{margin:0 0 12px;gap:8px;row-gap:8px}
+.phx-tools .crm-vrow{flex:0 1 auto;min-width:0;border:0;min-height:40px;gap:8px}
+.phx-tools .crm-vtabs{flex:0 1 auto;border:0;align-self:center}
+.phx-tools .crm-vt{min-height:36px;padding:0 10px;border-radius:10px}
+.phx-tools .crm-vt.on{background:var(--s2);color:var(--t1)}
+.phx-tools .crm-vt.on::after,.phx-tools .crm-vt::after{display:none}
+.phx-tools .crm-vact .btn{height:36px}
+.phx-tools .seg button{height:34px}
+.crm-bar.phx-tools .search{width:220px}
+.crm-sum:empty{display:none}
+/* selo de prioridade alinhado ao número da tarefa */
+.tk-card>.k{display:flex;align-items:center;line-height:18px}
+.tk-card>.k .tk-pri{display:inline-flex;align-items:center;line-height:18px;font-size:12px}
+.tk-card>.k .tk-pri svg{width:13px;height:13px}
+@media(prefers-reduced-motion:reduce){.phx-b,.phx-sum{transition:none!important}}
+@media(max-width:767px){
+ .phx{margin-top:-4px}
+ .phx-a{flex-wrap:wrap;min-height:44px}
+ .phx-t{font-size:20px}
+ .phx-t .hic{width:32px;height:32px}
+ .phx-a>.acts .btn{height:44px;min-height:44px}
+ .phx .ph-tg{width:44px;padding:0;justify-content:center}
+ .phx .ph-tg span{display:none}
+ .phx-sel{order:3;flex:1 1 100%;max-width:none;height:44px;margin:0}
+ .phx-sel .tx{flex:1}
+ .phx-tabs{order:4;flex:1 1 100%;margin:0;overflow-x:auto;scrollbar-width:none}
+ .phx-tabs .tabs a{height:40px}
+ .phx-sum{order:5;flex:1 1 100%;display:none}
+ .phx.min .phx-sum{display:block}
+ .phx-k{overflow-x:auto;scrollbar-width:none}
+ .phx-ki{flex:none}
+ .phx-tools .crm-vrow{flex:1 1 100%}
+ .phx-tools .crm-vtabs{flex:1 1 100%;overflow-x:auto}
+ .crm-bar.phx-tools .search{width:100%}
+}
+/* compacto: a linha de ferramentas também afina, com transição, só no computador */
+@media(min-width:768px){
+ .phx+.phx-tools .seg button,.phx+.phx-tools .chip,.phx+.phx-tools .search .inp,.phx+.phx-tools>.btn,.phx+.phx-tools .crm-vt,.phx+.phx-tools .crm-vact .btn{transition:height .26s cubic-bezier(.4,0,.2,1),min-height .26s cubic-bezier(.4,0,.2,1),border-color .15s,box-shadow .15s,background .15s}
+ .phx.min+.phx-tools .seg button{height:28px}
+ .phx.min+.phx-tools .chip{height:30px;min-height:30px}
+ .phx.min+.phx-tools .search .inp{height:32px;min-height:32px}
+ .phx.min+.phx-tools>.btn,.phx.min+.phx-tools .crm-vact .btn{height:32px;min-height:32px}
+ .phx.min+.phx-tools .crm-vt{min-height:32px}
+ .phx.min+.phx-tools .crm-vrow{min-height:32px}
+}
+@media(min-width:768px){.crm-bar.phx-tools .search{width:250px}}
+@media(prefers-reduced-motion:reduce){.phx+.phx-tools *{transition:none!important}}
+/* filtro escolhido também se vê com o vidro ligado (o vidro pintava todos os chips iguais) */
+html.lg .chip[aria-pressed=true]:not(.hd-dest .chip){border-color:var(--brand)!important;background:rgba(45,221,0,.09)!important}
+html.a11y-light.lg .chip[aria-pressed=true]:not(.hd-dest .chip){border-color:#1F9E00!important;background:rgba(45,221,0,.1)!important}
+/* botão Compacto: mesma largura com os dois nomes; marcado quando o topo está compacto */
+@media(min-width:768px){.phx .ph-tg{min-width:122px;justify-content:center}}
+.phx .ph-tg[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--t3)}
+html.lg .phx .ph-tg[aria-pressed=true]{background:rgba(255,255,255,.14)!important}
+html.a11y-light .phx .ph-tg[aria-pressed=true]{background:rgba(20,20,20,.08)!important}
+/* celular: o topo ocupa menos e o quadro começa mais alto
+   Tarefas: título e ações numa linha (Pedir à Iara vira só o ícone, com nome acessível); forma de ver, busca e Filtros numa linha; filtros rápidos numa linha que rola de lado
+   CRM: visões numa linha que rola, com Nova visão no fim; Funil/Lista, Filtros e a busca como lupa numa linha */
+@media(max-width:767px){
+ .phx-t{font-size:19px;gap:10px}
+ .phx-a{gap:8px}
+ .phx-a>.acts{gap:6px}
+ .phx-a>.acts .tk-iara{width:44px;padding:0;justify-content:center}
+ .phx-a>.acts .tk-iara .lb{display:none}
+ .phx-tools .seg .lb,.phx-tools .tk-fbtn .lb{display:none}
+ .phx+.row.phx-tools{flex-wrap:wrap;gap:8px!important}
+ .phx+.row.phx-tools .seg{order:1;flex:none}
+ .phx+.row.phx-tools .seg button{width:44px;padding:0;justify-content:center}
+ .phx+.row.phx-tools .tk-search{order:2;flex:1 1 0!important;min-width:0!important}
+ .phx+.row.phx-tools .tk-fbtn{order:3;width:44px;padding:0;justify-content:center;flex:none;position:relative}
+ .phx+.row.phx-tools .tk-fbtn .tk-fn{position:absolute;top:-4px;right:-4px}
+ .phx+.row.phx-tools .chips{order:4;flex:1 1 100%;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin:0 -16px;padding:0 16px}
+ .phx+.row.phx-tools .chips::-webkit-scrollbar{display:none}
+ .phx+.row.phx-tools .chips .chip{flex:none}
+ .crm-bar.phx-tools .crm-vrow{order:0;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;gap:6px}
+ .crm-bar.phx-tools .crm-vrow::-webkit-scrollbar{display:none}
+ .crm-bar.phx-tools .crm-vtabs{flex:none!important;overflow:visible!important;flex-wrap:nowrap}
+ .crm-bar.phx-tools .crm-vact{flex:none;display:flex;gap:6px;white-space:nowrap}
+ .crm-bar.phx-tools .grow{display:none}
+ .crm-bar.phx-tools .seg{order:1}
+ .crm-bar.phx-tools>.btn{order:2}
+ .crm-bar.phx-tools .search{order:3;width:44px!important;flex:none;margin-left:auto;transition:width .2s}
+ .crm-bar.phx-tools .search .inp{padding-right:0}
+ .crm-bar.phx-tools .search .inp::placeholder{color:transparent}
+ .crm-bar.phx-tools .search:focus-within,.crm-bar.phx-tools .search:has(.inp:not(:placeholder-shown)){order:4;flex:1 1 100%;width:100%!important;margin-left:0}
+ .crm-bar.phx-tools .search:focus-within .inp::placeholder,.crm-bar.phx-tools .search:has(.inp:not(:placeholder-shown)) .inp::placeholder{color:var(--t3)}
+ .crm-bar.phx-tools .crm-sum{order:5}
+}
+@media(max-width:767px){.crm-bar.phx-tools .search:not(:focus-within):not(:has(.inp:not(:placeholder-shown))) svg{left:14px}}
+/* entre 768 e 1279 px o balão da Iara fica sobre o conteúdo: o fim de cada coluna e do painel do IAgente ganha folga para nada ficar por baixo dele */
+@media(min-width:768px) and (max-width:1279px){
+
+ .os-pane::after{content:"";display:block;height:76px;flex:none}
+}
+/* faixa de números do CRM em janela estreita: duas por linha, sem um número por cima do outro */
+.phx-bi{container:phxk/inline-size}
+.phx-ki{overflow:hidden}
+@media(min-width:768px){@container phxk (max-width:1200px){
+ .phx-k{display:grid;grid-template-columns:1fr 1fr}
+ .phx-ki+.phx-ki{border-left:0}
+ .phx-ki:nth-child(even){border-left:1px solid var(--line)}
+ .phx-ki:nth-child(n+3){border-top:1px solid var(--line)}
+}}
+/* 3.28.1.1 · faixa de números: rótulo e número nunca encolhem; o texto pequeno encolhe com reticências e nada fica por cima do vizinho */
+.phx-ki>.ki,.phx-ki>.kk,.phx-ki>b{flex:none}
+.phx-ki>.kd{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

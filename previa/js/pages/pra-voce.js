@@ -1,0 +1,132 @@
+/* Pra você: tudo o que espera uma decisão da pessoa, num lugar só, respondido ali com um toque.
+   Uma fonte só para a barra do celular, o Início, os cartões dos IAgentes e Tarefas: window.PV.
+   Junta (sem contar duas vezes a mesma coisa): pedidos dos IAgentes (O().needs), tarefas em Precisa de você e Em revisão,
+   processos que pararam numa aprovação (Execuções) e clientes que pediram para falar com uma pessoa.
+   Refs e decisões em ui-ux/pacotes/celular-inicio-tarefas/LEIA.md */
+(()=>{
+const TX={
+ /* pergunta curta, contexto e o que acontece se ninguém responder; quem não tem texto próprio usa o do pedido */
+ n1:{q:'Embalabem ou Caixa Forte para as embalagens de janeiro?',x:'A Caixa Forte sai 8% mais barata, mas entrega em 10 dias.',s:'Escolher o fornecedor de embalagens'},
+ n2:{q:'Posso ler o CRM para montar o relatório de leads?',x:'Só leitura: a Luna não muda nada lá. Sem isso, o relatório de segunda não sai.',s:'Liberar a leitura do CRM'},
+ n3:{q:'Qual roteiro de boas-vindas a gente usa com clientes novos?',x:'Você responde uma vez e vale para os três.',s:'Escolher o roteiro de boas-vindas'},
+ v1:{q:'Posso remarcar as consultas de sábado?',x:'A Dra. Lúcia não atende neste sábado. São 6 pacientes para avisar.',s:'Remarcar as consultas de sábado'}
+};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const art=a=>a&&a.pron==='ela'?'a':'o';
+const now_=()=>Date.now();
+/* respondidos nesta sessão, por escritório: some da fila, fica à mão com Desfazer */
+const LOG=()=>store('pvlog',()=>({l:[]}));
+const undoOf=new Map();/* funções não vão para o estado salvo */
+
+function fromNeeds(o){return (o.needs||[]).map(n=>{const ags=n.ag.map(AG).filter(Boolean),a=ags[0]||IARA,t=TX[n.id]||{};
+ const b=n.kind==='parado'?n.opts.map((x,i)=>({k:'opt',v:x,l:x,later:/^Espere/.test(x)})):n.kind==='falha'?[{k:'acesso',l:'Dar acesso ao CRM',p:1,i:'key-round'},{k:'pausar',l:'Pausar a rotina'}]:[{k:'arq',v:'Roteiro de boas-vindas 2027',l:'Usar o de 2027',p:1,i:'file-text'},{k:'abrir',l:'Escolher outro'}];
+ return {id:'n:'+n.id,src:'need',ref:n.id,ags,a,who:ags.length>1?ags.map(x=>x.name).join(', ').replace(/, ([^,]*)$/,' e $1'):a.name,role:ags.length>1?`Mesma pergunta de ${ags.length}`:a.role,
+  age:n.kind==='parado'?(n.id==='n1'?'há 5 dias':'hoje'):n.kind==='falha'?'desde ontem':'há 2 dias',q:t.q||n.title,x:t.x||n.text,s:t.s||n.title,w:n.warn?n.warn.replace(/^Se ninguém responder, /,'Sem resposta, ').replace(/(\d\d\/\d\d)\/\d{4}/g,'$1'):'',kind:n.kind,
+  urg:n.warn?0:n.kind==='falha'?1:3,b,free:n.kind==='parado',wait:n.wait}})}
+function fromTasks(o){const K=window.TKX;if(!K)return [];const S=K.S(),open=new Set((o.needs||[]).map(n=>n.id));
+ return S.list.filter(t=>!t.demo&&((t.c==='voce'&&!(t.needId&&open.has(t.needId)))||(t.c==='revisao'&&t.who.t==='a'))).map(t=>{const a=t.who.t==='a'?AG(t.who.id)||IARA:null,rev=t.c==='revisao';
+  return {id:'t:'+t.id,src:'task',ref:t.id,ags:a?[a]:[],a:a||(t.who.id==='Você'?{name:'Heitor Saraiva',nophoto:1}:{name:t.who.id}),who:a?a.name:t.who.id,role:a?a.role:'Da equipe',age:'T-'+t.id,q:rev?(t.rvq||`Pronto para você aprovar: ${t.t}`):t.t,x:rev?(t.rvx||'Leia e diga se pode seguir.'):(t.need||'Está em Precisa de você e só anda com a sua resposta.'),s:t.t,w:K.late(t)?`Atrasada: era para ${t.due.slice(0,5)}`:'',kind:rev?'revisao':'tarefa',
+   urg:K.late(t)?1:2,b:rev?[{k:'aprovar',l:'Aprovar',p:1,i:'check'},{k:'ver',l:t.rv?'Ler o texto':'Ver a tarefa'}]:[a?{k:'seguir',l:'Pode seguir',p:1,i:'check'}:{k:'resolvi',l:'Já resolvi',p:1,i:'check'},{k:'ver',l:'Abrir a tarefa'}],free:rev||!!a,...(rev?{freeL:'Pedir mudança',freeP:'O que precisa mudar?'}:{})}})}
+function fromRuns(){const X=window.TKX2;if(!X)return [];return X.X().ex.filter(e=>e.st==='need').map(e=>{const p=X.PR(e.pid),s=p.steps[e.at]||['Seguir'],ag=(p.steps.slice(0,e.at).reverse().find(z=>z[1].t==='a')||[])[1],a=(ag&&AG(ag.id))||IARA;
+  return {id:'e:'+e.id,src:'run',ref:e.id,ags:[a],a,who:a.name,role:`Processo ${p.n}`,age:rel(e.t),q:e.q||`${s[0]}?`,x:e.x||e.note||'O processo parou aqui e espera você.',s:e.q||s[0],w:e.w||'',kind:'aprov',urg:1,b:/^aprovar/i.test(s[0])?[{k:'ok',l:'Aprovar',p:1,i:'check'},{k:'nao',l:'Recusar'}]:[{k:'ok',l:'Já fiz, seguir',p:1,i:'check'},{k:'nao',l:'Parar aqui'}]}})}
+function fromClients(){const C=window.CVX;if(!C)return [];const o=O();
+ return C.S().list.filter(c=>c.state==='espera'&&o.clients.includes(c.n)&&/pessoa/i.test(c.why||'')).map(c=>{const a=AG(c.ag)||IARA,m=c.msgs.filter(x=>x.w==='c')[0];
+  return {id:'c:'+c.id,src:'cli',ref:c.id,ags:[],a:{name:c.n},who:c.n,role:`${(C.CH[c.ch]||['Canal'])[0]}, com ${art(a)} ${a.name}`,age:rel(c.t),q:'Pediu para falar com uma pessoa',x:m?`“${m.x}”`:'',s:c.n+' pediu uma pessoa',w:'',kind:'cliente',cli:1,urg:2,b:[{k:'atendo',l:'Eu atendo',p:1,i:'message-circle'},{k:'ver',l:'Ver a conversa'}]}})}
+function items(){const o=O();const L=[...fromNeeds(o),...fromTasks(o),...fromRuns(),...fromClients()];return L.map((x,i)=>[x,i]).sort((a,b)=>(a[0].wait?9:a[0].urg)-(b[0].wait?9:b[0].urg)||a[1]-b[1]).map(x=>x[0])}
+const count=()=>{try{return items().length}catch(e){return (O().needs||[]).length}};
+const byAgent=id=>items().filter(x=>x.ags.some(a=>a.id===id));
+
+/* ---------- responder: muda a origem de verdade e devolve o Desfazer ---------- */
+const snapO=o=>structuredClone(o),back=(o,s)=>{Object.keys(o).forEach(k=>{if(!(k in s))delete o[k]});Object.assign(o,s)};
+function answerNeed(id,k,v){const o=O(),n=o.needs.find(x=>x.id===id);if(!n)return null;const i=o.needs.indexOf(n),a=AG(n.ag[0])||IARA,prev=n.ag.map(x=>AG(x)).filter(Boolean).map(x=>[x,x.status,x.unread]);
+ const K=window.TKX,t=K&&K.S().list.find(z=>z.needId===id&&z.c==='voce'),ts=t&&snapO(t);
+ if(k==='later'){n.wait=1;return {m:`${cap(art(a))} ${a.name} espera. Continua aqui na fila.`,keep:1,u(){n.wait=0}}}
+ o.needs.splice(i,1);n.ag.forEach(x=>{const g=AG(x);if(!g)return;if(g.status==='precisa'||(g.status==='erro'&&k==='acesso'))g.status='noar';if(g.unread)g.unread=Math.max(0,g.unread-1)});
+ let m='';
+ if(k==='opt'||k==='texto'){m=k==='opt'?`${v}. ${cap(art(a))} ${a.name} voltou ao trabalho.`:`Resposta enviada. ${cap(art(a))} ${a.name} voltou ao trabalho.`;if(t)K.advance(t,k==='opt'?`Você escolheu: ${v}.`:`Você respondeu: “${v}”`,{pick:k==='opt'?v:''})}
+ else if(k==='acesso'){m=`${cap(art(a))} ${a.name} agora lê o CRM e voltou ao relatório.`;if(t)K.advance(t,`Você deu acesso de leitura ao CRM.`)}
+ else if(k==='pausar'){m='Rotina pausada. O relatório não sai até você reativar.';if(t){t.c='afazer';t.need='';K.log(t,'Você pausou a rotina do relatório.')}}
+ else if(k==='arq'){m=`Arquivo enviado para ${n.ag.map(x=>(AG(x)||{}).name).join(', ').replace(/, ([^,]*)$/,' e $1')}.`}
+ return {m,u(){o.needs.splice(Math.min(i,o.needs.length),0,n);prev.forEach(([g,s,un])=>{g.status=s;g.unread=un});if(t){K.stop(t);back(t,ts)}}}}
+function answer(id,k,v){const [s,...r]=id.split(':'),ref=r.join(':');
+ if(s==='n')return answerNeed(ref,k,v);
+ if(s==='t'){const K=window.TKX,t=K.T(ref);if(!t)return null;const ts=snapO(t);
+  if(k==='aprovar'){t.c='feita';K.log(t,'Você aprovou.');return {m:'Aprovado. A tarefa foi para Concluída.',u(){back(t,ts)}}}
+  if(k==='seguir'||(k==='texto'&&t.c==='voce')){K.advance(t,k==='seguir'?'Você disse que pode seguir.':`Você respondeu: “${v}”`);return {m:`${K.whoName(t.who)} voltou ao trabalho.`,u(){K.stop(t);back(t,ts)}}}
+  if(k==='resolvi'){t.c='feita';t.need='';K.log(t,'Você marcou como resolvida.');return {m:'Resolvido. A tarefa foi para Concluída.',u(){back(t,ts)}}}
+  if(k==='texto'){t.c='fazendo';K.log(t,`Você pediu uma mudança: “${v}”`);K.redo(t,v);return {m:`${K.whoName(t.who)} está mudando e avisa quando terminar.`,u(){K.stop(t);back(t,ts)}}}}
+ if(s==='e'){const X=window.TKX2,e=X.X().ex.find(z=>z.id===ref);if(!e)return null;const es=snapO(e),p=X.PR(e.pid);
+  if(k==='ok'){X.go(e);return {m:`Aprovado. “${p.n}” seguiu para o próximo passo.`,u(){X.halt(e);back(e,es);X.live(e)}}}
+  if(k==='nao'){e.st='err';e.hid=1;e.note='Você recusou. O processo parou aqui e nada foi enviado ao cliente.';X.live(e);return {m:`Recusado. “${p.n}” parou aqui.`,u(){back(e,es);X.live(e)}}}}
+ if(s==='c'){const C=window.CVX,c=C.byId(ref);if(!c)return null;const cs=snapO(c),u=C.rmWait(c);
+  if(k==='atendo'){c.state='eu';c.msgs.push({w:'s',x:'Você assumiu a conversa.',t:0});return {m:`${c.n.split(' ')[0]} está com você.`,go:['conversa-'+c.id,'Abrir a conversa'],u(){back(c,cs);u()}}}u()}
+ return null}
+function openSrc(it){if(it.src==='need'){openDrawer({k:'hm-need',id:it.ref});return}go(it.src==='task'?'tarefa-'+it.ref:it.src==='run'?'tarefas-execucoes':'conversa-'+it.ref)}
+
+/* ---------- desenho ---------- */
+const faces=it=>it.ags.length>1?`<span class="pv-fs" aria-hidden="true">${it.ags.slice(0,3).map(a=>face(a,30)).join('')}</span>`:`<span class="pv-f" aria-hidden="true">${face(it.a,44)}</span>`;
+function row(it,cx){const ok=can('responder'),cur=st.pvTx===it.id,d=ok?'':`aria-disabled="true"`;
+ return `<article class="pv-i ${it.wait?'pv-wt':''}" id="pv-${esc(it.id)}" data-pv="${esc(it.id)}" aria-label="${esc(it.who)}: ${esc(it.q)}">${faces(it)}<div class="pv-b">
+  <p class="pv-m"><b>${esc(it.who)}</b><span>${esc(it.role)}</span>${cx==='tarefa'&&it.src==='task'?'':`<span class="pv-ag num">${esc(it.age)}</span>`}</p>
+  <h3 class="pv-q">${esc(it.q)}</h3>${it.x?`<p class="pv-x">${esc(it.x)}</p>`:''}${it.wait?`<p class="pv-w wt">${ic('clock','s')}<span>Você pediu para esperar.</span></p>`:it.w?`<p class="pv-w">${ic('clock','s')}<span>${esc(it.w)}</span></p>`:''}
+  <div class="pv-a">${it.b.filter(b=>!(it.wait&&b.later)&&!(cx==='tarefa'&&b.k==='ver')).map(b=>`<button type="button" class="pv-bt ${b.p?'p':''}" data-act="${ok||b.k==='ver'?'pv-do':'locked'}" ${ok?'':`data-why="Leitores só veem. Peça a um admin para mudar seu papel."`} data-id="${esc(it.id)}" data-k="${b.later?'later':b.k}" data-v="${esc(b.v||'')}" ${d}>${b.i?ic(b.i,'s'):''}<span>${esc(b.l)}</span></button>`).join('')}${it.free&&ok&&!cur?`<button type="button" class="pv-tx" data-act="pv-tx" data-id="${esc(it.id)}">${esc(it.freeL||'Escrever resposta')}</button>`:''}</div>
+  ${cur&&ok?`<form class="pv-fm" data-form="pv-send" data-id="${esc(it.id)}"><label class="sr" for="pv-in">${esc(it.freeP||'Sua resposta para '+it.who)}</label><textarea class="inp" id="pv-in" rows="2" placeholder="${esc(it.freeP||'Sua resposta para '+it.who)}"></textarea><div class="pv-fa"><button type="button" class="btn g sm" data-act="pv-txx">Cancelar</button><button type="submit" class="btn p sm">${ic('send','s')}Enviar</button></div></form>`:''}
+ </div></article>`}
+const doneRow=(d,fresh)=>`<div class="pv-ok ${fresh?'fresh':''}" id="pv-${esc(d.id)}" data-pvd="${esc(d.id)}" role="group" aria-label="${esc(d.s)}: respondido"><span class="pv-ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.4 4.4L19 7.3"/></svg></span><div class="pv-okt"><b>${esc(d.m)}</b><span>${esc(d.s)}</span></div>${d.go?`<a class="pv-un" href="#${d.go[0]}">${esc(d.go[1])}</a>`:''}${undoOf.has(d.id)?`<button type="button" class="pv-un" data-act="pv-undo" data-id="${esc(d.id)}" aria-label="Desfazer: ${esc(d.s)}">Desfazer</button>`:''}</div>`;
+/* a lista guarda a ordem de quando a pessoa entrou: o que ela responde vira uma linha no mesmo lugar, nada embaralha */
+let seq=null,seqK='';
+function list(max){const k=st.office+'|'+st.route,L=items();if(seqK!==k){seqK=k;seq=null}
+ const log=LOG().l;if(!seq)seq=L.map(x=>x.id);else L.forEach(x=>{if(!seq.includes(x.id))seq.push(x.id)});
+ const out=[];for(const id of seq){const it=L.find(x=>x.id===id);if(it)out.push(row(it));else{const d=log.find(x=>x.id===id);if(d)out.push(doneRow(d))}if(max&&out.length>=max)break}
+ return out.join('')}
+/* a decisão ligada a uma tarefa, para a página dela: a pergunta aberta ou a linha do que acabou de ser respondido */
+const forTask=t=>{const L=items(),ids=['n:'+t.needId,'t:'+t.id],it=L.find(x=>ids.includes(x.id));if(it)return row(it,'tarefa');const d=LOG().l.find(x=>ids.includes(x.id)&&undoOf.has(x.id));return d?doneRow(d):''};
+const N=['Nada','Uma decisão','Duas decisões','Três decisões','Quatro decisões','Cinco decisões','Seis decisões','Sete decisões','Oito decisões','Nove decisões','Dez decisões'];
+const nTx=n=>n<N.length?N[n]:n+' decisões';
+function empty(){const ag=O().agents.filter(a=>a.status==='noar').slice(0,5),n=O().agents.filter(a=>a.status==='noar').length;
+ return `<div class="pv-0">${ag.length?`<span class="pv-0f" aria-hidden="true">${ag.map(a=>face(a,56)).join('')}<i>${ic('check')}</i></span>`:`<span class="pv-0i" aria-hidden="true">${ic('check','l')}</span>`}<h2>Está tudo em dia</h2><p>${n?`${n===1?'Um IAgente segue':n+' IAgentes seguem'} trabalhando. Quando um deles precisar de você, a pergunta aparece aqui.`:'Quando um IAgente ou um cliente precisar de você, aparece aqui.'}</p></div>`}
+function headTx(n,L){if(!n)return ['Nada espera você agora.',''];const u=L[0];const cl=L.filter(x=>x.cli).length,ia=n-cl;
+ return [`${nTx(n)} ${n===1?'espera':'esperam'} você.`,[ia?`${ia} ${ia===1?'pergunta ou aprovação':'perguntas e aprovações'}`:'',cl?`${cl} ${cl===1?'cliente pediu':'clientes pediram'} uma pessoa`:''].filter(Boolean).join(' · ')]}
+PAGES['pra-voce']=()=>{const L=items(),n=L.length,[h,s]=headTx(n,L),k=st.office+'|'+st.route;if(seqK!==k){seqK=k;seq=L.map(x=>x.id)}
+ const log=LOG().l.filter(d=>!seq.includes(d.id));
+ return `<div class="pv-pg"><header class="pv-h"><p class="pv-hk">Pra você</p><h1 id="pv-ht">${esc(h)}</h1><p class="pv-hs" id="pv-hs">${esc(s)}</p></header>
+  <div class="pv-l" id="pv-l" role="feed" aria-label="Decisões que esperam você">${list()}</div>
+  <div id="pv-e">${n?'':empty()}</div>
+  ${log.length?`<details class="pv-log"><summary>Respondidas hoje <span class="num">${log.length}</span>${ic('chevron-down','s')}</summary>${log.map(d=>doneRow(d)).join('')}</details>`:''}
+  <p class="sr" id="pv-live" aria-live="polite"></p></div>`};
+TITLES['pra-voce']='Pra você';
+SEARCH.push(()=>[['pra-voce','Pra você: o que espera sua decisão','hand','Páginas']]);
+
+/* ---------- número da barra e do Início, sem refazer a tela ---------- */
+function badge(){const n=count();document.querySelectorAll('.pv-bn').forEach(b=>{const o=+b.dataset.n||0;if(o===n)return;b.dataset.n=n;b.hidden=!n;b.innerHTML=`<i>${n}</i>`;b.classList.remove('dn','up');void b.offsetWidth;b.classList.add(n<o?'dn':'up')});
+ document.querySelectorAll('[data-act-pv]').forEach(b=>b.setAttribute('aria-label',n?`Pra você, ${n} ${n===1?'decisão espera':'decisões esperam'}`:'Pra você, tudo em dia'))}
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a11y-rm');
+function swap(el,html){const h0=el.offsetHeight,t=document.createElement('div');t.innerHTML=html;const nw=t.firstElementChild;el.replaceWith(nw);if(window.a11yFix)a11yFix(nw);
+ if(!RM()&&nw.animate){const h1=nw.offsetHeight;nw.style.overflow='clip';const a=nw.animate([{height:h0+'px'},{height:h1+'px'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'});const z=()=>{nw.style.overflow=''};a.onfinish=z;a.oncancel=z}return nw}
+function patchHead(){const L=items(),n=L.length,h=document.getElementById('pv-ht');if(h){const [a,b]=headTx(n,L);h.textContent=a;document.getElementById('pv-hs').textContent=b;const e=document.getElementById('pv-e');if(e)e.innerHTML=n?'':empty()}
+ badge();if(window.hmPv)hmPv()}
+const CX=()=>st.route.startsWith('tarefa-')?'tarefa':'',sync=()=>{if(window.TKX&&/^tarefas?(-|$)/.test(st.route))TKX.paint(1)};
+let guard=0;/* depois de responder, a linha de baixo sobe: um toque repetido sem querer não responde a próxima */
+function settle(id,res,el){const it=el&&el.__it;if(!res)return;const S=res.s;
+ if(res.keep){if(el)swap(el,row(items().find(x=>x.id===id),CX()));toast(res.m,()=>{res.u();render()});patchHead();return}
+ const L=LOG().l,i=L.findIndex(x=>x.id===id);if(i>=0)L.splice(i,1);const d={id,m:res.m,s:S,go:res.go||null,t:now_()};L.unshift(d);undoOf.set(id,res.u);if(L.length>30)L.pop();
+ if(el){const nw=swap(el,doneRow(d,1));const u=nw.querySelector('.pv-un');if(window.__kbd&&u)u.focus()}
+ const lv=document.getElementById('pv-live');if(lv)lv.textContent=res.m;patchHead();sync();return d}
+/* responde de qualquer tela; opt.toast mostra o aviso com Desfazer quando a lista não está à vista */
+function resolve(id,k,v){const it=items().find(x=>x.id===id);if(!it)return false;const res=answer(id,k,v);if(!res)return false;res.s=it.s;const el=document.querySelector(`#main [data-pv="${CSS.escape(id)}"]`);const u=res.u;
+ if(el)settle(id,res,el);else{settle(id,res,null);if(!res.keep)toast(res.m,()=>undo(id))}return true}
+function undo(id){const f=undoOf.get(id);if(!f)return;undoOf.delete(id);f();const l=LOG();l.l=l.l.filter(x=>x.id!==id);const el=document.querySelector(`#main [data-pvd="${CSS.escape(id)}"]`),it=items().find(x=>x.id===id);
+ if(el&&it&&!el.closest('.pv-log')){const n=swap(el,row(it,CX()));patchHead();sync();if(window.__kbd)n.querySelector('.pv-bt')?.focus();const lv=document.getElementById('pv-live');if(lv)lv.textContent='Desfeito. '+it.s+' voltou para a fila.'}else{if(seq&&it&&!seq.includes(id))seq.unshift(id);render()}}
+Object.assign(A,{
+ 'pv-do'(el){if(performance.now()<guard)return;const id=el.dataset.id,k=el.dataset.k,it=items().find(x=>x.id===id);if(!it)return;if(k==='ver'||k==='abrir'){openSrc(it);return}
+  guard=performance.now()+420;resolve(id,k,el.dataset.v)},
+ 'pv-undo'(el){guard=performance.now()+300;undo(el.dataset.id)},
+ 'pv-tx'(el){const id=el.dataset.id,a=el.closest('[data-pv]'),it=items().find(x=>x.id===id);if(!a||!it)return;const old=st.pvTx;st.pvTx=id;if(old&&old!==id){const o=document.querySelector(`#main [data-pv="${CSS.escape(old)}"]`),oi=items().find(x=>x.id===old);if(o&&oi)swap(o,row(oi,CX()))}swap(a,row(it,CX()));document.getElementById('pv-in')?.focus()},
+ 'pv-txx'(el){const a=el.closest('[data-pv]'),it=items().find(x=>x.id===st.pvTx);st.pvTx=null;if(a&&it){const n=swap(a,row(it,CX()));n.querySelector('.pv-tx')?.focus()}}
+});
+FORMS['pv-send']=f=>{const i=f.querySelector('textarea'),v=i.value.trim();if(!v){i.classList.add('bad');i.setAttribute('aria-invalid','true');i.placeholder='Escreva algo antes de enviar';i.focus();return}st.pvTx=null;resolve(f.dataset.id,'texto',v)};
+window.PV={forTask,items,count,byAgent,resolve,undo,answerNeed,row,list,nTx,badge,openSrc};
+})();
+/* menu da setinha no celular: o esmaecer do fim some quando a pessoa chega na última linha */
+document.addEventListener('scroll',e=>{const p=e.target;if(p.id==='pop'&&p.classList.contains('pop-profile'))p.classList.toggle('fim',p.scrollTop+p.clientHeight>=p.scrollHeight-6)},true);
+new MutationObserver(()=>{const p=document.getElementById('pop');if(p&&p.classList.contains('pop-profile'))requestAnimationFrame(()=>p.classList.toggle('fim',p.scrollTop+p.clientHeight>=p.scrollHeight-6))}).observe(document.getElementById('root'),{childList:true});
