@@ -92,3 +92,6 @@ html.lg .pl-per{background:rgba(255,255,255,.07)}
 @media(prefers-reduced-motion:reduce){.plx *{transition:none!important}}
 /* na primeira tela do computador os preços já aparecem */
 @media(min-width:1024px){.pl-uso{padding-bottom:16px}.pl-q{padding:12px 0 8px}.pl-3{padding-top:14px}.pl-per{margin-bottom:8px}.pl-c{padding-top:8px}.pl-tm{height:104px}.pl-tm.t15{padding-top:2px}.pl-c h3{margin-top:8px}.pl-tag{margin-top:2px}.pl-pr{margin-top:6px}}
+
+/* 3.30-p2 · cartão de plano na coluna estreita: a folga lateral era cortada pela borda da tela e o texto ficava a 4 px do fundo verde */
+@container cfp (max-width:680px){.pl-cols>.pl-c{margin:0;padding:18px 16px 24px}}

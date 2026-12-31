@@ -590,3 +590,6 @@ html.a11y-light .pnl-fs .k i.n{background:#6A6A6A}
  .crm-fp .ft{position:sticky;bottom:-7px;margin-bottom:-6px;padding-bottom:8px;background:#1C1C1E}
  html.a11y-light .crm-fp .ft{background:#fff}html.lg .crm-fp .ft{background:rgba(26,26,27,.94)}html.a11y-light.lg .crm-fp .ft{background:rgba(250,250,250,.95)}
 }
+
+/* 3.30-p2 · funis no celular: pílulas um pouco mais justas, para "Sobre os funis" não encostar na borda da tela */
+@media(max-width:767px){.crm-fns{gap:0}.crm-fns .crm-fn{padding:0 9px 0 5px;gap:6px}}

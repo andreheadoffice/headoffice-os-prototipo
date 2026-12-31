@@ -52,7 +52,7 @@ const J={
  rita:{bom:['🥳','🎉'],grato:['🥰','❤️'],elogio:['🥰','😍'],bomT:['Aaah, que notícia boa! Me conta tudo.','Que alegria! Como foi?'],elogioT:['Que bom ouvir isso! Já fiquei animada para a próxima.']},
  luna:{bom:['📈','🎉'],grato:['😊','👍'],elogio:['😊','✨'],bomT:['Que ótimo! Esse número eu quero ver subir. Como foi?','Que notícia boa! O que fez a diferença?'],elogioT:['Que bom! Revisei duas vezes antes de mandar.']},
  otto:{bom:['🙌','🎉'],grato:['🫶','❤️'],elogio:['😊','🫶'],bomT:['Olha que coisa boa! Me conta como foi.','Que bom! Merece uma pausa para comemorar.']},
- bento:{bom:['💪','🎉'],grato:['👊','👍'],elogio:['😄','💪'],bomT:['Mandou bem! Como foi?','Boa! Conta mais.'],elogioT:['Valeu! Bora para a próxima.']},
+ bento:{bom:['💪','🎉'],grato:['🙌','👍'],elogio:['😄','💪'],bomT:['Mandou bem! Como foi?','Boa! Conta mais.'],elogioT:['Valeu! Bora para a próxima.']},
  clara:{bom:['✨','🎉'],grato:['🤍','❤️'],elogio:['🤍','😊'],bomT:['Que notícia boa de receber. Quer me contar?','Fico feliz com você. Como foi?']},
  davi:{bom:['👏','🎉'],grato:['🙏','👍'],elogio:['😊','🙏'],bomT:['Que ótima notícia! Como foi?','Parabéns! Me conta?']},
  iris:{bom:['✨','🥳'],grato:['💛','😊'],elogio:['🤩','✨'],bomT:['Que lindo isso! Me conta a história inteira.','Amei saber. Como foi?'],elogioT:['Que bom! Guardei esse caminho para os próximos.']}};
@@ -140,11 +140,11 @@ function fecha(foco){if(!MN)return;const m=MN;MN=null;m.el.remove();m.alvo.class
 /* o: {alvo, lado:'e'|'d', on, reage(e), mais(btn), acoes:[[icone, texto, fn]]} */
 function menu(o){fecha();const w=document.createElement('div');w.className='rv-mn'+(o.lado==='d'?' d':'');w.setAttribute('role','dialog');w.setAttribute('aria-label',o.reage?'Reagir à mensagem':'Ações da mensagem');
  w.innerHTML=(o.reage?`<div class="rv-pal" role="group" aria-label="Reações">${RAPIDAS.map((e,i)=>`<button type="button" style="--i:${i}" data-e="${e}" aria-pressed="${o.on===e}" aria-label="${nome(e)}">${e}</button>`).join('')}<button type="button" class="rv-mais" style="--i:6" data-mais aria-label="Todos os emojis">${ic('plus','s')}</button></div>`:'')+((o.acoes||[]).length?`<div class="rv-ac">${o.acoes.map((a,i)=>`<button type="button" data-a="${i}">${ic(a[0],'s')}${E(a[1])}</button>`).join('')}</div>`:'');
- document.body.appendChild(w);const r=o.alvo.getBoundingClientRect(),W=w.offsetWidth,h=w.offsetHeight,ph=(w.querySelector('.rv-pal')||{offsetHeight:0}).offsetHeight,tp=document.querySelector('.ix-hd,.cbp-h,.panel-h'),min=Math.max(8,tp?tp.getBoundingClientRect().bottom+4:8),max=innerHeight-8;
+ document.body.appendChild(w);const r=o.alvo.getBoundingClientRect(),sl=o.alvo.querySelector('.rv-rx'),topo=sl?Math.min(r.top,sl.getBoundingClientRect().top):r.top,W=w.offsetWidth,h=w.offsetHeight,ph=(w.querySelector('.rv-pal')||{offsetHeight:0}).offsetHeight,tp=document.querySelector('.ix-hd,.cbp-h,.panel-h'),min=Math.max(8,tp?tp.getBoundingClientRect().bottom+4:8),max=innerHeight-8;
  /* reações em cima da mensagem e ações embaixo; sem lugar, tudo junto do lado que couber */
  const x=Math.max(8,Math.min(innerWidth-W-8,o.lado==='d'?r.right-W:r.left-6));w.style.left=x+'px';const pal=w.querySelector('.rv-pal'),ac=w.querySelector('.rv-ac');
- if(pal&&ac&&r.top-ph-8>=min&&r.bottom+8+ac.offsetHeight<=max){w.style.top=(r.top-ph-8)+'px';ac.style.marginTop=(r.height+16)+'px';w.classList.add('abre')}
- else{const cima=r.top-h-8>=min;w.style.top=Math.max(min,Math.min(max-h,cima?r.top-h-8:r.bottom+8))+'px'}
+ if(pal&&ac&&topo-ph-8>=min&&r.bottom+8+ac.offsetHeight<=max){w.style.top=(topo-ph-8)+'px';ac.style.marginTop=(r.bottom-topo+16)+'px';w.classList.add('abre')}
+ else{const cima=topo-h-8>=min;w.style.top=Math.max(min,Math.min(max-h,cima?topo-h-8:r.bottom+8))+'px'}
  o.alvo.classList.add('rv-alvo');MN={el:w,alvo:o.alvo,volta:o.volta,t:Date.now()};
  w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
   if(b.dataset.e){fecha(1);o.reage(b.dataset.e)}else if('mais' in b.dataset){const f={dataset:{},getAttribute:()=>null,getBoundingClientRect:(q=>()=>q)(b.getBoundingClientRect())};fecha();o.mais(f)}else{fecha(1);o.acoes[+b.dataset.a][2]()}});

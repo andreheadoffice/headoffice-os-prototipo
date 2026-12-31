@@ -6,7 +6,8 @@ const M=new Map([['ho-a11y',JSON.stringify({tema:claro?'claro':'escuro',libras:0
 SP.getItem=function(k){return M.has(k)?M.get(k):null};SP.setItem=function(k,v){M.set(k,String(v))};SP.removeItem=function(k){M.delete(k)};
 /* celular de verdade: o navegador de conferência tem mouse, então as regras de toque são ligadas à força */
 if(/[?&]toque/.test(location.search)){const mm=window.matchMedia.bind(window),T=q=>q.replace(/\(hover:\s*none\)|\(pointer:\s*coarse\)/g,'(min-width:1px)').replace(/\(hover:\s*hover\)|\(pointer:\s*fine\)/g,'(max-width:1px)');window.matchMedia=q=>mm(T(q));
- window.LABTOQUE=()=>{const f=r=>{for(const x of r.cssRules||[]){if(x.media&&/hover|pointer/.test(x.media.mediaText))x.media.mediaText=T(x.media.mediaText);if(x.cssRules)f(x)}};for(const s of document.styleSheets)try{f(s)}catch(_){}}}
+ /* no celular a barra de rolagem não ocupa lugar */
+ window.LABTOQUE=()=>{const y=document.createElement('style');y.textContent='*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important}';document.head.append(y);const f=r=>{for(const x of r.cssRules||[]){if(x.media&&/hover|pointer/.test(x.media.mediaText))x.media.mediaText=T(x.media.mediaText);if(x.cssRules)f(x)}};for(const s of document.styleSheets)try{f(s)}catch(_){}}}
 const RD=Date.now.bind(Date),RP=performance.now.bind(performance),st0=window.setTimeout.bind(window),raf0=window.requestAnimationFrame.bind(window);let V=0,on=false,base=0,q=[],id=1e6,rq=[];
 const T0=RD();const agora=()=>on?base+V:RD();
 const D0=Date;window.Date=class extends D0{constructor(...a){a.length?super(...a):super(agora())}static now(){return agora()}};

@@ -67,11 +67,12 @@ const L=document.createElement('div');L.id='lq-luz';L.setAttribute('aria-hidden'
 let alvo=null,ex=0,ey=0,raf=0,ret=null,solta=0;
 /* a moldura de luz acompanha o tamanho da peça: se o cartão cresce ou encolhe com o ponteiro parado, mede de novo na hora */
 const ro=window.ResizeObserver?new ResizeObserver(()=>{if(alvo&&ret){ret=null;mede();if(ret)pede()}}):null,olha=()=>{if(!ro)return;ro.disconnect();if(alvo){ro.observe(alvo);const c=root.querySelector('.content');if(c&&c!==alvo)ro.observe(c)}};
+let ronda=0;const confere=()=>{if(!alvo){clearInterval(ronda);ronda=0;return}if(!alvo.isConnected){apaga();return}const r=alvo.getBoundingClientRect();if(ret&&(Math.abs(r.width-ret.width)>1||Math.abs(r.height-ret.height)>1||Math.abs(r.left-ret.left)>1||Math.abs(r.top-ret.top)>1)){ret=null;pede()}};addEventListener('hashchange',()=>{if(alvo)apaga()});
 function apaga(){alvo=null;ret=null;olha();L.classList.remove('on')}
 function mede(){const r=alvo.getBoundingClientRect();if(r.width<4||r.height<4){apaga();return}
  let t=0,b=innerHeight,l=0,d=innerWidth,p=alvo.parentElement;while(p&&p!==root){const c=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(c.overflowY+c.overflowX)){const q=p.getBoundingClientRect();t=Math.max(t,q.top);b=Math.min(b,q.bottom);l=Math.max(l,q.left);d=Math.min(d,q.right)}p=p.parentElement}
  if(!alvo.matches(ALTO+',.top,.bnav')){const f=document.querySelector('.top');if(f)t=Math.max(t,f.getBoundingClientRect().bottom);const n=document.querySelector('.bnav');if(n&&n.offsetWidth)b=Math.min(b,n.getBoundingClientRect().top)}
- ret=r;L.style.width=r.width+'px';L.style.height=r.height+'px';L.style.transform=`translate(${r.left}px,${r.top}px)`;L.style.borderRadius=getComputedStyle(alvo).borderRadius;
+ if(!ronda)ronda=setInterval(confere,250);ret=r;L.style.width=r.width+'px';L.style.height=r.height+'px';L.style.transform=`translate(${r.left}px,${r.top}px)`;L.style.borderRadius=getComputedStyle(alvo).borderRadius;
  const c=[t-r.top,r.right-d,r.bottom-b,l-r.left].map(v=>Math.max(0,v));L.style.clipPath=c.some(v=>v>0)?`inset(${c.map(v=>v+'px').join(' ')})`:'none'}
 function passo(){raf=0;if(!alvo||!alvo.isConnected||!lig()){apaga();return}if(!ret)mede();if(!ret)return;const t=`translate(${ex-ret.left}px,${ey-ret.top}px)`;g1.style.transform=g2.style.transform=t;L.classList.add('on')}
 const pede=()=>{if(!raf)raf=requestAnimationFrame(passo)};

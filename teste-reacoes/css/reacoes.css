@@ -92,3 +92,5 @@ html.a11y-light .rv-ac button:is(:hover,:active){background:rgba(20,20,20,.06)}
 :is(html.a11y-up,html.a11y-big) .rv-pe{height:auto;min-height:24px}:is(html.a11y-up,html.a11y-big) .rv-ln{height:auto}
 @media(prefers-reduced-motion:reduce){.rv-pal,.rv-pal button,.rv-ac,.rv-t i,.rv-pts i{animation:none!important;transition:none!important}.rv-t.pen i,.rv-pts i{opacity:.7}}
 html.a11y-rm :is(.rv-pal,.rv-pal button,.rv-ac,.rv-t i,.rv-pts i){animation:none!important;transition:none!important}html.a11y-rm :is(.rv-t.pen i,.rv-pts i){opacity:.7}
+/* a barra de rolagem do computador já tem o seu lugar: a conversa não anda de lado quando ela aparece */
+@media(hover:hover){#ixs{scrollbar-gutter:stable}}

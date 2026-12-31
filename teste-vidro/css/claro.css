@@ -18,8 +18,8 @@ html.lg:not(.a11y-light){
 html.lg.lg.lg .top{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:var(--vc-som)!important;isolation:auto}
 html.lg.lg.lg .top::before,html.lg.lg.lg .top::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:-1}
 html.lg.lg.lg .top::before{background:var(--vc-c);-webkit-backdrop-filter:var(--vc-f);backdrop-filter:var(--vc-f)}
-html.lg.lg.lg .top::after{padding:6px;box-shadow:var(--vc-aro);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);-webkit-backdrop-filter:blur(1px) saturate(1.5) brightness(1.18);backdrop-filter:blur(1px) saturate(1.5) brightness(1.18)}
-html.lg:not(.a11y-light).lg.lg .top::after{-webkit-backdrop-filter:blur(1.5px) saturate(2) brightness(1.4);backdrop-filter:blur(1.5px) saturate(2) brightness(1.4)}
+html.lg.lg.lg .top::after{padding:6px;box-shadow:var(--vc-aro);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);background:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(1px) saturate(1.15) brightness(1.2);backdrop-filter:blur(1px) saturate(1.15) brightness(1.2)}
+html.lg:not(.a11y-light).lg.lg .top::after{background:none;-webkit-backdrop-filter:blur(1.5px) saturate(2) brightness(1.4);backdrop-filter:blur(1.5px) saturate(2) brightness(1.4)}
 html.lg.a11y-light.lg.lg :is(.cb-col){background:var(--vc-c)!important;-webkit-backdrop-filter:var(--vc-f)!important;backdrop-filter:var(--vc-f)!important;box-shadow:var(--vc-aro),var(--vc-som)!important}
 /* aviso: gota de vidro escuro */
 html.lg.a11y-light.lg.lg .toasts>.toast{background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 45%,rgba(255,255,255,.1)),rgba(20,20,20,.74);-webkit-backdrop-filter:blur(12px) saturate(1.8) brightness(.8);backdrop-filter:blur(12px) saturate(1.8) brightness(.8)}
@@ -29,8 +29,8 @@ html.lg.a11y-light.lg.lg :is(.seg,.b1-seg,.cf-seg){background:rgba(20,20,20,.055
 
 @media(max-width:767px){
  html.lg.lg.lg .bnav{box-shadow:var(--vc-som)!important}
- html.lg.lg.lg .bnav::before{background:var(--vc-c)!important;-webkit-backdrop-filter:var(--vc-f)!important;backdrop-filter:var(--vc-f)!important}
- html.lg.a11y-light.lg.lg .bnav::after{box-shadow:var(--vc-aro);-webkit-backdrop-filter:blur(1px) saturate(1.5) brightness(1.18);backdrop-filter:blur(1px) saturate(1.5) brightness(1.18)}
+ html.lg.lg.lg.lg.lg.lg .bnav::before{background:var(--vc-c)!important;-webkit-backdrop-filter:var(--vc-f)!important;backdrop-filter:var(--vc-f)!important}
+ html.lg.a11y-light.lg.lg .bnav::after{box-shadow:var(--vc-aro);background:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(1px) saturate(1.15) brightness(1.2);backdrop-filter:blur(1px) saturate(1.15) brightness(1.2)}
  /* a folha passa por baixo da barra do topo: o rolo começa no alto, e a folha (cor lisa, cantos redondos) rola junto com o conteúdo.
     Parado, atrás da barra está o degradê do escritório; rolando, passa o conteúdo. O respiro do topo empurra também tudo o que é preso (sticky) */
  html.lg.lg.lg .app .top{margin:6px 8px 2px;z-index:50}
