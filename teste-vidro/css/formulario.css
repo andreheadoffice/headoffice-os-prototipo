@@ -136,3 +136,9 @@ html.lg :is(.fm-cl,.fm-lk,.fm-ir,.fm-cn,.fm-op3 button,.fm-ags button,.fm-ql .fx
 /* no celular o painel cobre o formulário: com o vidro ligado ele fica fechado, para nada aparecer por trás do texto */
 @media(max-width:767px){html.lg:not(.a11y-light) #fm #fm-side#fm-side{background:#1D1D1D!important}html.lg.a11y-light #fm #fm-side#fm-side{background:#FFF!important}html.lg:not(.a11y-light) #fm-pp#fm-pp{background:#222!important}html.lg.a11y-light #fm-pp#fm-pp{background:#FFF!important}}
 @media(max-width:767px){#fm #fm-pb{padding-inline:12px}#fm .em-tc .fm-tl button.fm-x,#fm .em-tc .fm-tl button{padding:0 4px;font-size:12.5px;letter-spacing:-.02em}}
+/* p2 · .fx-in também é o nome do efeito verde de "item novo" (css/os.css): aqui é o corpo do formulário, e ele sumia e entrava de novo a cada mudança */
+.fmx .fx-in{animation:none}
+/* "opcional" que cai para a linha de baixo começa junto com a pergunta */
+.fmx:not(.ed) .fx-lw>.fx-l{margin-right:8px}.fmx:not(.ed) .fx-lw>.fx-opc{margin-left:0}
+/* exemplo comprido termina em reticências, nunca cortado no meio da letra */
+.fmx .inp::placeholder{text-overflow:ellipsis}.fmx .inp:placeholder-shown{text-overflow:ellipsis}

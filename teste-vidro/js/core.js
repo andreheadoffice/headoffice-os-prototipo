@@ -88,8 +88,8 @@ function seed(){
        onde:{canais:[{id:'wa',n:'WhatsApp',ok:false},{id:'site',n:'Chat do site',ok:true}],boas:'Oi! Aqui é o Bento, da HeadOffice. Posso ajudar com cardápio, horários e encomendas.'},
        sozinho:{rotinas:[{n:'Resumo do dia',q:'De segunda a sábado, 19h',para:''}]}
       })},
-     {id:'luna',team:'atend',name:'Luna',role:'Analista de relatórios',pron:'ela',status:'erro',saved:t0-86400000*3,photo:'img/iagentes/luna/foto.webp',unread:1,b:agentBlocks({faz:{tarefas:['Montar o relatório semanal de leads','Avisar quando as vendas caírem mais de 10%'],regras:['Só usa dados do CRM e do caixa']}})},
-     {id:'gui',team:'atend',name:'Guilherme',role:'Compras',pron:'ele',status:'precisa',saved:t0-86400000*6,photo:'img/iagentes/gui/foto.webp',unread:2,b:agentBlocks({faz:{tarefas:['Fazer pedidos de embalagens e insumos','Comparar preços de 3 fornecedores'],regras:['Pede aprovação para pedidos acima de R$ 2.000']}})},
+     {id:'luna',team:'atend',name:'Luna',role:'Analista de relatórios',pron:'ela',status:'erro',saved:t0-86400000*3,photo:'img/iagentes/luna/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'site',n:'Chat do site',ok:true}],boas:'Oi! Sou a Luna. Quer ver as vendas, os leads ou comparar dois períodos?'},sabe:{itens:[{t:'file-text',n:'Como lemos os números',f:'Atualizado há 4 dias'}],memoria:true},faz:{tarefas:['Montar o relatório semanal de leads','Avisar quando as vendas caírem mais de 10%'],regras:['Só usa dados do CRM e do caixa']}})},
+     {id:'gui',team:'atend',name:'Guilherme',role:'Compras',pron:'ele',status:'precisa',saved:t0-86400000*6,photo:'img/iagentes/gui/foto.webp',unread:2,b:agentBlocks({onde:{canais:[{id:'mail',n:'E-mail',ok:true}],boas:'Olá! Sou o Guilherme, das compras da HeadOffice. Você quer mandar uma proposta ou falar de uma entrega?'},sabe:{itens:[{t:'file-text',n:'Tabela de fornecedores',f:'Atualizado há 2 dias'},{t:'file-spreadsheet',n:'Estoque de dezembro',f:'Lido ontem'}],memoria:true},faz:{tarefas:['Fazer pedidos de embalagens e insumos','Comparar preços de 3 fornecedores'],regras:['Pede aprovação para pedidos acima de R$ 2.000']}})},
      {id:'rita',team:'com',name:'Rita',role:'Vendas para empresas',pron:'ela',status:'noar',saved:t0-86400000*8,photo:'img/iagentes/rita/foto.webp',unread:1,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1001'},{id:'site',n:'Chat do site',ok:true},{id:'mail',n:'E-mail',ok:true}],boas:'Oi! Sou a Rita, cuido de pedidos para empresas e eventos.'}})},
      {id:'otto',team:'com',name:'Otto',role:'Pós-venda',pron:'ele',status:'pausado',saved:t0-86400000*20,photo:'img/iagentes/otto/foto.webp',unread:0,b:agentBlocks({onde:{canais:[{id:'wa',n:'WhatsApp',ok:true,num:'(31) 90000-1001'}],boas:'Oi! Aqui é o Otto. Como foi seu pedido?'}})}
     ],
@@ -125,7 +125,7 @@ function seed(){
   convos:{},iaraUnread:3
  };
 }
-const SEED=seed;/* os blocos das páginas também declaram seed() e tomam o nome global: Recomeçar usa esta */
+const SEED=(f=>()=>window.hoMuitos?hoMuitos.escritorio(f()):f())(seed);/* os blocos das páginas também declaram seed() e tomam o nome global: Recomeçar usa esta */
 let st=SEED();
 const undoFns=new Map();
 
@@ -156,7 +156,7 @@ function routeName(r){
  if(k){const t=TITLES[k];return typeof t==='function'?t(r.slice(k.length)):t}
  return 'Início';
 }
-function go(r){if(location.hash.slice(1)===r){onRoute(true);return}location.hash=r}
+function go(r){const h=location.hash.slice(1);if(h===r||(window.END&&END.rota(h)===r)){onRoute(!r.includes('/'));return}location.hash=r}
 
 /* ---------- topo, celular, faixa ---------- */
 const GREENS=[['#2DDD00','HeadOffice']];
@@ -173,27 +173,27 @@ function topbar(){
  <a class="applogo" href="#inicio" aria-label="HeadOffice, ir para o Início" data-tip="HeadOffice"><img src="img/applogo.png" alt=""></a>
  <nav class="tnav ${st.navNames?'names':''}" aria-label="Menu principal">${items}</nav>
  <button type="button" class="iconbtn tnav-more" data-act="pop" data-pop="mais" aria-label="Mais páginas" data-tip="Mais páginas" hidden>${ic('ellipsis')}</button>
- <span class="mid"><a class="wordmark" href="#inicio" aria-label="${esc(o.name)}, ir para o Início">${officeLogo(o)}</a></span>
+ <span class="mid"><a class="wordmark" href="#inicio" aria-label="${esc(o.name)}, ir para o Início"${!(o.theme||{}).logo&&o.name.length>24?` data-tip="${esc(o.name)}"`:''}>${officeLogo(o)}</a></span>
  <button type="button" class="iconbtn" data-act="palette" aria-label="Buscar (Ctrl K)" data-tip="Buscar · Ctrl K">${ic('search')}</button>
  <a class="credits" href="#config-faturamento" data-tip="Você tem ${nfmt(left)} créditos. Já usou ${nfmt(o.credits.used)} de ${nfmt(o.credits.limit)} neste mês">${ic('zap','s')}<b class="num">${nfmt(left)}</b><span class="pl">· ${esc(o.plan)}</span></a>
- <button type="button" class="officebtn" data-act="pop" data-pop="office" aria-haspopup="menu" aria-expanded="${st.pop?.k==='office'}" data-tip="${esc(o.unit)} · você é ${ROLES[o.role].n}">
+ <button type="button" class="officebtn" data-act="pop" data-pop="office" aria-haspopup="menu" aria-expanded="${st.pop?.k==='office'}" aria-label="Escritório ${esc(o.name)}. Trocar de escritório" data-tip="${o.name.length>18?esc(o.name)+' · ':''}${esc(o.unit)} · você é ${ROLES[o.role].n}">
   <span class="on">${esc(o.name)}</span>${ic('chevrons-up-down','s')}
  </button>
  <button type="button" class="avbtn${["inicio","tarefas","conversas"].some(navActive)||["iara","pra-voce"].includes(st.route)?"":" aqui"}" data-act="pop" data-pop="profile" aria-label="Menu e perfil" aria-haspopup="menu" aria-expanded="${st.pop?.k==='profile'}" data-tip="Menu e perfil">${euAv(32,'background:#383838')}${ic('chevron-down','s')}</button>
  </header>`
 }
 function bottomnav(){
- const cur=k=>navActive(k)?'aria-current="page"':'',pv=window.PV?PV.count():0;
+ const cur=k=>navActive(k)?'aria-current="page"':'',pv=(window.PV?PV.count():0)+(window.FM&&FM.avN?FM.avN():0);
  return `<nav class="bnav" aria-label="Menu do celular">
  <a href="#inicio" ${cur('inicio')}>${ic('house')}Início</a>
  <a href="#tarefas" ${cur('tarefas')}>${ic('list-checks')}Tarefas</a>
  <a href="#conversas" ${cur('conversas')}>${ic('messages-square')}Conversas${waiting()?`<span class="bn num">${waiting()}</span>`:''}</a>
  <button type="button" data-act="chat-open"><img src="img/iara.jpg" alt="">Iara</button>
- <a href="#pra-voce" data-act-pv ${st.route==='pra-voce'?'aria-current="page"':''} aria-label="${pv?`Pra você, ${pv} ${pv===1?'decisão espera':'decisões esperam'}`:'Pra você, tudo em dia'}">${ic('hand')}Pra você<span class="bn num pv-bn" data-n="${pv}" aria-hidden="true" ${pv?'':'hidden'}><i>${pv}</i></span></a>
+ <a href="#pra-voce" data-act-pv ${st.route==='pra-voce'?'aria-current="page"':''} aria-label="${pv?`Pra você, ${pv} ${pv===1?'item espera':'itens esperam'}`:'Pra você, tudo em dia'}">${ic('hand')}Pra você<span class="bn num pv-bn" data-n="${pv}" aria-hidden="true" ${pv?'':'hidden'}><i>${pv}</i></span></a>
  </nav>`
 }
 /* 3.29 · a prévia (pasta /previa/) mostra o número da versão na faixa; a raiz não mostra */
-const HO_V='3.30-tv9',HO_PREV=/\/(previa|teste-[a-z-]+)\//.test(location.pathname),HO_TESTE=/\/teste-[a-z-]+\//.test(location.pathname);
+const HO_V='3.30-tv10',HO_PREV=/\/(previa|teste-[a-z-]+)\//.test(location.pathname),HO_TESTE=/\/teste-[a-z-]+\//.test(location.pathname);
 function stripHtml(){
  return `<span class="sp-t"><b>Protótipo<span class="sp-l"> navegável</span></b><span class="sp-l"> · dados fictícios</span>${HO_PREV?`<span class="sp-v num"> · ${HO_TESTE?'teste':'prévia'} ${HO_V}</span>`:''}</span>
  <button type="button" data-act="roteiro" aria-label="Roteiro de teste">${ic('route','s')}<span class="sp-l">Roteiro de teste</span><span class="sp-s">Roteiro</span></button>
@@ -279,9 +279,9 @@ function cmHtml(m,a,i,list){
  if(m.team)extra+=`<div class="cb-card cb-team">${O().agents.map(x=>`<a class="cbt" href="#agente-${x.id}">${face(x,32)}<span class="cbt-t"><b>${esc(x.name)}</b><span>${esc(x.role)}</span></span><span class="cbt-s ${x.status}"><i></i>${STAT[x.status][1]}</span></a>`).join('')}</div>`;
  if(m.link)extra+=`<div class="cb-chips"><a class="chip" href="#${m.link[0]}">${esc(m.link[1])}${ic('arrow-right','s')}</a></div>`;
  const au=m.audio?vpHtml(`cb-${st.chat.agent}-${i}`,m.audio===1?45:8,{tr:esc(m.t),who:a.name}):'';
- return `<div class="cm2 ag${first?' f':''}${last?' l':''}${anim}${rx?' has-rx':''}">${last?`<span class="av">${face(a,24)}</span>`:'<span class="av"></span>'}<div class="col">${bar}<div class="bub${au?' au':''}">${quote}${au||esc(m.t)}</div>${extra}${rx?`<div class="rxs">${rx}</div>`:''}${last?`<span class="ctm">${m.tm}</span>`:''}</div></div>`
+ return `<div class="cm2 ag${first?' f':''}${last?' l':''}${anim}${rx?' has-rx':''}">${last?`<span class="av">${face(a,24)}</span>`:'<span class="av"></span>'}<div class="col">${bar}<div class="bub${au?' au':''}">${quote}${au||esc(m.t)}</div>${extra}${window.RQ?RQ.bal(m,a,i,list):''}${rx?`<div class="rxs">${rx}</div>`:''}${last?`<span class="ctm">${m.tm}</span>`:''}</div></div>`
 }
-function openIara(draft,ctx,title){openChat('iara',draft,ctx,title)}
+function openIara(draft,ctx,title){openChat('iara',draft,ctx,title);cbFit()}
 function openChat(id,draft,ctx){
  st.pop=null;const c=st.chat;c.open=true;c.agent=id;c.draft=draft||'';c.ctx=ctx||null;c.tab=ctx?'nova':'atual';
  const a=AG(id);if(a&&a.id!=='iara')a.unread=0;if(id==='iara')st.iaraUnread=0;
@@ -309,7 +309,8 @@ function chatPatch(){
  const sg=sec.querySelector('.cbp-sug'),nsg=ns.querySelector('.cbp-sug');if(sg&&!nsg)sg.remove();else if(!sg&&nsg)sec.querySelector('.cbp-f').before(nsg);
  const f=sec.querySelector('.cbp-f'),nf=ns.querySelector('.cbp-f');const cx=f.querySelector('.cb-ctx'),ncx=nf.querySelector('.cb-ctx');if(cx&&!ncx)cx.remove();else if(ncx){if(cx)cx.replaceWith(ncx);else f.prepend(ncx)}
  const ta=sec.querySelector('#cb-in');if(ta&&ta.value!==(c.draft||''))ta.value=c.draft||'';
- if(added||near){ob.style.scrollBehavior='smooth';ob.scrollTop=ob.scrollHeight;setTimeout(()=>{ob.scrollTop=ob.scrollHeight},360)}
+ const nM=convo(a.id).length,mais=nM>(sec.__nm==null?nM:sec.__nm);sec.__nm=nM;
+ if(added||mais){/* tocar num botão não mexe na rolagem; mensagem nova, sim */ob.style.scrollBehavior='smooth';ob.scrollTop=ob.scrollHeight;setTimeout(()=>{ob.scrollTop=ob.scrollHeight},360)}
 }
 function chatSend(){
  const c=st.chat,text=(c.draft||'').trim();if(!text){focusSoon('#cb-in');return}
@@ -318,12 +319,12 @@ function chatSend(){
  const rp=c.replyTo!=null?list[c.replyTo]:null;c.replyTo=null;
  const me={who:'me',t:text,tm:now(),st:'sent',fresh:true,id:'m'+(++mid)};if(rp)me.reply={who:rp.who,t:rp.t.slice(0,80)};
  list.push(me);c.draft='';chatPatch();
- const reply=a.id==='iara'?iaraReply(text,c.ctx):{who:'ag',t:agentReply(a,text),tm:now(),id:'m'+(++mid)};
+ const reply=a.id==='iara'?iaraReply(text,c.ctx):{...(window.agentMsg?agentMsg(a,text):{t:agentReply(a,text)}),who:'ag',tm:now(),id:'m'+(++mid)};
  const T=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches?0.4:1;
  setTimeout(()=>{me.st='read';me.rtm=now();me.fresh=false;if(!/\?\s*$/.test(text)||/kkk|haha|rs\b/i.test(text))me.rx={...(me.rx||{}),ag:pickReact(text)};chatPatch()},450*T);
  setTimeout(()=>{c.typing=true;chatPatch()},900*T);
  const parts=splitReply(reply.t);let t=900*T+Math.min(2200,600+reply.t.length*12)*T;
- parts.forEach((p,k)=>{const lastP=k===parts.length-1;setTimeout(()=>{list.forEach(m=>m.fresh=false);const msg=lastP?{...reply,t:p,fresh:true}:{who:'ag',t:p,tm:now(),fresh:true,id:'m'+(++mid)};if(!lastP){delete msg.link;delete msg.change}c.typing=!lastP;list.push(msg);/* 3.28.1.4 · resposta que mudou algo na página: a página mostra a mudança na hora */if(lastP&&reply.change)render();else chatPatch();if(!st.chat.open||st.chat.agent!==a.id){if(a.id==='iara')st.iaraUnread=(st.iaraUnread||0)+1;else a.unread=(a.unread||0)+1}},t);t+=Math.min(1600,500+p.length*10)*T});
+ parts.forEach((p,k)=>{const lastP=k===parts.length-1;setTimeout(()=>{list.forEach(m=>m.fresh=false);const msg=lastP?{...reply,t:p,fresh:true}:{who:'ag',t:p,tm:now(),fresh:true,id:'m'+(++mid)};if(lastP)['t2'].forEach(x=>{if(msg[x])msg.t+=' '+msg[x]});c.typing=!lastP;list.push(msg);/* 3.28.1.4 · resposta que mudou algo na página: a página mostra a mudança na hora */if(lastP&&reply.change)render();else chatPatch();if(!st.chat.open||st.chat.agent!==a.id){if(a.id==='iara')st.iaraUnread=(st.iaraUnread||0)+1;else a.unread=(a.unread||0)+1}},t);t+=Math.min(1600,500+p.length*10)*T});
 }
 function splitReply(t){if(t.length<110)return [t];const ss=t.match(/[^.!?]+[.!?]+(\s|$)/g)||[t];if(ss.length<2)return [t];const half=Math.ceil(ss.length/2);return [ss.slice(0,half).join('').trim(),ss.slice(half).join('').trim()].filter(Boolean)}
 function agentReply(a,t){if(/relat/i.test(t))return 'O último relatório saiu na segunda. Abro para você em Painel?';if(/fazendo/i.test(t))return a.status==='precisa'?'Estou parado esperando sua resposta sobre as embalagens. Ela está no Início.':'Estou atendendo os clientes que chegam. Nada fora do normal agora.';return 'Anotado. Faço isso e te aviso aqui quando terminar.'}
@@ -335,17 +336,21 @@ function iaraReply(text,ctx){
  if(/primeiro|precisa de mim/i.test(text)){const n=O().needs;return {...base,t:n.length?`Comece por “${n[0].title}”. Depois disso: ${n.slice(1).map(x=>x.title.replace(/[.!?]?$/,'.')).join(' ')||'nada mais.'}`:'Nada precisa de você agora. Bom momento para revisar a meta do escritório.',link:['inicio','Abrir o Início']}}
  if(/time|equipe/i.test(text)){const ag=O().agents,need=ag.filter(x=>['precisa','erro','rascunho'].includes(x.status)).length;return {...base,t:`Seu time tem ${ag.length} IAgentes.${need?` ${need} ${need>1?'precisam':'precisa'} de atenção.`:''}`,team:true}}
  if(/publi/i.test(text)){/* 3.28.1.2 · fala do rascunho do escritório aberto */const d=O().agents.find(x=>x.status==='rascunho');if(!d)return {...base,t:'Todos os IAgentes deste escritório já estão no ar. Para criar um novo, toque em Novo IAgente no Início.',link:['inicio','Abrir o Início']};
-  if(d.id!=='bento')return {...base,t:`Na página ${d.pron==='ela'?'da':'do'} ${d.name}, a faixa “Pronto para publicar” mostra o que falta. Depois é só tocar em Publicar.`,link:['agente-'+d.id,`Abrir ${d.pron==='ela'?'a':'o'} ${d.name}`]};}
+  if(d.id!=='bento'||window.PRONTO)return {...base,t:window.PRONTO?`${PRONTO.frase(d)} Depois é só tocar em Publicar.`:`Na página ${d.pron==='ela'?'da':'do'} ${d.name}, a faixa “Pronto para publicar” mostra o que falta. Depois é só tocar em Publicar.`,link:['agente-'+d.id,`Abrir ${d.pron==='ela'?'a':'o'} ${d.name}`]};}
  if(/publi/i.test(text))return {...base,t:'Na página do Bento, a faixa “Pronto para publicar” mostra o que falta: conectar o WhatsApp e dizer para quem vai o resumo do dia. Depois é só tocar em Publicar.',link:['agente-bento','Abrir o Bento']}
  return {...base,t:'Entendi. Neste protótipo eu respondo só alguns pedidos de exemplo. Na versão real, eu mostro o que mudaria e só mudo depois do seu ok.'}
 }
 
 /* ---------- painel de teste (direita) ---------- */
+/* fechar o teste devolve o foco ao botão que o abriu, que foi redesenhado nesse meio tempo */
+let testeDe=null;
+const quemAbriu=el=>{if(!el||!el.dataset||!el.dataset.act||!el.isConnected)return null;const q=`[data-act="${el.dataset.act}"]`+(el.dataset.id?`[data-id="${CSS.escape(el.dataset.id)}"]`:'');return [q,[...document.querySelectorAll(q)].indexOf(el)]};
+function voltaAoTeste(){const t=testeDe;testeDe=null;if(!t)return;setTimeout(()=>{if(st.modal||st.drawer||st.panel)return;const L=[...document.querySelectorAll(t[0])],e=L[t[1]]||L[0];if(e)e.focus({preventScroll:true})},30)}
 function panelHtml(){
  const p=st.panel;if(!p)return '';const a=AG(p.id);if(!a)return '';
  return `<aside class="panel" aria-label="Conversa de teste"><div class="panel-h">${face(a,38)}<div class="tt"><b>Testar ${esc(a.name)}</b><span>Você faz o papel do cliente. Nada vai para clientes reais.</span></div><button class="iconbtn" data-act="closepanel" aria-label="Fechar (Esc)" data-tip="Fechar · Esc">${ic('x')}</button></div>
  <div class="panel-b" id="pb"><div class="msg">${esc(a.b.onde.boas)}<span class="tm">${esc(a.name)}</span></div>${p.msgs.map((m,i)=>m.who==='sys'?`<div class="msg sys">${esc(m.t)}</div>`:`<div class="msg ${m.who==='me'?'me':''}">${esc(m.t)}<span class="tm">${m.who==='me'?'Você, como cliente':esc(a.name)} · ${m.tm}</span>${rxBar('ts:'+i,m.rx)}</div>`).join('')}${p.typing?`<div class="typing">${esc(a.name)} está escrevendo…</div>`:''}
- ${!p.msgs.length?`<div class="chips">${['Qual o cardápio de hoje?','Vocês abrem domingo?','Quero encomendar um bolo','Meu pedido atrasou'].map(s=>`<button class="chip" data-act="test-sug" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}</div>
+ ${!p.msgs.length?`<div class="chips">${(window.GENTE&&GENTE.de(a).teste||['Qual o cardápio de hoje?','Vocês abrem domingo?','Quero encomendar um bolo','Meu pedido atrasou']).map(s=>`<button class="chip" data-act="test-sug" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}</div>
  <form class="panel-f" data-form="test"><label class="sr" for="ts-in">Mensagem</label><textarea class="inp" id="ts-in" data-bind="panel.draft" placeholder="Escreva como se fosse um cliente">${esc(p.draft||'')}</textarea><div class="spread" style="margin-top:8px"><span class="row" style="gap:4px"><button class="btn g sm" type="button" data-act="test-reset">Recomeçar teste</button><button type="button" class="iconbtn" data-act="pop" data-pop="chat-emoji" data-id="cmp" data-to="ts-in" aria-label="Inserir emoji" data-tip="Emoji">${ic('smile')}</button></span><button class="btn p sm" type="submit">${ic('send','s')}Enviar</button></div></form></aside>`
 }
 /* 3.29-p4 · respostas às perguntas que alguém digita numa demonstração: entrega, fim de semana, preço, prazo, endereço e pagamento */
@@ -360,12 +365,17 @@ const AREPLY=[[/atras|reclam|ruim|errad/i,null],
 function testSend(){
  const p=st.panel,a=AG(p.id),text=(p.draft||'').trim();if(!text){focusSoon('#ts-in');return}
  p.msgs.push({who:'me',t:text,tm:now()});p.draft='';p.typing=true;render();
- setTimeout(()=>{p.typing=false;const fora=st.panel!==p;const hit=AREPLY.find(([re])=>re.test(text));
-  if(hit&&!hit[1]){p.msgs.push({who:'ag',t:'Sinto muito por isso. Vou passar sua conversa para a Carla, da nossa equipe, que resolve com você ainda hoje.',tm:now()});p.msgs.push({who:'sys',t:`${a.name} passaria esta conversa para a equipe, em Conversas › Clientes.`})}
-  else p.msgs.push({who:'ag',t:hit?hit[1]:'Posso ajudar com cardápio, horários e encomendas. O que você precisa?',tm:now()});if(!fora)render()},700);
+ setTimeout(()=>{p.typing=false;const fora=st.panel!==p;const GE=window.GENTE?GENTE.de(a):{},hit=(GE.resps||AREPLY).find(([re])=>re.test(text));
+  if(hit&&!hit[1]){p.msgs.push({who:'ag',t:`Sinto muito por isso. Vou passar sua conversa para a ${GE.quem||'Carla'}, da nossa equipe, que resolve com você ainda hoje.`,tm:now()});p.msgs.push({who:'sys',t:`${a.name} passaria esta conversa para a equipe, em Conversas › Clientes.`})}
+  else p.msgs.push({who:'ag',t:hit?hit[1]:GE.padrao||'Posso ajudar com cardápio, horários e encomendas. O que você precisa?',tm:now()});if(!fora)render()},700);
 }
 
 /* ---------- camadas ---------- */
+/* menus do topo (escritórios, perfil, mais páginas): abrir e fechar troca só o menu. A página de trás não é redesenhada, então não pisca */
+const SO_POP=['office','profile','mais'];
+function popR(era){const v=[era,st.pop&&st.pop.k].filter(Boolean),t=document.querySelector('#root .top');if(!t||!v.every(k=>SO_POP.includes(k))||st.modal||st.drawer||st.palette){render();return}
+ document.querySelectorAll('#root .pop').forEach(e=>e.remove());const h=popHtml();if(h)root.insertAdjacentHTML('beforeend',h);
+ document.querySelectorAll('#root [data-pop][aria-expanded]').forEach(b=>b.setAttribute('aria-expanded',String(!!st.pop&&b.dataset.pop===st.pop.k)))}
 function popHtml(){const p=st.pop;if(!p)return '';const f=POPS[p.k];if(!f)return '';return `<div class="pop pop-${p.k}" role="menu" style="left:${p.x}px;top:${p.y}px${p.mh?`;max-height:${p.mh}px`:''}" id="pop">${f(p)}</div>`}
 /* 3.24.4: o menu fica preso ao botão. Cabe embaixo: abre embaixo. Só sobe se couber inteiro acima sem cobrir a barra do topo.
    Se não couber em nenhum lado, abre no lado com mais espaço e a lista rola por dentro (título e busca ficam parados). */
@@ -455,11 +465,13 @@ function render(){
  {const p=pvY&&document.getElementById('pop');if(p&&p.className.split(' ')[1]===pvC.split(' ')[1])p.scrollTop=pvY}
  const sw=document.getElementById('strip');if(sw)sw.innerHTML=stripHtml();
  document.body.classList.toggle('ix-on',st.route==='iara');
- ['pb','cbb','cvth','ixs'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.scrollBehavior='auto';e.scrollTop=e.scrollHeight;e.style.scrollBehavior=''}});
+ ['pb','cbb','cvth','ixs'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.scrollBehavior='auto';e.scrollTop=e.scrollHeight;/* pergunta com botões abre pelo começo dela */const q=id==='cbb'&&e.querySelector('.cm2:last-child .rq'),u=q&&q.closest('.cm2');if(u)e.scrollTop=Math.min(e.scrollTop,e.scrollTop+u.getBoundingClientRect().top-e.getBoundingClientRect().top-10);e.style.scrollBehavior=''}});
  fitBig();tabsIntoView();
  snap();
 }
 /* v3.24 letra grande (150% e 200%): selos, números em círculo e pílulas de altura fixa crescem com o texto em vez de deixá-lo vazar */
+/* navegador sem field-sizing: a caixa da Iara cresce por aqui */
+const cbFit=()=>{const t=document.getElementById('cb-in');if(!t||CSS.supports('field-sizing','content'))return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,190)+'px'};document.addEventListener('input',e=>{if(e.target.id==='cb-in')cbFit()});
 function fitBig(){const H=document.documentElement;if(!H.classList.contains('a11y-up'))return;document.querySelectorAll('.content .btn,.content button').forEach(b=>{if(!b.offsetWidth)return;let a=b.parentElement;while(a&&a!==document.body){const cs=getComputedStyle(a);if(parseFloat(cs.borderTopLeftRadius)>=8&&parseFloat(cs.borderRightWidth)>0)break;a=a.parentElement}if(!a||a===document.body)return;const r=b.getBoundingClientRect(),cr=a.getBoundingClientRect();if(r.right>cr.right+1){const p=b.parentElement;p.style.flexWrap='wrap';p.style.minWidth='0';b.style.maxWidth='100%';b.style.whiteSpace='normal'}});if(!H.classList.contains('a11y-big'))return;document.querySelectorAll('.content span,.content b,.content i,.content button,.content div,.pop span,.drawer span,.modal span').forEach(e=>{if(e.children.length>2||e.closest('svg'))return;const t=(e.textContent||'').trim();if(!t||t.length>24)return;const w=e.clientWidth,h=e.clientHeight;if(!w||!h||w>200)return;const ow=e.scrollWidth>w+1,oh=e.scrollHeight>h+4;if(!ow&&!oh)return;if(e.matches('.sr,.sr-only,.visually-hidden'))return;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX+cs.overflowY)||cs.clip!=='auto'&&cs.position==='absolute')return;if(h>44&&!(cs.borderRadius.includes('50%')&&h<=72))return;const r=parseFloat(cs.borderTopLeftRadius),circ=cs.borderRadius.includes('50%')||r>=Math.min(w,h)/2-1;if(!circ&&cs.display==='inline')return;const nw=e.scrollWidth,nh=e.scrollHeight;e.style.lineHeight='1.15';if(circ&&nw<=h*1.6){const d=Math.max(nw,nh,w,h)+4;Object.assign(e.style,{width:d+'px',height:d+'px',minWidth:d+'px',minHeight:d+'px',display:cs.display==='inline'?'inline-grid':cs.display,placeItems:'center',flex:'none'})}else if(oh&&!ow){Object.assign(e.style,{height:'auto',minHeight:h+'px',paddingTop:'.15em',paddingBottom:'.15em'})}else if(circ||/inline/.test(cs.display)){Object.assign(e.style,{width:'auto',height:'auto',minHeight:h+'px',maxWidth:'100%',whiteSpace:'normal',paddingTop:'.15em',paddingBottom:'.15em'})}})}
 /* v3.24 fileiras de abas: a aba ativa sempre à vista, rolando só a fileira (nunca a página) */
 function tabsIntoView(){document.querySelectorAll('.tabs,.cn-tabs,.b1-tabs,.os-tabs,.cf-nav,.os-rail,.at-sub,.x-r,.x-l,.ds-steps').forEach(r=>{if(r.scrollWidth<=r.clientWidth+1)return;const a=r.querySelector('[aria-current=page],[aria-current=step],[aria-current=true],[aria-selected=true],[aria-pressed=true]');if(!a)return;const rl=r.getBoundingClientRect(),al=a.getBoundingClientRect();if(al.width>rl.width-16){r.style.scrollBehavior='auto';r.scrollLeft+=al.left-rl.left-8;r.style.scrollBehavior=''}else if(al.left<rl.left+8||al.right>rl.right-8){const sb=r.style.scrollBehavior;r.style.scrollBehavior='auto';r.scrollLeft+=al.left-rl.left-Math.max(12,(rl.width-al.width)/2);r.style.scrollBehavior=sb}})}
@@ -467,7 +479,7 @@ function snap(){try{window.claude?.hot?.snapshot(()=>JSON.parse(JSON.stringify({
 
 /* ---------- toasts ---------- */
 let tid=0;
-function toast(t,undo){const id=++tid;(st.toasts||[]).forEach(x=>undoFns.delete(x.id));st.toasts=[{id,t}];if(undo)undoFns.set(id,undo);
+function toast(t,undo){if(undo&&window.hoVale)hoVale.mudou();const id=++tid;(st.toasts||[]).forEach(x=>undoFns.delete(x.id));st.toasts=[{id,t}];if(undo)undoFns.set(id,undo);
  setTimeout(()=>{st.toasts=(st.toasts||[]).filter(x=>x.id!==id);undoFns.delete(id);softToasts()},undo?10000:4200);softToasts()}
 function softToasts(){const el=root.querySelector('.toasts');if(el)el.outerHTML=toastsHtml();else render()}
 function focusSoon(sel,end){setTimeout(()=>{const el=document.querySelector(sel);if(el){el.focus();if(end&&el.setSelectionRange){const n=el.value.length;el.setSelectionRange(n,n)}}},30)}
@@ -493,7 +505,7 @@ MODALS.chathist=m=>({t:'Conversas anteriores',b:`<div class="list">${[['Configur
 MODALS.roteiro=()=>{
  const R=[['Responder o IAgente parado','No Início, a primeira decisão é a do Guilherme. Responda com um toque e use o Desfazer na própria linha.','inicio'],
   ['Pra você','Tudo o que espera uma decisão, num lugar só: perguntas, aprovações e clientes que pediram uma pessoa.','pra-voce'],
-  ['Publicar o Bento','A faixa diz 3 de 5. Conecte o WhatsApp, escolha para quem vai o resumo e publique.','agente-bento'],
+  ['Publicar o Bento','A página dele diz que falta uma coisa. Conecte o WhatsApp e publique.','agente-bento'],
   ['Pedir à Iara e desfazer','Na página do Bento, '+TQ().toLowerCase()+' em uma sugestão de “Peça à Iara”. O texto vai para o campo; nada sai sem você enviar.','agente-bento'],
   ['Chat bubble','A bolha da Iara fica no canto. Abra, troque de IAgente na coluna e encaixe na lateral.','inicio'],
   ['Tarefa que espera você','Escolha o fornecedor, veja os passos andarem sozinhos e desfaça se quiser.','tarefa-12'],
@@ -508,18 +520,18 @@ MODALS.roteiro=()=>{
 
 /* ---------- popovers do núcleo ---------- */
 POPS.office=()=>{const o=O();return `<div class="ph">Este escritório</div>
- <a class="pi" href="#config-geral" data-act="closepop">${ic('settings')}<span>Configurações<span class="sub">${esc(o.name)}</span></span></a>
+ <a class="pi" href="#config-geral" data-act="closepop">${ic('settings')}<span>Configurações<span class="sub nm-of">${esc(o.name)}</span></span></a>
  ${can('editar')?`<button class="pi" data-act="invite">${ic('user-plus')}<span>Convidar pessoas</span></button>`:`<button class="pi dis" data-act="locked" data-why="${LOCK_EDIT}">${ic('lock')}<span>Convidar pessoas<span class="sub">${LOCK_EDIT}</span></span></button>`}
  <a class="pi" href="#config-faturamento" data-act="closepop">${ic('zap')}<span>Créditos e plano<span class="sub">${nfmt(o.credits.limit-o.credits.used)} créditos sobrando · ${esc(o.plan)}</span></span></a>
  <hr><div class="ph">Trocar de escritório</div>
- ${st.offices.map(x=>`<button class="pi" data-act="switch" data-id="${x.id}"><span class="ologo" style="background:${x.color};width:28px;height:28px;font-size:11px">${esc(x.ini)}</span><span>${esc(x.name)}<span class="sub">${ROLES[x.role].n}: ${ROLES[x.role].d}</span></span>${x.id===o.id?`<span class="ck">${ic('check')}</span>`:''}</button>`).join('')}
+ ${st.offices.map(x=>`<button class="pi" data-act="switch" data-id="${x.id}"${x.name.length>28?` data-tip="${esc(x.name)}"`:''}><span class="ologo" style="background:${x.color};width:28px;height:28px;font-size:11px">${esc(x.ini)}</span><span><span class="nm-of">${esc(x.name)}</span><span class="sub">${ROLES[x.role].n}: ${ROLES[x.role].d}</span></span>${x.id===o.id?`<span class="ck">${ic('check')}</span>`:''}</button>`).join('')}
  <hr><button class="pi" data-act="newoffice">${ic('plus')}<span>Criar escritório<span class="sub">Um espaço separado, com equipe e IAgentes próprios</span></span></button>`};
 /* 3.24.1 menu da conta: três grupos (lugares, preferências, saída), sem textos de apoio, preferências mudam ali mesmo */
 POPS.profile=()=>{const o=O(),A11=window.a11yP?window.a11yP():{tema:'escuro'},lt=window.a11yLight?window.a11yLight():false,rm=A11.mov==='reduzir';
  const th=[['escuro','Escuro','moon'],['claro','Claro','sun'],['seguir','Automático','sun-moon']];
  const swr=(act,icon,label,on,dis,note)=>`<button class="pi pm-row${dis?' dis':''}" data-act="${dis?'pm-why':act}"${dis?` data-why="${esc(note)}"`:''} role="menuitemcheckbox" aria-checked="${!!on}"${dis?' aria-disabled="true"':''}>${ic(icon)}<span class="pm-l">${label}${dis&&note?`<span class="pm-n">${note}</span>`:''}</span><span class="pm-sw${on?' on':''}" aria-hidden="true"><i></i></span></button>`;
- return `<div class="pm-hd">${st.myPhoto?`<img class="pm-av" src="${st.myPhoto}" alt="" style="object-fit:cover">`:`<span class="pm-av" aria-hidden="true">${esc(euIni())}</span>`}<span class="pm-who"><b>${esc(euNome())}</b><span>${ROLES[o.role].n} n${artO(o.name)} ${esc(o.name)}</span></span></div>
- <button class="pi pi-mob" data-act="pop" data-pop="office">${ic('building-2')}<span class="pm-l">Trocar de escritório</span><span class="pm-v">${esc(o.name)}</span></button>
+ return `<div class="pm-hd">${st.myPhoto?`<img class="pm-av" src="${st.myPhoto}" alt="" style="object-fit:cover">`:`<span class="pm-av" aria-hidden="true">${esc(euIni())}</span>`}<span class="pm-who"><b>${esc(euNome())}</b><span title="${esc(o.name)}">${ROLES[o.role].n} n${artO(o.name)} ${esc(o.name)}</span></span></div>
+ <button class="pi pi-mob" data-act="pop" data-pop="office" data-tip="${esc(o.name)}">${ic('building-2')}<span class="pm-l">Trocar de escritório</span><span class="pm-v">${esc(o.name)}</span></button>
  <div class="pm-g pm-mob" role="group" aria-labelledby="pm-ar">
  <div class="pm-ph" id="pm-ar">Áreas</div>
  ${NAV.flatMap(([,it])=>it).filter(([k])=>!['inicio','tarefas','conversas'].includes(k)).map(([k,l,i])=>`<a class="pi" href="#${k}" data-act="closepop" ${navActive(k)?'aria-current="page"':''}>${ic(i)}${l}</a>`).join('')}
@@ -554,8 +566,8 @@ Object.assign(A,{
  reset(){for(const k in testes)delete testes[k];st=SEED();undoFns.clear();changeRestore.clear();location.hash='inicio';onRoute(true);const up=()=>{const f=document.querySelector('.frame');if(f)f.scrollTop=0;scrollTo(0,0)};up();requestAnimationFrame(up);setTimeout(up,320);/* a transição guarda a rolagem de antes */toast('Protótipo recomeçado');setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body)document.querySelector('[data-act=reset]')?.focus({preventScroll:true})},360)},
  green(el){st.green=el.dataset.c;render()},
  font(el){st.font=el.dataset.f;render()},
- pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;render();return}const pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();render();const pp=document.getElementById('pop');if(pp){const pw=pp.offsetWidth;if(pos.x+pw>innerWidth-20){/* não cabe: alinha pela direita do botão, com 20 px de folga da borda (crm-3 + config-conversas-2) */const nx=Math.max(8,Math.min(innerWidth-pw-20,ar.right-pw));pp.style.left=nx+'px';st.pop.x=nx}popFit(pp,ar)}setTimeout(()=>{const q=document.querySelector('#pop #emj-q');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)(document.querySelector('#pop .pi:not(.dis)')||document.querySelector('#pop button:not([disabled]),#pop a[href],#pop input'))?.focus({preventScroll:true});else{const q=document.getElementById('pop');if(q){q.setAttribute('tabindex','-1');/* painel com várias escolhas: o teclado entra nele */if(el.getAttribute('aria-haspopup')==='dialog'&&!q.contains(document.activeElement)){q.style.outline='none';q.focus({preventScroll:true})}}}},20)},
- closepop(el,e){const p=st.pop;st.pop=null;const h=el.getAttribute('href');if(h&&h.startsWith('#')){e.preventDefault();go(h.slice(1))}else{render();popVolta(p)}},
+ pop(el){const k=el.dataset.pop,id=el.dataset.id;if(st.pop&&st.pop.k===k&&st.pop.id===id){st.pop=null;popR(k);return}const era=st.pop&&st.pop.k,pos=anchorPos(el,k==='office'?340:k==='chat-emoji'?344:290);const ar=el.getBoundingClientRect();st.pop={k,id,to:el.dataset.to,...pos};hideTip();popR(era);const pp=document.getElementById('pop');if(pp){const pw=pp.offsetWidth;if(pos.x+pw>innerWidth-20){/* não cabe: alinha pela direita do botão, com 20 px de folga da borda (crm-3 + config-conversas-2) */const nx=Math.max(8,Math.min(innerWidth-pw-20,ar.right-pw));pp.style.left=nx+'px';st.pop.x=nx}popFit(pp,ar)}setTimeout(()=>{const q=document.querySelector('#pop #emj-q,#pop .gt-pq');if(q){if(!matchMedia('(hover:none)').matches)q.focus({preventScroll:true});return}if(window.__kbd)(document.querySelector('#pop .pi:not(.dis)')||document.querySelector('#pop button:not([disabled]),#pop a[href],#pop input'))?.focus({preventScroll:true});else{const q=document.getElementById('pop');if(q){q.setAttribute('tabindex','-1');/* painel com várias escolhas: o teclado entra nele */if(el.getAttribute('aria-haspopup')==='dialog'&&!q.contains(document.activeElement)){q.style.outline='none';q.focus({preventScroll:true})}}}},20)},
+ closepop(el,e){const p=st.pop;st.pop=null;const h=el.getAttribute('href');if(h&&h.startsWith('#')){e.preventDefault();go(h.slice(1))}else{popR(p&&p.k);popVolta(p)}},
  locked(el){toast(el.dataset.why||LOCK_EDIT)},
  soon(){toast('No protótipo, esta ação só mostra onde ela fica.')},
  glass(){if(st.pop&&st.pop.k==='profile'){setGlass(!st.glass,false);return}setGlass(!st.glass,true)},
@@ -608,17 +620,18 @@ Object.assign(A,{
  seechange(el){const id=el.dataset.id;if(st.route!=='agente-'+id)location.hash='agente-'+id;else render();jump('b-'+el.dataset.k)},
  undochange(el){const m=convo('iara').find(x=>x.id===el.dataset.c),f=changeRestore.get(el.dataset.c);if(f){f();changeRestore.delete(el.dataset.c)}if(m&&m.change)m.change.undone=true;render();toast('Mudança desfeita')},
  /* teste */
- test(el){st.modal=null;st.panel=testes[O().id+el.dataset.id]||{id:el.dataset.id,msgs:[],draft:''};render();focusSoon('#ts-in')},
- 'test-sug'(el){st.panel.draft=el.dataset.t;testSend()},
+ test(el){if(!st.modal&&!st.panel)testeDe=quemAbriu(el);st.modal=null;st.panel=testes[O().id+el.dataset.id]||{id:el.dataset.id,msgs:[],draft:''};render();focusSoon('#ts-in')},
+ /* a pergunta pronta some depois de enviada: o foco segue na caixa de mensagem */
+ 'test-sug'(el){st.panel.draft=el.dataset.t;testSend();focusSoon('#ts-in')},
  'test-reset'(){st.panel.msgs=[];render()},
- closepanel(){st.panel=null;render()}
+ closepanel(){st.panel=null;render();voltaAoTeste()}
 });
 Object.assign(FORMS,{chat(){chatSend()},test(){testSend()}});
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');
- if(st.pop&&!e.target.closest('#pop')&&!(el&&el.dataset.act==='pop')){st.pop=null;if(!el){if(!e.target.closest('a[href]'))render();return}}
+ if(st.pop&&!e.target.closest('#pop')&&!(el&&el.dataset.act==='pop')){const era=st.pop.k;st.pop=null;if(!el){if(!e.target.closest('a[href]'))popR(era);return}if(SO_POP.includes(era))popR(era)}
  if(!el)return;const f=A[el.dataset.act];if(!f)return;
  if(el.tagName==='BUTTON'&&el.type!=='submit')e.preventDefault();
  hideTip();f(el,e);
@@ -646,9 +659,9 @@ document.addEventListener('keydown',e=>{
   if(st.palette){st.palette=false;render();return}
   if(st.modal){A.closemodal();return}
   if(st.drawer){st.drawer=null;render();return}
-  if(st.pop){const p=st.pop;st.pop=null;render();popVolta(p);return}
+  if(st.pop){const p=st.pop;st.pop=null;popR(p.k);popVolta(p);return}
   if(st.editing){if(/^team:/.test(st.editing)&&A['hm-cancel']){A['hm-cancel']();return}st.editing=null;render();return}
-  if(st.panel){st.panel=null;render();return}
+  if(st.panel){st.panel=null;render();voltaAoTeste();return}
   if(st.chat.open){st.chat.open=false;render();return}
  }
 });
@@ -672,20 +685,22 @@ document.addEventListener('focusout',hideTip);document.addEventListener('pointer
 /* ---------- rotas ---------- */
 let pendingRoute=null;
 function onRoute(force){
- const r=location.hash.slice(1)||'inicio';
+ /* a parte aberta vai junto no endereço (endereco.js); aqui interessa só a tela */
+ const r=(window.END?END.rota(location.hash):location.hash.slice(1))||'inicio',antes=st.office+'|'+st.route;
  if(/^b-/.test(r))return;
- if(st.dirty&&st.route.startsWith('config-')&&r!==st.route){pendingRoute=r;history.replaceState(null,'','#'+st.route);st.modal={k:'leave',what:st.route==='config-perfil'?'o seu perfil':'as configurações'};render();return}
+ if(st.dirty&&st.route.startsWith('config-')&&r!==st.route){pendingRoute=location.hash.slice(1)||'inicio';history.replaceState(null,'','#'+st.route);st.modal={k:'leave',what:st.route==='config-perfil'?'o seu perfil':'as configurações'};render();return}
  if(st.route!==r){st.editing=null;st.pop=null;st.draft=null;st.dirty=false}
  st.route=r;st.drawer=null;if(st.modal&&st.modal.k!=='leave')st.modal=null;
- hideTip();window.scrollTo(0,0);render();
+ if(force!==true&&window.END)END.chega();
+ hideTip();if(antes!==st.office+'|'+st.route||force===true)window.scrollTo(0,0);render();
 }
 addEventListener('hashchange',()=>onRoute());
-setInterval(()=>{const s=document.getElementById('savedind');if(s&&s.dataset.ts)s.lastChild.textContent=' Salvo '+rel(+s.dataset.ts)},30000);
+setInterval(()=>{const s=document.getElementById('savedind');if(s&&s.dataset.ts&&!window.hoVale)s.lastChild.textContent=' Salvo '+rel(+s.dataset.ts)},30000);
 /* 3.24.1: o estado guardado entre aberturas envelhecia com o relógio ("Salvo há 9 dias"). Ao reabrir, todas as datas andam junto com o tempo que passou, e o protótipo parece sempre de hoje */
 /* prazo é dia, não hora: due e ini andam em dias inteiros do calendário, guardados como número ou como dd/mm/aaaa */
 const andaDia=(v,n)=>{const m=typeof v==='string'&&/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v),x=m?new Date(+m[3],m[2]-1,+m[1],12):new Date(v);x.setDate(x.getDate()+n);return m?fData(x):+x};
 function shiftTimes(o,d,seen,n){if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k of Object.keys(o)){const v=o[k];if((k==='due'||k==='ini')&&(typeof v==='number'&&v>1.6e12&&v<2.2e12||typeof v==='string'&&/^\d{2}\/\d{2}\/\d{4}$/.test(v)))o[k]=andaDia(v,n);else if(typeof v==='number'&&v>1.6e12&&v<2.2e12)o[k]=v+d;else if(v instanceof Date)o[k]=new Date(v.getTime()+d);else if(v&&typeof v==='object')shiftTimes(v,d,seen,n)}}
-function boot(data){if(data&&data.st&&data.st.v===st.v){st=data.st;st.toasts=[];const now=Date.now(),base=st.t0||st.bootAt;if(base&&now-base>3600000){const d=now-base,z=x=>new Date(new Date(x).toDateString());shiftTimes(st,d,new Set(),Math.round((z(now)-z(base))/864e5));st.t0=now}else if(!st.t0)st.t0=now}const r=location.hash.slice(1);st.route=r&&!/^b-/.test(r)?r:(st.route||'inicio');render()}
+function boot(data){if(data&&data.st&&data.st.v===st.v){st=data.st;st.toasts=[];const now=Date.now(),base=st.t0||st.bootAt;if(base&&now-base>3600000){const d=now-base,z=x=>new Date(new Date(x).toDateString());shiftTimes(st,d,new Set(),Math.round((z(now)-z(base))/864e5));st.t0=now}else if(!st.t0)st.t0=now}const r=window.END?END.rota(location.hash):location.hash.slice(1);st.route=r&&!/^b-/.test(r)?r:(st.route||'inicio');if(window.END)END.chega(!!(window.hoGuarda&&hoGuarda.mesmo));render()}
 /* v3.11 celular: segurar a mensagem abre a fileira de reações (como no WhatsApp) */
 (()=>{let t=null,on=null;const sel='.cm2 .col,.msg,.cv-bw';const close=()=>{if(on){on.classList.remove('rx-open');on=null}};
 document.addEventListener('touchstart',e=>{const m=e.target.closest&&e.target.closest(sel);if(e.target.closest&&e.target.closest('.cb-hov,.rx-hov'))return;close();if(!m)return;t=setTimeout(()=>{on=m;m.classList.add('rx-open');if(navigator.vibrate)navigator.vibrate(8)},420)},{passive:true});

@@ -10,7 +10,7 @@ function poe(){localStorage.setItem('ho-glass',G);let o={};try{o=JSON.parse(loca
 const volta=()=>guarda.forEach(([k,v])=>v==null?localStorage.removeItem(k):localStorage.setItem(k,v));
 if(q('sem','')==='1')sessionStorage.setItem('lq-simples','1');else sessionStorage.removeItem('lq-simples');sessionStorage.removeItem('x');
 /* afinação: só números, em listas curtas. jf e vf = desfoque,saturação,contraste,brilho · ja, ma, ba, va = preenchimento das janelas, menus, barra e vidro novo (0 a 100) */
-const nums=(k,n)=>{if(!Q.has(k))return null;const L=q(k,'').split(',').map(Number);return L.length===n&&L.every(x=>isFinite(x)&&x>=0&&x<=100)?L:null},filt=L=>`blur(${L[0]}px) saturate(${L[1]}) contrast(${L[2]}) brightness(${L[3]})`;
+const nums=(k,n)=>{const L=q(k,'').split(',').map(Number);return L.length===n&&L.every(x=>isFinite(x)&&x>=0&&x<=100)?L:null},filt=L=>`blur(${L[0]}px) saturate(${L[1]}) contrast(${L[2]}) brightness(${L[3]})`;
 const AFINA=[['jf','--vd-j',4],['mf','--vd-m',4],['bf','--vd-b',4],['vf','--vc-f',4],['ja','--vd-op',1],['ma','--vd-mo',1],['ba','--vd-bo',1],['va','--vc-a',1]].map(([k,p,n])=>{const L=nums(k,n);return L?`${p}:${n===4?filt(L):L[0]/100}!important`:''}).filter(Boolean).join(';');
 const afina=w=>{if(!AFINA)return;const e=w.document.createElement('style');e.textContent=`html.lg.lg.lg.lg.lg{${AFINA}}`;w.document.head.append(e)};
 async function abre(v,rot){const f=document.createElement('figure'),c=document.createElement('figcaption'),i=document.createElement('iframe');c.textContent=rot;f.setAttribute('aria-hidden','true');i.width=W;i.height=H;i.src=URLS[v]+'#'+R;f.append(c,i);B.append(f);await new Promise(r=>{i.onload=r});if(v==='a'||v==='b')afina(i.contentWindow);return i}

@@ -15,6 +15,7 @@ function countUp(el){
  requestAnimationFrame(step)}
 function enter(){
  const c=document.querySelector('.frame .content');if(!c)return;
+ if(c.classList.contains('miolo'))return;/* trocar de aba na mesma área não é entrada: nada some para entrar de novo */
  c.classList.remove('enter');void c.offsetWidth;c.classList.add('enter');
  c.querySelectorAll('.pn-kv b.num,.kpi .v.num,.crm-kv,.os-strip b.num,.os-ring b,.hx-goal-n,.ng-score b,.ng-pv b').forEach(countUp);
  c.querySelectorAll('.pn-ln path[stroke]').forEach(p=>{try{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.1s cubic-bezier(.3,.7,.2,1)';p.style.strokeDashoffset=0}catch(e){}});
@@ -39,7 +40,7 @@ render=function(){const f=FR(),k0=st.office+'|'+st.route,keep=f&&k0===last?f.scr
 addEventListener('resize',()=>{const sp=document.getElementById('strip');if(sp)document.documentElement.style.setProperty('--strip',sp.offsetHeight+'px')});
 
 /* "Salvo" junto do campo: toda troca e todo texto salvo sozinho mostram o resultado onde a pessoa mexeu */
-function pill(el,txt,bad){if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(!r.width)return;const p=document.createElement('div');p.className='fx-pill'+(bad?' bad':'');p.innerHTML=(bad?'':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>')+txt;
+function pill(el,txt,bad){if(txt==='Salvo'&&!bad&&window.hoVale)txt=hoVale.pilula();if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(!r.width)return;const p=document.createElement('div');p.className='fx-pill'+(bad?' bad':'');p.innerHTML=(bad?'':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>')+txt;
  p.style.left=Math.min(innerWidth-110,r.right-8)+'px';p.style.top=Math.max(8,r.top-14)+'px';document.body.appendChild(p);setTimeout(()=>p.classList.add('out'),1100);setTimeout(()=>p.remove(),1500)}
 window.fxPill=pill;
 /* escolher filtro, marcar linha ou preencher antes de confirmar não salva nada: ali não aparece "Salvo". Campo recusado também não. */
@@ -48,7 +49,7 @@ document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closes
 let tmr=null;document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('textarea[data-act-input],input[data-act-input]:not([type=search]):not([id*="q"])'))return;if(/busca|buscar/i.test(t.placeholder||''))return;
  clearTimeout(tmr);t.closest('.field')?.classList.add('fx-saving');tmr=setTimeout(()=>{t.closest('.field')?.classList.remove('fx-saving');if(!mudo(t))pill(t,'Salvo')},700)},true);
 }
-;(function(){if(!window.matchMedia)return;const m=matchMedia('(hover:hover) and (pointer:fine)');const f=()=>document.documentElement.classList.toggle('can-hover',m.matches);f();m.addEventListener&&m.addEventListener('change',f)})();
+;(function(){if(!window.matchMedia)return;const m=matchMedia('(hover:hover) and (pointer:fine) and (min-width:768px)');const f=()=>document.documentElement.classList.toggle('can-hover',m.matches);f();m.addEventListener&&m.addEventListener('change',f)})();
 
 /* Nenhum clique muda a rolagem: foco sem rolar e a página do navegador sempre no topo quando a moldura é quem rola */
 ;(function(){const _f=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){return _f.call(this,Object.assign({preventScroll:true},o||{}))};
@@ -176,6 +177,11 @@ const fix=()=>{const f=document.querySelector('.frame');if(f&&getComputedStyle(f
  const GAP=24;/* espaço mínimo fixo entre o logo e o que vem dos lados */
  const fitNames=()=>{const nav=document.querySelector('.tnav');if(!nav)return;const top=nav.closest('.top');const names=nav.classList.contains('names');const items=[...nav.querySelectorAll('a')];items.forEach(a=>a.classList.remove('nl','ovf'));top.classList.remove('tight1','tight2','tight3','tight4','tight5');const more=document.querySelector('.tnav-more');if(more)more.hidden=true;
   const wm=()=>(document.querySelector('.top .mid .wordmark')||document.querySelector('.top .mid')).getBoundingClientRect();const right=document.querySelector('.top .iconbtn[data-act=palette]');
+  /* nome comprido: o que cabe entre os ícones e a busca, sem tirar nada dos lados. Primeiro a letra diminui, depois entram as reticências */
+  {const g=document.querySelector('.top .mid .wordmark img');if(g&&g.naturalWidth)g.classList.toggle('alta',g.naturalWidth/g.naturalHeight<1.6)}
+  {const l=document.querySelector('.top .mid .logotext');if(l){l.style.fontSize=l.style.maxWidth='';const mob=getComputedStyle(nav).display==='none',m=l.closest('.mid').getBoundingClientRect(),T=top.getBoundingClientRect(),c=T.left+T.width/2,r=right?right.getBoundingClientRect():null;
+   const de=mob?(document.querySelector('.top .applogo')||nav).getBoundingClientRect().right:nav.getBoundingClientRect().right,ate=r&&r.width?r.left:T.right,livre=Math.max(mob?90:150,2*Math.min(c-de,ate-c)-(mob?20:2*GAP)),q=l.scrollWidth;
+   if(q>livre){const z=parseFloat(getComputedStyle(l).fontSize);l.style.fontSize=Math.max(z*.66,mob?14:17,z*livre/q).toFixed(1)+'px';l.style.maxWidth=Math.floor(livre)+'px'}}}
   /* 2) os ícones da esquerda param antes do logo; os que não cabem vão para o botão Mais */
   const over=()=>{const L=top.lastElementChild;return L?L.getBoundingClientRect().right>top.getBoundingClientRect().right-12:false};const pass=()=>{items.forEach(a=>a.classList.remove('nl','ovf'));if(more)more.hidden=true;
   const lim0=()=>{const w=wm();let l=w.width?w.left-GAP:Infinity;if(right){const r=right.getBoundingClientRect();if(r.width)l=Math.min(l,r.left-GAP)}return l};
@@ -185,7 +191,7 @@ const fix=()=>{const f=document.querySelector('.frame');if(f&&getComputedStyle(f
   };pass();
   /* 1) o lado direito nunca encosta no logo: primeiro some o nome do plano, depois o nome do escritório, depois o logo sai do centro absoluto */
   if(right&&getComputedStyle(right).display!=='none'){for(const k of ['tight1','tight2','tight3','tight4','tight5']){const w=wm();if((!w.width||right.getBoundingClientRect().left-w.right>=GAP)&&!over())break;top.classList.add(k);if(k==='tight3')pass()}if(top.className.includes('tight'))pass()}
-  top.classList.toggle('has-more',!!(more&&!more.hidden));const de=document.documentElement;de.classList.toggle('top-noofc',top.classList.contains('tight2'));de.classList.toggle('top-nocred',top.classList.contains('tight5'))};
+  top.classList.toggle('has-more',!!(more&&!more.hidden));const de=document.documentElement;de.classList.toggle('top-noofc',top.classList.contains('tight5')&&over());de.classList.toggle('top-nocred',top.classList.contains('tight5'))};
  /* 3.28.1.4 · a conta se refaz depois de cada redesenho: no mesmo quadro, no seguinte e um pouco depois (painel abrindo, vidro trocando, folha de estilo da acessibilidade chegando).
     Também se refaz quando muda o tamanho do topo, do menu, do logo ou do lado direito, quando o logo termina de carregar e quando uma fonte chega. */
  let roT=null,lateT=null;const again=()=>{cancelAnimationFrame(roT);roT=requestAnimationFrame(fitNames)};

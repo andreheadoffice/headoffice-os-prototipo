@@ -1,0 +1,11 @@
+/* aviso de salvo na página do IAgente */
+#savedind{transition:color .25s}
+#savedind.vale{font-weight:600}
+#savedind.vale svg{color:var(--brand-ink)}
+.frame .os-agh #savedind.vale svg{color:inherit}
+#savedind.vale svg{animation:valeOk .4s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes valeOk{from{transform:scale(.4);opacity:0}}
+.vale-p{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:13px;font-weight:600;color:var(--t1);white-space:nowrap;animation:valeP .25s ease-out}
+.vale-p svg{color:var(--ok-ink)}
+@keyframes valeP{from{opacity:0;transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){#savedind.vale svg,.vale-p{animation:none}}

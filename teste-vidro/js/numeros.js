@@ -17,10 +17,10 @@ function dividir(total,pesos){const s=pesos.reduce((a,b)=>a+b,0)||1,r=pesos.map(
 /* semana de cada IAgente: conversas, % resolvidas sem ajuda, passadas para a equipe, segundos até a primeira resposta, pontos ganhos.
    `h` é a semana de quem parou (Otto): vale só para os dias antes da pausa. */
 const SEM={rita:{c:212,r:88,p:14,s:19,g:4},luna:{c:148,r:81,p:19,s:28,g:6},gui:{c:96,r:74,p:25,s:41,g:-3},otto:{c:0,h:84,r:79,p:9,s:33,g:0}};
-const PESO={rita:{whatsapp:52,instagram:22,email:14,site:8,telefone:4},luna:{site:64,email:36},gui:{email:62,whatsapp:26,telefone:12},otto:{whatsapp:100}};
+const PESO={rita:{whatsapp:52,instagram:22,email:14,site:8,telefone:4},luna:{site:64,email:36},gui:{email:100},otto:{whatsapp:100}};
 const PADRAO={whatsapp:54,site:24,email:12,instagram:10};
 const hash=id=>{let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))%997;return h};
-function perfil(a){const w=SEM[a.id];if(w)return w;const h=hash(a.id);return {c:60+h%140,r:68+h%22,p:6+h%18,s:18+h%30,g:h%8-2}}
+function perfil(a){const w=SEM[a.id]||a.pf;if(w)return w;const h=hash(a.id);return {c:60+h%140,r:68+h%22,p:6+h%18,s:18+h%30,g:h%8-2}}
 /* publicado agora, nesta visita: ainda não teve nenhuma conversa */
 const novo=a=>!!a.pub&&!SEM[a.id];
 const parado=a=>a.status==='pausado'?Math.max(1,off(a.saved||Date.now())):0;
@@ -40,10 +40,10 @@ function registros(){const o=O(),k=o.id+'|'+sod(Date.now())+'|'+o.agents.map(a=>
    const ld=nd.flatMap((q,d)=>Array(q).fill(w*7+d)),lc=nc.flatMap((q,i)=>Array(q).fill(ck[i])),lf=[...Array(n)].map((_,i)=>i<eq?'e':i<n-sm?'d':'s');
    const s1=passo(n,.382),s2=passo(n,.618);
    for(let i=0;i<n;i++){const d=ld[i];if(pd&&d<pd)continue;out.push([d,a.id,lc[(i*s1)%n],lf[(i*s2)%n]])}}});
- memo.clear();memo.set(k,out);return out}
+ memo.clear();memo.set(k,out);out.ag=new Map();out.forEach(r=>{const L=out.ag.get(r[1]);L?L.push(r):out.ag.set(r[1],[r])});return out}
 
 /* conversas do período. dias: tamanho; de: começo em dias atrás (0 inclui hoje); ag: um IAgente ou nada para todos */
-function conversas({dias=7,de=0,ag,canal}={}){const L=registros().filter(r=>r[0]>=de&&r[0]<de+dias&&(!ag||r[1]===ag)&&(!canal||r[2]===canal));
+function conversas({dias=7,de=0,ag,canal}={}){const T=registros(),L=(ag?T.ag.get(ag)||[]:T).filter(r=>r[0]>=de&&r[0]<de+dias&&(!canal||r[2]===canal));
  const porDia=Array(dias).fill(0),dia=[...Array(dias)].map(()=>[0,0,0]),porCanal={},porAg={};let sem=0,eq=0,seg=0;const P={};
  L.forEach(([d,a,c,f])=>{porDia[dias-1-(d-de)]++;dia[dias-1-(d-de)][f==='s'?0:f==='e'?1:2]++;porCanal[c]=(porCanal[c]||0)+1;porAg[a]=(porAg[a]||0)+1;if(f==='s')sem++;if(f==='e')eq++;seg+=(P[a]=P[a]||perfil(AG(a)||{id:a})).s});
  const n=L.length;return {n,sem,eq,pct:n?Math.round(sem/n*100):null,resp:n?Math.round(seg/n):null,porDia,dia,porCanal,porAg}}
@@ -77,4 +77,4 @@ function caminho({dias=30,de=0,ag}={}){const v=vendas({dias,de,ag}),mv=l=>l.fx||
  return {conv:conversas({dias,de,ag}).n,leads:leads({dias,de,ag}).length,prop:crm().filter(l=>['proposta','fechado','perdido'].includes(l.stage)&&noPer(mv(l),dias,de)&&(!ag||l.ag===ag)).length,fech:v.n,v:v.v}}
 /* pedidos da campanha, por onde vieram */
 function campanha(id='c1'){const L=crm().filter(l=>l.camp===id),f=L.filter(l=>l.stage==='fechado'),por={};f.forEach(l=>{por[l.src]=(por[l.src]||0)+1});return {leads:L.length,pedidos:f.length,valor:f.reduce((x,l)=>x+l.v,0),por}}
-return {CANAIS,dividir,periodos,perfil,conversas,semana,nota,notaMedia,creditos,leads,vendas,caminho,campanha,off,sod,D}})();
+return {CANAIS,registros,dividir,periodos,perfil,conversas,semana,nota,notaMedia,creditos,leads,vendas,caminho,campanha,off,sod,D}})();

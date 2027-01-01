@@ -75,7 +75,7 @@ html.lg .qr-l u{box-shadow:none}
 .ql-cr{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 12px 12px 18px;border-top:1px solid var(--line);font-size:14px}
 .ql-cr:first-child{border-top:0}
 .ql-cr.off .tx{color:var(--t3);text-decoration:line-through;text-decoration-color:var(--line2)}
-.ql-cr .ac{display:flex;gap:2px}
+:where(.ql) .ql-cr>.ac{display:inline-flex!important;flex-flow:row nowrap!important;width:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;gap:2px}
 .ql-cr form{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
 .ql-cr form .inp{flex:1 1 260px}
 .ql-advbtn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:18px 0 4px;margin-top:40px;cursor:pointer;text-align:left;color:var(--t1)}
@@ -104,7 +104,7 @@ html.lg .qr-l u{box-shadow:none}
 .ql-cl b{font-weight:600;text-align:right}
 .ql-msg{display:flex;flex-direction:column;gap:8px}
 .ql-msg .m{max-width:88%;padding:8px 12px;border-radius:var(--r3);background:var(--s2);border:1px solid var(--line);font-size:14px}
-.ql-msg .m.c{align-self:flex-end;background:var(--s3)}
+.ql-msg .m{align-self:flex-end;border:0!important;background:var(--s3)!important;border-radius:16px 16px 5px 16px!important}.ql-msg .m.c{align-self:flex-start;background:var(--s2)!important;border-radius:16px 16px 16px 5px!important}
 .ql-msg .m span{display:block;font-size:12px;color:var(--t3);margin-bottom:2px}
 .ql-pk{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 .ql-pk:first-child{border-top:0}
@@ -195,7 +195,7 @@ function seedQ(o){
  }
  return base;
 }
-const Q=()=>store('qualidade',seedQ);
+const Q=()=>store('qualidade',o=>window.hoMuitos?hoMuitos.qualidade(o,seedQ(o)):seedQ(o));
 /* com quem o IAgente conversa: clientes, fornecedores ou a equipe. A página dele usa a mesma resposta */
 const com=a=>{const m=/com (.+)/.exec(agQ(Q(),a.id).src||'');return m?m[1]:''};
 /* o motivo de ainda não ter nota acompanha o estado: rascunho, recém-publicado ou sem conversa */
@@ -219,7 +219,7 @@ function trend(x){
 }
 function agRow(a,q){
  const x=agQ(q,a.id);
- const imp=x.melhorar?`<div class="ql-imp"><span class="small" style="color:var(--t3)">O que melhorar</span><br>${esc(x.melhorar)}<small>${trend(x)}${x.n?`<span>${x.n} ${esc(x.src||'conversas').replace(/^conversas (?!de teste)/,'avaliadas, ')}</span>`:''}</small></div>`
+ const imp=x.ajuste&&!x.melhorar?`<div class="ql-imp"><span class="small" style="color:var(--ok-ink)">Regra nova</span><br>${esc(x.ajuste)}<small>A próxima avaliação confere.</small></div>`:x.melhorar?`<div class="ql-imp"><span class="small" style="color:var(--t3)">O que melhorar</span><br>${esc(x.melhorar)}<small>${trend(x)}${x.n?`<span>${x.n} ${esc(x.src||'conversas').replace(/^conversas (?!de teste)/,'avaliadas, ')}</span>`:''}</small></div>`
   :`<div class="ql-imp" style="color:var(--t2)">${esc(porque(a,x)||'Ainda não teve conversas avaliadas.')}</div>`;
  return `<div class="ql-row" role="button" tabindex="0" data-act="ql-ag" data-id="${a.id}" aria-label="Ver a qualidade de ${esc(a.name)}">
   ${faceSt(a,40)}
@@ -241,9 +241,45 @@ function regua(q,o){
  T.forEach(z=>{z.p=pos(z.v);z.x=z.p});let G=T.map(z=>[z]);const cen=g=>g.reduce((s,z)=>s+z.p,0)/g.length,poe=g=>{const w=gap*(g.length-1),c=Math.max(w/2,Math.min(100-w/2,cen(g)));g.forEach((z,i)=>{z.x=c-w/2+i*gap})};G.forEach(poe);
  for(let k=0;k<G.length-1;)if(G[k+1][0].x-G[k][G[k].length-1].x<gap-.01){G.splice(k,2,[...G[k],...G[k+1]]);poe(G[k]);k=Math.max(0,k-1)}else k++;
  const att=q.convs.filter(c=>!c.ok&&!c.rev&&AG(c.ag)).length;
- return `<section class="qr" aria-label="Nota de cada IAgente"><div class="qr-a"><p class="qr-n"><b class="num">${n1(med)}</b><span>de 10</span></p><p class="qr-t">Nota do escritório. Vem de ${nfmt(tot)} conversas avaliadas em 4 semanas.${pausa.length?` ${pausa.map(a=>`${a.pron==='ela'?'A':'O'} ${esc(a.name)}`).join(' e ')}, em pausa, não ${pausa.length>1?'entram':'entra'}.`:''}</p>${att?`<button type="button" class="btn s" data-act="ql-ver-att">${att===1?'Rever 1 conversa':`Rever ${att} conversas`}${ic('arrow-down','s')}</button>`:`<p class="qr-ok">${ic('circle-check','s')}Nenhuma conversa pede atenção.</p>`}</div>
+ return `<section class="qr" aria-label="Nota de cada IAgente"><div class="qr-a"><p class="qr-n"><b class="num">${n1(med)}</b><span>de 10</span></p><p class="qr-t">Nota do escritório. Vem de ${nfmt(tot)} conversas avaliadas em 4 semanas.${pausa.length?` ${pausa.map((a,i)=>`${i?(a.pron==='ela'?'a':'o'):(a.pron==='ela'?'A':'O')} ${esc(a.name)}`).join(' e ')}, em pausa, não ${pausa.length>1?'entram':'entra'}.`:''}</p>${att?`<button type="button" class="btn s" data-act="ql-ver-att">${att===1?'Rever 1 conversa':`Rever ${att} conversas`}${ic('arrow-down','s')}</button>`:`<p class="qr-ok">${ic('circle-check','s')}Nenhuma conversa pede atenção.</p>`}</div>
  <div class="qr-r"><svg class="qr-g" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${T.map(z=>`<path d="M${z.x} 0L${z.p} 100"/>`).join('')}</svg><div class="qr-min" style="left:${pos(gate)}%"><span>Mínimo ${esc(q.gate)}</span></div><div class="qr-ps">${T.map(z=>`<button type="button" class="qr-p${z.v<gate?' baixo':''}${z.t?' teste':''}" style="left:${z.x}%" data-act="ql-ag" data-id="${z.a.id}" aria-label="${esc(z.a.name)}, ${n1(z.v)}${z.t?' nos testes':''}. Ver detalhes">${z.a.photo?`<img class="qr-f" src="${z.a.photo.replace('foto.webp','rosto.webp')}" alt="" width="${mob?40:48}" height="${mob?40:48}" decoding="async">`:face(z.a,mob?40:48)}<b class="num">${n1(z.v)}</b><span>${esc(z.a.name)}</span><span>${z.t?'nos testes':z.a.status==='pausado'?'em pausa':'&nbsp;'}</span></button>`).join('')}</div>
   <div class="qr-l" aria-hidden="true"><i style="width:${pos(gate)}%"></i>${T.map(z=>`<u style="left:${z.p}%"></u>`).join('')}</div><div class="qr-e" aria-hidden="true">${Array.from({length:10-lo+1},(_,i)=>`<span style="left:${i/(10-lo)*100}%">${lo+i}</span>`).join('')}</div></div></section>`;
+}
+/* ---------- muitos IAgentes: a régua vira pontos, os destaques vêm antes e a lista tem time, busca e páginas ---------- */
+const GTn=()=>!!window.GT&&O().agents.length;
+const gateN=q=>parseFloat(String(q.gate).replace(',','.'));
+const valor=(q,a)=>agQ(q,a.id).nota;
+const ativo=a=>a.status!=='pausado'&&a.status!=='rascunho';
+if(window.GT){GT.ORD.ql=[['conv','Mais conversas primeiro'],['baixa','Menor nota primeiro'],['alta','Maior nota primeiro'],['caiu','Quem mais caiu'],['nome','Por nome']];GT.ZERA.ql=['qlc']}
+const FAIXA={baixo:(q,a)=>ativo(a)&&valor(q,a)!=null&&valor(q,a)<gateN(q),caiu:(q,a)=>valor(q,a)!=null&&agQ(q,a.id).delta<=-.3,sem:(q,a)=>valor(q,a)==null};
+const ORDEM={baixa:q=>(a,b)=>(valor(q,a)??99)-(valor(q,b)??99),alta:q=>(a,b)=>(valor(q,b)??-1)-(valor(q,a)??-1),caiu:q=>(a,b)=>(valor(q,a)==null?9:agQ(q,a.id).delta||0)-(valor(q,b)==null?9:agQ(q,b.id).delta||0),conv:q=>(a,b)=>(agQ(q,b.id).n||0)-(agQ(q,a.id).n||0),nome:()=>(a,b)=>a.name.localeCompare(b.name,'pt-BR')};
+function regua2(q,o){
+ const tm=GT.S('ql').t,L=o.agents.map(a=>({a,x:agQ(q,a.id),fora:tm&&a.team!==tm?1:0})),D=L.filter(z=>!z.fora),C=D.filter(z=>z.x.nota!=null),ar=C.filter(z=>ativo(z.a)),M=ar.length?ar:C,gate=gateN(q);
+ const T=L.filter(z=>z.x.nota!=null).map(z=>({...z,v:z.x.nota}));
+ if(!T.length)return regua(q,o);
+ const tot=M.reduce((s,z)=>s+z.x.n,0),med=tot?M.reduce((s,z)=>s+z.x.nota*z.x.n,0)/tot:null,pausa=C.length-M.length,bx=M.filter(z=>z.x.nota<gate).length,lo=Math.max(0,Math.floor(Math.min(gate,...T.map(z=>z.v))-.2)),mob=matchMedia('(max-width:767px)').matches,W=mob?innerWidth-72:Math.max(420,Math.min(innerWidth-120,1240)-(innerWidth>1100?396:40)),g=(gate-lo)/(10-lo)*100;
+ return `<section class="qr q2" aria-label="Nota dos IAgentes"><div class="qr-a"><p class="qr-n"><b class="num">${med==null?'Sem nota':n1(med)}</b>${med==null?'':'<span>de 10</span>'}</p><p class="qr-t">${tm?`Nota do time ${esc(GT.time(tm))}`:'Nota do escritório'}${tot?`, em ${nfmt(tot)} conversas de ${nfmt(M.length)} IAgentes. ${pausa?`${nfmt(pausa)} em pausa não ${pausa>1?'entram':'entra'}.`:''}`:'. Ninguém daqui tem conversa avaliada ainda.'}</p>${bx?`<button type="button" class="btn s" data-act="ql-ver-bx">Ver ${bx===1?'1 abaixo do mínimo':`os ${nfmt(bx)} abaixo do mínimo`}${ic('arrow-down','s')}</button>`:tot?`<p class="qr-ok">${ic('circle-check','s')}Ninguém abaixo do mínimo.</p>`:''}</div>
+ <div class="q2-r" role="img" aria-label="Cada ponto é um IAgente na própria nota. ${nfmt(bx)} de ${nfmt(M.length)} abaixo do mínimo de ${esc(q.gate)}. A lista abaixo tem os mesmos números.">${GT.pontos(T,{lo,hi:10,passo:.1,corte:gate,W,fmt:n1,act:'ql-ag'})}<div class="q2-l"><i style="width:${g}%"></i><u style="left:${g}%"></u></div><div class="q2-e" aria-hidden="true">${Array.from({length:10-lo+1},(_,i)=>Math.abs(i/(10-lo)*100-g)<(mob?18:6)?'':`<span style="left:${i/(10-lo)*100}%">${lo+i}</span>`).join('')}<b style="left:${g}%">mínimo ${esc(q.gate)}</b></div></div></section>`;
+}
+/* os extremos: quem precisa de ajuda, com o conserto na mesma linha, e quem vai bem */
+function destaques(q,o){
+ const L=GT.doTime(o.agents,GT.S('ql').t).filter(a=>ativo(a)&&valor(q,a)!=null).sort(ORDEM.baixa(q)),gate=gateN(q),bx=L.filter(a=>valor(q,a)<gate),R=(bx.length?bx:L).slice(0,4),B=L.filter(a=>!R.includes(a)).slice(-Math.max(3,R.length)).reverse();if(L.length<4)return '';
+ const nt=a=>`<b class="nt num${valor(q,a)<gate?' gtb':''}">${n1(valor(q,a))}</b>`,cab=a=>`${GT.parado(a,40)}<span class="tx"><b>${esc(a.name)}</b>`;
+ return `<div class="q2-d"><section aria-labelledby="q2-a"><h2 id="q2-a">${bx.length?'Precisam de ajuda':'Notas mais baixas'}</h2>${R.map(a=>{const x=agQ(q,a.id),t=x.melhorar||x.ajuste;return `<div class="q2-i" role="button" tabindex="0" data-act="ql-ag" data-id="${a.id}" data-gp="${a.id}" aria-label="${esc(a.name)}, nota ${n1(x.nota)}. Ver detalhes">${nt(a)}${cab(a)}<span>${esc(t||a.role)}</span></span>${x.melhorar?`<button type="button" class="btn s sm" data-act="ql-fix" data-id="${a.id}" data-t="${esc(x.melhorar)}" aria-label="Corrigir ${esc(a.name)}">Corrigir</button>`:x.ajuste?`<span class="q2-ok">${ic('check','s')}Regra nova</span>`:''}</div>`}).join('')}</section>
+ <section aria-labelledby="q2-b"><h2 id="q2-b">Vão melhor</h2>${B.map(a=>`<div class="q2-i" role="button" tabindex="0" data-act="ql-ag" data-id="${a.id}" data-gp="${a.id}" aria-label="${esc(a.name)}, nota ${n1(valor(q,a))}. Ver detalhes">${nt(a)}${cab(a)}<span>${esc(a.role)}</span></span></div>`).join('')}</section></div>`;
+}
+function linha2(a,q){
+ const x=agQ(q,a.id),d=x.nota==null||x.delta==null?'':Math.abs(x.delta)<.05?'<span class="d">Estável</span>':`<span class="d ${x.delta>0?'up':'dn'}">${ic(x.delta>0?'trending-up':'trending-down','s')}${n1(Math.abs(x.delta))}</span>`,bx=x.nota!=null&&x.nota<gateN(q);
+ return `<div class="q2-row" role="button" tabindex="0" data-act="ql-ag" data-id="${a.id}" data-gp="${a.id}" aria-label="Ver a qualidade de ${esc(a.name)}">${GT.parado(a,36)}<div class="nm"><b>${esc(a.name)}</b><span>${a.status==='pausado'?'Em pausa':a.status==='rascunho'?'Rascunho':esc(a.role)} · ${esc(GT.time(a.team))}</span></div>
+  <div class="sc">${q.running[a.id]?`<span class="ql-run"><span class="ql-spin" aria-hidden="true"></span>Avaliando…</span>`:x.nota==null?`<span class="na">${x.teste!=null?`${n1(x.teste)} nos testes`:'Sem nota'}</span>`:`<b class="num${bx?' gtb':''}">${n1(x.nota)}</b><span class="br" aria-hidden="true"><i class="${bx?'gtb':''}" style="width:${x.nota*10}%"></i></span>`}</div>
+  <div class="tr">${d}</div><p class="im">${esc(x.melhorar||x.ajuste||(x.nota==null?porque(a,x)||'Ainda não teve conversas avaliadas.':''))}</p>
+  <button type="button" class="iconbtn ql-more" data-act="pop" data-pop="ql-agmenu" data-id="${a.id}" aria-label="Mais ações para ${esc(a.name)}" data-tip="Mais ações">${ic('ellipsis')}</button></div>`;
+}
+function lista2(q,o){
+ const s=GT.S('ql'),B=GT.doTime(o.agents,s.t),f=FAIXA[s.f]?s.f:'',X=GT.acha(f?B.filter(a=>FAIXA[f](q,a)):B,s.q).sort(ORDEM[GT.ordem('ql')||'conv'](q)),p=GT.pagina('ql',X);
+ return `<div class="ql-sec q2-h" id="ql-todos"><div><h2>${s.t?esc(GT.time(s.t)):'Todos os IAgentes'}</h2></div></div>
+ <div class="gt-br">${GT.busca('ql','Buscar por nome ou função')}<div class="chips" role="group" aria-label="Filtrar por nota">${[['','Todos',B.length],...[['baixo','Abaixo do mínimo'],['caiu','Caíram'],['sem','Sem nota']].map(([k,n])=>[k,n,B.filter(a=>FAIXA[k](q,a)).length])].filter(c=>!c[0]||c[2]||f===c[0]).map(([k,n,c])=>`<button type="button" class="chip" data-gtf="f-ql-${k}" data-act="gt-f" data-k="ql" data-v="${k}" aria-pressed="${f===k}">${n} <span class="tiny num">${nfmt(c)}</span></button>`).join('')}</div>${GT.btOrdem('ql',GT.ORD.ql)}</div>
+ ${X.length?`<div class="list q2-ls" style="--v:${p.falta}">${p.L.map(a=>linha2(a,q)).join('')}</div>${p.h}`:`<div class="gt-vz"><p>${s.q?`Ninguém com “${esc(s.q)}”${f?' neste filtro':''}.`:'Ninguém neste filtro.'}</p><button type="button" class="btn s sm" data-act="gt-limpa" data-k="ql">Ver todos</button></div>`}`;
 }
 function convRow(c){
  const a=AG(c.ag);if(!a)return '';
@@ -256,7 +292,9 @@ function convRow(c){
 }
 function seguroBlock(q,o){
  const sel=AG(q.sel)?q.sel:o.agents[0].id,a=AG(sel);
- const pick=`<div class="ql-pick" role="group" aria-label="Escolha o IAgente">${o.agents.map(x=>`<button type="button" class="chip" data-act="ql-sel" data-id="${x.id}" aria-pressed="${x.id===sel}">${face(x,20)}${esc(x.name)}</button>`).join('')}</div>`;
+ const mt=GTn()&&GT.cheio(o.agents.length),PK=!mt?o.agents:(R=>[...R.filter(x=>x.id===sel).length?[]:[a],...R])(GT.doTime(o.agents,GT.S('ql').t).filter(x=>x.status==='rascunho').slice(0,5)).slice(0,5);
+ if(mt)GT.QUEM.ql=()=>({act:'ql-sel',on:sel});
+ const pick=`<div class="ql-pick" role="group" aria-label="Escolha o IAgente">${PK.map(x=>`<button type="button" class="chip" data-act="ql-sel" data-id="${x.id}" aria-pressed="${x.id===sel}">${mt?GT.parado(x,20):face(x,20)}<span class="nm">${esc(x.name)}</span></button>`).join('')}${mt?`<button type="button" class="chip" data-gtf="ql-outro" data-act="pop" data-pop="gt-quem" data-id="ql" aria-haspopup="menu">${ic('search','s')}Escolher outro</button>`:''}</div>`;
  const rows=q.seguro[sel];
  let head,list='';
  if(!rows){
@@ -267,7 +305,7 @@ function seguroBlock(q,o){
    :no?['b-prec','circle-alert',`Ainda não: falta${no>1?'m':''} ${no} ${no>1?'pontos':'ponto'}`,`${ok} de ${rows.length} verificações passaram.${na?` ${na} ainda não ${na>1?'foram testadas':'foi testada'}.`:''}`]
    :['b-rasc','hourglass','Quase',`${ok} de ${rows.length} verificações passaram. Falta testar ${na}.`];
   head=`<div class="ql-verdict"><span class="badge ${v[0]}" style="margin-top:1px">${ic(v[1],'s')}${v[0]==='b-noar'?'Seguro':v[0]==='b-prec'?'Ainda não':'Quase'}</span><div><b>${esc(v[2])}</b><p>${esc(v[3])}</p></div></div>`;
-  list=rows.map(([s,t,act])=>`<div class="ql-ck"><span class="${s}" aria-hidden="true">${ic(s==='ok'?'circle-check':s==='no'?'circle-x':'circle-dot')}</span><div>${esc(t)}<small>${s==='ok'?'Passou':s==='no'?'Não passou':'Ainda não testado'}</small></div>${act==='fix'?`<button type="button" class="btn s sm" data-act="ql-fix" data-id="${a.id}" data-t="${esc(t)}">${ic('wand-sparkles','s')}Pedir à Iara para corrigir</button>`:act==='test'?`<button type="button" class="btn s sm" data-act="test" data-id="${a.id}">${ic('play','s')}Testar agora</button>`:'<span></span>'}</div>`).join('');
+  list=rows.map(([s,t,act])=>`<div class="ql-ck"><span class="${s}" aria-hidden="true">${ic(s==='ok'?'circle-check':s==='no'?'circle-x':'circle-dot')}</span><div>${esc(t)}<small>${s==='ok'?'Passou':s==='no'?'Não passou':'Ainda não testado'}</small></div>${act==='fix'?`<button type="button" class="btn s sm" data-act="ql-fix" data-id="${a.id}" data-t="${esc(t)}">${ic('wand-sparkles','s')}Corrigir com a Iara</button>`:act==='test'?`<button type="button" class="btn s sm" data-act="test" data-id="${a.id}">${ic('play','s')}Testar agora</button>`:'<span></span>'}</div>`).join('');
  }
  return pick+`<div class="list">${head}${list}</div>`;
 }
@@ -299,18 +337,19 @@ function advBlock(q,o){
 PAGES['qualidade']=()=>{
  const o=O(),q=Q();
  const run=can('editar')?`<button type="button" class="btn p" data-act="ql-rodar">${ic('play','s')}Rodar avaliação</button>`:lockBtn('Rodar avaliação',LOCK_EDIT,'s');
- const head=pageHead('shield-check','Qualidade','Como seus IAgentes estão atendendo, o que melhorar e quem já pode ir para o ar.',o.agents.length?run:'');
+ const head=pageHead('shield-check','Qualidade','Como seus IAgentes estão atendendo, o que melhorar e quem já pode ir para o ar.',o.agents.length?(window.GT&&GT.cheio(o.agents.length)?GT.btTime('ql'):'')+run:'');
  if(!o.agents.length)return `<div class="ql">${head}${emptyState('shield-check','Ainda não há o que avaliar','A Qualidade lê as conversas dos seus IAgentes e dá uma nota de 0 a 10 para cada um, dizendo o que melhorar. Ela começa a funcionar quando você tiver o primeiro IAgente.',`<button type="button" class="btn p" data-act="ql-criar">${ic('sparkles','s')}Criar meu primeiro IAgente com a Iara</button>`)}</div>`;
- const f=q.filtro,cv=q.convs.filter(c=>AG(c.ag)),att=cv.filter(c=>!c.ok),good=cv.filter(c=>c.ok);
+ const N=o.agents.length,mt=GTn()&&GT.muda(N),ch=mt&&GT.cheio(N),tm=ch?GT.S('ql').t:'',cq=ch&&q.cag&&AG(q.cag)?q.cag:'';
+ const f=q.filtro,cv=q.convs.filter(c=>AG(c.ag)&&(!cq||c.ag===cq)&&(cq||!tm||AG(c.ag).team===tm)),att=cv.filter(c=>!c.ok),good=cv.filter(c=>c.ok);
  const shown=f==='atencao'?att:f==='boas'?good:cv;
  const sum=q.last?`<div class="ql-sum">${ic('clock','s')}<span>Última avaliação ${esc(rel(q.last))}, em ${fData(new Date(q.last))} às ${fHora(new Date(q.last))}.</span></div>`:`<div class="ql-sum">${ic('clock','s')}<span>Nenhuma avaliação rodou ainda neste escritório.</span></div>`;
- return `<div class="ql">${head}${sum}${regua(q,o)}
+ return `<div class="ql">${head}${sum}${mt?regua2(q,o):regua(q,o)}${ch?destaques(q,o)+lista2(q,o):`
  <div class="ql-sec"><div><h2>${ic('users','s')}Como seus IAgentes estão atendendo</h2><p>Nota de 0 a 10 pelas conversas das últimas 4 semanas. ${TQ()} em um IAgente para ver a nota por critério.</p></div></div>
- <div class="list">${o.agents.map(a=>agRow(a,q)).join('')}</div>
+ <div class="list">${(mt?o.agents.slice().sort(ORDEM.baixa(q)):o.agents).map(a=>agRow(a,q)).join('')}</div>`}
 
  <div class="ql-sec" id="ql-convs"><div><h2>${ic('messages-square','s')}Conversas avaliadas recentes</h2><p>As que pedem atenção aparecem primeiro.</p></div>
   ${cv.length?`<div class="chips" role="group" aria-label="Filtrar conversas">${[['todas','Todas',cv.length],['atencao','Pedem atenção',att.length],['boas','Boas',good.length]].map(([k,l,n])=>`<button type="button" class="chip" data-act="ql-filtro" data-v="${k}" aria-pressed="${f===k}">${l} <span class="tiny num">${n}</span></button>`).join('')}</div>`:''}</div>
- ${cv.length?`<div class="list">${shown.sort((a,b)=>(a.ok-b.ok)||(b.ts-a.ts)).map(convRow).join('')||`<div class="li"><span class="muted">Nenhuma conversa neste filtro.</span></div>`}</div>`
+ ${cq?`<div class="q2-so"><button type="button" class="chip" aria-pressed="true" data-act="ql-cag-x" aria-label="Mostrar de todos. Agora só ${esc(AG(cq).name)}">${GT.parado(AG(cq),20)}<span class="nm">Só ${esc(AG(cq).name)}</span>${ic('x','s')}</button></div>`:''}${cv.length?ch?(z=>`<div class="list">${z.L.map(convRow).join('')||`<div class="li"><span class="muted">Nenhuma conversa neste filtro.</span></div>`}</div>${z.h}`)(GT.pagina('qlc',shown.sort((a,b)=>(a.ok-b.ok)||(b.ts-a.ts)),6)):`<div class="list">${shown.sort((a,b)=>(a.ok-b.ok)||(b.ts-a.ts)).map(convRow).join('')||`<div class="li"><span class="muted">Nenhuma conversa neste filtro.</span></div>`}</div>`
   :emptyState('messages-square','Nenhuma conversa avaliada ainda','Assim que seus IAgentes conversarem com clientes, as conversas avaliadas aparecem aqui com a nota e o motivo.','')}
 
  <div class="ql-sec" id="ql-seguro"><div><h2>${ic('badge-check','s')}Seguro para publicar?</h2><p>A lista que a Qualidade confere antes de um IAgente atender clientes de verdade.</p></div></div>
@@ -328,6 +367,8 @@ TITLES['qualidade']='Qualidade';
 window.QLX={Q,agQ,n1,com};
 
 /* ---------- gavetas ---------- */
+/* a mesma pessoa em Conversas: vai direto para a conversa dela. Quem não está lá (fornecedor, conversa antiga) não ganha o botão */
+const conv=c=>{const L=window.CVX?CVX.S().list:[],k=L.find(x=>x.n===c.cli);return k?k.id:''};
 DRAWERS['ql-ag']=d=>{
  const a=AG(d.id);if(!a)return null;const q=Q(),x=agQ(q,a.id);
  const val=x.nota!=null?x.nota:x.teste;
@@ -335,7 +376,7 @@ DRAWERS['ql-ag']=d=>{
  const cv=q.convs.filter(c=>c.ag===a.id);
  return {t:`Qualidade ${a.pron==='ela'?'da':'do'} ${a.name}`,icon:'shield-check',b:`<div class="ql-dw">
   <div class="ql-big">${faceSt(a,52)}<div><div class="v num">${val==null?'<span style="font-size:16px;font-weight:500;color:var(--t2)">Ainda não calculado</span>':`${n1(val)}<i> /10${x.nota==null?' nos testes':''}</i>`}</div><div class="small" style="margin-top:6px">${x.n?`${x.n} ${esc(x.src||'conversas')}`:esc(x.why||'')}${x.nota==null&&x.teste!=null?`. ${esc(porque(a,x))}`:''}</div>${x.nota!=null?`<div style="margin-top:4px">${trend(x)}</div>`:''}</div></div>
-  ${x.melhorar?`<h3>O que melhorar</h3><p>${esc(x.melhorar)}</p><div class="row" style="margin-top:10px"><button type="button" class="btn s sm" data-act="ql-fix" data-id="${a.id}" data-t="${esc(x.melhorar)}">${ic('wand-sparkles','s')}Pedir à Iara para ajustar</button></div>`:''}
+  ${x.melhorar?`<h3>O que melhorar</h3><p>${esc(x.melhorar)}</p><div class="row" style="margin-top:10px"><button type="button" class="btn s sm" data-act="ql-fix" data-id="${a.id}" data-t="${esc(x.melhorar)}">${ic('wand-sparkles','s')}Corrigir com a Iara</button></div>`:x.ajuste?`<h3>Regra nova</h3><p>${esc(x.ajuste)}</p><p class="small">A próxima avaliação confere.</p>`:''}
   ${x.crit?`<h3>Nota por critério</h3><div>${crit}</div>`:''}
   <h3>Conversas avaliadas</h3>${cv.length?`<div class="list">${cv.map(convRow).join('')}</div>`:`<p class="small">Nenhuma conversa ${a.pron==='ela'?'dela':'dele'} foi avaliada ainda.</p>`}
  </div>`,f:`<a class="btn g" href="#agente-${a.id}">${ic('external-link','s')}Abrir a página ${a.pron==='ela'?'da':'do'} ${esc(a.name)}</a>${can('editar')?`<button type="button" class="btn s" data-act="ql-rodar" data-id="${a.id}">${ic('play','s')}Rodar avaliação</button>`:lockBtn('Rodar avaliação',LOCK_EDIT,'s')}`};
@@ -349,15 +390,24 @@ DRAWERS['ql-conv']=d=>{
   <h3>Trecho da conversa</h3><div class="ql-msg">${c.msgs.map(([w,t])=>`<div class="m ${w==='c'?'c':''}"><span>${w==='c'?esc(c.cli):esc(a.name)}</span>${esc(t)}</div>`).join('')}</div>
   <h3>Critérios</h3><div>${crits.map(x=>{const bad=c.bad.includes(x.id);return `<div class="ql-cl" style="grid-template-columns:20px minmax(0,1fr)"><span style="color:${bad?'var(--danger-ink)':'var(--brand-ink)'}">${ic(bad?'circle-x':'circle-check','s')}</span><span>${esc(x.t)}<span class="sr">${bad?': não cumpriu':': cumpriu'}</span></span></div>`}).join('')}</div>
   ${c.fb?`<p class="small" style="margin-top:16px">${ic('check','s')} Você ${c.fb==='sim'?'concordou':'discordou'} desta nota. Isso entra na próxima calibragem.</p>`:''}
- </div>`,f:`<a class="btn g" href="#conversas">${ic('external-link','s')}Abrir em Conversas</a><button type="button" class="btn s" data-act="ql-fb" data-id="${c.id}" data-v="nao">${ic('thumbs-down','s')}Discordo da nota</button><button type="button" class="btn s" data-act="ql-fb" data-id="${c.id}" data-v="sim">${ic('thumbs-up','s')}Concordo</button>`};
+ </div>`,f:`${conv(c)?`<a class="btn g" href="#conversa-${conv(c)}">${ic('external-link','s')}Abrir em Conversas</a>`:''}<button type="button" class="btn s" data-act="ql-fb" data-id="${c.id}" data-v="nao">${ic('thumbs-down','s')}Discordo da nota</button><button type="button" class="btn s" data-act="ql-fb" data-id="${c.id}" data-v="sim">${ic('thumbs-up','s')}Concordo</button>`};
 };
 
 /* ---------- rodar avaliação (gasta crédito: sempre confirma antes) ---------- */
 const COST=2;
 const elig=q=>O().agents.filter(a=>{const x=agQ(q,a.id);return x.n>0});
+/* com muitos: primeiro o tamanho da rodada (abaixo do mínimo, um time, todos), depois quem quiser tira ou põe */
+function alvo(m,q,list){const g=gateN(q),D=GT.doTime(list,GT.S('ql').t);return m.al==='todos'?list:m.al==='time'?D:m.al==='um'?list.filter(a=>a.id===m.um):list.filter(a=>ativo(a)&&valor(q,a)!=null&&valor(q,a)<g)}
+function rodar2(m,q,o,list,left){
+ const tm=GT.S('ql').t;if(!m.al){m.um=(m.sel||[]).length===1?m.sel[0]:'';m.al=m.um?'um':tm?'time':alvo({al:'baixo'},q,list).length?'baixo':'todos'}
+ const L=alvo(m,q,list),n=L.reduce((s,a)=>s+agQ(q,a.id).n,0),tot=n*COST,op=(k,t,s)=>{const X=alvo({al:k,um:m.um},q,list);return `<label class="q2-op"><input type="radio" name="ql-al" value="${k}" data-act-change="ql-alvo" ${m.al===k?'checked':''}><span class="tx"><b>${t}</b><span>${s||`${nfmt(X.length)} ${X.length===1?'IAgente':'IAgentes'}`}</span></span><span class="c num">${nfmt(X.reduce((s,a)=>s+agQ(q,a.id).n*COST,0))} créditos</span></label>`};
+ return {t:'Rodar avaliação',b:`<p>Relê as conversas das últimas 4 semanas e recalcula a nota. Cada conversa usa ${COST} créditos.</p><div role="radiogroup" aria-label="Quem avaliar" class="q2-ops">${m.um&&AG(m.um)?op('um',`Só ${AG(m.um).pron==='ela'?'a':'o'} ${esc(AG(m.um).name)}`,esc(AG(m.um).role)):''}${alvo({al:'baixo'},q,list).length?op('baixo','Quem está abaixo do mínimo'):''}${tm?op('time',`Time ${esc(GT.time(tm))}`):''}${op('todos','Todos')}</div>
+ <p class="small" style="margin-top:14px">Você tem ${nfmt(left)} créditos sobrando neste mês.${tot>left?' Não dá para esta rodada.':''}</p>`,
+ f:`<button type="button" class="btn g" data-act="closemodal">Cancelar</button><button type="button" class="btn p" data-act="ql-go2" ${L.length&&tot<=left?'':'disabled'}>${ic('play','s')}Rodar · ${nfmt(tot)} créditos</button>`}}
 MODALS['ql-rodar']=m=>{
  const q=Q(),o=O(),list=elig(q),sel=m.sel||[];
  const left=o.credits.limit-o.credits.used,tot=list.filter(a=>sel.includes(a.id)).reduce((s,a)=>s+agQ(q,a.id).n*COST,0);
+ if(GTn()&&GT.cheio(list.length))return rodar2(m,q,o,list,left);
  return {t:'Rodar avaliação',b:`<p>A avaliação relê as conversas das últimas 4 semanas e recalcula a nota. Cada conversa usa ${COST} créditos.</p>
   ${list.length?`<div role="group" aria-label="IAgentes para avaliar">${list.map(a=>{const x=agQ(q,a.id);return `<label class="ql-pk"><input type="checkbox" data-act-change="ql-pick" value="${a.id}" ${sel.includes(a.id)?'checked':''}>${face(a,28)}<span><b style="font-weight:500">${esc(a.name)}</b><span class="small"> · ${x.n} ${esc(x.src||'conversas')}</span></span><span class="c num">${nfmt(x.n*COST)} créditos</span></label>`}).join('')}</div>
   <div class="ql-tot" id="ql-tot"><span>Total desta avaliação</span><b class="num">${nfmt(tot)} créditos</b></div>
@@ -368,8 +418,7 @@ MODALS['ql-rodar']=m=>{
 };
 function runEval(ids){
  const q=Q(),o=O();let cost=0;
- ids.forEach(id=>{q.running[id]=1;cost+=agQ(q,id).n*COST});
- o.credits.used=Math.min(o.credits.limit,o.credits.used+cost);
+ CRX.gasta(ids.map(id=>{const n=agQ(q,id).n;q.running[id]=1;cost+=n*COST;return {v:n*COST,ag:id,tx:'Avaliação da Qualidade',sub:`${nfmt(n)} conversas relidas`}}));
  st.modal=null;st.drawer=null;render();
  toast(`Avaliação começou: ${ids.length} ${ids.length>1?'IAgentes':'IAgente'}, ${nfmt(cost)} créditos`);
  const off=o.id;
@@ -392,15 +441,18 @@ POPS['ql-critmenu']=p=>`<button class="pi" data-act="ql-crit-ed" data-id="${p.id
 /* ---------- ações ---------- */
 const pickedIds=()=>[...document.querySelectorAll('input[data-act-change="ql-pick"]:checked')].map(i=>i.value);
 Object.assign(A,{
+ 'ql-ver-bx'(){GT.desenha(()=>{const s=GT.S('ql');s.f='baixo';s.q='';s.pg=0});jump('ql-todos')},
+ 'ql-cag-x'(){GT.desenha(()=>{delete Q().cag})},
  'ql-ver-att'(){Q().filtro='atencao';render();jump('ql-convs')},
  'ql-ag'(el){openDrawer({k:'ql-ag',id:el.dataset.id})},
  'ql-conv'(el){openDrawer({k:'ql-conv',id:el.dataset.id})},
- 'ql-filtro'(el){Q().filtro=el.dataset.v;render()},
- 'ql-sel'(el){Q().sel=el.dataset.id;render()},
- 'ql-seeconv'(el){const q=Q();q.filtro='todas';st.pop=null;st.drawer=null;render();jump('ql-convs');const a=AG(el.dataset.id);const n=q.convs.filter(c=>c.ag===a.id).length;toast(n?`${n} ${n>1?'conversas avaliadas':'conversa avaliada'} ${a.pron==='ela'?'da':'do'} ${a.name} na lista`:`${a.name} ainda não tem conversas avaliadas`)},
+ 'ql-filtro'(el){Q().filtro=el.dataset.v;if(window.GT)GT.S('qlc').pg=0;render()},
+ 'ql-sel'(el){if(!window.GT){Q().sel=el.dataset.id;render();return}GT.desenha(()=>{st.pop=null;Q().sel=el.dataset.id})},
+ 'ql-seeconv'(el){const q=Q();q.filtro='todas';if(GTn()&&GT.cheio(O().agents.length)){q.cag=el.dataset.id;GT.S('qlc').pg=0}st.pop=null;st.drawer=null;render();jump('ql-convs');const a=AG(el.dataset.id);const n=q.convs.filter(c=>c.ag===a.id).length;toast(n?`${n} ${n>1?'conversas avaliadas':'conversa avaliada'} ${a.pron==='ela'?'da':'do'} ${a.name} na lista`:`${a.name} ainda não tem conversas avaliadas`)},
  'ql-rodar'(el){if(!can('editar')){toast(LOCK_EDIT);return}const q=Q(),id=el.dataset.id;const list=elig(q).map(a=>a.id);st.drawer=null;openModal({k:'ql-rodar',sel:id&&list.includes(id)?[id]:list})},
+ 'ql-go2'(){const q=Q();runEval(alvo(st.modal,q,elig(q)).map(a=>a.id))},
  'ql-go'(){const ids=pickedIds();if(!ids.length){const e=document.getElementById('ql-pick-err');if(e)e.classList.remove('hide');document.querySelector('input[data-act-change="ql-pick"]')?.focus();return}runEval(ids)},
- 'ql-fix'(el){const a=AG(el.dataset.id);st.drawer=null;openIara(`Na avaliação de qualidade ${a.pron==='ela'?'da':'do'} ${a.name}, apareceu isto: “${el.dataset.t}” Ajuste as instruções ${dela(a)} para corrigir e me mostre o antes e o depois.`,{k:'ql',id:a.id})},
+ 'ql-fix'(el){const a=AG(el.dataset.id);if(window.CORR){CORR.abre(a.id,el.dataset.t);return}st.drawer=null;openIara(`Na avaliação de qualidade ${a.pron==='ela'?'da':'do'} ${a.name}, apareceu isto: “${el.dataset.t}” Ajuste as instruções ${dela(a)} para corrigir e me mostre o antes e o depois.`,{k:'ql',id:a.id})},
  'ql-fb'(el){const c=Q().convs.find(x=>x.id===el.dataset.id);if(!c)return;const prev=[c.fb,c.rev];c.fb=el.dataset.v;c.rev=true;render();toast(c.fb==='sim'?'Anotado: você concorda com a nota':'Anotado: você discorda. A próxima calibragem considera isso.',()=>{c.fb=prev[0];c.rev=prev[1]})},
  'ql-adv'(){const q=Q();q.advOpen=!q.advOpen;render()},
  'ql-criar'(){openIara('Quero criar meu primeiro IAgente. Ele vai atender clientes no WhatsApp e responder dúvidas sobre ',{k:'ql-novo'})},
@@ -413,6 +465,7 @@ Object.assign(A,{
 Object.assign(CHANGES,{
  'ql-crit-on'(el){const c=Q().crit.find(x=>x.id===el.dataset.id);if(!c)return;c.on=el.checked;render();toast(c.on?'Critério ligado: conta na próxima avaliação':'Critério desligado: não conta mais na nota',()=>{c.on=!c.on})},
  'ql-gate'(el){const q=Q(),prev=q.gate;q.gate=el.value;render();toast(`Portão de lançamento: nota mínima ${q.gate}`,()=>{q.gate=prev})},
+ 'ql-alvo'(el){const v=el.value;GT.desenha(()=>{st.modal.al=v});document.querySelector(`input[name=ql-al][value=${v}]`)?.focus({preventScroll:true})},
  'ql-pick'(){const q=Q(),ids=pickedIds(),tot=O().agents.filter(a=>ids.includes(a.id)).reduce((s,a)=>s+agQ(q,a.id).n*COST,0);
   if(st.modal)st.modal.sel=ids;
   const t=document.querySelector('#ql-tot b');if(t)t.textContent=nfmt(tot)+' créditos';const g=document.getElementById('ql-go-t');if(g)g.textContent=`Rodar · ${nfmt(tot)} créditos`;

@@ -1,7 +1,7 @@
 /* Trocar de aba dentro da mesma área muda só o miolo: o cabeçalho, as abas, o menu e o cartão do perfil ficam onde estão.
    Vale para Configurações, Conversas e Base de dados. Precisa vir antes de js/pages/conversas.js. */
 {
-const FAM=r=>/^config-/.test(r)?'config':/^conversas(-|$)/.test(r)?'conv':/^(dados(-|$)|base-)/.test(r)?'dados':'';
+const FAM=r=>/^config-/.test(r)?'config':/^conversas?(-|$)/.test(r)?'conv':/^(dados(-|$)|base-)/.test(r)?'dados':'';
 const KEEP={conv:'.phx,.at-sub',dados:'.phx,.db2-side'};
 let last={r:'',o:''};
 const r0=render;
@@ -22,7 +22,11 @@ function patch(fam){
  return true}
 /* os números do menu de cima e do celular acompanham, sem refazer o menu */
 function avisos(){const t=document.createElement('div');t.innerHTML=topbar()+bottomnav();['.tnav','.bnav'].forEach(q=>{const a=document.querySelector(q),b=t.querySelector(q);if(!a||!b)return;b.querySelectorAll('a[href]').forEach(y=>{const x=a.querySelector(`a[href="${y.getAttribute('href')}"]`);if(!x)return;const m=x.querySelector('.bn'),n=y.querySelector('.bn');if((m?m.textContent:'')===(n?n.textContent:''))return;if(m)m.remove();if(n)x.append(n);['aria-label','data-tip'].forEach(k=>{if(y.hasAttribute(k))x.setAttribute(k,y.getAttribute(k))})})})}
+/* o foco do teclado fica onde a pessoa está: na aba escolhida ou, ao abrir uma conversa, na linha dela (no celular, no Voltar). Se outra coisa já pegou o foco, não mexe */
+const volta=(foi,de)=>{const abriu=/^conversa-/.test(st.route)&&de.r!==st.route;if(!de.r||!foi&&!abriu)return;/* ao carregar a página, o começo é o começo */setTimeout(()=>{const a=document.activeElement;if(st.modal||st.drawer||a&&a!==document.body&&a.id!=='main'&&document.contains(a))return;
+ for(const q of abriu?['.cx-it[aria-current="true"]','.cx-back']:[`.frame .content a[href="${foi}"]`,'.cl-nav a[aria-current=page],.cf-nav a[aria-current=page],.db2-side [aria-current=page]']){const e=document.querySelector(q);if(e&&e.getClientRects().length){e.focus({preventScroll:true});const l=e.closest('.cx-list');if(l){const x=e.getBoundingClientRect(),y=l.getBoundingClientRect();if(x.top<y.top||x.bottom>y.bottom)l.scrollTop+=x.top-y.top-(y.height-x.height)/2}return}}},50)}
 window.render=render=function(){
+ const de={...last},at=document.activeElement,foi=at&&at.matches&&at.matches('.cl-nav a,.cf-nav a,.db2-side a')?at.getAttribute('href'):'';
  const c=document.querySelector('.frame .content'),fam=FAM(st.route),same=fam&&fam===FAM(last.r)&&last.o===st.office&&last.r!==st.route;
  const layer=st.modal||st.drawer||st.pop||st.palette||st.loading||document.querySelector('#root .pop,#root .modal,#root .drawer,#root .palette');
  last={r:st.route,o:st.office};
@@ -32,8 +36,8 @@ window.render=render=function(){
    /* quem observa a página (quadros, fileiras) sabe que algo mudou */
    const k=document.createComment('');root.append(k);k.remove();
    if(typeof fitBig==='function')fitBig();if(typeof tabsIntoView==='function')tabsIntoView();if(typeof snap==='function')snap();
-   if(st.chat.open&&typeof chatPatch==='function')chatPatch();return}}
- return r0.apply(this,arguments)};
+   if(st.chat.open&&typeof chatPatch==='function')chatPatch();volta(foi,de);return}}
+ const out=r0.apply(this,arguments);if(fam&&de.r!==st.route)volta(foi,de);return out};
 /* busca sem acento e sem maiúscula, igual em toda a área */
 window.hoNorm=window.hoNorm||(s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim());
 }

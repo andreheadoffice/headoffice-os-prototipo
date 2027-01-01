@@ -37,7 +37,7 @@ function sources(q){const o=O();let rows=[...NAV.flatMap(([,it])=>it.map(x=>[x[0
  SEARCH.forEach(f=>{try{rows=rows.concat(f())}catch(e){}});
  if(norm(q).length>=3){
   try{window.CVX.S().list.forEach(c=>(c.msgs||[]).forEach(m=>{if(m.x&&norm(m.x).includes(norm(q).split(/\s+/)[0]))rows.push(['conversa-'+c.id,`${c.n}`,'message-square','Mensagens',snip(m.x,q)])}))}catch(e){}
-  try{window.DBX.ALL().forEach(b=>b.tables.forEach(t=>t.rows.forEach(r=>{const txt=r.map(v=>Array.isArray(v)?v.join(' '):String(v==null?'':v)).join(' · ');if(norm(txt).includes(norm(q).split(/\s+/)[0]))rows.push(['base-'+b.id,String(Array.isArray(r[0])?r[0].join(', '):r[0]),'table','Dentro das bases',`${b.n} › ${t.n}: ${snip(txt,q)}`])})))}catch(e){}
+  try{window.DBX.ALL().forEach(b=>b.tables.forEach((t,ti)=>t.rows.forEach((r,ri)=>{const txt=r.map(v=>Array.isArray(v)?v.join(' '):String(v==null?'':v)).join(' · ');if(norm(txt).includes(norm(q).split(/\s+/)[0]))rows.push([`base-${b.id}/${END.nomes(b.tables)[ti]}/${END.nomes(t.views)[Math.max(0,t.views.findIndex(v=>v.k==='grade'))]}/linha-${ri+1}`,String(Array.isArray(r[0])?r[0].join(', '):r[0]),'table','Dentro das bases',`${b.n} › ${t.n}: ${snip(txt,q)}`])})))}catch(e){}
  }
  return rows}
 
@@ -45,14 +45,16 @@ const ACTIONS=()=>[['!tk-new','Criar uma tarefa','plus','Ações'],['!pal-agent'
 window.paletteHtml=paletteHtml=function(){
  if(!st.palette)return '';const q=(st.pq||'').trim(),pf=st.pf||'todos';let flat=[],html='',counts={};
  const rowA=(x,i,cls)=>{flat.push(x[0]);const sub=x[4]?mark(x[4],q):esc(x[3]);return `<a href="#${esc(x[0])}" data-act="closepal" class="${cls||''}" aria-selected="${i===(st.psel||0)}">${ic(x[2])}<span class="pl"><b>${mark(x[1],q)}</b>${x[4]||!q?`<span>${sub}</span>`:''}</span><span class="ret">Enter</span></a>`};
- if(!q){const rec=(st.recent||[]).filter(r=>r[0]!==st.route&&(!r[2]||r[2]===st.office)).slice(0,5);/* 3.28.1.2 · recentes de cada escritório */
+ if(!q){const rec=(st.recent||[]).filter(r=>END.rota(r[0])!==st.route&&(!r[2]||r[2]===st.office)).slice(0,5);/* 3.28.1.2 · recentes de cada escritório */
   html=(rec.length?`<div class="grp">Recentes</div>`+rec.map(r=>rowA([r[0],r[1],'history','Recentes'],flat.length)).join(''):'')+`<div class="grp">Ações rápidas</div>`+ACTIONS().map(a=>rowA(a,flat.length)).join('');
  }else{
-  const all=sources(q).map(x=>[x,Math.max(score(x[1],q),x[4]?score(x[4],q)*0.6:0)]).filter(([,s])=>s>0);
+  const all=sources(q).map(x=>[x,Math.max(score(x[1],q),x[4]?score(x[4],q)*0.6:0)]).filter(([,s])=>s>0)
+   /* quem procura um nome quer o IAgente; as partes dele (Canais, Instruções) vêm depois */
+   .map(([x,s])=>[x,s+(x[3]==='IAgentes'?25:x[3]==='Partes dos IAgentes'?-25:0)]);
   const seen=new Set();const uniq=all.filter(([x])=>{const k=x[0]+'|'+x[1]+'|'+(x[4]||'');if(seen.has(k))return false;seen.add(k);return true});
   Object.entries(KIND).forEach(([k,[,G]])=>{counts[k]=k==='todos'?uniq.length:uniq.filter(([x])=>G.includes(x[3])).length});
   const F=pf==='todos'?uniq:uniq.filter(([x])=>KIND[pf][1].includes(x[3]));
-  const groups={};F.sort((a,b)=>b[1]-a[1]).forEach(([x,s])=>{(groups[x[3]]=groups[x[3]]||{s:0,it:[]});const g=groups[x[3]];g.s=Math.max(g.s,s);if(g.it.length<(pf==='todos'?5:20))g.it.push(x)});
+  const groups={};F.sort((a,b)=>b[1]-a[1]).forEach(([x,s])=>{(groups[x[3]]=groups[x[3]]||{s:0,it:[]});const g=groups[x[3]];g.s=Math.max(g.s,s);if(g.it.length<(pf==='todos'?5:x[3]==='Partes dos IAgentes'&&groups.IAgentes?6:20))g.it.push(x)});
   html=Object.entries(groups).sort((a,b)=>b[1].s-a[1].s||(GROUP_ORDER.indexOf(a[0])-GROUP_ORDER.indexOf(b[0]))).map(([g,{it}])=>`<div class="grp">${esc(g)}</div>`+it.map(x=>rowA(x,flat.length)).join('')).join('');
   if(!F.length)html=`<div class="pal-empty">Nada com "${esc(q)}"${pf!=='todos'?' neste filtro':''}. A Iara pode procurar para você.</div>`;
   html+=`<div class="grp">Não achou?</div>`+rowA(['!iara:'+q,`Perguntar à Iara: "${q}"`,'sparkles','Ela procura nas conversas, bases e arquivos e responde em frases'],flat.length,'iara');
@@ -71,5 +73,9 @@ const G0=go;window.go=go=function(r){if(typeof r==='string'&&r[0]==='!'){st.pale
 Object.assign(A,{'pal-f'(el){st.pf=el.dataset.k;st.psel=0;const v=document.getElementById('palin')?.value;if(v!=null)st.pq=v;render();const i=document.getElementById('palin');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}});
 const P0=A.palette;A.palette=function(){st.pf='todos';return P0.apply(this,arguments)};
 /* recentes */
-addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(!r||r[0]==='!')return;setTimeout(()=>{st.recent=(st.recent||[]).filter(x=>!(x[0]===r&&(!x[2]||x[2]===st.office)));st.recent.unshift([r,routeName(r),st.office]);st.recent=st.recent.slice(0,8)},50)});
+addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(!r||r[0]==='!')return;setTimeout(()=>{const h=(location.hash.slice(1)||'inicio').split('?')[0],b=END.rota(h);st.recent=(st.recent||[]).filter(x=>!(END.rota(x[0])===b&&(!x[2]||x[2]===st.office)));st.recent.unshift([h,END.nome(h),st.office]);st.recent=st.recent.slice(0,8)},50)});
 }
+/* 3.30-p2 · busca aberta e já digitando: as letras que chegam antes do foco entram no campo, na ordem */
+{const P1=A.palette;A.palette=function(){const r=P1.apply(this,arguments);const i=document.getElementById('palin');if(i)i.focus();return r};
+ addEventListener('keydown',e=>{if(!st.palette||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.key.length!==1)return;const i=document.getElementById('palin');if(!i||document.activeElement===i)return;
+  e.preventDefault();e.stopPropagation();i.focus();const a=i.selectionStart??i.value.length,b=i.selectionEnd??a;i.value=i.value.slice(0,a)+e.key+i.value.slice(b);i.setSelectionRange(a+1,a+1);i.dispatchEvent(new Event('input',{bubbles:true}))},true)}

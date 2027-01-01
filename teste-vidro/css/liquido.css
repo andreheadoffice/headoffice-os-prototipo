@@ -223,6 +223,13 @@ html.lg :is(.seg,.cf-seg)>button:is([aria-pressed=true],[aria-selected=true],[ar
  html.lg.lg .frame .sbar.stuck:not(.mk-head){border-bottom-color:transparent!important}
  html.lg .frame .sbar.stuck:not(.mk-head)::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;background:linear-gradient(rgba(22,22,22,.9),rgba(22,22,22,0))}
  html.lg.a11y-light .frame .sbar.stuck:not(.mk-head)::after{background:linear-gradient(rgba(242,242,242,.9),rgba(242,242,242,0))}}
+/* 3.30-p2 · campo em foco: um anel só para todo campo, nos dois temas e com vidro, com 3:1 ou mais contra o que está em volta (verde da marca no escuro, verde fechado no claro) */
+html{--anel-f:#2DDD00}html.a11y-light{--anel-f:#157F00}
+html :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=button],[type=submit],[type=reset],[type=image],[type=hidden]),textarea,select,[contenteditable=true]):not(.search *):focus{outline:2px solid var(--anel-f)!important;outline-offset:2px!important}
+html .inp:focus:not(.bad){border-color:var(--anel-f)!important;box-shadow:none!important}
+html :is(input,textarea,select).bad:focus{outline-color:#E5484D!important}
+html .search:focus-within{outline:2px solid var(--anel-f)!important;outline-offset:2px!important}
+html .search :is(input,textarea):focus{outline:none!important}
 
 /* 3.30-p1.2 · vidro de volta nas janelas, gavetas, menus e barra de baixo.
    A leitura vem do próprio desfoque: ele também aperta claro e escuro de trás (contrast + brightness), então o fundo pode ser fino e a cor continua viva.

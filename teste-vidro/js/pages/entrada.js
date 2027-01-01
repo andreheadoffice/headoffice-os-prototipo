@@ -90,8 +90,9 @@ const olha=(x,y)=>dispatchEvent(new PointerEvent('pointermove',{clientX:x,client
 let olhoTm=0;
 /* troca só o rosto da Iara: o anterior sai de uma vez e o novo chega em movimento, então nunca há dois rostos no mesmo quadro */
 let rst='',rsT=0;
-function rostos(){const q=$('.ia-q');if(!q||q.children.length>1)return;['frente','lado','baixo','sorriso','surpresa'].forEach(k=>{const i=new Image;i.src=`img/entrada/iara-${k}.webp`;i.alt='';i.dataset.r=k;i.className='ia-r';i.decode&&i.decode().catch(()=>{});q.append(i)})}
-function rosto(k,ms){clearTimeout(rsT);if(!el)return;rostos();if(k!==rst){rst=k;el.querySelectorAll('.ia-r').forEach(i=>i.classList.toggle('on',i.dataset.r===(k||'frente')))}
+function rostos(){const q=$('.ia-q');if(!q||q.children.length>1)return;['frente','lado','baixo','sorriso','surpresa'].forEach(k=>{const i=new Image;i.src=`img/entrada/iara-${k}.webp`;i.alt='';i.dataset.r=k;i.className='ia-r';q.append(i);i.decode&&i.decode().then(()=>{i.ok=1},()=>{})})}
+function rosto(k,ms){clearTimeout(rsT);if(!el)return;rostos();if(k!==rst){rst=k;/* o rosto novo só entra quando a foto dele já está pronta: até lá fica o anterior, nunca um borrado nem um vazio */
+  const L=[...el.querySelectorAll('.ia-r')],i=L.find(x=>x.dataset.r===(k||'frente')),poe=()=>{if(rst===k&&i&&i.naturalWidth)L.forEach(x=>x.classList.toggle('on',x===i))};if(i&&i.decode&&!i.ok)i.decode().then(()=>{i.ok=1;poe()},poe);else poe()}
  if(ms)rsT=setTimeout(()=>rosto(''),ms)}
 function segue(modo,inp){clearInterval(olhoTm);if(!modo||!FINE())return;const f=()=>{if(!inp.isConnected||document.activeElement!==inp){clearInterval(olhoTm);return}const r=inp.getBoundingClientRect();modo==='senha'?olha(-900,innerHeight*1.6):olha(r.left+Math.min(r.width-20,20+inp.value.length*8),r.top+20)};f();olhoTm=setInterval(f,900)}
 const gesto=(g,ms)=>{if(!RM())el&&el.querySelectorAll('iagente-vivo').forEach(v=>v.gesto&&v.gesto(g,ms))};

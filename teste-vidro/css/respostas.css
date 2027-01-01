@@ -1,0 +1,62 @@
+/* Decidir com um toque no chat: botões das perguntas, lista curta de decisões e processo montado. Só variáveis de cor */
+.rq{--rq:560px;max-width:var(--rq);width:100%;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--t1) 3%,transparent);overflow:hidden;font-size:14.5px;line-height:1.45;color:var(--t1);text-align:left}
+.rq-h{display:flex;align-items:center;gap:14px;padding:12px 16px;font-size:13px;color:var(--t2)}
+.rq-h i{flex:1;height:3px;border-radius:9px;background:var(--line2);overflow:hidden}.rq-h i b{display:block;height:100%;border-radius:9px;background:var(--brand);transition:width .4s cubic-bezier(.32,.72,0,1)}
+.rq-i{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-top:1px solid var(--line)}
+.rq.um>.rq-i{border-top:0}
+.rq-f{flex:none;display:flex;margin-top:1px}
+.rq-b{flex:1;min-width:0;display:flex;flex-direction:column}
+.rq-b b{font-weight:500;font-size:15px;letter-spacing:-.005em}
+.rq-b small{font-size:13.5px;color:var(--t2);margin-top:1px}
+.rq-es{display:flex;gap:6px;align-items:center;color:var(--warn-ink)!important}
+.rq-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.rq-a.so{margin-top:0;max-width:560px}
+.rq-bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 16px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:var(--t1);font:inherit;font-size:14px;font-weight:500;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.rq-bt:hover{background:var(--s3)}.rq-bt:active{transform:scale(.97)}
+.rq-bt.p{background:var(--s4);border-color:transparent}.rq-bt.p:hover{background:var(--s5)}
+.rq-bt[aria-disabled=true]{opacity:.55}
+html.a11y-light .rq-bt.p{background:var(--t1);color:var(--bg)}html.a11y-light .rq-bt.p:hover{background:color-mix(in srgb,var(--t1) 84%,var(--bg))}
+.rq-w,.rq-un{border:0;background:none;color:var(--t2);font:inherit;font-size:14px;min-height:36px;padding:6px 8px;border-radius:var(--r2);cursor:pointer}
+.rq-w:hover,.rq-un:hover{color:var(--t1)}
+.rq-w.so{display:block;margin:8px 0 -8px -8px}
+.rq-un.so{align-self:flex-start;color:var(--t2);font-size:13.5px;margin-left:-8px}
+.rq-un{flex:none;color:var(--t1);text-decoration:underline;text-decoration-color:var(--t4);text-underline-offset:4px}
+.rq-i.ok{align-items:center;padding:10px 16px;animation:rqOk .26s ease-out}
+@keyframes rqOk{from{opacity:.2}}
+.rq-i.ok .rq-b b{font-size:14.5px}.rq-i.ok .rq-b small{font-size:13px}
+.rq-ck{width:30px;flex:none;display:grid;place-items:center;color:var(--ok-ink)}
+.rq-m{display:flex;width:100%;gap:6px;align-items:center;justify-content:center;min-height:42px;border:0;border-top:1px solid var(--line);background:none;color:var(--t2);font:inherit;font-size:13.5px;cursor:pointer}
+.rq-m:hover{color:var(--t1);background:var(--s2)}
+.rq-x{display:flex;align-items:center;gap:7px;margin:0!important;font-size:13.5px;color:var(--t2)}.rq-x.ok{color:var(--t1);font-weight:500}.rq-x.ok svg{color:var(--ok-ink)}
+/* escrever: um lápis na ponta da linha, sempre no mesmo lugar */
+.rq-w:has(>svg){width:36px;padding:0;display:inline-grid;place-items:center;border-radius:50%}.rq-w:has(>svg):hover{background:var(--s3)}
+.rq-t{min-width:0;display:flex;flex-direction:column}
+/* com espaço, vira planilha: pergunta de um lado, respostas do outro, todas na mesma coluna */
+.rq:has(>.rq-h):not(.rq-c){--rq:720px;container-type:inline-size}
+@container(min-width:600px){.rq:has(>.rq-h) .rq-b:has(>.rq-t){flex-direction:row;gap:20px;align-items:center}.rq:has(>.rq-h) .rq-t{flex:1}.rq:has(>.rq-h) .rq-b>.rq-a{flex:none;margin:0;flex-wrap:nowrap;justify-content:flex-start;width:268px}.rq:has(>.rq-h) .rq-b>.rq-a .rq-bt{flex:1;padding:6px 10px}}
+/* o processo montado */
+.rq-p{padding:16px}.rq-pt b{display:block;font-size:16px;font-weight:500;letter-spacing:-.01em}.rq-pt small{display:flex;gap:6px;align-items:center;font-size:13.5px;color:var(--t2)}
+.rq-p ol{list-style:none;margin:12px 0 0;padding:0}.rq-p li{position:relative;display:flex;gap:10px;align-items:center;padding:5px 0;font-size:14.5px}
+.rq-p li>i{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--t2);box-shadow:inset 0 0 0 1px var(--line2)}
+.rq-p li:not(:last-child)::after{content:"";position:absolute;left:10.5px;top:29px;bottom:-3px;width:1px;background:var(--line2)}
+.rq-p li>span:not(.sr):nth-of-type(1){flex:1;min-width:0}
+.rq-pm{display:block;margin:4px 0 0 32px;color:var(--t2);font-size:13px}
+.rq-p .rq-a{margin-top:14px}
+.rq-c{padding:0 16px 14px}.rq-c .rq-h{padding:12px 0 8px}.rq-c dl{margin:0}.rq-c dl>div{display:flex;gap:12px;font-size:14px;padding:3px 0}.rq-c dt{width:64px;flex:none;color:var(--t2)}.rq-c dd{margin:0;min-width:0}
+/* no balão: mais estreito, mesmas peças */
+.cbp .rq{margin-top:6px;border-radius:18px;font-size:13.5px;max-width:100%}
+.cbp .rq-i{padding:12px 12px 10px;gap:10px}.cbp .rq-h{padding:10px 12px;font-size:12.5px}
+.cbp .rq-f>*{width:24px!important;height:24px!important}.cbp .rq-b b{font-size:14px}.cbp .rq-b small{font-size:13px}
+.cbp .rq-a{gap:6px;margin-top:8px}.cbp .rq-a.so{margin-top:8px}.cbp .rq-bt{min-height:32px;padding:5px 12px;font-size:13px}.cbp .rq-w,.cbp .rq-un{min-height:32px;padding:5px 6px;font-size:13px}
+.cbp .rq-w:has(>svg){width:32px}.cbp .rq-a{flex-wrap:wrap}.cbp .rq-i.ok{padding:8px 12px}.cbp .rq-ck{width:24px}.cbp .rq-i.ok .rq-b b{font-size:13.5px}
+.cbp .rq-p{padding:12px}.cbp .rq-pt b{font-size:14.5px}.cbp .rq-p li{font-size:13.5px}.cbp .rq-x{margin-top:6px!important}
+.cbp .cm2.ag:has(.rq,.rq-a.so){max-width:100%}.cbp .cm2.ag:has(.rq,.rq-a.so) .col{flex:1;max-width:none}
+.cbp .cm2.ag:has(.rq,.rq-a.so) .bub{max-width:100%}
+@media(max-width:767px){
+ .rq{border-radius:18px}.rq-i{padding:14px}.rq-bt{min-height:44px;font-size:15px;padding:8px 18px}.rq-w,.rq-un{min-height:44px;font-size:15px}.rq-m{min-height:46px}
+ .rq-i .rq-bt{padding:8px 14px}.rq-i .rq-a{gap:6px}
+ .rq-w:has(>svg){width:44px;margin-left:-4px}.cbp .rq-w:has(>svg){width:40px;margin-left:-2px}
+ .cbp .rq-bt{min-height:42px;font-size:14.5px;padding:7px 15px}.cbp .rq-w,.cbp .rq-un{min-height:42px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.rq-i.ok{animation:none}.rq-h i b{transition:none}}
+html.a11y-rm .rq-i.ok{animation:none}

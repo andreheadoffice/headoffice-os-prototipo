@@ -8,7 +8,7 @@ const art=a=>a.pron==='ela'?'a':'o',do_=a=>a.pron==='ela'?'da':'do';
 const pri=n=>String(n||'').trim().split(/\s+/)[0];
 const ass=E=>EM.texto(E.subj,E,null,null);
 /* volta para uma rota e só então avisa: o aviso nasce na tela certa */
-const ir=(r,fn)=>{const f=()=>setTimeout(fn||(()=>{}),0);if(location.hash==='#'+r){render();f()}else{addEventListener('hashchange',f,{once:true});go(r)}};
+const ir=(r,fn)=>{const f=()=>setTimeout(fn||(()=>{}),0);if(location.hash==='#'+r||(window.END&&END.rota(location.hash)===r)){render();f()}else{addEventListener('hashchange',f,{once:true});go(r)}};
 /* ver um e-mail pronto, sem editar */
 const ver=(t,E,o,f)=>EM.dlg({t,cls:'em-vd',b:`<div class="em-vb1">${EM.mini(E,{...o,cel:1})}</div>`,f:f||`<button class="btn s" data-act="em-dx">Fechar</button>`});
 
