@@ -20,6 +20,7 @@
 .rv-t{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--t3)}
 .rv-t svg{width:14px;height:14px}.rv-t b{font-weight:400}
 .rv-t.pen{gap:3px;color:var(--t2)}.rv-t.pen i:first-of-type{margin-left:2px}
+.rv-nm{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
 .rv-t.pen i,.rv-pts i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.35;animation:rvPt 1.2s ease-in-out infinite}
 .rv-t.pen i:nth-of-type(2),.rv-pts i:nth-of-type(2){animation-delay:.16s}.rv-t.pen i:nth-of-type(3),.rv-pts i:nth-of-type(3){animation-delay:.32s}
 @keyframes rvPt{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-1.5px)}}

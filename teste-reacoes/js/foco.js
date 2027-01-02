@@ -12,6 +12,9 @@ const keyOf=e=>{if(!e||e===document.body||!e.closest||!e.closest('#root,#strip')
  const q=t+A.map(a=>`[${a}="${CSS.escape(e.getAttribute(a))}"]`).join('');return {q,i:[...document.querySelectorAll(q)].indexOf(e)}};
 const find=k=>{if(!k)return null;try{const L=document.querySelectorAll(k.q);return L[k.i]||L[0]||null}catch(e){return null}};
 const stack=[];let was='',lastPress=null;
+/* a conversa da Iara e dos IAgentes: ao fechar, o foco volta para quem abriu, ou para a bolha */
+const emC=()=>!!(st.chat&&st.chat.open)||!!(window.CHATV&&CHATV.isIx(st.route));let cw=false,cb=null;
+const volta=k=>setTimeout(()=>{if(layer())return;const x=document.activeElement;if(x&&x!==document.body&&x.id!=='main')return;const e=find(k),f=e&&vis(e)?e:document.querySelector('.cb-fab');if(f&&vis(f))f.focus({preventScroll:true})},80);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,tr[data-act],[data-act]');lastPress=keyOf(b)},true);
 const enter=()=>{const L=layer();if(!L||L.contains(document.activeElement))return;
  const safe=L.classList.contains('modal')&&[...L.querySelectorAll('[autofocus]'),...L.querySelectorAll('.modal-f .btn.g,.modal-f .btn.s')].find(e=>vis(e)&&!e.disabled&&!e.matches('.d,.ds'));
@@ -19,7 +22,7 @@ const enter=()=>{const L=layer();if(!L||L.contains(document.activeElement))retur
 const r0=render;
 window.render=render=function(){
  const had=was,a=document.activeElement,key=keyOf(a),inL=layer()&&layer().contains(a);
- const out=r0.apply(this,arguments);const now=kind();
+ const out=r0.apply(this,arguments);const now=kind(),c=emC();if(c!==cw){cw=c;if(c)cb=key||lastPress;else{volta(cb);cb=null}}
  if(now!==had){was=now;
   if(now){if(!had)stack.push(key||lastPress);setTimeout(enter,60)}
   else if(had){const back=stack.pop();stack.length=0;setTimeout(()=>{if(layer())return;const x=document.activeElement;if(x&&x!==document.body)return;const e=find(back);if(e&&vis(e))e.focus()},60)}}

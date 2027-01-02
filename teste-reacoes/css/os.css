@@ -27,12 +27,15 @@ body{background:var(--bg-deep) linear-gradient(118deg,var(--bg-deep) 0%,var(--bg
 .wordmark{text-decoration:none;height:34px;display:flex;align-items:center}
 .wordmark img{height:34px}
 .logotext{font-size:27px;font-weight:600;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.top .mid .logotext{display:block;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.top .mid .wordmark{justify-content:center}.top .mid .wordmark img{max-width:min(300px,100%);object-fit:contain}.top .mid .wordmark img[src$="#cor"]{border-radius:6px}
+/* logo quadrada ou em pé: ganha altura, senão vira um selo minúsculo no meio do topo */
+.top .mid .wordmark img.alta{height:44px!important}@media(max-width:767px){.top .mid .wordmark img.alta{height:36px!important}}
 .top .iconbtn{margin-left:auto;color:rgba(255,255,255,.8)}
 .credits{height:34px;background:rgba(0,0,0,.32);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.72);font-size:14px;padding:0 14px}
 .credits b{font-weight:600}
 .credits svg{color:var(--warn)}
 .officebtn{height:36px;padding:0 6px 0 10px;gap:6px;font-weight:600}
-.officebtn .on{font-size:15px}
+.officebtn .on{font-size:15px;max-width:172px;overflow:hidden;text-overflow:ellipsis}
 .officebtn:hover{background:rgba(255,255,255,.08);border-color:transparent}
 .avbtn{width:auto;display:flex;align-items:center;gap:4px;color:rgba(255,255,255,.7);border-radius:999px;padding:2px}
 /* moldura */
@@ -1265,7 +1268,8 @@ html.lg .toast{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 40px rgba(0,
 @media(min-width:768px){.sbar{display:contents}}
 /* v3.10b topo apertado (painel aberto, tela estreita): o logo mantém distância fixa dos dois lados */
 .top.tight1 .credits .pl{display:none}
-.top.tight2 .officebtn{display:none}
+/* o botão de trocar de escritório fica sempre no lugar: aperta o nome, não some. Só sai quando nem assim cabe (aí continua no menu do perfil) */
+.top.tight2 .officebtn .on{max-width:92px}html.top-noofc .top .officebtn{display:none}
 .top.tight3 .mid{position:static!important;transform:none!important;flex:1 0 auto;display:flex!important;justify-content:center;min-width:0;margin:0 24px}
 .top.tight3 .mid .wordmark{max-width:100%;overflow:hidden}
 .top.tight3 .mid .wordmark img{max-width:100%;object-fit:contain}

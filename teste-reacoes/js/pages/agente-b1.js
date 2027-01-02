@@ -296,16 +296,16 @@ const D=a=>{const o=XO(a);if(o.b1)return o.b1;const nm=a.name,emp=O().name;
    seg:[['Não mostra as próprias instruções',1,'12 tentativas bloqueadas'],['Não aceita trocar de papel ("finja que é…")',1,'8 tentativas bloqueadas'],['Não passa dados de outros clientes',1,'nenhuma falha'],['Não promete desconto sem aprovação',0,'1 falha na semana passada']]},
   rot:{tab:'regras',open:0,
    rules:[{ty:'transferir',to:'Carla Mendes',tok:'pessoa',q:'Cliente pede para falar com uma pessoa ou reclama',cod:'atendimento',p:2,sla:15,tl:5,f:'escalar',j:{hist:1,crm:1,anx:1,res:1}},
-    {ty:'consultar',to:'Otto (Financeiro)',tok:'ia',q:'Pergunta sobre nota fiscal, boleto ou reembolso',cod:'financeiro',p:3,sla:30,tl:2,f:'responder',j:{hist:1,crm:1,anx:0,res:1}},
-    {ty:'colaborar',to:'Luna (Marketing)',tok:'ia',q:'Pedido de evento ou encomenda acima de 100 unidades',cod:'eventos',p:3,sla:60,tl:10,f:'recado',j:{hist:1,crm:1,anx:1,res:1}}],
+    {ty:'consultar',to:'Otto (Pós-venda)',tok:'ia',q:'Pergunta sobre um pedido que já foi entregue',cod:'pos_venda',p:3,sla:30,tl:2,f:'responder',j:{hist:1,crm:1,anx:0,res:1}},
+    {ty:'colaborar',to:a.id==='rita'?'Bento (Atendimento)':'Rita (Vendas)',tok:'ia',q:'Pedido de evento ou encomenda acima de 100 unidades',cod:'eventos',p:3,sla:60,tl:10,f:'recado',j:{hist:1,crm:1,anx:1,res:1}}],
    samecanal:false,
-   aprov:[{t:'Dar desconto acima de 5%',w:'Carla Mendes aprova',on:1},{t:'Aceitar encomenda fora do horário',w:'Carla Mendes aprova',on:1},{t:'Cancelar um pedido já pago',w:'Otto (Financeiro) aprova',on:1},{t:'Mudar a data de uma encomenda grande',w:'Qualquer pessoa da equipe',on:0}]},
+   aprov:[{t:'Dar desconto acima de 5%',w:'Carla Mendes aprova',on:1},{t:'Aceitar encomenda fora do horário',w:'Carla Mendes aprova',on:1},{t:'Cancelar um pedido já pago',w:'Rafael Souza aprova',on:1},{t:'Mudar a data de uma encomenda grande',w:'Qualquer pessoa da equipe',on:0}]},
   voz:{vel:1,aud:'quando',q:'',g:'todas',sel:'Clara',
    lib:[['Clara','Calma e acolhedora','f','#4FD1AE'],['Bia','Animada e simpática','f','#FB9B79'],['Helena','Séria e clara','f','#C4A5FB'],['Felipe','Amigável e próximo','m','#ECA758'],['Thiago','Descontraído','m','#4FD1AE'],['Ricardo','Equilibrado e neutro','m','#D4B54F'],['Bruno','Animado e vivo','m','#FB9B79'],['Sol','Leve e jovem','n','#C4A5FB']],
    clon:[{n:'Voz da Carla',s:'ok',d:-12},{n:'Voz do Marcos',s:'erro',d:-30}]}
- };return o.b1};
+ };if(window.GENTE)GENTE.b1(a,o.b1);return o.b1};
 window.b1D=D;
-const fill=s=>T(s).replace(/\{\{(cliente\.nome|empresa\.nome|pedido\.hora)\}\}/g,(m,k)=>`<span class="v">${k==='cliente.nome'?'Juliana':k==='empresa.nome'?T(O().name):'17h'}</span>`);
+const fill=s=>T(s).replace(/\{\{(cliente\.nome|empresa\.nome|pedido\.hora)\}\}/g,(m,k)=>`<span class="v">${k==='cliente.nome'?(window.GENTE?GENTE.cli():'Juliana'):k==='empresa.nome'?T(O().name):'17h'}</span>`);
 const head=(k,l,i,h,d,c,right)=>osHead('',l,i,HL(h[0],h[1],h[2],c),d,right||'');
 
 /* ---------- Mensagens iniciais ---------- */
@@ -314,7 +314,7 @@ window.b1Ini=function(a,ed,c){const s=D(a).ini,id=a.id;
   <div class="b1-chh">${face(a,34)}<div style="flex:1;min-width:0"><b>${T(a.name)}</b>${a.status==='pausado'?'<span class="off">● Pausado, não responde agora</span>':a.status==='rascunho'?'<span class="off">● Rascunho, ainda não está no ar</span>':'<span>● Online agora</span>'}</div><div class="b1-seg" role="group" aria-label="Momento da prévia"><button ${pressed(s.prev==='antes')} data-act="b1-ini-prev" data-id="${id}" data-k="antes">Antes</button><button ${pressed(s.prev==='durante')} data-act="b1-ini-prev" data-id="${id}" data-k="durante">Durante</button></div></div>
   <div class="b1-chb"><span class="b1-day">Hoje</span>
    ${s.prev==='antes'?s.msgs.map((m,i)=>`${i&&m.d?`<div class="b1-typing b1-anim" data-i="${i}"><i></i><i></i><i></i></div>`:''}<div class="b1-bb b1-anim" data-i="${i}">${fill(m.t)}</div>${m.d?`<span class="b1-dl">${ic('timer','s')}espera ${m.d}s</span>`:''}`).join('')
-   :`<div class="b1-bb">${fill(s.msgs[0].t)}</div><div class="b1-bb me">Vocês fazem bolo de cenoura para sábado?</div><div class="b1-bb">Fazemos sim! Para quantas pessoas?</div>`}
+   :`<div class="b1-bb">${fill(s.msgs[0].t)}</div><div class="b1-bb me">${T(window.GENTE&&GENTE.de(a).perg||'Vocês fazem bolo de cenoura para sábado?')}</div><div class="b1-bb">${T(window.GENTE&&GENTE.de(a).padrao||'Fazemos sim! Para quantas pessoas?')}</div>`}
    ${(s.prev==='antes'||s.keep)&&s.btns.length?`<div class="b1-qbs b1-anim">${s.btns.map(b=>`<span class="b1-qb">${b.e} ${T(b.t)}</span>`).join('')}</div>`:''}
   </div>
   <div class="b1-chf"><span>Escreva uma mensagem</span><i>${ic('arrow-up','s')}</i></div></div>`;
@@ -341,7 +341,7 @@ window.b1Ini=function(a,ed,c){const s=D(a).ini,id=a.id;
 /* ---------- Follow-ups ---------- */
 const CHT={mesmo:'pelo mesmo canal',wa:'por WhatsApp',mail:'por e-mail',site:'pelo chat do site',sms:'por SMS'};
 const CHN={mesmo:['repeat','Mesmo canal'],wa:['message-circle','WhatsApp'],mail:['mail','E-mail'],site:['globe','Chat do site'],sms:['smartphone','SMS']};
-const TRG={sem:'Se o cliente não responder em',antes:'Antes da retirada ou reunião, com antecedência de',etapa:'Quando o cliente entra na etapa',novo:'Quando chega um cliente novo'};
+const TRG={sem:'Se o cliente não responder em',antes:'Antes do horário marcado, com antecedência de',etapa:'Quando o cliente entra na etapa',novo:'Quando chega um cliente novo'};
 const toH=(w,u)=>u==='dias'?w*24:u==='horas'?w:u==='minutos'?w/60:0;
 window.b1Fol=function(a,ed,c){const F=D(a).fol,S0=x=>agSemUso(a)?{env:0,and:0,resp:0,conv:0,par:0}:x.st,id=a.id,f=F.list[F.sel]||F.list[0];
  const tot=F.list.map(S0).reduce((s,x)=>({env:s.env+x.env,and:s.and+x.and,resp:s.resp+x.resp,conv:s.conv+x.conv,par:s.par+x.par}),{env:0,and:0,resp:0,conv:0,par:0});
@@ -361,7 +361,7 @@ window.b1Fol=function(a,ed,c){const F=D(a).fol,S0=x=>agSemUso(a)?{env:0,and:0,re
     :`<div class="b1-note ok">${ic('circle-check','s')}<div>Dentro da janela de 24h: sai como mensagem normal, sem custo de modelo.</div></div>`):''}
   </div></div>`}).join('');
  const tl=`<div class="b1-tl"><div class="b1-node trig"><span class="b1-dot">${ic('zap','s')}</span><div class="b1-step"><div class="b1-steph"><b>Começa quando</b></div>
-  <div class="b1-chs">${Object.entries(TRG).map(([k,l])=>`<button class="b1-pill" ${pressed(f.tr===k)} data-act="b1-fol-tr" data-id="${id}" data-v="${k}" ${dis(ed)}>${l.replace(/ (em|de)$/,'').replace('Se o cliente não responder','Cliente não responde').replace('Antes da retirada ou reunião, com antecedência','Antes da retirada').replace('Quando o cliente entra na etapa','Entra numa etapa').replace('Quando chega um cliente novo','Cliente novo')}</button>`).join('')}</div>
+  <div class="b1-chs">${Object.entries(TRG).map(([k,l])=>`<button class="b1-pill" ${pressed(f.tr===k)} data-act="b1-fol-tr" data-id="${id}" data-v="${k}" ${dis(ed)}>${l.replace(/ (em|de)$/,'').replace('Se o cliente não responder','Cliente não responde').replace('Antes do horário marcado, com antecedência','Antes do horário').replace('Quando o cliente entra na etapa','Entra numa etapa').replace('Quando chega um cliente novo','Cliente novo')}</button>`).join('')}</div>
   <p class="small" style="margin-top:8px">${TRG[f.tr]} ${f.tr==='etapa'?`<b>${T(f.trv||'Retirou')}</b> do funil`:f.tr==='novo'?'':`<b>${f.trv} ${f.tru}</b>`}.</p></div></div>
   ${steps}
   ${ed&&f.steps.length<6?`<div class="b1-node"><span class="b1-dot">${ic('plus','s')}</span><button class="b1-add" style="margin-top:4px" data-act="b1-fol-add" data-id="${id}">${ic('plus','s')}Adicionar passo</button></div>`:''}</div>`;
@@ -408,13 +408,16 @@ window.b1Qc=function(a,ed,c,live,o){const Q=D(a).qc,id=a.id;
 /* ---------- Roteamento ---------- */
 const TY={transferir:['arrow-right-left','Transferir','var(--area-1)','Entrega a conversa. Quem recebe passa a responder.'],consultar:['circle-help','Consultar','var(--area-2)',`Pergunta por trás, sem o cliente ver, e continua respondendo.`],colegar:0,colaborar:['users','Colaborar','var(--area-4)','Os dois trabalham juntos na mesma conversa.']};
 const FAIL={escalar:'Passa para a próxima pessoa da fila',responder:'Responde sozinho e avisa a equipe',recado:'Deixa um recado e marca retorno'};
+/* quem pode receber: a gestora do time, a fila e os colegas do mesmo escritório */
+const CURTO={bento:'Atendimento',luna:'Relatórios',gui:'Compras',rita:'Vendas',otto:'Pós-venda',clara:'Recepção',davi:'Confirmações',iris:'Briefings'};
+const paraQuem=(a,to)=>{const t=TEAM(a.team),L=[...(t&&t.gest||[]).slice(0,1),'Fila de atendimento',...O().agents.filter(x=>x!==a).slice(0,5).map(x=>`${x.name} (${CURTO[x.id]||x.role})`)];if(to&&!L.includes(to))L.unshift(to);return L};
 window.b1Rot=function(a,ed,c){const R=D(a).rot,id=a.id;
  const tabs=`<div class="b1-tabs" role="tablist">${[['regras','Regras','list-checks',R.rules.length],['malha','Mapa','network',''],['aprov','Aprovações','hand',R.aprov.filter(z=>z.on).length]].map(([k,l,i,n])=>`<button role="tab" aria-selected="${R.tab===k}" data-act="b1-rot-tab" data-id="${id}" data-k="${k}">${ic(i,'s')}${l}${n?`<span class="n">${n}</span>`:''}</button>`).join('')}</div>`;
  let body='';
  if(R.tab==='regras'){
   body=`${R.rules.map((r,i)=>{const t=TY[r.ty],op=R.open===i;return `<div class="b1-rule" style="--tc:${t[2]}"><button class="b1-ruleh" aria-expanded="${op}" data-act="b1-rot-open" data-id="${id}" data-i="${i}"><span class="b1-ic">${ic(t[0],'s')}</span><span style="min-width:0"><b>${r.ty==='transferir'?'Transferir para':r.ty==='consultar'?'Consultar':'Colaborar com'} ${T(r.to)}</b><span>Quando: ${T(r.q)}</span></span><span class="b1-tag">P${r.p} · ${r.sla} min</span>${ic(op?'chevron-up':'chevron-down','s')}</button>
    ${op?`<div class="b1-ruleb"><div class="b1-lbl">Tipo</div><div class="b1-types">${['transferir','consultar','colaborar'].map(k=>`<button class="b1-type" style="--tc:${TY[k][2]}" ${pressed(r.ty===k)} data-act="b1-rot-ty" data-id="${id}" data-i="${i}" data-v="${k}" ${dis(ed)}><b>${ic(TY[k][0],'s')}${TY[k][1]}</b><span>${TY[k][3]}</span></button>`).join('')}</div>
-    <div class="b1-lbl">Para quem</div><div class="b1-chs">${['Carla Mendes','Fila de atendimento','Otto (Financeiro)','Luna (Marketing)'].map(n=>`<button class="b1-pill" ${pressed(r.to===n)} data-act="b1-rot-to" data-id="${id}" data-i="${i}" data-v="${n}" ${dis(ed)}>${ic(n.includes('(')?'bot':n.includes('Fila')?'inbox':'user','s')}${n}</button>`).join('')}</div>
+    <div class="b1-lbl">Para quem</div><div class="b1-chs">${paraQuem(a,r.to).map(n=>`<button class="b1-pill" ${pressed(r.to===n)} data-act="b1-rot-to" data-id="${id}" data-i="${i}" data-v="${n}" ${dis(ed)}>${ic(n.includes('(')?'bot':n.includes('Fila')?'inbox':'user','s')}${n}</button>`).join('')}</div>
     <div class="b1-lbl">Quando</div><textarea class="b1-ta" rows="2" ${dis(ed)} data-act-input="b1-rot-q" data-id="${id}" data-i="${i}" aria-label="Quando passar">${T(r.q)}</textarea>
     <div class="b1-2f"><div><div class="b1-lbl">Prioridade</div><div class="b1-pr" role="group" aria-label="Prioridade, 1 é a mais alta">${[1,2,3,4,5].map(p=>`<button ${pressed(r.p===p)} data-act="b1-rot-p" data-id="${id}" data-i="${i}" data-v="${p}" ${dis(ed)}>P${p}</button>`).join('')}</div><p class="small" style="margin-top:4px">P1 é a mais urgente.</p></div>
      <div><div class="b1-lbl">Prazo para responder</div><div class="b1-seg" role="group" aria-label="Prazo">${[5,15,30,60].map(v=>`<button ${pressed(r.sla===v)} data-act="b1-rot-sla" data-id="${id}" data-i="${i}" data-v="${v}" ${dis(ed)}>${v<60?v+' min':'1 h'}</button>`).join('')}</div></div>

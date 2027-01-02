@@ -77,7 +77,7 @@ gui:{c:'var(--area-3)',faz:'Compro embalagens e ingredientes, e comparo preços 
   [/gast|quanto.*(m[eê]s|compra)|compras? d/i,{t:'Foram R$ 15.700 em dezembro, em 18 pedidos. Farinha e polvilho são a maior parte.',chart:{t:'Compras de dezembro',u:'R$ ',d:[['Farinha e polvilho',6180],['Queijo e leite',5340],['Embalagens',2910],['Café e bebidas',1270]]},file:['Compras de dezembro.xlsx','xls'],steps:[['Somei as notas do mês','18 pedidos'],['Separei por grupo','4 grupos'],['Montei a planilha','']]}],
   [/farinha|compar/i,{t:'O Moinho Real tem o melhor preço da farinha: R$ 96 a saca, com entrega em 2 dias.',table:{c:['Fornecedor','Saca','Entrega'],r:[['Moinho Real','R$ 96','2 dias'],['Casa do Trigo','R$ 99','6 dias'],['Grãos do Vale','R$ 101','3 dias']],hl:0},steps:[['Pedi preço a três fornecedores',''],['Igualei quantidade e frete','']]}],
   [/entreg|cheg|semana/i,{t:'Chegam três entregas: leite amanhã às 9h, frango em 2 dias e polvilho na sexta.',steps:[['Olhei os pedidos abertos','3 pedidos'],['Conferi os rastreios','']]}],
-  [/embal|caixa/i,{t:'A Embalabem entrega em 7 dias. A Caixa Forte é 8% mais barata, mas demora 10. A escolha está na conversa de agora.',file:['Comparação das embalagens.xlsx','xls']}]]},
+  [/embal|caixa/i,{t:'A Embalabem entrega em 7 dias. A Caixa Forte é 8% mais barata, mas demora 10. A escolha é sua.',ask:'emb',file:['Comparação das embalagens.xlsx','xls']}]]},
 
 luna:{c:'var(--area-2)',faz:'Transformo vendas e contatos em relatórios fáceis de ler.',
  voz:'Luna, qual foi a melhor semana de vendas do mês?',
@@ -110,12 +110,12 @@ bento:{c:'var(--area-1)',faz:'Tiro dúvidas do cardápio e anoto encomendas no W
   aval:[me('Responde as avaliações do Google desta semana','07:41'),ag('As duas de 5 estrelas eu já agradeci. A de 2 estrelas é uma reclamação, então espero o seu ok antes de publicar.','07:50',{steps:[['Li as 3 avaliações novas','duas de 5 e uma de 2 estrelas'],['Agradeci as duas de 5 estrelas','com o texto que você aprovou'],['Escrevi a resposta da reclamação','']],secs:10,draft:{to:'Diego',ch:'Google, resposta pública',nm:'em nome da loja',bt:'Publicar resposta',ok:'Publicado no Google',t:'Oi, Diego. Você tem razão: 40 minutos de espera é tempo demais. Vamos rever o atendimento de sábado. Se puder, chame a loja no WhatsApp para a gente acertar isso com você.'}})],
   fuba:[me('No teste você disse que o bolo de fubá custa R$ 32. Está errado','07:30'),ag('Errei, obrigado por avisar. No balcão ele custa R$ 38,00. R$ 32,00 é o preço de atacado, e eu misturei os dois. Já corrigi e refiz o teste: acertei 12 de 12.','07:32',{steps:[['Conferi a Tabela de preços','varejo e atacado'],['Corrigi a minha resposta',''],['Refiz o teste','12 de 12 certas']],secs:7})],
   muitos:[me('O que você faz se pedirem encomenda para 80 pessoas?','ontem'),ag('Anoto tudo, vejo o dia na Agenda de encomendas e passo para a loja confirmar. Acima de 50 pessoas eu não fecho sozinho.','ontem',{app:'agenda'})],
-  roteiro:[ag('Preciso do roteiro de boas-vindas novo para atender quem chega pela primeira vez. A Rita e o Otto pediram o mesmo arquivo.',SEM,{link:['inicio','Responder aos três no Início']})],
+  roteiro:[ag('Preciso do roteiro de boas-vindas novo para atender quem chega pela primeira vez. A Rita e o Otto pediram o mesmo arquivo.',SEM,{pv1:'n:n3'})],
   nunca:[ag('Não prometo prazo de entrega e não dou desconto sem falar com a Carla. Se o cliente reclamar, eu passo para uma pessoa.',dm(-14))]}),
  P:{agora:{read:[['file-text','Cardápio de 2027','PDF'],['book-open','Perguntas frequentes','14 respostas'],['globe','Site da loja','lido ontem']]},
   aval:{now:{t:'Esperando o seu ok',s:'1 resposta para publicar',p:75,st:[['ok','2 avaliações agradecidas'],['run','Resposta da reclamação']]},read:[['star','Avaliações do Google','3 novas']],done:[['star','2 avaliações respondidas']]},
   fuba:{read:[['tag','Tabela de preços','app']],done:[['circle-check','1 resposta corrigida']]},muitos:{read:[['calendar-days','Agenda de encomendas','app']]}},
- R:[[/falta|public|come[cç]ar|atender\b/i,{t:'Falta conectar o WhatsApp e dizer para quem vai o resumo do dia. Os dois estão na conversa de agora.',steps:[['Conferi a minha configuração','3 de 5 partes prontas']]}],
+ R:[[/falta|public|come[cç]ar|atender\b/i,{get t(){const a=AG('bento');return a&&window.PRONTO&&a.status==='rascunho'?PRONTO.frase(a):'Já estou no ar.'},card:'publicar',steps:[['Conferi a minha configuração','4 partes']]}],
   [/encomend|s[aá]bado|festa/i,{t:'Para sábado tenho a encomenda da Cecília Rangel: 100 pães de queijo, para retirar na loja.',app:'agenda',steps:[['Abri a Agenda de encomendas',''],['Olhei o sábado','1 encomenda']]}],
   [/quanto|pre[cç]o|custa|bolo/i,{t:'O bolo de fubá inteiro custa R$ 38,00 no balcão e R$ 32,00 no atacado.',steps:[['Consultei a Tabela de preços','']]}],
   [/atras|reclam|desconto/i,{t:'Peço desculpas, não invento prazo e passo a conversa para a Carla. Ela recebe o resumo e já sabe o que aconteceu.',steps:[['Li as minhas regras','2 regras']]}],
@@ -128,9 +128,9 @@ rita:{c:'var(--area-4)',faz:'Vendo para empresas e eventos, da proposta ao pedid
  L:[['horizonte','Proposta da Construtora Horizonte','Hoje','07:58'],['monte','Colégio Monte Verde: lanche do semestre','Hoje','07:55'],['abertas','Propostas para empresas','Hoje','07:30'],['verao','Texto da campanha de verão','Ontem'],['hotel','Visita ao Hotel Liberdade','Ontem'],['coffee','Coffee break do Escritório Pires','Últimos 7 dias'],['atacado','Preços de atacado','Fixadas']],
  M:()=>({
   agora:[ag('Bom dia, Heitor! O Hotel Serra Azul fez uma encomenda grande, e eu só fecho com o seu ok.','08:01',{steps:[['Conferi a agenda da cozinha','tem vaga no dia'],['Pedi o sinal ao hotel','50% pago']],secs:9,ask:'hot'})],
-  verao:[me('O texto da campanha de verão está no tom da marca?','ontem'),ag('Quase. Troquei 3 trechos que soavam formais demais. A versão nova está em Tarefas.','ontem',{link:['tarefa-13','Abrir a tarefa']})],
+  verao:[me('O texto da campanha de verão está no tom da marca?','ontem'),ag('Quase. Troquei 3 trechos que soavam formais demais. A versão nova está em Tarefas.','ontem',{pv1:'t:13'})],
   horizonte:[me('Prepara a proposta da Construtora Horizonte e me mostra','07:50'),ag('Pronta. É café da manhã para 60 pessoas na obra. Escrevi também a mensagem para o Eduardo.','07:58',{steps:[['Li o pedido do Eduardo Ramos','chegou pelo site'],['Calculei com a Tabela de preços','60 pessoas'],['Montei a proposta','2 itens']],secs:13,file:['Proposta Construtora Horizonte.pdf','pdf'],draft:{to:'Eduardo Ramos',ch:'E-mail',t:'Oi, Eduardo! Segue a proposta do café da manhã para 60 pessoas na obra, com entrega e montagem: R$ 4.200,00. Se estiver tudo certo, me diga o melhor dia e eu reservo a data para vocês.'}})],
-  monte:[me('O Colégio Monte Verde respondeu?','07:51'),ag('Ainda não. A proposta de R$ 9.600 está parada há 2 dias. Eles costumam responder melhor por telefone, então sugiro que o Rafael ligue hoje.','07:55',{steps:[['Abri a conversa com o Sérgio Antunes','6 mensagens'],['Vi quando ele responde','quase sempre por telefone']],secs:6})],
+  monte:[me('O Colégio Monte Verde respondeu?','07:51'),ag('Ainda não. A proposta de R$ 9.600 está parada há 2 dias. Eles costumam responder melhor por telefone, então sugiro que o Rafael ligue hoje. Peço para ele?','07:55',{qr:'monte',steps:[['Abri a conversa com o Sérgio Antunes','6 mensagens'],['Vi quando ele responde','quase sempre por telefone']],secs:6})],
   abertas:[me('Quais são as maiores propostas abertas?','07:28'),ag('Estas são as duas para chamar primeiro. Juntas, somam R$ 16.100.','07:30',{table:{c:['Cliente','Valor','Próximo passo'],r:[['Colégio Monte Verde','R$ 9.600','Ligar hoje'],['Casamento de Fernanda e Caio','R$ 6.500','Degustação']]},link:['crm','Abrir o CRM']})],
   hotel:[me('Marca a visita do Rafael ao hotel','ontem'),ag(`Combinei com o Rogério Faria para ${dia(5)}, às 10h. Está na agenda do Rafael, com o endereço.`,'ontem')],
   coffee:[ag('A Mariana Couto, do Escritório Pires, pediu coffee break todo mês para 25 pessoas. Mandei o cardápio e aviso quando ela escolher.',SEM)],
@@ -141,7 +141,7 @@ rita:{c:'var(--area-4)',faz:'Vendo para empresas e eventos, da proposta ao pedid
  R:[[/proposta|resposta|abert/i,{t:'As duas para chamar primeiro: Colégio Monte Verde, de R$ 9.600, e o casamento de Fernanda e Caio, de R$ 6.500.',link:['crm','Abrir o CRM'],steps:[['Olhei as propostas no CRM','']]}],
   [/pre[cç]o|atacado|coxinha|quanto/i,{t:'No atacado, o cento da coxinha sai por R$ 98. No varejo, R$ 120.',app:'precos',steps:[['Consultei a Tabela de preços','']]}],
   [/convite|escreve|e-?mail|hotel/i,{t:'Escrevi um convite curto. Confira antes de eu enviar.',draft:{to:'Rogério Faria',ch:'E-mail',t:'Oi, Rogério! Queremos levar um café com pão de queijo saindo do forno para o Hotel Liberdade provar. Pode ser na semana que vem, pela manhã? Leva 30 minutos.'},steps:[['Li a conversa com o Rogério',''],['Escrevi no tom da marca','']]}],
-  [/hoje|fazer|dia/i,{t:'Duas coisas: conferir a proposta da Construtora Horizonte e pedir ao Rafael que ligue para o Colégio Monte Verde.',steps:[['Olhei os próximos passos no CRM','2 para hoje']]}]]},
+  [/hoje|fazer|dia/i,{t:'Duas coisas: conferir a proposta da Construtora Horizonte e pedir ao Rafael que ligue para o Colégio Monte Verde.',qr:'monte',steps:[['Olhei os próximos passos no CRM','2 para hoje']]}]]},
 
 otto:{c:'var(--area-5)',faz:'Pergunto se o pedido chegou bem e chamo o cliente de volta.',apps:[['pesquisa','Nota 4,7 com 312 respostas']],
  voz:'Otto, por que você foi pausado?',
@@ -156,7 +156,7 @@ otto:{c:'var(--area-5)',faz:'Pergunto se o pedido chegou bem e chamo o cliente d
   roteiro:[ag('Primeiro pergunto se chegou bem. Se sim, peço a nota. Se não, passo para uma pessoa na hora e não peço nota nenhuma.',dm(-30))]}),
  P:{cedo:{files:[['Pós-venda antes da pausa.xlsx','xls']],read:[['star','Pesquisa de satisfação','app']],done:[['clock','Hora da pergunta corrigida']]},volta:{read:[['contact','Pós-venda','CRM']]}},
  R:[[/nota|avalia|satisf/i,{t:'A nota está em 4,7, com 312 respostas. Quem reclama fala mais do atraso do que da comida.',app:'pesquisa',steps:[['Abri a Pesquisa de satisfação','312 respostas']]}],
-  [/paus|por que/i,{t:'O Rafael me pausou porque eu pedia avaliação cedo demais. Já corrigi a hora da pergunta e estou pronto para voltar.',steps:[['Li o meu histórico','']]}],
+  [/paus|por que/i,{t:'O Rafael me pausou porque eu pedia avaliação cedo demais. Já corrigi a hora da pergunta e estou pronto para voltar.',card:'pausa',steps:[['Li o meu histórico','']]}],
   [/volt|quem|comprar/i,{t:'Três clientes para chamar primeiro: Escritório Matos e Filhos, Denise Prado e Vera Lúcia Campos.',steps:[['Olhei as compras no CRM','']]}],
   [/mensagem|manda|mostra/i,{t:'Oi! Aqui é o Otto. Seu pedido chegou bem? Se faltou alguma coisa, me conta que a gente resolve.',steps:[['Abri o meu roteiro','']]}]]},
 
@@ -188,7 +188,7 @@ davi:{c:'var(--area-1)',faz:'Confirmo consultas e remarco quando o médico não 
   amanha:[me('Como estão as confirmações?','ontem'),ag('Onze pacientes confirmaram. Mando outro lembrete para os dois que faltam.','ontem',{chart:{t:'14 consultas',u:'',d:[['Confirmaram',11],['Sem resposta',2],['Remarcou',1]],hl:0}})],
   hora:[ag('Só mando mensagem das 8h às 19h. O que chega depois eu respondo na manhã seguinte.',dm(-28))]}),
  P:{agora:{read:[['calendar-days','Agenda de sábado','6 consultas'],['message-circle','Aviso da Dra. Lúcia','WhatsApp']]},guia:{read:[['messages-square','Conversas da semana','31 conversas']],done:[['circle-check','Mensagem corrigida']]},amanha:{read:[['calendar-days','Agenda de amanhã','14 consultas']]}},
- R:[[/s[aá]bado|l[uú]cia/i,{t:'São 6 pacientes no sábado, todos com a Dra. Lúcia. A decisão de remarcar está na conversa de agora.',steps:[['Abri a agenda de sábado','6 consultas']]}],
+ R:[[/s[aá]bado|l[uú]cia/i,{t:'São 6 pacientes no sábado, todos com a Dra. Lúcia. A decisão é sua.',ask:'sab',steps:[['Abri a agenda de sábado','6 consultas']]}],
   [/guia|conv[eê]nio/i,{t:'Quatro pacientes de amanhã têm convênio que pede guia. Todos já receberam o aviso.',steps:[['Conferi os convênios','14 pacientes']]}],
   [/confirm|amanh|falta/i,{t:'Onze confirmaram, um remarcou e dois ainda não responderam.',chart:{t:'14 consultas',u:'',d:[['Confirmaram',11],['Sem resposta',2],['Remarcou',1]],hl:0},steps:[['Li as respostas','14 pacientes']]}],
   [/hora|mensagem/i,{t:'Das 8h às 19h. Fora disso, espero a manhã seguinte.',steps:[['Li as minhas regras','']]}]]},
@@ -200,12 +200,12 @@ iris:{c:'var(--area-2)',faz:'Organizo o briefing antes da primeira reunião com 
  L:[['aroma','Briefing do Café Aroma','Hoje','07:48'],['recanto','Fotos da Pousada Recanto','Ontem'],['vale','Rótulos da Cervejaria Vale Alto','Últimos 7 dias'],['perguntas','Perguntas de todo briefing','Fixadas']],
  M:()=>({
   agora:[ag('Oi! Já sei as perguntas do briefing e o jeito de falar do estúdio. Falta pouco para eu receber os pedidos sozinha.','08:01',{card:'publicar'})],
-  aroma:[me('Organiza o briefing do Café Aroma','07:41'),ag('Coloquei tudo em uma página. Faltou uma resposta: onde a marca vai aparecer primeiro. É bom perguntar antes da apresentação.','07:48',{steps:[['Li as respostas da Larissa Neves','e-mail e áudio'],['Organizei por pergunta','4 perguntas'],['Marquei o que faltou','1 resposta']],secs:8,file:['Briefing Café Aroma.pdf','pdf']})],
+  aroma:[me('Organiza o briefing do Café Aroma','07:41'),ag('Coloquei tudo em uma página. Faltou uma resposta: onde a marca vai aparecer primeiro. Pergunto para a Larissa antes da apresentação?','07:48',{qr:'aroma',steps:[['Li as respostas da Larissa Neves','e-mail e áudio'],['Organizei por pergunta','4 perguntas'],['Marquei o que faltou','1 resposta']],secs:8,file:['Briefing Café Aroma.pdf','pdf']})],
   recanto:[me('Pede as fotos da pousada','ontem'),ag('Escrevi para o Hugo Martins. Falta só o seu ok.','ontem',{draft:{to:'Hugo Martins',ch:'E-mail',t:'Oi, Hugo! Para começar o site da pousada, precisamos de umas dez fotos: quartos, café da manhã e a vista. Podem ser do celular, tiradas de dia. Consegue mandar até sexta?'}})],
   vale:[ag('O projeto dos rótulos foi fechado. Antes da reunião de início, preciso de três coisas do cliente.',SEM,{list:['Os sabores da linha de inverno','O tamanho das garrafas','Os textos obrigatórios do rótulo']})],
   perguntas:[ag('Estas são as quatro que nunca faltam.',dm(-28),{list:['O que vocês vendem?','Quem compra?','Como a marca quer ser vista?','Onde ela aparece primeiro?']})]}),
  P:{agora:{read:[['book-open','Perguntas frequentes','14 respostas']]},aroma:{files:[['Briefing Café Aroma.pdf','pdf']],read:[['mail','Respostas da Larissa Neves','e-mail']],done:[['file-text','1 briefing organizado']]},recanto:{read:[['contact','Hugo Martins, Pousada Recanto','CRM']]}},
- R:[[/falta|public|come[cç]ar/i,{t:'Falta conectar o e-mail do estúdio e dizer para quem vai o meu resumo. Os dois estão na conversa de agora.',steps:[['Conferi a minha configuração','']]}],
+ R:[[/falta|public|come[cç]ar/i,{t:'Falta conectar o e-mail do estúdio e dizer para quem vai o meu resumo.',card:'publicar',steps:[['Conferi a minha configuração','']]}],
   [/quais|abert/i,{t:'São dois: Café Aroma, quase completo, e Loja Trama, que ainda não respondeu.',steps:[['Olhei os projetos no CRM','2 briefings']]}],
   [/pergunta/i,{t:'Quatro, sempre nesta ordem.',list:['O que vocês vendem?','Quem compra?','Como a marca quer ser vista?','Onde ela aparece primeiro?'],steps:[['Abri o meu roteiro','4 perguntas']]}],
   [/aroma|resum|briefing/i,{t:'O Café Aroma vende café especial para quem trabalha no bairro, e quer parecer perto, simples e bem feito.',file:['Briefing Café Aroma.pdf','pdf'],steps:[['Li o briefing','1 página']]}]]}
@@ -215,16 +215,19 @@ iris:{c:'var(--area-2)',faz:'Organizo o briefing antes da primeira reunião com 
 window.chatGente=a=>G[a.id]||{c:'var(--area-4)',faz:((a.b&&a.b.faz&&a.b.faz.tarefas)||[])[0]||a.role,voz:`${a.name}, o que você já sabe fazer?`,novo:1,
  now:()=>({t:'Pronto para trabalhar',s:'esperando o primeiro pedido',p:10,st:[['run','Esperando você']]}),
  sug:[['sparkles','O que você já sabe fazer?','Tarefas'],['rocket','O que falta para você atender?','Publicar'],['book-open','O que você consulta para responder?','Conhecimento'],['shield-check','O que você nunca faz?','Regras']],
- L:[],P:{},M:()=>({agora:[ag(`Oi! Sou ${a.pron==='ela'?'a':'o'} ${a.name}. ${a.status==='rascunho'?'Ainda estou em rascunho, mas você já pode me ensinar por aqui.':'Me diga por onde começar.'}`,now(),a.status==='rascunho'?{card:'publicar'}:{})]}),
+ L:[],P:{},M:()=>({agora:[ag(`Oi! Sou ${a.pron==='ela'?'a':'o'} ${a.name}. ${a.status==='rascunho'?'Ainda estou em rascunho, mas você já pode me ensinar por aqui.':'Por onde eu começo?'}`,now(),a.status==='rascunho'?{card:'publicar'}:{sug:1})]}),
  R:[[/sabe fazer|tarefa|fazer\?/i,{t:'É isto que eu já sei fazer:',list:((a.b&&a.b.faz&&a.b.faz.tarefas)||['Conversar com a sua equipe']).slice(0,5),steps:[['Li as minhas tarefas','']]}],
-  [/falta|public|atender/i,{t:'O que falta está na lista da conversa de agora.',steps:[['Conferi a minha configuração','']]}],
+  [/falta|public|atender/i,{t:'Falta isto:',card:'publicar',steps:[['Conferi a minha configuração','']]}],
   [/consult|respond/i,{t:'Consulto estes conteúdos:',list:((a.b&&a.b.sabe&&a.b.sabe.itens)||[]).map(i=>i.n).slice(0,5),steps:[['Abri o que eu sei','']]}],
   [/nunca|regra/i,{t:'Sigo estas regras:',list:((a.b&&a.b.faz&&a.b.faz.regras)||['Peço o seu ok antes de enviar algo em seu nome']).slice(0,5),steps:[['Li as minhas regras','']]}]]};
 
 /* a Iara: no escritório de exemplo, o histórico de sempre; nos outros, o recado fala de quem trabalha lá */
-const espv=x=>{const n=window.PV?PV.count():0;return n?`Bom dia! ${PV.nTx(n)} ${n===1?'espera':'esperam'} você hoje${n>1?', todas em Pra você':''}. ${x}`:'Bom dia! Está tudo em dia. Quer que eu mostre o que os IAgentes fizeram hoje?'};
+const rapidas=()=>window.PV&&PV.count()?['Dá para responder aqui mesmo. Toque na resposta de cada um, e eu passo na hora.','08:01',{lote:1}]:['Quer que eu mostre o que os IAgentes fizeram hoje?','08:01',{qr:'hoje'}];
+/* a mais urgente é a que está aberta agora, não a de quando a frase foi escrita */
+const urg=T=>{const i=window.PV&&PV.items()[0];if(!i)return '';if(T[i.id])return T[i.id];const a=i.ags[0];return i.cli?`A mais urgente: ${i.who} pediu para falar com uma pessoa.`:`A mais urgente é ${a?(a.pron==='ela'?'a da ':'a do ')+a.name:'esta'}: ${i.q}`};
+const espv=x=>{const n=window.PV?PV.count():0;return n?`Bom dia! ${PV.nTx(n)} ${n===1?'espera':'esperam'} você hoje${n>1?', todas em Pra você':''}. ${x}`:'Bom dia! Está tudo em dia, e nada espera você.'};
 window.CHAT_IARA=hoje({
- sabor:{agora:()=>[ag(espv('A mais urgente é a do Guilherme, que espera uma resposta sobre as embalagens há 5 dias.'),'08:01',{audio:1}),ag('Quer responder a pergunta do Guilherme agora? Ele já comparou os dois fornecedores.','08:01',{link:['chat-gui','Falar com o Guilherme']})],
+ sabor:{agora:()=>[ag(espv(urg({'n:n1':'A mais urgente é a do Guilherme, que espera uma resposta sobre as embalagens há 5 dias.'})),'08:01',{audio:1}),ag(...rapidas())],
   L:[['gui','Resposta para o Guilherme sobre embalagens','Hoje','07:40'],['vend','Relatório de vendas','Hoje','07:12'],['esc','Escala do fim de semana','Ontem'],['kit','Campanha do kit festa','Ontem'],['luna','Treinar a Luna com o cardápio novo','Últimos 7 dias'],['nat','Festa em família: quem falta pagar','Últimos 7 dias'],['rotina','Rotina da segunda-feira','Fixadas']],
   M:()=>({
    gui:[me('Prepara uma resposta para o Guilherme sobre as embalagens e me mostra antes de enviar','07:31'),
@@ -235,14 +238,14 @@ window.CHAT_IARA=hoje({
    esc:[me('Monta a escala do fim de semana com quem pode','ontem'),ag('A escala está nas Tarefas: Paula e Carla no sábado, Marina no domingo de manhã. Ninguém passou de 8 horas no dia.','ontem',{link:['tarefas','Abrir as Tarefas']})],
    kit:[me('Escreve a campanha do kit festa para o Instagram','ontem'),ag('Fiz três versões curtas, todas com o preço e o link do pedido. Estão no Marketing, esperando seu ok para publicar.','ontem',{link:['marketing','Abrir o Marketing']})],
    luna:[me('Ensina o cardápio novo para a Luna',SEM),ag('A Luna já sabe os 18 itens novos e os preços. Testei com 5 perguntas de cliente e ela acertou todas.',SEM,{link:['chat-luna','Falar com a Luna']})],
-   nat:[me('Quem ainda não pagou os pedidos da Festa em família?',SEM),ag('Faltam 6 clientes, somando R$ 1.140. Posso mandar um lembrete gentil para cada um, mas só depois do seu ok.',SEM)],
+   nat:[me('Quem ainda não pagou os pedidos da Festa em família?',SEM),ag('Faltam 6 clientes, somando R$ 1.140. Posso mandar um lembrete gentil para cada um?',SEM,{qr:'nat'})],
    rotina:[ag('Toda segunda às 8h eu mando o resumo da semana: vendas, conversas que pedem você e o que os IAgentes fizeram.',dm(-28))]}),
   P:{gui:{now:{t:'Conferir entrega das embalagens',s:'tarefa para sexta, 9h',p:66,st:[['ok','Mensagem enviada ao Guilherme'],['ok','Tarefa criada em Tarefas'],['run','Pedindo o rastreio à transportadora']]},files:[['Orçamento Embalagens Sul.pdf','pdf'],['Estoque de dezembro.xlsx','xls']],read:[['message-circle','Conversa com o Guilherme','WhatsApp'],['file-text','Orçamento Embalagens Sul','e-mail'],['database','Estoque de dezembro','Dados']],done:[['send','1 mensagem enviada'],['list-checks','1 tarefa criada']]},
    vend:{files:[['Vendas de dezembro.xlsx','xls']],read:[['shopping-bag','Pedidos do site e do WhatsApp','Dados']],done:[['file-text','1 planilha criada']]}}},
- viva:{agora:()=>[ag(espv('A mais urgente é a do Davi: a Dra. Lúcia não atende no sábado, e são 6 pacientes para remarcar.'),'08:01',{link:['chat-davi','Falar com o Davi']})],
+ viva:{agora:()=>[ag(espv(urg({'n:v1':'A mais urgente é a do Davi: a Dra. Lúcia não atende no sábado, e são 6 pacientes para remarcar.'})),'08:01',window.PV&&PV.count()?{lote:1}:{qr:'hoje'})],
   L:[['conf','Confirmações de hoje','Hoje','07:50'],['meta','Meta de confirmar na véspera','Fixadas']],
   M:()=>({conf:[me('Como estão as confirmações de hoje?','07:48'),ag('A Clara já confirmou 12 das 14 consultas. Faltam a Neide Martins e a Família Souza.','07:50')],meta:[ag('A meta é confirmar 95% das consultas na véspera. Estamos em 88%, e aviso você se cair.',dm(-28))]})},
- norte:{agora:()=>[ag('Oi! A Íris está quase pronta para receber os briefings. Falta conectar o e-mail do estúdio.','08:01',{link:['chat-iris','Falar com a Íris']})],
+ norte:{agora:()=>[ag('Oi! A Íris está quase pronta para receber os briefings. Falta conectar o e-mail do estúdio. Vamos fazer isso agora?','08:01',{qr:'iris'})],
   L:[['proj','Projetos deste mês','Hoje','07:40']],M:()=>({proj:[me('Quais projetos estão abertos?','07:38'),ag('São três conversas em andamento: Café Aroma, Pousada Recanto e Loja Trama. A Cervejaria Vale Alto já fechou.','07:40',{link:['crm','Abrir o CRM']})]})},
- novo:{agora:()=>[ag('Oi! Este escritório é novo. Me conte o que sua empresa faz, e eu ajudo a criar o primeiro IAgente.','08:01',{link:['loja-iagentes','Ver IAgentes prontos']})],L:[],M:()=>({})}});
+ novo:{agora:()=>[ag('Oi! Este escritório é novo. O que a sua empresa faz? Com isso eu já sugiro o primeiro IAgente.','08:01',{qr:'novo'})],L:[],M:()=>({})}});
 }

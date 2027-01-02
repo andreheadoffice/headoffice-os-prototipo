@@ -11,8 +11,8 @@ html.lg.a11y-light{
  --vc-aro:inset 0 0 0 .5px rgba(255,255,255,.9),inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgba(255,255,255,.9),inset 0 -7px 12px -9px rgba(20,20,20,.22),inset 0 7px 12px -9px rgba(255,255,255,.9);
  --vc-som:0 0 0 .5px rgba(20,20,20,.16),0 1px 3px rgba(20,20,20,.08),0 16px 32px -14px rgba(20,20,20,.38)}
 html.lg:not(.a11y-light){
- --vc-f:blur(9px) saturate(1.9) contrast(.8) brightness(.55);
- --vc-c:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 40%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.09)),rgba(20,20,21,var(--vc-a,.5));
+ --vc-f:blur(6px) saturate(2) contrast(.7) brightness(.68);
+ --vc-c:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 40%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.09)),rgba(20,20,21,var(--vc-a,.4));
  --vc-aro:var(--lq-rimv);--vc-som:0 18px 40px -16px rgba(0,0,0,.7)}
 /* peça: corpo no ::before, beirada de lente no ::after. O corpo não fica no próprio elemento porque desfoque dentro de desfoque só vê o de fora */
 html.lg.lg.lg .top{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:var(--vc-som)!important;isolation:auto}
@@ -40,6 +40,8 @@ html.lg.a11y-light.lg.lg :is(.seg,.b1-seg,.cf-seg){background:rgba(20,20,20,.055
  html.lg.lg.lg .app .frame{--fl:var(--bg);margin-top:calc(-1*var(--vt-h));padding-top:calc(var(--vt-h) + var(--vt-g));scroll-padding-top:calc(var(--vt-h) + var(--vt-g) + 14px);border:0!important;border-radius:0;box-shadow:none!important;
   background:radial-gradient(circle at 20px 20px,var(--fl) 19.5px,transparent 20px) 0 calc(var(--vt-h) + var(--vt-g))/20px 20px no-repeat local,radial-gradient(circle at 0 20px,var(--fl) 19.5px,transparent 20px) 100% calc(var(--vt-h) + var(--vt-g))/20px 20px no-repeat local,linear-gradient(var(--fl),var(--fl)) 19px calc(var(--vt-h) + var(--vt-g))/calc(100% - 38px) 21px no-repeat local,linear-gradient(var(--fl),var(--fl)) 0 calc(var(--vt-h) + var(--vt-g) + 20px)/100% calc(100% - var(--vt-h) - var(--vt-g) - 20px) no-repeat local!important}
  html.lg.a11y-light.lg.lg .app .frame{--fl:#E6E6E6}
+ /* a pontinha de conteúdo que sobrava acima da barra some aos poucos. Com a conversa aberta a barra não existe, então não vale */
+ html.lg:not(:has(.cx.open)) .app .frame{-webkit-mask-image:linear-gradient(transparent 2px,#000 14px);mask-image:linear-gradient(transparent 2px,#000 14px)}
  html.lg.lg.lg .app .frame::before{display:none}
 }
 /* sem desfoque no navegador, ou transparência reduzida: peça cheia */

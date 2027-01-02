@@ -11,11 +11,13 @@ const more0=POPS['chat-more'];
 POPS['chat-more']=function(p){const h=more0(p);return h.includes('data-act="chat-full"')?h:`<button class="pi" data-act="chat-full">${ic('maximize-2')}Abrir em tela cheia</button><hr>`+h};
 /* no balão, o que pede botão, tabela ou arquivo vira um atalho para a conversa inteira */
 const cm0=cmHtml;
-window.cmHtml=cmHtml=function(m,a,i,l){if(m&&m.who==='ag'&&!m.link&&a&&String(i).indexOf(':')<0&&(m.ask||m.card||m.draft||m.chart||m.table||m.file||m.app||m.list||m.sug)&&l===convo(a.id)){const r=a.id==='iara'?'iara':'chat-'+a.id,open=m.ask?C.askState(m.ask)===null:m.card==='fix'?a.status==='erro':m.card==='pausa'?a.status==='pausado':m.card==='publicar'?a.status==='rascunho':0;m={...m,link:[r,open?(m.ask?'Responder':m.card==='publicar'?'Ver o que falta':'Resolver'):'Ver tudo']}}
+window.cmHtml=cmHtml=function(m,a,i,l){if(m&&m.who==='ag'&&!m.link&&a&&String(i).indexOf(':')<0&&(m.card==='publicar'||m.draft||m.chart||m.table||m.file||m.app||m.list)&&l===convo(a.id)){const r=a.id==='iara'?'iara':'chat-'+a.id,open=m.card==='publicar'&&a.status==='rascunho';m={...m,link:[r,open?'Ver o que falta':m.file&&!m.chart&&!m.table?'Ver o arquivo':'Ver tudo']}}
  return cm0(m,a,i,l).replace(/R\$ (?=\d)/g,'R$\u00a0')};
 /* as respostas curtas do balão são as mesmas da tela cheia */
 const rep0=agentReply;
 window.agentReply=agentReply=function(a,t){try{return C.responde(a.id,t).t}catch(_){return rep0(a,t)}};
+/* no balão vem a resposta inteira, com os botões dela, e não só o texto */
+window.agentMsg=(a,t)=>{try{return C.responde(a.id,t)}catch(_){return {t:rep0(a,t)}}};
 /* quem já está na tela cheia continua nela quando outra parte pede para abrir a conversa */
 const open0=openChat;
 window.openChat=openChat=function(id,draft,ctx){if(isIx(st.route)&&!ctx&&AG(id)){C.vai(id,'agora',draft);return}

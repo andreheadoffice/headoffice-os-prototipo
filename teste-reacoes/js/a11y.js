@@ -149,7 +149,7 @@ Object.assign(A,{'a11y-tx'(){st.toasts=[];const el=document.querySelector('.toas
 {const th=window.toastsHtml;window.toastsHtml=toastsHtml=function(){if(!(st.toasts||[]).some(t=>t.stay))return th();return `<div class="toasts" aria-live="polite">${st.toasts.map(t=>`<div class="toast" role="status">${ic('circle-check','s')}${esc(t.t)}${UNDO.has(t.id)?`<button data-act="a11y-undo" data-id="${t.id}">Desfazer</button>`:''}<button class="toast-x" data-act="a11y-tx" aria-label="Fechar aviso">${ic('x','s')}</button></div>`).join('')}</div>`}}
 
 /* ---------- Libras (VLibras, do governo federal) ---------- */
-let vlState='off',vlInit=false;// off | loading | ok | fail
+let vlState='off',vlInit=false,vlQuer=0;// off | loading | ok | fail
 /* VLibras: o programa do governo não tem como ser descarregado. Ao desligar, tudo o que ele pôs na página some na hora
    (botão, janela do intérprete, iframes, estilos) e os ouvintes que ele registrou ficam mudos; ao religar, volta sem carregar de novo. */
 const VLRX=/vlibras|jsdelivr\.net\/gh\/spbgovbr/i,VLCL=/(^|[\s_-])vp?w[-_]|vlibras/i;
@@ -167,7 +167,7 @@ function vlShow(on){document.querySelectorAll('body > *, head > style, head > li
  H.classList.toggle('vl-off',!on)}
 /* o que o VLibras acrescentar depois de desligado também nasce escondido */
 new MutationObserver(ms=>{if(P.libras||vlState==='off')return;for(const m of ms)for(const n of m.addedNodes)if(vlOwned(n)){vlShow(false);return}}).observe(document.documentElement,{childList:true,subtree:true});
-function vlStart(){if(vlInit||!window.VLibras)return;vlInit=true;try{new window.VLibras.Widget('https://vlibras.gov.br/app');vlState='ok';setTimeout(()=>{try{window.dispatchEvent(new Event('load'))}catch(e){}},50)}catch(e){vlState='fail'}}
+function vlStart(){if(vlInit||!window.VLibras)return;vlInit=true;try{new window.VLibras.Widget('https://vlibras.gov.br/app');vlState='ok';setTimeout(()=>{try{window.dispatchEvent(new Event('load'))}catch(e){}},50);/* quem tocou no botão enquanto carregava não precisa tocar de novo */if(vlQuer){vlQuer=0;setTimeout(()=>{if(!P.libras||H.classList.contains('vl-ab'))return;if(st.modal&&st.modal.k==='a11y-lb'){st.modal=null;render()}A['a11y-lbgo']()},900)}}catch(e){vlState='fail'}}
 function libras(){let w=document.getElementById('a11y-lb');
  if(!P.libras){H.classList.remove('vl-ab');if(w)w.remove();if(vlState!=='off')vlShow(false);return}
  if(!w){w=document.createElement('div');w.id='a11y-lb';w.setAttribute('data-a11y-skip','');w.innerHTML=`<button class="a11y-lbb" data-act="a11y-lbgo" aria-label="Traduzir para Libras" data-tip="Libras">${ic('hand')}</button>`;document.body.appendChild(w)}
@@ -185,11 +185,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&H.classList.contains('vl-ab'
 addEventListener('click',e=>{if(!H.classList.contains('vl-ab'))return;const r=[...document.querySelectorAll('body > *')].find(n=>vlOwned(n)&&n.contains(e.target));if(!r)return;const x=e.target.closest('[class*="close" i],[class*="fechar" i],[aria-label*="fechar" i],[title*="fechar" i],[alt*="fechar" i]');setTimeout(()=>{if(x||!vlAberta())vlVe(false)},120)},true);
 A['a11y-lbgo']=()=>{const W=window.VLibrasWidget;if(H.classList.contains('vl-ab')){vlVe(false);return}if(vlState==='ok'){const ja=vlAberta();vlVe(true);if(ja)return}if(vlState==='ok'&&W&&typeof W.open==='function'){W.open();return}/* versão 7 do VLibras: abre pela função dele */
  const b=document.querySelector('[vw-access-button]');if(vlState==='ok'&&b){b.click();return}
- openModal({k:'a11y-lb'})};
+ vlQuer=vlState==='loading'?1:0;openModal({k:'a11y-lb'})};
 const GH='https://andreheadoffice.github.io/headoffice-os-prototipo/';const onGH=()=>/github\.io$/.test(location.hostname);
 A['a11y-lbretry']=()=>{if(!window.VLibras){document.querySelectorAll('script[src*="vlibras.gov.br"]').forEach(e=>e.remove());vlState='off';vlInit=false}st.modal=null;libras();render();toast('Carregando o VLibras de novo.')};
 MODALS['a11y-lb']=()=>{const av=({icaro:'Ícaro',hosana:'Hosana',guga:'Guga'})[P.avatar];
- if(vlState==='loading')return {t:'Libras',icon:'hand',b:`<p>O VLibras ainda está carregando. Tente de novo em alguns segundos.</p>`,f:`<button class="btn p" data-act="closemodal">Entendi</button>`};
+ if(vlState==='loading')return {t:'Libras',icon:'hand',b:`<p>O VLibras está carregando. Ele abre sozinho assim que ficar pronto.</p>`,f:`<button class="btn p" data-act="closemodal">Entendi</button>`};
  if(onGH()||location.protocol==='file:')return {t:'Libras',icon:'hand',b:`<p style="margin-bottom:12px">O VLibras, do governo federal, não respondeu agora.</p><p class="small">Confira a internet e tente de novo. Quando abrir, selecione um texto e o avatar ${av} traduz para Libras.</p>`,f:`<button class="btn g" data-act="closemodal">Fechar</button><button class="btn p" data-act="a11y-lbretry">Tentar de novo</button>`};
  return {t:'Libras',icon:'hand',b:`<p style="margin-bottom:12px">Neste link do Claude o VLibras não abre: o Claude não deixa a página carregar programas de outros sites.</p><p class="small">No endereço do GitHub ele abre de verdade. Lá você seleciona um texto e o avatar ${av} traduz para Libras.</p>`,f:`<button class="btn g" data-act="closemodal">Fechar</button><a class="btn p" href="${GH}${location.hash||''}" target="_blank" rel="noopener">Abrir no GitHub</a>`}};
 

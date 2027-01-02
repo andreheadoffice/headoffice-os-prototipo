@@ -267,3 +267,5 @@ html.rm .cnx *,html.a11y-rm .cnx *{animation:none!important;transition:none!impo
 .cnx-rs li em{display:inline-flex;align-items:center;gap:5px;font-style:normal;color:var(--danger-ink)}
 .cnx-rs .nin{font-size:13.5px;color:var(--t2)}
 @media(max-width:767px){.cnx-rh{flex-direction:column;align-items:stretch;gap:12px}.cnx-rs li .btn{padding:0 12px}.cnx-rs>.btn{width:100%}.cnx-rs li:has(.btn) .cnx-fs{display:none}}
+
+.cnx-he{display:flex;gap:7px;align-items:flex-start;margin:10px 0 0;font-size:15px;line-height:1.4;color:var(--danger-ink)}.cnx-he:empty{display:none}.cnx-he svg{flex:none;margin-top:3px}

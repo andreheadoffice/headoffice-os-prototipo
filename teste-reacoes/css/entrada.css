@@ -4,7 +4,8 @@
 html.a11y-light #ent{--e-bg:#FFFFFF;--e-1:#141414;--e-2:#4F4F4F;--e-3:#666666;--e-ln:rgba(0,0,0,.14);--e-lnf:rgba(0,0,0,.52);--e-sf:#F3F3F3;--e-sf2:#E9E9E9;--e-ok:#157A34;--e-er:#B42318;--e-fo:#15803D;--e-dim:.5}
 html.ent-open body{overflow:hidden}
 #ent *{box-sizing:border-box}#ent [hidden]{display:none!important}
-#ent :focus-visible{outline:2px solid var(--e-fo);outline-offset:3px;border-radius:10px}
+/* o foco segue o canto do próprio botão; só o que não tem canto ganha um */
+#ent :focus-visible{outline:2px solid var(--e-fo);outline-offset:3px}:where(#ent) :where(a,button,summary,[tabindex]):where(:focus-visible){border-radius:10px}
 #ent h1:focus{outline:none}
 #ent .nm-i{font-feature-settings:"cv08" 1,"ss02" 1}
 #ent svg{flex:none}
@@ -68,8 +69,7 @@ html.lg.a11y-light .e-luz{opacity:.5}
 .pn[data-p=iara] .pn-f{container-type:size;background:#0C120C}
 .ia-q{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max(100cqw,54.442cqh);aspect-ratio:858/1576}
 .ia-q>img{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
-.ia-q>.ia-r{left:19.2308%;top:2.5381%;width:60.6061%;height:48.2234%;visibility:hidden}.ia-q>.ia-r.on{visibility:visible;animation:rostoE .15s cubic-bezier(.2,.7,.3,1)}
-@keyframes rostoE{from{filter:blur(5px)}to{filter:none}}
+.ia-q>.ia-r{left:19.2308%;top:2.5381%;width:60.6061%;height:48.2234%;visibility:hidden}.ia-q>.ia-r.on{visibility:visible}
 .v-h .pn:nth-child(1),.v-h .pn:nth-child(7){--y:46px}.v-h .pn:nth-child(2),.v-h .pn:nth-child(6){--y:24px}.v-h .pn:nth-child(3),.v-h .pn:nth-child(5){--y:8px}
 .pn figcaption{position:absolute;left:0;right:0;bottom:0;padding:70px 14px 18px;color:#fff;font-size:14px;line-height:1.35;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .45s cubic-bezier(.32,.72,0,1);background:linear-gradient(transparent,rgba(0,0,0,.82) 62%)}
 .pn figcaption b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em}

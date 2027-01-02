@@ -9,7 +9,7 @@ const uid=()=>Math.random().toString(36).slice(2,8);
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],SEM=['dom','seg','ter','qua','qui','sex','sáb'];
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 /* tipos que faltavam para um formulário de verdade */
-Object.assign(TY,{longo:['Texto longo','align-left'],multi:['Várias opções','list-checks'],nota:['Nota de 1 a 5','star'],arquivo:['Foto ou arquivo','image']});
+Object.assign(TY,{longo:['Texto longo','align-left'],multi:['Várias opções','list-checks'],nota:['Nota de 1 a 5','star'],arquivo:['Foto ou arquivo','image'],quando:['Data e hora','clock']});
 const VK={grade:['Grade','layout-grid'],quadro:['Quadro','kanban'],cal:['Calendário','calendar'],gal:['Galeria','image'],linha:['Linha do tempo','chart-gantt'],graf:['Gráfico','chart-column'],form:['Formulário','clipboard-list']};
 
 /* ---------- colunas: cada uma ganha um nome interno que não muda, para a visão não se perder quando a coluna é renomeada ou mudada de lugar ---------- */
@@ -26,14 +26,14 @@ const anoS=d=>Math.abs(dif(new Date(),d))>300?` de ${d.getFullYear()}`:'';
 const rs=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const lst=v=>String(v||'').split(/;\s*/).filter(Boolean);
 const FK=['assados','biscoitos','bolo','c-domingo','c-festa','c-lanche','c-mesa','c-presente','c-reuniao','cafe-equipe','cafe','festa','forno','padaria','pao','tortinhas','vitrine'];
-const arq=v=>{if(!v)return null;const F=S().files||{};if(F[v])return F[v];const k=String(v).replace(/\.webp$/,'');return FK.includes(k)?`img/mkt/${k}.webp`:null};
+const arq=v=>{if(!v)return null;v=lst(v)[0];const F=S().files||{};if(F[v])return F[v];const k=String(v).replace(/\.webp$/,'');return FK.includes(k)?`img/mkt/${k}.webp`:null};
 const hoje=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
 /* cor de cada opção: sempre a mesma em todas as visões; da quinta em diante, cinza */
 const cor=(c,o)=>{const i=(c&&c[2]||[]).indexOf(o);return i<0||i>3?'var(--bv0)':`var(--bv${i+1})`};
 const pt=(c,o)=>`<i class="bv-pt" style="background:${cor(c,o)}" aria-hidden="true"></i>`;
 const estrelas=v=>`<span class="bv-es" aria-label="${+v||0} de 5">${[1,2,3,4,5].map(i=>`<i class="${i<=+v?'on':''}">${ic('star','s')}</i>`).join('')}</span>`;
 function mostra(c,v){const ty=c[1];if(v===''||v==null)return '';if(ty==='opcao')return `<span class="bv-op">${pt(c,v)}${esc(v)}</span>`;if(ty==='multi')return lst(v).map(x=>`<span class="bv-op">${pt(c,x)}${esc(x)}</span>`).join('');
- if(ty==='nota')return estrelas(v);const d=ty==='data'&&pD(v),x=ty==='valor'?'R$ '+v:d?curta(d)+(anoS(d)):ty==='sim'?(v==='Sim'?c[0]:`${c[0]}: não`):v;
+ if(ty==='nota')return estrelas(v);if(ty==='quando')return `<span class="bv-i">${ic('clock','s')}<span>${FM.quandoF(v)}</span></span>`;const d=ty==='data'&&pD(v),x=ty==='valor'?'R$ '+v:d?curta(d)+(anoS(d)):ty==='sim'?(v==='Sim'?c[0]:`${c[0]}: não`):v;
  return `<span class="bv-i">${ic(ty==='sim'?(v==='Sim'?'check':'x'):TY[ty][1],'s')}<span>${esc(x)}</span></span>`}
 /* o que aparece embaixo do título de cada cartão: os três primeiros campos preenchidos que esta visão mostra */
 const linhas=(t,v,r,fora,n)=>{const L=t.cols.map((c,i)=>[c,i]).filter(([c,i])=>i&&!v.h.includes(i)&&!fora.includes(i)&&c[1]!=='arquivo'&&r[i]!==''&&r[i]!=null),D=L.filter(([c,i])=>c[1]==='data'&&pD(r[i])),a=D.length===2&&pD(r[D[0][1]]),z=a&&pD(r[D[1][1]]),jun=a&&z>=a;
@@ -42,8 +42,12 @@ const nome=(t,r)=>r[0]||`Sem ${t.cols[0][0].toLowerCase()}`;
 const ui=v=>{const s=S();s.bv=s.bv||{};return s.bv[v.id]=s.bv[v.id]||{}};
 
 /* ---------- trocar só o miolo: a página, o menu e a gaveta ficam onde estão ---------- */
-const rolas=()=>{const m={};$$('[data-rol]').forEach(e=>m[e.dataset.rol]=[e.scrollTop,e.scrollLeft]);return m};
-const volta=m=>$$('[data-rol]').forEach(e=>{const p=m[e.dataset.rol];if(!p){if(e.dataset.ini)e.scrollLeft=+e.dataset.ini;return}e.style.scrollBehavior='auto';e.scrollTop=p[0];e.scrollLeft=p[1];e.style.scrollBehavior=''});
+/* p2 · toda parte que rola nas Bases e no editor do formulário tem um nome: a rolagem fica onde estava a cada clique e também ao atualizar a página */
+const ROL='[data-rol],.db2-side,.db2-tabs,.db2-wrap,.db2-bar,.bv-h,#fm-pal,#fm-sb';
+const qualV=()=>{const a=$('.bv-ab.on a');return st.route+':'+(a?a.dataset.id:'')};
+const nomeR=(e,q)=>e.dataset.rol||e.id||(e.classList.contains('db2-side')?'lado':e.classList.contains('db2-tabs')?'abas:'+st.route:e.classList[0]+':'+q);
+const rolas=()=>{const m={},q=qualV();$$(ROL).forEach(e=>m[nomeR(e,q)]=[e.scrollTop,e.scrollLeft]);return m};
+const volta=(m,q=qualV())=>$$(ROL).forEach(e=>{const p=m[nomeR(e,q)];if(!p){if(e.dataset.ini)e.scrollLeft=+e.dataset.ini;return}e.style.scrollBehavior='auto';e.scrollTop=p[0];e.scrollLeft=p[1];e.style.scrollBehavior=''});
 function refaz(){const m=$('.db2-main'),f=m&&pageFor(st.route);if(!m||!f){render();return}
  const x=document.createElement('div');x.innerHTML=f();const n=x.querySelector('.db2-main');if(!n){render();return}
  const R=rolas(),a=document.activeElement,k=a&&m.contains(a)&&(a.id?'#'+CSS.escape(a.id):a.dataset.act?`[data-act="${a.dataset.act}"]`+['id','r','k','v','d'].filter(q=>a.dataset[q]!=null).map(q=>`[data-${q}="${CSS.escape(a.dataset[q])}"]`).join(''):'');
@@ -67,7 +71,7 @@ function escolha(k){const t=curT(),v=VW(t),id=i=>i>=0?t.cols[i][3]:'';switch(k){
  case 'd1':return ['Termina em',semCol(t,['data']).filter(x=>x[0]!==id(pega(t,v.d0,'data'))),fimC(t,v)>=0?id(fimC(t,v)):''];
  case 'ph':return ['Foto do cartão',cols(t,'arquivo'),id(pega(t,v.ph,'arquivo'))];
  case 'as':return ['Formato da foto',[['quad','Quadrada','square'],['ret','Em pé','smartphone'],['pai','Deitada','monitor']],v.as||'quad'];
- case 'x':return ['Separar por',t.cols.filter(c=>!/^(longo|arquivo|numero|valor|link|email|tel)$/.test(c[1])).map(c=>[c[3],c[0],TY[c[1]][1]]),id(xC(t,v))];
+ case 'x':return ['Separar por',t.cols.filter(c=>!/^(longo|arquivo|numero|valor|link|email|tel|quando)$/.test(c[1])).map(c=>[c[3],c[0],TY[c[1]][1]]),id(xC(t,v))];
  case 'y':return ['Mostrar',[['','quantas linhas','hash'],...t.cols.filter(c=>/^(numero|valor|nota)$/.test(c[1])).flatMap(c=>[['soma:'+c[3],`soma de ${c[0]}`,'plus'],['media:'+c[3],`média de ${c[0]}`,'gauge'],['maior:'+c[3],`maior ${c[0]}`,'arrow-up'],['menor:'+c[3],`menor ${c[0]}`,'arrow-down']]).filter(x=>!/^soma:/.test(x[0])||t.cols[ci(t,x[0].slice(5))][1]!=='nota')],v.y||''];
  case 'tp':return ['Desenho',[['bar','barras','chart-bar'],['ros','rosca','chart-pie']],v.tp||'bar']}}
 POPS['bv-sel']=p=>{const [h,L,at]=escolha(p.id);return `<div class="ph">${h}</div>${L.map(([k,l,i])=>`<button class="pi" role="menuitemradio" aria-checked="${k===at}" data-act="bv-set" data-k="${p.id}" data-v="${k}">${ic(i||'x')}<span>${esc(l)}</span>${k===at?`<span class="ck">${ic('check')}</span>`:''}</button>`).join('')}`};
@@ -97,7 +101,7 @@ POPS['db-addview']=()=>{const t=curT(),b=curB(),ed=can('editar')&&!b.sys;const T
 const nomeV=(t,k)=>{const n=VK[k][0],q=t.views.filter(x=>x.k===k).length;return q?`${n} ${q+1}`:n};
 A['db-newview']=el=>{const t=curT(),k=el.dataset.k,ant=t.view;if(k==='form'){st.pop=null;if(window.FM)FM.nova(curB(),t);return}
  const p=PREC[k];let criou='';if(p&&tem(t,...p[0])<0){if(curB().sys)return;snap(t);t.cols.push([p[3],p[4],p[5]||null,'c'+uid()]);t.rows.forEach(r=>r.push(''));criou=p[3]}
- const v={id:'v'+uid(),n:nomeV(t,k),k,f:[],s:null,h:[],rh:'m'};t.views.push(v);t.view=v.id;S().fresh=null;S().sel=[];st.pop=null;render();
+ const v={id:'v'+uid(),n:nomeV(t,k),k,f:[],s:null,h:[],rh:'m'};t.views.push(v);t.view=v.id;S().fresh=null;S().sel=[];st.pop=null;render();const nv=$('.bv-ab.on a');if(nv)nv.focus({preventScroll:true});
  toast(`${VK[k][0]} ${k==='grade'||k==='gal'||k==='linha'?'criada':'criado'}${criou?`, com o campo ${criou}`:''}`,()=>{t.views=t.views.filter(x=>x!==v);t.view=ant;if(criou)desf()})};
 
 /* ============================== quadro ============================== */
@@ -178,23 +182,35 @@ function campo(c,o){const ty=c[1],v=o.v==null?'':o.v,A0=`data-bvf="${o.ns}" data
  case 'opcao':case 'sim':case 'multi':{const ops=ty==='sim'?['Sim','Não']:c[2]||[],mu=ty==='multi',L=mu?lst(v):[v];if(o.est==='menu'&&!mu)return `<select class="inp" id="${o.id}" ${A0} ${ar} ${ro}><option value="">${esc(o.ph||'Escolha')}</option>${ops.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
   return `<div class="bvf-op ${o.est==='lista'?'li':''}${mu?' mu':''}" id="${o.id}" role="${mu?'group':'radiogroup'}" ${A0} ${ar}>${ops.map((x,i)=>{const s=L.includes(x);return `<button type="button" role="${mu?'checkbox':'radio'}" aria-checked="${s}" data-op="${esc(x)}" ${ro} ${mu||s||(!i&&!ops.includes(v))?'':'tabindex="-1"'}><i aria-hidden="true">${mu?ic('check','s'):''}</i><span>${esc(x)}</span></button>`}).join('')}</div>`}
  case 'nota':return `<div class="bvf-nt" id="${o.id}" role="radiogroup" ${A0} ${ar}>${[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-checked="${+v===i}" class="${i<=+v?'on':''}" data-op="${i}" ${ro} aria-label="${i} de 5" ${+v===i||(!+v&&i===1)?'':'tabindex="-1"'}>${ic('star')}</button>`).join('')}</div>`;
- case 'arquivo':{const u=arq(v);return `<div class="bvf-ar${v?' tem':''}" id="${o.id}" ${A0}>${v?`${u?`<img src="${u}" alt="">`:`<span class="d">${ic('file-text')}</span>`}<span class="n">${esc(v)}</span><button type="button" class="iconbtn sm" data-tira aria-label="Tirar o arquivo" ${ro}>${ic('x','s')}</button>`:`<label>${ic('upload')}<span><b>${MOB()?'Escolher arquivo':'Arraste ou escolha um arquivo'}</b><small>${esc(o.ph||'Foto ou documento, até 10 MB')}</small></span><input type="file" class="sr" data-up ${ar} ${ro}></label>`}</div>`}}
+ case 'arquivo':{const L=lst(v),MAC=/Mac/.test(navigator.platform);return `<div class="bvf-ar" id="${o.id}" ${A0} data-v="${esc(v)}">${L.length?`<ul class="bvf-fs">${L.map((n,k)=>`<li>${arq(n)||TOCA[n]?`<button type="button" class="m" data-ver="${esc(n)}" aria-expanded="false" aria-label="Ver ${esc(n)} maior">${miniA(n)}</button>`:`<span class="m">${miniA(n)}</span>`}<span class="n">${esc(n)}</span><button type="button" class="iconbtn sm" data-tira="${k}" aria-label="Tirar ${esc(n)}" ${ro}>${ic('x','s')}</button></li>`).join('')}</ul>`:''}${L.length<MAXA?`<label${L.length?' class="mais"':''}>${ic(L.length?'plus':'upload')}<span><b>${L.length?'Colocar mais um':MOB()?'Escolher arquivos':'Arraste, escolha ou cole aqui'}</b>${L.length?'':`<small>${esc(o.ph||`Foto, print, vídeo curto ou documento.${MOB()?'':` ${MAC?'Cmd':'Ctrl'}+V cola um print.`}`)}</small>`}</span><input type="file" multiple class="sr" data-up ${ar} ${ro}></label>`:''}</div>`}}
  return txt(v)}
 const manda=(w,v,fim)=>{const f=SET[w.dataset.bvf];if(f)f(w.dataset.k,v,fim,w)};
 /* máscara leve: a data ganha as barras enquanto a pessoa digita */
 const masc=i=>{const p=i.selectionStart===i.value.length,d=i.value.replace(/\D/g,'').slice(0,8);if(p&&/^[\d/]*$/.test(i.value))i.value=d.length>4?`${d.slice(0,2)}/${d.slice(2,4)}/${d.slice(4)}`:d.length>2?`${d.slice(0,2)}/${d.slice(2)}`:d};
 document.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('input[data-bvf],textarea[data-bvf]'))return;if('dt' in i.dataset&&e.inputType!=='deleteContentBackward')masc(i);manda(i,i.value,0)});
-document.addEventListener('change',e=>{const i=e.target;if(!i.matches)return;if(i.matches('[data-bvf]:is(input,textarea,select)')){manda(i,i.value,1);return}if(i.matches('[data-up]')&&i.files[0]){const w=i.closest('[data-bvf]');sobe(i.files[0],n=>manda(w,n,1))}});
+document.addEventListener('change',e=>{const i=e.target;if(!i.matches)return;if(i.matches('[data-bvf]:is(input,textarea,select)')){manda(i,i.value,1);return}if(i.matches('[data-up]')&&i.files[0])poeArq(i.closest('[data-bvf]'),[...i.files])});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bvf] [data-op],[data-bvf] [data-tira],[data-bvdp]');if(!b||b.disabled)return;if('bvdp' in b.dataset){dpAbre(b.previousElementSibling);return}
- const w=b.closest('[data-bvf]');if('tira' in b.dataset){manda(w,'',1);return}const ty=w.dataset.ty,x=b.dataset.op;let v;
+ const w=b.closest('[data-bvf]');if('tira' in b.dataset){const L=lst(w.dataset.v);L.splice(+b.dataset.tira,1);const id=w.id;manda(w,L.join('; '),1);setTimeout(()=>{const x=document.getElementById(id),i=x&&$('input',x);if(i)i.focus({preventScroll:true})},30);return}const ty=w.dataset.ty,x=b.dataset.op;let v;
  if(ty==='multi'){b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');v=$$('[aria-checked=true]',w).map(z=>z.dataset.op).join('; ')}
  else{const ja=b.getAttribute('aria-checked')==='true';v=ja?'':x;$$('[data-op]',w).forEach(z=>{const s=!ja&&z===b;z.setAttribute('aria-checked',s);z.tabIndex=s||(ja&&z===b)?0:-1;if(ty==='nota')z.classList.toggle('on',!ja&&+z.dataset.op<=+x)})}
  manda(w,v,1)});
 document.addEventListener('keydown',e=>{const b=e.target;if(b.matches&&b.matches('[role=radio][data-op]')&&/^Arrow/.test(e.key)){e.preventDefault();const L=$$('[data-op]',b.closest('[data-bvf]')),n=L[(L.indexOf(b)+(/Right|Down/.test(e.key)?1:-1)+L.length)%L.length];if(n.getAttribute('aria-checked')!=='true')n.click();n.focus()}},true);
-['dragover','dragleave','drop'].forEach(k=>document.addEventListener(k,e=>{const l=e.target.closest&&e.target.closest('.bvf-ar label,.bv-gup,[data-soltaarq]');if(!l||!l.querySelector&&!l.matches)return;if(k==='dragover'){e.preventDefault();l.classList.add('sobre');return}l.classList.remove('sobre');if(k==='drop'){e.preventDefault();const f=e.dataTransfer.files[0],i=l.querySelector('input[type=file]');if(f&&i){const d=new DataTransfer();d.items.add(f);i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))}}}));
+['dragover','dragleave','drop'].forEach(k=>document.addEventListener(k,e=>{const l=e.target.closest&&e.target.closest('.bvf-ar label,.bv-gup,[data-soltaarq]');if(!l||!l.querySelector&&!l.matches)return;if(k==='dragover'){e.preventDefault();l.classList.add('sobre');return}l.classList.remove('sobre');if(k==='drop'){e.preventDefault();const f=e.dataTransfer.files[0],i=l.querySelector('input[type=file]');if(f&&i){const d=new DataTransfer();(i.multiple?[...e.dataTransfer.files]:[f]).forEach(x=>d.items.add(x));i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))}}}));
 /* a foto entra já no tamanho que a tela usa; documento guarda só o nome */
 function reduz(f,mx,cb){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const g=cv.getContext('2d');const png=/png|webp|svg/.test(f.type);if(!png){g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height)}g.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cb(cv.toDataURL(png?'image/webp':'image/jpeg',.86),cv.width,cv.height)};im.onerror=()=>{URL.revokeObjectURL(u);cb(null)};im.src=u}
-function sobe(f,cb){if(f.size>10e6){toast('O arquivo passa de 10 MB. Escolha um menor.');return}const s=S();s.files=s.files||{};let n=f.name,k=2;while(s.files[n])n=f.name.replace(/(\.[^.]*)?$/,m=>` ${k}${m}`),k++;if(!/^image\//.test(f.type)){cb(n);return}reduz(f,1200,u=>{if(!u){toast('Não consegui abrir esta foto. Tente JPG ou PNG.');return}s.files[n]=u;cb(n)})}
+const MAXA=5,VID=/\.(mp4|m4v|mov|webm)$/i,ehV=f=>/^video\//.test(f.type)||VID.test(f.name),TOCA={};
+const miniA=n=>{const u=arq(n),v=VID.test(n);return `${u?`<img src="${u}" alt="">`:v?'':ic('file-text')}${v?`<i>${ic('play','s')}</i>`:''}`};
+/* vários de uma vez, um depois do outro; o que não couber é dito, não some calado */
+function poeArq(w,F){const L=lst(w.dataset.v),cabe=MAXA-L.length,id=w.id,l=$('label',w);if(F.length>cabe)toast(cabe>0?`Cabem ${MAXA} arquivos. Entraram os ${cabe} primeiros.`:`Cabem ${MAXA} arquivos. Tire um para colocar outro.`);F=F.slice(0,Math.max(0,cabe));if(!F.length)return;if(l){l.classList.add('lendo');const b=$('b',l);if(b)b.textContent='Colocando';const s=$('svg',l);if(s)s.outerHTML=ic('loader-circle')}
+ const fim=()=>{const x=document.getElementById(id)||w;if(L.join('; ')===x.dataset.v&&l){const v0=x.dataset.v;x.dataset.v='';manda(x,v0,1)}else manda(x,L.join('; '),1);const y=document.getElementById(id),i=y&&$('input',y);if(i)i.focus({preventScroll:true})};
+ (function prox(k){if(k>=F.length){fim();return}sobe(F[k],n=>{if(n)L.push(n);prox(k+1)},()=>prox(k+1))})(0)}
+/* tocar na miniatura abre a foto ou o vídeo ali mesmo */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.bvf-fs [data-ver]');if(!b)return;const li=b.closest('li'),n=b.dataset.ver,ab=li.classList.toggle('gr'),g=$('.g',li);b.setAttribute('aria-expanded',ab);if(g)g.remove();if(!ab)return;const d=document.createElement('div');d.className='g';d.innerHTML=TOCA[n]?`<video src="${TOCA[n]}" controls playsinline preload="metadata"></video>`:`<img src="${arq(n)}" alt="${esc(n)}">`;li.append(d);if(!RM())d.animate([{opacity:0},{opacity:1}],{duration:160});d.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})});
+/* Ctrl+V: o print vai para a pergunta de arquivo que está em uso, ou para a primeira que tiver lugar */
+document.addEventListener('paste',e=>{const F=[...(e.clipboardData&&e.clipboardData.files||[])];if(!F.length||(e.clipboardData.getData('text/plain')||'').trim())return;const r=$('#fp')||$('#root .drawer'),a=document.activeElement;if(!r)return;const C=$$('.bvf-ar[data-bvf]',r).filter(x=>x.offsetParent&&$('input[data-up]:not(:disabled)',x)),w=a&&C.find(x=>x.contains(a))||C[0];if(!w)return;e.preventDefault();const h=new Date(),hh=`${String(h.getHours()).padStart(2,'0')}h${String(h.getMinutes()).padStart(2,'0')}`;poeArq(w,F.map(f=>/^image\.(png|jpe?g)$/i.test(f.name)?new File([f],`print-${hh}.${f.name.split('.').pop()}`,{type:f.type}):f));w.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})});
+/* vídeo curto: guarda um quadro para a miniatura; o vídeo toca enquanto a página estiver aberta */
+function quadroV(f,n,cb,nao){const u=URL.createObjectURL(f),v=document.createElement('video');let foi=0;const fim=x=>{if(foi)return;foi=1;clearTimeout(tm);v.removeAttribute('src');x()},tm=setTimeout(()=>fim(()=>cb(n)),4000);v.muted=true;v.playsInline=true;v.preload='auto';v.onloadeddata=()=>{if(v.duration>61&&isFinite(v.duration)){fim(()=>{URL.revokeObjectURL(u);toast('O vídeo passa de um minuto. Corte um pedaço menor.');nao()});return}v.currentTime=Math.min(.4,(v.duration||1)/3)};v.onseeked=()=>{const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight,1)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*k));c.height=Math.max(1,Math.round(v.videoHeight*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);let d='';try{d=c.toDataURL('image/jpeg',.8)}catch(e){}fim(()=>{if(d)S().files[n]=d;cb(n)})};v.onerror=()=>fim(()=>cb(n));TOCA[n]=u;v.src=u}
+function sobe(f,cb,nao){nao=nao||(()=>{});const vd=ehV(f);if(f.size>(vd?50e6:10e6)){toast(vd?'O vídeo passa de 50 MB. Corte um pedaço menor.':'O arquivo passa de 10 MB. Escolha um menor.');nao();return}const s=S();s.files=s.files||{};const nm0=f.name.replace(/;/g,',');f={name:nm0,type:f.type,raw:f};let n=f.name,k=2;while(s.files[n])n=f.name.replace(/(\.[^.]*)?$/,m=>` ${k}${m}`),k++;if(vd){quadroV(f.raw,n,cb,nao);return}if(!/^image\//.test(f.type)){cb(n);return}reduz(f.raw,1200,u=>{if(!u){toast('Não consegui abrir esta foto. Tente JPG ou PNG.');nao();return}s.files[n]=u;cb(n)})}
 
 /* calendário de escolher o dia: um só, preso ao campo */
 let dp=null;
@@ -212,7 +228,7 @@ const dT=d=>{const b=BS(d.b);return b&&b.tables.find(t=>t.id===d.t)};
 DRAWERS['bv-linha']=d=>{const t=dT(d);if(!t||!t.rows[d.r])return null;cid(t);const r=t.rows[d.r],ed=pode(),v=VW(t),L=visRows(t,v).map(x=>x[1]),p=L.indexOf(d.r),V=DBX.asv(t);
  const rp=window.FM&&FM.resp?FM.resp(t,r):'';
  return {t:r[0]||(d.nova?'Nova linha':nome(t,r)),head:L.length>1&&p>=0?`<button class="iconbtn" data-act="bv-ir" data-r="${L[p-1]??''}" ${p>0?'':'disabled'} aria-label="Linha anterior" data-tip="Anterior">${ic('chevron-up')}</button><button class="iconbtn" data-act="bv-ir" data-r="${L[p+1]??''}" ${p<L.length-1?'':'disabled'} aria-label="Próxima linha" data-tip="Próxima">${ic('chevron-down')}</button>`:'',
- b:`<div class="bv-lh" data-semsalvo>${rp}${t.cols.map((c,i)=>{const id='bvl-'+i,er=(d.err||{})[i];if(V&&V.hid.includes(i))return `<div class="field"><label id="${id}-l">${ic('lock','s')}${esc(c[0])}</label><p class="small">Escondido ${esc(V.de)}</p></div>`;return `<div class="field" data-f="${i}"><label id="${id}-l" for="${id}">${ic(TY[c[1]][1],'s')}${esc(c[0])}</label>${campo(c,{id,ns:'linha',k:i,v:er?er.v:r[i],err:er&&er.m,dis:!ed,est:(c[2]||[]).length>8?'menu':'chips'})}${er?`<span class="err" id="${id}-e">${ic('circle-alert','s')}${esc(er.m)}</span>`:''}</div>`}).join('')}</div>`,
+ b:`<div class="bv-lh" data-semsalvo>${rp}${t.cols.map((c,i)=>{if(c[4])return '';const id='bvl-'+i,er=(d.err||{})[i];if(V&&V.hid.includes(i))return `<div class="field"><label id="${id}-l">${ic('lock','s')}${esc(c[0])}</label><p class="small">Escondido ${esc(V.de)}</p></div>`;return `<div class="field" data-f="${i}"><label id="${id}-l" for="${id}">${ic(TY[c[1]][1],'s')}${esc(c[0])}</label>${campo(c,{id,ns:'linha',k:i,v:er?er.v:r[i],err:er&&er.m,dis:!ed,est:(c[2]||[]).length>8?'menu':'chips'})}${er?`<span class="err" id="${id}-e">${ic('circle-alert','s')}${esc(er.m)}</span>`:''}</div>`}).join('')}</div>`,
  f:ed?`<button class="btn g" data-act="bv-ldel" style="color:var(--danger-ink);margin-right:auto">${ic('trash-2','s')}Excluir</button><button class="btn s" data-act="bv-ldup">${ic('copy','s')}Duplicar</button><button class="btn p" data-act="closedrawer">Pronto</button>`:''}};
 /* a gaveta se atualiza sem fechar e sem perder a rolagem nem o foco */
 function gaveta(){const o=$('#root .drawer');if(!o||!st.drawer)return;const x=document.createElement('div');x.innerHTML=drawerHtml();const n=x.querySelector('.drawer');if(!n){st.drawer=null;render();return}const a=document.activeElement,id=o.contains(a)&&(a.id||(a.dataset.op!=null&&a.closest('[data-bvf]').id+'|'+a.dataset.op)||(a.dataset.act==='bv-ir'&&'ir'+[...o.querySelectorAll('[data-act=bv-ir]')].indexOf(a))),y=$('.drawer-b',o).scrollTop,se=a&&a.selectionStart;
@@ -223,7 +239,7 @@ SET.linha=(k,v,fim,w)=>{const d=st.drawer;if(!d||!fim)return;const t=dT(d),i=+k,
  snap(t);t.rows[d.r][i]=x.v;const f=S().fresh;if(f&&f.t===t)S().fresh=null;
  /* espera o clique terminar: quem saiu do campo para apertar um botão não perde o aperto */
  setTimeout(()=>{refaz();if(st.drawer===d)gaveta()},120);toast('Salvo',desf)};
-const abre=(r,nova)=>{const b=curB(),t=curT();semPop();S().fresh=null;const tinha=st.drawer&&st.drawer.k==='bv-linha';st.drawer={k:'bv-linha',b:b.id,t:t.id,r,nova};if(tinha){const o=$('#root .drawer');o&&($('.drawer-b',o).scrollTop=0);gaveta();return}render();const o=$('#root .drawer');if(o&&!RM())o.animate([{transform:'translateX(32px)',opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.9,.25,1)'});if(nova)focusSoon('#bvl-0')};
+const abre=(r,nova)=>{const b=curB(),t=curT();semPop();S().fresh=null;const tinha=st.drawer&&st.drawer.k==='bv-linha';st.drawer={k:'bv-linha',b:b.id,t:t.id,r,nova};const lida=window.FM&&FM.leu(t,r);if(tinha){if(lida&&$('.db2-main'))refaz();else if(lida)FM.avPinta();const o=$('#root .drawer');o&&($('.drawer-b',o).scrollTop=0);gaveta();return}render();const o=$('#root .drawer');if(o&&!RM())o.animate([{transform:'translateX(32px)',opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.9,.25,1)'});if(nova)focusSoon('#bvl-0')};
 function nova(pre){const t=curT(),v=VW(t);snap(t);const g=v.k==='quadro'?pega(t,v.g,'opcao','sim'):-1,r=t.cols.map((c,j)=>pre&&pre.c===j?pre.v:!pre&&j===g?(t.cols[g][1]==='sim'?'Sim':t.cols[g][2][0]):'');t.rows.push(r);const i=t.rows.length-1;S().q='';abre(i,1)}
 
 /* ============================== arrastar ============================== */
@@ -265,7 +281,7 @@ Object.assign(A,{
  'bv-abre'(el){abre(+el.dataset.r)},'bv-ir'(el){if(el.dataset.r!=='')abre(+el.dataset.r)},
  'bv-nova'(el){nova(el.dataset.c!=null?{c:+el.dataset.c,v:el.dataset.v||''}:null)},
  'bv-ldel'(){const d=st.drawer,t=dT(d),n=nome(t,t.rows[d.r]);snap(t);t.rows.splice(d.r,1);S().bad={};S().sel=[];st.drawer=null;render();toast(`${n} saiu da tabela`,desf)},
- 'bv-ldup'(){const d=st.drawer,t=dT(d);snap(t);const r=t.rows[d.r].slice();if(r[0])r[0]+=' (cópia)';t.rows.splice(d.r+1,0,r);d.r++;S().bad={};refaz();gaveta();toast('Linha duplicada. Esta é a cópia.',desf)},
+ 'bv-ldup'(){const d=st.drawer,t=dT(d);snap(t);const r=FM.semMeta(t,t.rows[d.r].slice());if(r[0])r[0]+=' (cópia)';t.rows.splice(d.r+1,0,r);d.r++;S().bad={};refaz();gaveta();toast('Linha duplicada. Esta é a cópia.',desf)},
  'bv-ren'(){const v=VW(curT());openModal({k:'bv-nome',v:v.n});focusSoon('#bv-n',1)},
  'bv-nomego'(){const n=$('#bv-n').value.trim(),m=st.modal,v=VW(curT());if(!n){m.err=1;m.v='';render();focusSoon('#bv-n');return}const p=v.n;v.n=n;st.modal=null;render();toast('Visão renomeada',()=>{v.n=p})},
  'bv-dup'(){const t=curT(),v=VW(t),i=t.views.indexOf(v),n=clone(v);n.id='v'+uid();n.n=v.n+' (cópia)';if(n.F&&window.FM)FM.limpa(n.F);t.views.splice(i+1,0,n);t.view=n.id;st.pop=null;render();toast('Visão duplicada',()=>{t.views=t.views.filter(x=>x!==n);t.view=v.id})},
@@ -276,25 +292,25 @@ Object.assign(A,{
  'bv-star'(el){const t=curT(),r=+el.dataset.r,c=+el.dataset.c,x=el.dataset.v;snap(t);t.rows[r][c]=t.rows[r][c]===x?'':x;render();toast('Salvo',desf)},
  'bv-tiraf'(){const [r,c]=st.pop.id.split(':').map(Number),t=curT();snap(t);t.rows[r][c]='';st.pop=null;render();toast('Arquivo tirado',desf)}});
 CHANGES['bv-gfoto']=el=>{const t=curT(),r=+el.dataset.r,c=+el.dataset.c;if(el.files[0])sobe(el.files[0],n=>muda(t,()=>{t.rows[r][c]=n},'Foto colocada'))};
-CHANGES['bv-cfoto']=el=>{const [r,c]=(el.dataset.id||st.pop&&st.pop.id||'').split(':').map(Number),t=curT();if(el.files[0])sobe(el.files[0],n=>{snap(t);t.rows[r][c]=n;st.pop=null;render();toast('Arquivo colocado',desf)})};
+CHANGES['bv-cfoto']=el=>{const [r,c]=(el.dataset.id||st.pop&&st.pop.id||'').split(':').map(Number),t=curT();if(el.files[0])sobe(el.files[0],n=>{snap(t);t.rows[r][c]=[...lst(t.rows[r][c]),n].join('; ');st.pop=null;render();toast('Arquivo colocado',desf)})};
 const add0=A['db-addrow'];A['db-addrow']=function(){const v=VW(curT());if(v.k==='grade'||!VK[v.k])return add0.apply(this,arguments);nova()};
 /* na grade, os tipos novos têm o próprio jeito de mostrar e mudar */
-function cel(t,c,v,r,i,ro){const ty=c[1],n=c[0];
+function cel(t,c,v,r,i,ro){const ty=c[1],n=c[0];if(c[4])return `<span class="bv-cq">${esc(ty==='quando'?FM.quandoC(v):v)}</span>`;
  /* sem resposta não é a mesma coisa que não */
  if(ty==='sim'&&!v)return `<button class="no bv-sr" data-act="db-yn" data-r="${r}" data-c="${i}" ${ro?'disabled':''} aria-label="${esc(n)}: sem resposta">${ic('minus','s')}</button>`;
  if(ty==='multi')return `<button class="opt bv-mu" data-act="pop" data-pop="bv-multi" data-id="${r}:${i}" ${ro?'disabled':''} aria-label="${esc(n)}: ${esc(lst(v).join(', ')||'vazio')}">${esc(lst(v).join(', ')||'Escolher')}</button>`;
  if(ty==='nota')return `<span class="bv-cn" role="group" aria-label="${esc(n)}: ${+v||0} de 5">${[1,2,3,4,5].map(k=>`<button class="${k<=+v?'on':''}" data-act="bv-star" data-r="${r}" data-c="${i}" data-v="${k}" ${ro?'disabled':''} aria-label="${k} de 5">${ic('star','s')}</button>`).join('')}</span>`;
- if(ty==='arquivo'){const u=arq(v);return v?`<button class="bv-ca" data-act="pop" data-pop="bv-arq" data-id="${r}:${i}" aria-label="${esc(n)}: ${esc(v)}">${u?`<img src="${u}" alt="">`:ic('file-text','s')}<span>${esc(v)}</span></button>`:ro?'<span class="bv-ca vz"></span>':`<label class="bv-ca vz">${ic('upload','s')}<span>Enviar</span><input type="file" class="sr" data-act-change="bv-cfoto" data-id="${r}:${i}" aria-label="${esc(n)}: enviar arquivo"></label>`}
+ if(ty==='arquivo'){const L=lst(v);return v?`<button class="bv-ca" data-act="pop" data-pop="bv-arq" data-id="${r}:${i}" aria-label="${esc(n)}: ${esc(v)}"><span class="m">${miniA(L[0])}</span><span>${esc(L[0])}</span>${L.length>1?`<em>e mais ${L.length-1}</em>`:''}</button>`:ro?'<span class="bv-ca vz"></span>':`<label class="bv-ca vz">${ic('upload','s')}<span>Enviar</span><input type="file" class="sr" data-act-change="bv-cfoto" data-id="${r}:${i}" aria-label="${esc(n)}: enviar arquivo"></label>`}
  return ''}
 POPS['bv-multi']=p=>{const [r,c]=p.id.split(':').map(Number),t=curT(),col=t.cols[c],L=lst(t.rows[r][c]);return `<div class="ph">${esc(col[0])}</div>${(col[2]||[]).map(o=>`<button class="pi" role="menuitemcheckbox" aria-checked="${L.includes(o)}" data-act="bv-op" data-v="${esc(o)}">${ic(L.includes(o)?'square-check':'square')}${esc(o)}</button>`).join('')}`};
-POPS['bv-arq']=p=>{const [r,c]=p.id.split(':').map(Number),t=curT(),v=t.rows[r][c],u=arq(v);return `${u?`<img class="bv-pv" src="${u}" alt="">`:''}<div class="ph">${esc(v)}</div>${pode()?`<label class="pi">${ic('upload')}Trocar<input type="file" class="sr" data-act-change="bv-cfoto" data-id="${p.id}"></label><button class="pi danger" data-act="bv-tiraf">${ic('trash-2')}Tirar</button>`:''}`};
+POPS['bv-arq']=p=>{const [r,c]=p.id.split(':').map(Number),t=curT(),v=t.rows[r][c],L=lst(v);return `<div class="bv-pvs">${L.map(n=>{const u=arq(n);return `${TOCA[n]?`<video class="bv-pv" src="${TOCA[n]}" controls playsinline preload="metadata"></video>`:u?`<img class="bv-pv" src="${u}" alt="">`:''}<div class="ph">${esc(n)}</div>`}).join('')}</div>${pode()?`${L.length<MAXA?`<label class="pi">${ic('plus')}Colocar mais um<input type="file" class="sr" data-act-change="bv-cfoto" data-id="${p.id}"></label>`:''}<button class="pi danger" data-act="bv-tiraf">${ic('trash-2')}${L.length>1?'Tirar todos':'Tirar'}</button>`:''}`};
 /* campo novo: agora também de opções. Uma opção por linha, como numa lista de papel */
-const TYN=()=>Object.entries(TY);
+const TYN=()=>Object.entries(TY).filter(([k])=>k!=='quando');
 MODALS['db-col']=m=>{const ed=m.c!=null,ty=m.ty||'texto',op=/^(opcao|multi)$/;return {t:ed?'Renomear campo':'Novo campo',wide:!ed,b:`<div class="field"><label for="dc-n">Nome do campo</label><input class="inp ${m.err?'bad':''}" id="dc-n" value="${esc(m.v||'')}" autocomplete="off">${m.err?`<span class="err">${ic('circle-alert','s')}Dê um nome ao campo.</span>`:''}</div>${ed?'':`<fieldset class="bv-tf0"><legend class="small">O que ele guarda</legend><div class="bv-tyg">${TYN().map(([k,[l,i]])=>`<label class="choice"><input type="radio" name="dc-t" value="${k}" data-act-change="bv-ty" ${k===ty?'checked':''}>${ic(i)}<span><b>${l}</b></span></label>`).join('')}</div></fieldset><div class="field" id="dc-ow" ${op.test(ty)?'':'hidden'}><label for="dc-o">Opções, uma por linha</label><textarea class="inp ${m.eo?'bad':''}" id="dc-o" rows="4" placeholder="Pequeno&#10;Médio&#10;Grande">${esc(m.o||'')}</textarea><span class="err" id="dc-oe" ${m.eo?'':'hidden'}>${ic('circle-alert','s')}Escreva pelo menos duas opções.</span></div>`}`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="db-colgo">${ed?'Renomear':'Criar campo'}</button>`}};
 CHANGES['bv-ty']=el=>{const w=$('#dc-ow'),s=/^(opcao|multi)$/.test(el.value);w.hidden=!s;if(s){w.scrollIntoView({block:'nearest'});if(!$('#dc-o').value)$('#dc-o').focus({preventScroll:true})}};
 const go0=A['db-colgo'];A['db-colgo']=function(){const m=st.modal;if(m.c!=null)return go0.apply(this,arguments);const n=$('#dc-n').value.trim(),ty=$('input[name=dc-t]:checked').value,op=/^(opcao|multi)$/.test(ty),o=$('#dc-o').value,L=[...new Set(o.split('\n').map(x=>x.trim().replace(/;/g,',')).filter(Boolean))];m.v=n;m.ty=ty;m.o=o;m.err=!n;m.eo=op&&L.length<2;if(m.err||m.eo){render();focusSoon(m.err?'#dc-n':'#dc-o');return}
  const t=curT();snap(t);const c=[n,ty,op?L:null,'c'+uid()];t.cols.push(c);t.rows.forEach(r=>r.push(''));st.modal=null;render();const f=m.depois&&BV.depois[m.depois];if(f)f(c);toast(`Campo “${n}” criado`,desf)};
-const co0=POPS['db-col'];POPS['db-col']=p=>{const c=curT().cols[+p.id];let h=co0(p);h=h.replace(/<button class="pi [^"]*" data-act="db-coltype"[^>]*data-k="(multi|arquivo|nota)">.*?<\/button>/g,'');if(/^(opcao|multi)$/.test(c[1])&&canEdit()&&!curB().sys)h=h.replace(/<hr><h5>Tipo do campo<\/h5>/,`<button class="pi" data-act="bv-ops" data-c="${p.id}">${ic('list')}Mudar as opções</button><hr><h5>Tipo do campo</h5>`);return h};
+const co0=POPS['db-col'];POPS['db-col']=p=>{const c=curT().cols[+p.id];let h=co0(p);h=h.replace(/<button class="pi [^"]*" data-act="db-coltype"[^>]*data-k="(multi|arquivo|nota|quando)">.*?<\/button>/g,'');if(/^(opcao|multi)$/.test(c[1])&&canEdit()&&!curB().sys)h=h.replace(/<hr><h5>Tipo do campo<\/h5>/,`<button class="pi" data-act="bv-ops" data-c="${p.id}">${ic('list')}Mudar as opções</button><hr><h5>Tipo do campo</h5>`);return h};
 A['bv-ops']=el=>{const c=+el.dataset.c;openModal({k:'bv-ops',c,o:(curT().cols[c][2]||[]).join('\n')});focusSoon('#dc-o',1)};
 MODALS['bv-ops']=m=>({t:`Opções de ${curT().cols[m.c][0]}`,b:`<div class="field"><label for="dc-o">Uma por linha</label><textarea class="inp ${m.e?'bad':''}" id="dc-o" rows="7">${esc(m.o)}</textarea>${m.e?`<span class="err">${ic('circle-alert','s')}${esc(m.e)}</span>`:''}</div>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="bv-opsgo">Salvar</button>`});
 A['bv-opsgo']=()=>{const m=st.modal,t=curT(),c=t.cols[m.c],o=$('#dc-o').value,L=[...new Set(o.split('\n').map(x=>x.trim().replace(/;/g,',')).filter(Boolean))];if(L.length<2){m.o=o;m.e='Escreva pelo menos duas opções.';render();focusSoon('#dc-o');return}
@@ -308,8 +324,10 @@ const mo0=POPS['db-more'];POPS['db-more']=p=>{const h=mo0(p);return VW(curT()).k
 /* a janela Nova visão fica dentro da moldura e para antes da Iara */
 function janela(){const pw=$('.pop.pop-db-addview'),pa=$('.db2-a');if(!pw||!pa||MOB())return;const f=$('.cb-fab'),fr=$('.frame'),r=f&&f.getBoundingClientRect(),lim=Math.min(pa.getBoundingClientRect().right,fr?fr.getBoundingClientRect().right-16:1e4,r&&r.width?r.left-12:1e4),l=Math.round(Math.max(12,lim-pw.offsetWidth));if(st.pop)st.pop.x=l;pw.style.left=l+'px'}
 const pop0=A.pop;A.pop=function(el){const o=pop0.apply(this,arguments);if(el.dataset.pop==='db-addview')janela();return o};
-function pos(){
- const tb=$('.db2-a .db2-tabs'),on=tb&&$('.bv-ab.on',tb);if(on){const a=tb.getBoundingClientRect(),b=on.getBoundingClientRect();if(b.left<a.left-1||b.right>a.right-8){tb.style.scrollBehavior='auto';tb.scrollLeft+=b.right>a.right-8?Math.min(b.right-a.right+44,b.left-a.left):b.left-a.left-8;tb.style.scrollBehavior=''}}
+let abaV='';
+function pos(ev){
+ /* a fileira das visões só anda sozinha quando a visão muda: abrir o "+" ou um menu não mexe nela */
+ const tb=$('.db2-a .db2-tabs'),on=tb&&$('.bv-ab.on',tb),qv=on?qualV():'',anda=qv!==abaV||ev&&ev.type==='resize';abaV=qv;if(on&&anda){const a=tb.getBoundingClientRect(),b=on.getBoundingClientRect();if(b.left<a.left-1||b.right>a.right-8){tb.style.scrollBehavior='auto';tb.scrollLeft+=b.right>a.right-8?Math.min(b.right-a.right+44,b.left-a.left):b.left-a.left-8;tb.style.scrollBehavior=''}}
  const w=$('.bv-fit'),g=$('.db2'),fr=$('.frame'),ct=fr&&$('.content',fr);
  if(w&&g&&ct){if(MOB()){w.style.height='';ct.style.paddingBottom=''}else{const rola=/(auto|scroll)/.test(getComputedStyle(fr).overflowY),alt=rola?fr.clientHeight:innerHeight-24,y=e=>rola?e.getBoundingClientRect().top-fr.getBoundingClientRect().top+fr.scrollTop:e.getBoundingClientRect().top+scrollY;const fb=$('.cb-fab'),q=fb&&fb.getBoundingClientRect(),br=g.getBoundingClientRect(),sob=q&&q.width&&q.left<br.right-4&&q.right>br.left+4,pe0=sob?92:18;ct.style.paddingBottom=pe0+'px';g.style.setProperty('--lado',Math.max(260,Math.floor(alt-y(g)-pe0))+'px');
   const bv=w.closest('.bv'),L=[...w.parentElement.children],L2=[...bv.parentElement.children],pe=[...L.slice(L.indexOf(w)+1),...L2.slice(L2.indexOf(bv)+1)].filter(e=>e.offsetHeight&&getComputedStyle(e).position!=='absolute').reduce((a,e)=>a+e.offsetHeight+parseFloat(getComputedStyle(e).marginTop),0);const h=Math.max(w.classList.contains('bv-cal')?420:300,Math.floor(alt-y(w)-pe-pe0));if(w.classList.contains('bv-tl')){w.style.height='';w.style.maxHeight=h+'px'}else w.style.height=h+'px'}
@@ -322,7 +340,35 @@ function semear(){if(st.office!=='sabor')return 0;const s=S();let q=0;const V=(k
   p.cols.push(['Arte','arquivo']);p.rows[0].push('assados.webp');p.rows[1].push('forno.webp');p.rows.push(['Mesa de domingo','Post','c-domingo.webp'],['Bolo de encomenda','Carrossel','bolo.webp'],['Vitrine de sábado','Story','vitrine.webp'],['Café com a equipe','Reels','cafe-equipe.webp'],['Convite para a festa','Post','']);p.views.push(V('gal','Galeria'))}}
  if(window.FM&&FM.semear&&!s.fmSeed&&s.bases.some(b=>b.id==='encomendas')){s.fmSeed=1;s.bases.concat(s.sys).forEach(b=>b.tables.forEach(cid));FM.semear(s.bases.find(b=>b.id==='encomendas'));q=1}
  return q}
-const r0=render;render=function(){const R=rolas();const s=window.DBX&&S();semear();if(s)DBX.ALL().forEach(b=>b.tables.forEach(cid));let o=r0.apply(this,arguments);if(semear()&&/^(base-|dados)/.test(st.route))o=r0.apply(this,arguments);volta(R);pos();return o};window.render=render;
+/* p2 · a tela se refaz sem piscar: só a primeira entrada de uma visão anima, as fotos que já estavam na tela continuam as mesmas,
+   o esmaecido da moldura não some e o foco continua onde a pessoa estava */
+const NAB=()=>/^(base-|dados)/.test(st.route);
+let entrou='',tocou=null,ultP=null;
+const chaveF=e=>{if(!e||!e.dataset||!e.closest('.db2,#pop,.phx'))return '';if(e.id&&e.id!=='pop')return '#'+CSS.escape(e.id);const D=['act','pop','id','k','v','d','r','c','t','b'].filter(k=>e.dataset[k]!=null);return D.length?e.tagName.toLowerCase()+D.map(k=>`[data-${k}="${CSS.escape(e.dataset[k])}"]`).join(''):''};
+document.addEventListener('pointerdown',e=>{tocou=e.target.closest&&e.target.closest('button,a,[tabindex="0"]')||null},true);
+document.addEventListener('keydown',()=>{tocou=null},true);
+const veF=e=>e&&e.getClientRects().length&&!e.disabled;
+/* depois de refazer: o mesmo botão; se ele saiu (era uma opção do menu), o botão que abriu o menu; se nem ele, a visão aberta */
+function focoV(k,noPop){const a=document.activeElement;if(a&&a!==document.body||st.modal||st.drawer||st.palette||$('.em-dl'))return;
+ if(st.pop){if(/^(db|bv)-/.test(st.pop.k)){const w=$('#pop');if(w){w.tabIndex=-1;w.style.outline='none';w.focus({preventScroll:true})}}return}
+ let e=k&&!noPop?$(k):null;if(!veF(e)&&ultP)e=$$(`[data-pop="${ultP.k}"]`).find(x=>veF(x)&&(!ultP.id||x.dataset.id===String(ultP.id)))||$$(`[data-pop="${ultP.k}"]`).find(veF);if(!veF(e)&&(k||noPop))e=$('.bv-ab.on a');if(veF(e))e.focus({preventScroll:true})}
+function semPiscar(f){const F0=$('.frame'),fd=F0?['fd-b','fd-t'].filter(c=>F0.classList.contains(c)):[],I=new Map();$$('.db2-main img[src]').forEach(i=>{if(i.complete&&i.naturalWidth){const k=i.getAttribute('src');I.has(k)?I.get(k).push(i):I.set(k,[i])}});const av=$$('.toasts .toast').map(x=>x.textContent);
+ const o=f(),F1=$('.frame');$$('.toasts .toast').forEach(x=>{if(av.includes(x.textContent))x.style.animation='none'});
+ if(F1&&F1!==F0&&fd.length){F1.classList.add('fd-ja',...fd);requestAnimationFrame(()=>requestAnimationFrame(()=>F1.classList.remove('fd-ja')))}
+ if(I.size)$$('.db2-main img[src]').forEach(n=>{const L=I.get(n.getAttribute('src')),v=L&&L.shift();if(!v||v===n)return;[...v.attributes].forEach(a=>{if(a.name!=='src')v.removeAttribute(a.name)});[...n.attributes].forEach(a=>{if(a.name!=='src')v.setAttribute(a.name,a.value)});n.replaceWith(v)});
+ return o}
+/* ao atualizar a página, cada parte volta ao ponto em que estava (a moldura e o resto do estado voltam por js/guarda.js) */
+const KR='ho-rol:'+location.pathname.replace(/index\.html$/,'');
+const gravaR=()=>{try{NAB()||/^(form-editor$|f-)/.test(st.route)?sessionStorage.setItem(KR,JSON.stringify({r:st.route,q:qualV(),m:rolas()})):sessionStorage.removeItem(KR)}catch(e){}};
+addEventListener('pagehide',gravaR);document.addEventListener('visibilitychange',()=>{if(document.hidden)gravaR()});
+let RI=null;try{RI=JSON.parse(sessionStorage.getItem(KR)||'null')}catch(e){}
+function voltaR(){const x=RI;RI=null;if(!x||x.r!==st.route||x.q!==qualV())return;let mexeu=0;['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,()=>{mexeu=1},{once:true,passive:true,capture:true}));
+ const f=()=>{if(!mexeu&&x.r===st.route)volta(x.m)};f();requestAnimationFrame(()=>requestAnimationFrame(f));setTimeout(f,200);setTimeout(f,640)}
+const r0=render;render=function(){const R=rolas(),a=document.activeElement,naB=NAB(),a1=a&&a!==document.body?a:tocou,k=naB?chaveF(a1):'',tinhaP=!!$('#pop'),noPop=a1&&a1.closest?!!a1.closest('#pop'):tinhaP;if(st.pop)ultP={k:st.pop.k,id:st.pop.id};
+ const s=window.DBX&&S();semear();if(s)DBX.ALL().forEach(b=>b.tables.forEach(cid));
+ let o=(naB?semPiscar:f=>f())(()=>{let o=r0.apply(this,arguments);if(semear()&&NAB())o=r0.apply(this,arguments);return o});
+ if(NAB()){const q=qualV(),w=$('.bv');if(q!==entrou&&w)w.classList.add('bv-1');entrou=q}else entrou='';
+ volta(R);pos();if(RI)voltaR();if(naB&&NAB()&&(a1||tinhaP))focoV(k,noPop);tocou=null;return o};window.render=render;
 
 const TEM={quadro,cal,gal,linha,graf};
 window.BV={abas,cel,tem:k=>k==='form'?!!window.FM:!!TEM[k],area:(b,t,v)=>v.k==='form'?FM.area(b,t,v):`<div class="bv" data-k="${v.k}">${TEM[v.k](b,t,v)}</div>`,

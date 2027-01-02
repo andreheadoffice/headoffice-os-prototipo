@@ -532,16 +532,16 @@ DRAWERS['crm-conv']=d=>{const l=LEAD(d.id);if(!l)return null;const a=AG(l.ag),c=
 };
 
 /* ---------- gaveta: editar ---------- */
-DRAWERS['crm-edit']=d=>{const l=LEAD(d.id);if(!l)return null;const e=d.err||{};const v=d.v||l;
- const dt=v.nd?new Date(v.nd):null,iso=dt?`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`:'';
+DRAWERS['crm-edit']=d=>{const l=LEAD(d.id);if(!l)return null;const v=l;
+ const dt=v.nd?fData(new Date(v.nd)):'';
  return {t:'Editar lead',icon:'pencil',b:`<form id="crm-ef" data-form="crm-save" data-id="${l.id}">
- <div class="field"><label for="ce-n">Nome do contato</label><input class="inp ${e.n?'bad':''}" id="ce-n" name="n" value="${esc(v.n)}">${e.n?`<span class="err">${ic('circle-alert','s')}Escreva o nome do contato.</span>`:''}</div>
+ <div class="field"><label for="ce-n">Nome do contato</label><input class="inp" id="ce-n" name="n" value="${esc(v.n)}" aria-required="true"></div>
  <div class="field"><label for="ce-e">Empresa ou ocasião</label><input class="inp" id="ce-e" name="emp" value="${esc(v.emp)}"></div>
  <div class="field"><label for="ce-w">O que a pessoa quer</label><input class="inp" id="ce-w" name="want" value="${esc(v.want)}"></div>
- <div class="grid2"><div class="field"><label for="ce-v">Valor estimado (R$)</label><input class="inp num ${e.v?'bad':''}" id="ce-v" name="v" inputmode="decimal" value="${esc(v.v)}">${erro(e.v,'Use só números, como 1.500.')}</div>
+ <div class="grid2"><div class="field"><label for="ce-v">Valor estimado (R$)</label><input class="inp num" id="ce-v" name="v" inputmode="decimal" value="${esc(v.v)}"></div>
  <div class="field"><label for="ce-a">IAgente que atende</label><select class="inp" id="ce-a" name="ag">${O().agents.map(a=>`<option value="${a.id}" ${v.ag===a.id?'selected':''}>${esc(a.name)} · ${esc(a.role)}</option>`).join('')}<option value="" ${!v.ag?'selected':''}>Ninguém, só a equipe</option></select></div></div>
  <div class="field"><label for="ce-x">Próxima ação</label><input class="inp" id="ce-x" name="next" value="${esc(v.next)}" placeholder="Ex.: ligar para confirmar a data"></div>
- <div class="field"><label for="ce-d">Data da próxima ação</label><input class="inp" id="ce-d" name="nd" type="date" value="${iso}"><span class="help">Fica em destaque no funil quando passar.</span></div>
+ <div class="field"><label for="ce-d">Data da próxima ação</label><span class="bvf-w"><input class="inp num" id="ce-d" name="nd" value="${dt}" placeholder="dd/mm/aaaa" inputmode="numeric" autocomplete="off" data-bvf="crmdt" data-dt><button type="button" class="bvf-b" data-bvdp aria-label="Escolher no calendário" data-tip="Calendário">${ic('calendar','s')}</button></span><span class="help">Fica em destaque no funil quando passar.</span></div>
  </form>`,f:`<button class="btn g" data-act="closedrawer">Cancelar</button><button class="btn p" data-act="crm-save" data-id="${l.id}">Salvar</button>`};
 };
 
@@ -553,26 +553,41 @@ function consqText(ag,on,hasContact){
  if(!on)return {t:`${art(a).toUpperCase()} ${a.name} não vai mandar mensagem. O lead só entra no funil.`,sw:true};
  return {t:`${art(a).toUpperCase()} ${a.name} vai mandar uma mensagem de apresentação para este contato. Você pode desligar abaixo.`,sw:true};
 }
+/* quem atende o lead novo: o dono do funil aberto, ou o único IAgente do filtro, ou quem vende e tem aquela etapa */
+const temEt=(id,k)=>pipeStages(id).some(x=>x[0]===k);
+const novoAg=k=>{const u=S().ui,p=PIPE(),f=(u.f&&u.f.ag||[]).filter(id=>AG(id)),d=defAg();if(p!=='all')return p;if(f.length===1)return f[0];return !k||temEt(d,k)?d:(O().agents.find(a=>temEt(a.id,k))||{}).id||d};
+const entraEm=v=>{const a=AG(v.ag);return `Entra na etapa <b>${esc(SNa(v.stage,v.ag))}</b>${a?` do funil ${art(a)==='a'?'da':'do'} ${esc(a.name)}`:''}.`};
+/* o campo com problema é marcado ali mesmo, com o motivo embaixo, e recebe o teclado; a janela não se refaz */
+const limpaErro=el=>{const w=el.closest('.field');el.classList.remove('bad');el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');w&&w.querySelectorAll('.err').forEach(x=>x.remove())};
+function marca(f,L,foco){f.querySelectorAll('.inp.bad').forEach(limpaErro);f.querySelectorAll('.err').forEach(x=>x.remove());
+ L.forEach(([ids,t])=>{const E=ids.map(i=>document.getElementById(i)).filter(Boolean);if(!E.length)return;const id=ids[0]+'-err';
+  E.forEach(e=>{e.classList.add('bad');e.setAttribute('aria-invalid','true');e.setAttribute('aria-describedby',id)});
+  const m=`<span class="err${E.length>1?' par':''}" id="${id}">${ic('circle-alert','s')}<span>${t}</span></span>`;if(E.length>1)E[0].closest('.grid2').insertAdjacentHTML('afterend',m);else E[0].closest('.field').insertAdjacentHTML('beforeend',m)});
+ if(foco&&L[0]){const e=document.getElementById(L[0][0][0]);if(e){e.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})}}}
+document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('#crm-nf .inp.bad,#crm-ef .inp.bad'))return;const p=document.getElementById(el.getAttribute('aria-describedby'));
+ if(p&&p.classList.contains('par')){el.form.querySelectorAll(`[aria-describedby="${p.id}"]`).forEach(limpaErro);p.remove()}else limpaErro(el);if(st.modal&&st.modal.k==='crm-new')st.modal.err=null});
+/* dia escolhido no calendário: o aviso sai quando o teclado volta ao campo */
+document.addEventListener('focusin',e=>{const i=e.target;if(i.id==='ce-d'&&i.classList.contains('bad')&&CAMPO.aceita('data',i.value).ok)limpaErro(i)});
+const errosNovo=(e,v)=>{const a=AG(v.ag),L=[];if(e.n)L.push([['cn-n'],'Escreva o nome do contato.']);if(e.c)L.push([['cn-t','cn-m'],`Para ${a?art(a)+' '+esc(a.name):'o IAgente'} se apresentar, informe WhatsApp ou e-mail. Ou desligue a apresentação.`]);
+ if(e.t)L.push([['cn-t'],'Escreva o número com o DDD.']);if(e.m)L.push([['cn-m'],'Falta uma parte do e-mail.']);if(e.v)L.push([['cn-v'],'Use só números, como 1.500.']);return L};
 MODALS['crm-new']=m=>{
- const v=m.v||{n:'',emp:'',tel:'',mail:'',v:'',stage:m.stage||'novo',ag:defAg(),hello:true},e=m.err||{},a=AG(v.ag),cq=consqText(v.ag,v.hello);
+ const v=m.v||(m.v={n:'',emp:'',tel:'',mail:'',v:'',stage:m.stage||'',ag:novoAg(m.stage),hello:true}),a=AG(v.ag);v.stage=m.stage&&temEt(v.ag,m.stage)?m.stage:pipeStages(v.ag)[0][0];const cq=consqText(v.ag,v.hello);
  return {t:'Novo lead',b:`<form id="crm-nf" data-form="crm-create">
  <div class="consq crm-consq" id="crm-cq">${a?face(a,32):`<span class="ic-tile">${ic('info')}</span>`}<div class="tx"><span id="crm-cqt">${esc(cq.t)}</span>
   ${a?`<label class="row" style="margin-top:10px;gap:10px;cursor:pointer"><span class="switch"><input type="checkbox" id="cn-h" name="hello" ${v.hello?'checked':''} data-act-change="crm-hello"><span></span></span><span class="small" style="color:var(--t1)">Mandar apresentação</span></label>
   <details style="margin-top:8px"><summary class="small" style="cursor:pointer">Ver a mensagem</summary><div class="crm-pv" id="crm-pvt">${esc(a.b.onde.boas)}</div></details>`:''}</div></div>
- <div class="field"><label for="cn-n">Nome do contato</label><input class="inp ${e.n?'bad':''}" id="cn-n" name="n" value="${esc(v.n)}" autocomplete="off">${e.n?`<span class="err">${ic('circle-alert','s')}Escreva o nome de quem vai receber o contato.</span>`:''}</div>
+ <div class="field"><label for="cn-n">Nome do contato</label><input class="inp" id="cn-n" name="n" value="${esc(v.n)}" autocomplete="off" aria-required="true"></div>
  <div class="field"><label for="cn-e">Empresa ou ocasião <span class="tiny">opcional</span></label><input class="inp" id="cn-e" name="emp" value="${esc(v.emp)}" placeholder="ex.: Construtora Horizonte"></div>
- <div class="grid2"><div class="field"><label for="cn-t">WhatsApp</label><input class="inp ${e.c||e.t?'bad':''}" id="cn-t" name="tel" value="${esc(v.tel)}" inputmode="tel" placeholder="ex.: (31) 90000-0002">${erro(e.t,'Escreva o número com o DDD.')}</div>
- <div class="field"><label for="cn-m">E-mail</label><input class="inp ${e.c||e.m?'bad':''}" id="cn-m" name="mail" value="${esc(v.mail)}" inputmode="email" placeholder="ex.: nome@empresa.exemplo">${erro(e.m,'Falta uma parte do e-mail.')}</div></div>
- ${e.c?`<p class="err" style="margin:-8px 0 14px">${ic('circle-alert','s')}Para ${a?art(a)+' '+esc(a.name):'o IAgente'} se apresentar, informe WhatsApp ou e-mail. Ou desligue a apresentação.</p>`:''}
- <div class="grid2"><div class="field"><label for="cn-v">Valor estimado (R$) <span class="tiny">opcional</span></label><input class="inp num ${e.v?'bad':''}" id="cn-v" name="v" value="${esc(v.v)}" inputmode="decimal" placeholder="ex.: 1.500">${erro(e.v,'Use só números, como 1.500.')}</div>
+ <div class="grid2"><div class="field"><label for="cn-t">WhatsApp</label><input class="inp" id="cn-t" name="tel" value="${esc(v.tel)}" inputmode="tel" placeholder="ex.: (31) 90000-0002"></div>
+ <div class="field"><label for="cn-m">E-mail</label><input class="inp" id="cn-m" name="mail" value="${esc(v.mail)}" inputmode="email" placeholder="ex.: nome@empresa.exemplo"></div></div>
+ <div class="grid2"><div class="field"><label for="cn-v">Valor estimado (R$) <span class="tiny">opcional</span></label><input class="inp num" id="cn-v" name="v" value="${esc(v.v)}" inputmode="decimal" placeholder="ex.: 1.500"></div>
  <div class="field"><label for="cn-a">IAgente que atende</label><select class="inp" id="cn-a" name="ag" data-act-change="crm-agsel">${O().agents.map(x=>`<option value="${x.id}" ${v.ag===x.id?'selected':''}>${esc(x.name)} · ${esc(x.role)}</option>`).join('')}<option value="" ${!v.ag?'selected':''}>Ninguém, só a equipe</option></select></div></div>
  <input type="hidden" name="stage" value="${esc(v.stage)}">
- <p class="tiny">Entra na etapa ${SN(v.stage)}. Mensagens internas dos IAgentes nunca viram lead.</p>
+ <p class="tiny crm-ent">${entraEm(v)} Mensagens internas dos IAgentes nunca viram lead.</p>
  </form>`,f:`<button class="btn g" data-act="closemodal">Cancelar</button><button class="btn p" data-act="crm-create">${ic('user-plus','s')}Criar lead</button>`};
 };
 /* telefone, e-mail e valor que não existem não entram; o erro fica embaixo do campo */
 function confere(v){const e={},d=String(v.tel||'').replace(/\D/g,'');if('tel' in v&&v.tel.trim()&&(d.length<10||d.length>13))e.t=1;if('mail' in v&&v.mail.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail.trim()))e.m=1;if(String(v.v||'').trim()&&!/^\s*(R\$)?\s*[\d.,]+\s*$/.test(String(v.v)))e.v=1;return e}
-const erro=(on,t)=>on?`<span class="err">${ic('circle-alert','s')}${t}</span>`:'';
 function formVals(id){const f=document.getElementById(id);if(!f)return null;const o={};[...f.elements].forEach(x=>{if(!x.name)return;o[x.name]=x.type==='checkbox'?x.checked:x.value});return o}
 const num=s=>{const n=parseFloat(String(s||'').replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isNaN(n)?0:n};
 
@@ -643,17 +658,21 @@ Object.assign(A,{
  'crm-vdel'(el){const s=S(),i=s.views.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const v=s.views[i];s.views.splice(i,1);s.ui.vw='tudo';Object.assign(s.ui,SNAP0());st.pop=null;render();
   toast(`Visão ${v.n} excluída`,()=>{s.views.splice(i,0,v);s.ui.vw=v.id;Object.assign(s.ui,clone(v.snap));render();toast('Visão de volta')})},
  'crm-f'(el){const f=S().ui.f,k=el.dataset.k,v=el.dataset.v;
-  if(k==='val'||k==='lk')f[k]=f[k]===v?'':v;else{const a=f[k];const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}render()},
- 'crm-clear'(){const u=S().ui;u.f={src:[],ag:[],val:''};u.q='';u.stg='';st.pop=null;render();toast('Filtros limpos')},
+  if(k==='val'||k==='lk')f[k]=f[k]===v?'':v;else{const a=f[k];const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}
+  /* o teclado fica no item escolhido, dentro do menu; ao tirar um filtro da fila, vai para o vizinho ou para o botão Filtros */
+  const pop=el.closest('#pop'),L=[...document.querySelectorAll('.crm-applied .chip')],n=L.indexOf(el);render();
+  if(pop){const e=[...document.querySelectorAll('#pop [data-act="crm-f"]')].find(x=>x.dataset.k===k&&x.dataset.v===v);if(e)e.focus({preventScroll:true})}
+  else if(n>=0){const R=document.querySelectorAll('.crm-applied .chip'),e=R[Math.min(n,R.length-1)];if(e)e.focus({preventScroll:true});else popVolta({k:'crm-filtros'})}},
+ 'crm-clear'(){const u=S().ui;u.f={src:[],ag:[],val:''};u.q='';u.stg='';st.pop=null;render();popVolta({k:'crm-filtros'});toast('Filtros limpos')},
  'crm-sort'(el){const u=S().ui,k=el.dataset.k;u.sort=u.sort[0]===k?[k,-u.sort[1]]:[k,k==='v'?-1:1];render()},
  'crm-row'(el){go('lead-'+el.dataset.id)},
- 'crm-new'(el){openModal({k:'crm-new',stage:el.dataset.s||'novo'});focusSoon('#cn-n')},
+ 'crm-new'(el){openModal({k:'crm-new',stage:el.dataset.s||''});focusSoon('#cn-n')},
  'crm-create'(){
   const m=st.modal,v=formVals('crm-nf');if(!v)return;v.hello=!!v.hello&&!!AG(v.ag);m.v=v;const err={};
   if(!v.n.trim())err.n=1;
   if(!err.n&&v.hello&&!v.tel.trim()&&!v.mail.trim())err.c=1;
  const e2=confere(v);Object.assign(err,e2);
-  if(Object.keys(err).length){m.err=err;render();focusSoon(err.n?'#cn-n':err.c||err.t?'#cn-t':err.m?'#cn-m':'#cn-v');return}
+  if(Object.keys(err).length){m.err=err;marca(document.getElementById('crm-nf'),errosNovo(err,v),1);return}
   const s=S(),id='L'+(++s.seq),t=Date.now(),a=AG(v.ag);
   const l={id,n:v.n.trim(),emp:v.emp.trim()||'Particular',want:'Ainda não anotado',v:num(v.v),src:'ind',ag:v.ag||'',stage:v.stage||'novo',next:a&&v.hello?`${a.name} manda a apresentação`:'Fazer o primeiro contato',nd:sod(t)+11*3600e3,tel:v.tel.trim()||'Não informado',mail:v.mail.trim()||'Não informado',created:t,mv:t,notes:[],lost:'',ind:'você',
    tl:[{ts:t,who:'me',t:'Você adicionou este lead à mão'}]};
@@ -667,9 +686,9 @@ Object.assign(A,{
  'crm-edit'(el){openDrawer({k:'crm-edit',id:el.dataset.id});focusSoon(el.dataset.f==='next'?'#ce-x':'#ce-n')},
  'crm-save'(el){
   const l=LEAD(el.dataset.id),v=formVals('crm-ef');if(!l||!v)return;
-  const e2=confere({v:v.v});if(!v.n.trim())e2.n=1;if(Object.keys(e2).length){st.drawer.v={...l,...v,nd:v.nd?new Date(v.nd+'T11:00').getTime():null};st.drawer.err=e2;render();focusSoon(e2.n?'#ce-n':'#ce-v');return}
+  const e2=confere({v:v.v}),dd=v.nd.trim()?CAMPO.aceita('data',v.nd):{ok:1,v:''};if(!v.n.trim())e2.n=1;if(!dd.ok)e2.d=1;const nd=dd.ok&&dd.v?new Date(...dd.v.split('/').reverse().map((x,i)=>i===1?x-1:+x),11).getTime():null;if(Object.keys(e2).length){marca(document.getElementById('crm-ef'),[...(e2.n?[[['ce-n'],'Escreva o nome do contato.']]:[]),...(e2.v?[[['ce-v'],'Use só números, como 1.500.']]:[]),...(e2.d?[[['ce-d'],dd.m||'Essa data não existe. Escreva dia, mês e ano.']]:[])],1);return}
   const prev=clone(l);
-  Object.assign(l,{n:v.n.trim(),emp:v.emp.trim(),want:v.want.trim(),v:num(v.v),ag:v.ag,next:v.next.trim(),nd:v.nd?new Date(v.nd+'T11:00').getTime():null});
+  Object.assign(l,{n:v.n.trim(),emp:v.emp.trim(),want:v.want.trim(),v:num(v.v),ag:v.ag,next:v.next.trim(),nd});
   const ch=[];if(prev.v!==l.v)ch.push(`valor de ${rs(prev.v)} para ${rs(l.v)}`);if(prev.ag!==l.ag)ch.push(`IAgente de ${AGN(prev.ag)} para ${AGN(l.ag)}`);if(prev.next!==l.next)ch.push('próxima ação');
   if(ch.length)andou(l,{who:'me',t:'Você mudou '+ch.join(', ')});if(prev.ag!==l.ag)l.eu=0;
   st.drawer=null;render();
@@ -685,7 +704,9 @@ Object.assign(A,{
 /* Esc, X, Cancelar ou toque fora no Novo lead: fecha, avisa e o Desfazer traz tudo o que foi escrito */
 {const fecha=A.closemodal;A.closemodal=function(...x){const m=st.modal,v=m&&m.k==='crm-new'&&formVals('crm-nf'),tem=v&&[v.n,v.emp,v.tel,v.mail,v.v].some(t=>String(t||'').trim());const r=fecha.apply(this,x);if(tem)toast('Novo lead descartado',()=>{openModal({...m,v:{...v,hello:!!v.hello}});focusSoon('#cn-n',1)});return r}}
 Object.assign(CHANGES,{
- 'crm-agsel'(t){const m=st.modal;if(!m)return;m.v=formVals('crm-nf');m.v.hello=m.v.hello!==false;if(!('hello' in m.v)||!document.getElementById('cn-h'))m.v.hello=true;render();focusSoon('#cn-a')},
+ 'crm-agsel'(t){const m=st.modal;if(!m)return;m.v=formVals('crm-nf');m.v.hello=m.v.hello!==false;if(!('hello' in m.v)||!document.getElementById('cn-h'))m.v.hello=true;
+  /* troca só o miolo: a janela não some nem reaparece */
+  const b=document.querySelector('.modal .modal-b'),y=b.scrollTop;b.innerHTML=MODALS['crm-new'](m).b;b.scrollTop=y;if(m.err){const r=errosNovo(m.err,m.v);marca(document.getElementById('crm-nf'),r,0)}const c=document.getElementById('cn-a');if(c)c.focus({preventScroll:true})},
  'crm-hello'(t){const v=formVals('crm-nf');const c=consqText(v.ag,t.checked);const e=document.getElementById('crm-cqt');if(e)e.textContent=c.t;if(st.modal){st.modal.v=v}}
 });
 Object.assign(INPUTS,{'crm-q'(t){S().ui.q=t.value;refreshBody()}});
@@ -742,7 +763,12 @@ document.addEventListener('mouseover',e=>{const t=e.target;if(!t.closest)return;
  if(d){const l=S().leads.find(x=>x.id===d.dataset.id);if(!l)return;const p=pmTip();p.innerHTML=`<b>${esc(l.n)}</b><span>${esc(l.emp)} · <span class="num">${rs(l.v)}</span></span><span class="${st4(l)==='a'?'late':''}">${l.stage==='perdido'?esc(LOST(l)||'Motivo não anotado'):esc(l.next||'Sem próxima ação')}${isOpen(l)&&l.nd?' · '+(st4(l)==='a'?'atrasado, era ':'')+due(l.nd).t:''}</span>`;p.style.display='flex';const r=d.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';p.style.top=(r.top-h-8<8?r.bottom+8:r.top-h-8)+'px';acende(l.id);return}
  if(pmT)pmT.style.display='none';const r=t.closest('.pm-r[data-id]');acende(r?r.dataset.id:'')},{passive:true});
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.pm-d i[data-id]');if(d){if(pmT)pmT.style.display='none';go('lead-'+d.dataset.id)}});
-addEventListener('hashchange',()=>{if(pmT)pmT.style.display='none';if(!/^#?crm$/.test(location.hash))solta()});
+addEventListener('hashchange',()=>{if(pmT)pmT.style.display='none';if(!/^#?crm([/?]|$)/.test(location.hash))solta()});
+/* para o endereço: jeito de ver, funil e visão salva */
+window.CRMV={le(){const u=crmEnsure().ui,p=PIPE();return [vEff(),p!=='all'&&'funil-'+p,u.vw!=='tudo'&&'visao-'+u.vw]},
+ poe(s){const e=crmEnsure(),u=e.ui,q=k=>(s.find(x=>x.startsWith(k))||'').slice(k.length),p=q('funil-'),w=q('visao-')||'tudo',v=s[0];vaiFunil(p&&AG(p)?p:'all');
+  if(u.vw!==w&&(w==='tudo'||VWP().some(x=>x[0]===w)||e.views.some(x=>x.id===w))){u.vw=w;const z=e.views.find(x=>x.id===w);Object.assign(u,clone(z?z.snap:SNAP0()))}
+  if(['quadro','panorama','lista'].includes(v)&&vEff()!==v){u.view='auto';if(vEff()!==v)u.view=v}}};
 /* a visão ativa também conta quando outra tela pede: o Painel e o Marketing abrem o CRM já no recorte certo */
 window.CRMX={leads:()=>S().leads,etapas:k=>SN(k),cor:k=>SC(k),motivos:MOT,origem:k=>SRC[k][1],origemIc:srcIc,
  ver({pipe='all',vw='tudo',stg='',src='',lk='',val=''}={}){st.drawer=null;st.pop=null;vaiFunil(pipe);const u=crmEnsure().ui;Object.assign(u,SNAP0(),{vw});u.stg=stg;u.f={src:src?[src]:[],ag:[],val,...(lk?{lk}:{})};if(stg||lk||src)u.view='panorama';u.og={};u.lim={};go('crm')}};

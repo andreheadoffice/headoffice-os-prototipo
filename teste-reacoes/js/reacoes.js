@@ -130,9 +130,9 @@ const toca=()=>{try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches
 const E=s=>esc(String(s==null?'':s));
 /* q: 'ag' (do IAgente, na mensagem da pessoa) ou 'me' (da pessoa, na dele) */
 const selo=(e,q,quem,attrs)=>!e?'':q==='ag'?`<span class="rv-rx ag" data-key="ra" role="img" aria-live="off" aria-label="${E(quem)} reagiu com ${nome(e)}"><span aria-hidden="true">${e}</span></span>`:`<button type="button" class="rv-rx me" data-key="rm" aria-live="off" ${attrs||''} aria-label="Você reagiu com ${nome(e)}. Tirar"><span aria-hidden="true">${e}</span></button>`;
-/* f: 'env' | 'vis' | {t:'Pensando'}; a troca é no mesmo lugar, com a mesma altura */
+/* f: 'env' | 'vis' | {t:'Pensando',n:'Iara'} (com o nome, porque a linha fica embaixo da mensagem da pessoa e sem ele parecia que era ela quem escrevia); a troca é no mesmo lugar, com a mesma altura */
 function linha(f,tm){const p=f&&typeof f==='object';const k=p?'p-'+f.t:f||'vis',h=/^\d{1,2}:\d{2}$/.test(tm||'')?` <b class="num">${E(tm)}</b>`:'';
- return `<span class="rv-ln" data-key="ln" aria-hidden="true"><span class="rv-t ${p?'pen':k}" data-key="${E(k)}">${p?`${E(f.t)}<i></i><i></i><i></i>`:k==='env'?`${ic('check','s')}Enviada`:`${ic('check-check','s')}Visto${h}`}</span></span>`}
+ return `<span class="rv-ln" data-key="ln" aria-hidden="true"><span class="rv-t ${p?'pen':k}" data-key="${E(k)}">${p?`${f.n?`<span class="rv-nm">${E(f.n)}</span> ${E(f.t.charAt(0).toLowerCase()+f.t.slice(1))}`:E(f.t)}<i></i><i></i><i></i>`:k==='env'?`${ic('check','s')}Enviada`:`${ic('check-check','s')}Visto${h}`}</span></span>`}
 
 /* ---------- menu do toque longo: reações rápidas e o que dá para fazer com a mensagem ---------- */
 const RAPIDAS=['❤️','👍','👎','😂','🎉','😮'];let MN=null;

@@ -61,10 +61,12 @@ function gota(){const n=root.querySelector('.bnav'),a=n&&n.offsetWidth&&n.queryS
  gX=x}
 
 /* ---------- luz que segue o ponteiro ---------- */
-const ALTO='.pop,.palette,.modal,.drawer,.cbp,.cb-col,.toast',VIDRO=ALTO+',.top,.bnav,.card,.tblwrap,.list,.tk-card,.tk-col,.crm-col,.db2-side,.tc,.tc-new,.pv-l,.pr-card,.cx,.chn,.chm-wrap,.cvp-hero,.pm-map,.k-caminho,.ap-new,.ap-tc,.ap-card,.cf-me,.cf-nav,.cf-card,.cf-sec,.lj-ft,.lj-top,.lj-c,.lg-vit,.lg-need,.nt-card,.cn-card,.ta-w,.btn.s,.phx-k';
+const ALTO='.pop,.palette,.modal,.drawer,.cbp,.cb-col,.toast',VIDRO=ALTO+',.top,.bnav,.card,.tblwrap,.list,.tk-card,.crm-col,.db2-side,.tc2 .tc-fr,.tc-new,.pv-l,.pr-card,.cx:not(.open),.chn,.chm-wrap,.cvp-hero,.pm-map,.k-caminho,.ap-new,.ap-tc,.ap-card,.cf-me,.cf-nav,.cf-card:not(.cf-see),.cf-sec,.lj-ft,.lj-top,.lj-c,.lg-vit,.lg-need,.nt-card,.cn-card,.ta-w,.btn.s,.phx-k';
 const L=document.createElement('div');L.id='lq-luz';L.setAttribute('aria-hidden','true');L.innerHTML='<i></i><b><i></i></b>';document.body.appendChild(L);const [g1,bb]=L.children,g2=bb.firstChild;
 let alvo=null,ex=0,ey=0,raf=0,ret=null,solta=0;
-function apaga(){alvo=null;ret=null;L.classList.remove('on')}
+/* a moldura de luz acompanha o tamanho da peça: se o cartão cresce ou encolhe com o ponteiro parado, mede de novo na hora */
+const ro=window.ResizeObserver?new ResizeObserver(()=>{if(alvo&&ret){ret=null;mede();if(ret)pede()}}):null,olha=()=>{if(!ro)return;ro.disconnect();if(alvo){ro.observe(alvo);const c=root.querySelector('.content');if(c&&c!==alvo)ro.observe(c)}};
+function apaga(){alvo=null;ret=null;olha();L.classList.remove('on')}
 function mede(){const r=alvo.getBoundingClientRect();if(r.width<4||r.height<4){apaga();return}
  let t=0,b=innerHeight,l=0,d=innerWidth,p=alvo.parentElement;while(p&&p!==root){const c=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(c.overflowY+c.overflowX)){const q=p.getBoundingClientRect();t=Math.max(t,q.top);b=Math.min(b,q.bottom);l=Math.max(l,q.left);d=Math.min(d,q.right)}p=p.parentElement}
  if(!alvo.matches(ALTO+',.top,.bnav')){const f=document.querySelector('.top');if(f)t=Math.max(t,f.getBoundingClientRect().bottom);const n=document.querySelector('.bnav');if(n&&n.offsetWidth)b=Math.min(b,n.getBoundingClientRect().top)}
@@ -73,8 +75,8 @@ function mede(){const r=alvo.getBoundingClientRect();if(r.width<4||r.height<4){a
 function passo(){raf=0;if(!alvo||!alvo.isConnected||!lig()){apaga();return}if(!ret)mede();if(!ret)return;const t=`translate(${ex-ret.left}px,${ey-ret.top}px)`;g1.style.transform=g2.style.transform=t;L.classList.add('on')}
 const pede=()=>{if(!raf)raf=requestAnimationFrame(passo)};
 function acha(e){const x=e.target&&e.target.closest?e.target.closest(VIDRO):null;return x&&!x.closest('.strip')?x:null}
-addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!lig())return;ex=e.clientX;ey=e.clientY;const a=acha(e);if(a!==alvo){if(!a){apaga();return}alvo=a;ret=null;L.classList.toggle('alto',a.matches(ALTO))}if(alvo)pede()},{passive:true});
-addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!lig())return;const a=acha(e);if(!a)return;clearTimeout(solta);alvo=a;ret=null;ex=e.clientX;ey=e.clientY;L.classList.toggle('alto',a.matches(ALTO));L.classList.remove('toque');void L.offsetWidth;L.classList.add('toque');pede();solta=setTimeout(apaga,620)},{passive:true});
+addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!lig())return;ex=e.clientX;ey=e.clientY;const a=acha(e);if(a!==alvo){if(!a){apaga();return}alvo=a;ret=null;olha();L.classList.toggle('alto',a.matches(ALTO))}if(alvo)pede()},{passive:true});
+addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!lig())return;const a=acha(e);if(!a)return;clearTimeout(solta);alvo=a;ret=null;olha();ex=e.clientX;ey=e.clientY;L.classList.toggle('alto',a.matches(ALTO));L.classList.remove('toque');void L.offsetWidth;L.classList.add('toque');pede();solta=setTimeout(apaga,620)},{passive:true});
 document.addEventListener('mouseleave',apaga);
 let rol=0;addEventListener('scroll',()=>{if(alvo)apaga();if(chromium&&rol<3&&nivel&&!vendo&&root.querySelector('.bnav[data-lq]')){rol++;vigia(60)}},{passive:true,capture:true});
 
